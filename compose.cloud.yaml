@@ -1,13 +1,4 @@
 services:
-  importer:
-    build:
-      secrets: [build_ca]
-  api:
-    build:
-      secrets: [build_ca]
-  worker:
-    build:
-      secrets: [build_ca]
   web:
     build:
       secrets: [build_ca]

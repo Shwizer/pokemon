@@ -7,7 +7,8 @@ import {
   Search, Settings, ShieldCheck, Sun, Swords, Target, Trophy, Users, Video, X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { api, Catalog, number, Profile, teams } from "./data";
+import { Catalog, DocumentKind, number, Profile, sourceUrl, teams } from "./data";
+import { loadCatalog } from "./storage";
 import { Audit, Builder, Compare, Dex, HistoryView, Mechanics, Ranked, ReplayView, Simulator, SettingsView } from "./views";
 
 const groups: {label:string;items:[string,string,LucideIcon][]}[] = [
@@ -28,8 +29,8 @@ export function Stage({stage}:{stage:string}) {
   const cls = stage.includes("CH") ? "mint" : stage.includes("BC") ? "amber" : "violet";
   return <span className={`chip ${cls}`}>{stage}</span>;
 }
-export function RefLink({section,line}:{section:string;line?:number}) {
-  return <a className="ref" href={`#mechanics/${section.split(".")[0]}`}>§ {section}{line ? ` · dòng ${line}` : ""}</a>;
+export function RefLink({section,line,document="base"}:{section:string;line?:number;document?:DocumentKind}) {
+  return <a className="ref" href={`#mechanics/${document==="breakthrough"?"bt-":""}${section.split(".")[0]}${line?`/${line}`:""}`}>{document==="breakthrough"?"Đột phá":"§"} {section}{line ? ` · dòng ${line}` : ""}</a>;
 }
 export function ProfileTable({rows,open}:{rows:Profile[];open:(id:string)=>void}) {
   return <div className="table-wrap"><table><thead><tr><th>Pokémon</th><th>Dạng</th><th>HP</th><th>DAM</th><th>CRIT</th><th>DEF</th><th>ARM</th><th>Speed</th><th>BST</th><th><span className="sr-only">Chi tiết</span></th></tr></thead><tbody>
@@ -86,7 +87,7 @@ function Overview({data,navigate}:{data:Catalog;navigate:(path:string)=>void}) {
 export default function Lab() {
   const [path,setPath]=useState("overview"), [data,setData]=useState<Catalog>(), [error,setError]=useState("");
   const [mobile,setMobile]=useState(false), [light,setLight]=useState(false), [quick,setQuick]=useState(false);
-  const refresh = () => api<Catalog>("/catalog").then(payload=>{setData(payload);setError("");}).catch(e=>setError(e.message));
+  const refresh = () => loadCatalog().then(payload=>{setData(payload);setError("");}).catch(e=>setError(e.message));
   useEffect(()=>{
     const hash=()=>{setPath(location.hash.slice(1)||"overview");setMobile(false);setQuick(false);window.scrollTo(0,0);};
     const keys=(e:KeyboardEvent)=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();setQuick(v=>!v);}if(e.key==="Escape"){setQuick(false);setMobile(false);}};
@@ -99,7 +100,7 @@ export default function Lab() {
   },[]);
   useEffect(()=>{document.documentElement.dataset.theme=light?"light":"dark";},[light]);
   const toggle=()=>{setLight(!light);localStorage.setItem("pokeland-theme",light?"dark":"light");};
-  const [view,id] = path.split("/");
+  const [view,id,line] = path.split("/");
   const selected = groups.flatMap(g=>g.items).find(item=>item[0]===view)?.[1] ?? "Tổng quan";
   const navigate=(p:string)=>{location.hash=p;};
   const open=(key:string)=>navigate(`dex/${key}`);
@@ -109,7 +110,7 @@ export default function Lab() {
       <a className="brand" href="#overview"><span className="brand-icon"><Atom size={25}/></span><span><strong>Pokeland Lab</strong><small>LEGENDS RESEARCH</small></span></a>
       <nav aria-label="Điều hướng chính">{groups.map(group=><div className="nav-group" key={group.label}><small>{group.label}</small>
         {group.items.map(([key,label,Icon])=><a key={key} className={view===key?"active":""} aria-current={view===key?"page":undefined} href={`#${key}`}><Icon size={17}/><span>{label}</span></a>)}</div>)}</nav>
-      <div className="sidebar-footer"><span className="live-dot"/><span><strong>Dữ liệu v{data?.version??"1.8"}</strong><small>Private development</small></span></div>
+      <div className="sidebar-footer"><span className="live-dot"/><span><strong>Dữ liệu v{data?.version??"1.9"}</strong><small>Đột phá v1.0</small></span></div>
     </aside>
     <div className="workspace">
       <header className="topbar"><div className="breadcrumb"><button className="icon-button mobile-menu" onClick={()=>setMobile(true)} aria-label="Mở điều hướng"><Menu size={20}/></button><span>Không gian làm việc</span><ChevronRight size={14}/><strong>{selected}</strong></div>
@@ -125,11 +126,11 @@ export default function Lab() {
           {(view==="tier"||view==="team-rank")&&<Ranked data={data} team={view==="team-rank"} open={open}/>}
           {view==="simulation"&&<Simulator data={data} navigate={navigate} onComplete={refresh}/>}
           {view==="replay"&&<ReplayView data={data} id={id} navigate={navigate}/>}
-          {view==="mechanics"&&<Mechanics data={data} section={id}/>}
+          {view==="mechanics"&&<Mechanics data={data} section={id} line={line}/>}
           {(view==="audit"||view==="admin")&&<Audit data={data} admin={view==="admin"} refresh={refresh}/>}
-          {view==="history"&&<HistoryView/>}
-          {view==="settings"&&<SettingsView light={light} toggle={toggle}/>}
-          <footer><span>Pokeland Legends Lab</span><span><a href="/api/source"><ArrowDownToLine size={13}/> Nguồn Markdown</a> · v{data.version}</span></footer>
+          {view==="history"&&<HistoryView data={data}/>}
+          {view==="settings"&&<SettingsView light={light} toggle={toggle} refresh={refresh}/>}
+          <footer><span>Pokeland Legends Lab</span><span><a href={sourceUrl("base")}><ArrowDownToLine size={13}/> Nguồn Markdown</a> · v{data.version}</span></footer>
         </>}
       </main>
     </div>

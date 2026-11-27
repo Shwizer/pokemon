@@ -1,8 +1,10 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Play, X } from "lucide-react";
-import { api, Catalog, Job, number } from "./data";
+import { Catalog, Job, number, RunRequest } from "./data";
+import { getJob, listJobs, saveJob } from "./storage";
+import { ENGINE_VERSION, prepareRun, simulateInBrowser } from "./research/client";
 import { Heading, Picker } from "./catalog-views";
 
 const notice = "Tỷ lệ thắng mô phỏng không phải tỷ lệ thắng thực chiến trên máy chủ Pokeland Legends.";
@@ -11,37 +13,50 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
   const [size,setSize]=useState(3), [left,setLeft]=useState(["miraidon","koraidon","archaludon"]),
     [right,setRight]=useState(["black-kyurem","white-kyurem","unova-kyurem"]);
   const [seed,setSeed]=useState(1000),[count,setCount]=useState(1),[scale,setScale]=useState(.6),
-    [strategy,setStrategy]=useState("balanced"),[mode,setMode]=useState("research");
+    [strategy,setStrategy]=useState<RunRequest["strategy"]>("balanced"),[mode,setMode]=useState<RunRequest["mode"]>("research");
   const [job,setJob]=useState<Job>(),[error,setError]=useState(""),[sending,setSending]=useState(false);
-  const running=job?.status==="QUEUED"||job?.status==="RUNNING";
-  const eligible=data.profiles.filter(p=>p.id in data.engine.profiles&&(size===1||!p.soloOnly));
-  useEffect(()=>{
-    if(!running||!job)return;
-    const timer=window.setInterval(()=>{
-      api<Job>(`/simulations/${job.id}`).then(next=>{setJob(next);if(next.status==="COMPLETED")onComplete();})
-        .catch(e=>setError(e.message));
-    },850);
-    return ()=>clearInterval(timer);
-  },[job?.id,running,onComplete]);
+  const execution=useRef<{cancel:()=>void}|null>(null);
+  const running=job?.status==="RUNNING";
+  const eligible=data.profiles.filter(p=>p.id in data.engine.profiles&&!p.archiveOnly);
+  useEffect(()=>()=>{execution.current?.cancel();},[]);
   async function start(e:FormEvent){
     e.preventDefault();setError("");setJob(undefined);setSending(true);
-    try {setJob(await api<Job>("/simulations",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({left:left.slice(0,size),right:right.slice(0,size),count,seed,scale,strategy,mode})}));}
-    catch(e){setError((e as Error).message);}finally{setSending(false);}
+    let current:Job|undefined;
+    let completed=0;
+    try {
+      const request:RunRequest={left:left.slice(0,size),right:right.slice(0,size),count,seed,scale,strategy,mode};
+      const task=prepareRun(data,request);
+      const bytes=crypto.getRandomValues(new Uint32Array(4));
+      current={id:Array.from(bytes,n=>n.toString(16).padStart(8,"0")).join(""),status:"RUNNING",completed:0,created_at:new Date().toISOString(),request:{...request,engineVersion:ENGINE_VERSION}};
+      setJob(current);
+      const base=current;
+      const runner=simulateInBrowser(task,n=>{completed=n;setJob({...base,completed:n});});
+      execution.current=runner;
+      const result=await runner.result;
+      current={...base,status:"COMPLETED",completed:count,result};
+      await saveJob(current);
+      setJob(current);
+      onComplete();
+    } catch(e) {
+      const failure=e as Error;
+      if (current?.status==="RUNNING") {
+        current={...current,completed,status:failure.name==="AbortError"?"CANCELLED":"FAILED"};
+        setJob(current);
+        if(current.status==="CANCELLED")await saveJob(current).catch(()=>{});
+      } else if (current?.result) {
+        setJob(current);
+      }
+      if(failure.name!=="AbortError")setError(failure.message);
+    } finally {execution.current=null;setSending(false);}
   }
-  async function stop(){
-    if(!job)return;
-    try {await api(`/simulations/${job.id}`,{method:"DELETE"});setJob(await api<Job>(`/simulations/${job.id}`));}
-    catch(e){setError((e as Error).message);}
-  }
-  return <><Heading title="Battle Simulator" description="Mô hình nghiên cứu có seed và worker xử lý theo lô."/>
+  return <><Heading title="Battle Simulator" description="Mô hình nghiên cứu có seed, tính toán trên trình duyệt và lưu replay tại thiết bị này."/>
     <div className="notice">{notice}</div>
     <form className="panel pad spaced" onSubmit={start}>
       <div className="split three"><label className="field">Kích thước đội<select value={size} onChange={e=>{
-        const next=Number(e.target.value);setSize(next);if(next>1){setLeft(l=>l.map(id=>id==="arceus"?"":id));setRight(r=>r.map(id=>id==="arceus"?"":id));}
+        setSize(Number(e.target.value));
       }}><option value={1}>1v1 · nghiên cứu</option><option value={2}>2v2 · nghiên cứu</option><option value={3}>3v3</option></select></label>
-      <label className="field">Chế độ<select value={mode} onChange={e=>setMode(e.target.value)}><option value="research">Research</option><option value="strict">Strict</option></select></label>
-      <label className="field">Chiến thuật<select value={strategy} onChange={e=>setStrategy(e.target.value)}><option value="balanced">Cân bằng</option><option value="defensive">Ưu tiên phòng thủ</option><option value="focus">Tập trung HP thấp</option></select></label></div>
+      <label className="field">Chế độ<select value={mode} onChange={e=>setMode(e.target.value as RunRequest["mode"])}><option value="research">Research</option><option value="strict">Strict</option></select></label>
+      <label className="field">Chiến thuật<select value={strategy} onChange={e=>setStrategy(e.target.value as RunRequest["strategy"])}><option value="balanced">Cân bằng</option><option value="defensive">Ưu tiên phòng thủ</option><option value="focus">Tập trung HP thấp</option></select></label></div>
       <div className="split spaced">{[[left,setLeft,"Đội A"],[right,setRight,"Đội B"]].map(([list,setList,title])=>{
         const ids=list as string[],setter=setList as (ids:string[])=>void;
         return <div className="team-side" key={String(title)}><h3>{String(title)}</h3>{ids.slice(0,size).map((id,i)=><Picker key={i} label={`Vị trí ${i+1}`}
@@ -51,8 +66,8 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
       <label className="field">Seed đầu<input type="number" min="0" max={2**32-1} required value={seed} onChange={e=>setSeed(Number(e.target.value))}/></label>
       <label className="field">Hệ số sát thương<select value={scale} onChange={e=>setScale(Number(e.target.value))}>{[.2,.4,.6,.9].map(value=><option value={value} key={value}>{value}</option>)}</select></label></div>
       <details className="record spaced"><summary><strong>Giả định và giới hạn engine v{data.engine.version}</strong></summary><ul className="readable">{data.engine.assumptions.map(text=><li key={text}>{text}</li>)}</ul></details>
-      <div className="actions"><button type="submit" className="primary" disabled={sending||running}><Play size={16}/>{sending?"Đang gửi…":"Chạy mô phỏng"}</button>
-      {running&&<button type="button" className="secondary" onClick={stop}><X size={16}/> Hủy lần chạy</button>}</div>
+      <div className="actions"><button type="submit" className="primary" disabled={sending||running}><Play size={16}/>{sending?"Đang tính…":"Chạy mô phỏng"}</button>
+      {running&&<button type="button" className="secondary" onClick={()=>execution.current?.cancel()}><X size={16}/> Hủy lần chạy</button>}</div>
     </form>
     {error&&<p className="notice spaced" role="alert">{error}</p>}
     {job&&<section className="panel pad spaced" aria-live="polite"><h2>Kết quả mô phỏng</h2><p>{job.status} · {job.completed}/{job.request.count} trận</p>
@@ -76,8 +91,8 @@ export function ReplayView({data,id,navigate}:{data:Catalog;id?:string;navigate:
   useEffect(()=>{
     let live=true;
     setStep(0);setSelected(undefined);setError("");
-    if(id)api<Job>(`/simulations/${id}`).then(j=>{if(live)setSelected(j);}).catch(e=>{if(live)setError(e.message);});
-    else api<Job[]>("/simulations").then(result=>{if(live)setJobs(result);}).catch(e=>{if(live)setError(e.message);});
+    if(id)getJob(id).then(j=>{if(live)setSelected(j);}).catch(e=>{if(live)setError(e.message);});
+    else listJobs().then(result=>{if(live)setJobs(result);}).catch(e=>{if(live)setError(e.message);});
     return ()=>{live=false;};
   },[id]);
   const events=selected?.result?.example.events??[];
@@ -90,7 +105,7 @@ export function ReplayView({data,id,navigate}:{data:Catalog;id?:string;navigate:
         {j.status==="COMPLETED"&&<button className="secondary" onClick={()=>navigate(`replay/${j.id}`)}>Xem replay <ArrowRight size={16}/></button>}</div>)}</div>}
     {id&&<a href="#replay" className="text-button back"><ArrowLeft size={16}/> Các lần chạy</a>}
     {selected&&!event&&<p className="notice">Lần chạy đang ở trạng thái {selected.status}. Replay chỉ có sau khi hoàn thành.</p>}
-    {selected&&event&&<div className="panel pad"><div className="section-title"><h2>Lượt {event.turn} / {events.length}</h2><span className="chip mint">Seed {selected.request.seed}</span></div>
+    {selected&&event&&<div className="panel pad"><div className="section-title"><h2>Lượt {event.turn} / {events.length}</h2><span className="chip mint">v{selected.result?.dataVersion} · Engine {selected.result?.engineVersion} · Seed {selected.request.seed}</span></div>
       <label className="field">Chọn lượt<input type="range" min={0} max={events.length-1} value={step} onChange={e=>setStep(Number(e.target.value))}/></label>
       <div className="actions"><button className="secondary" disabled={!step} onClick={()=>setStep(step-1)}><ArrowLeft size={16}/> Trước</button>
       <button className="secondary" disabled={step===events.length-1} onClick={()=>setStep(step+1)}>Tiếp <ArrowRight size={16}/></button></div>

@@ -1,0 +1,510 @@
+{
+  "moves": {
+    "miraidon": [
+      {
+        "name": "Dragon Surge",
+        "power": 105,
+        "kinds": [
+          "crit"
+        ],
+        "target": "single",
+        "harvest": 0.35,
+        "rage": false,
+        "cooldown": 0,
+        "pierce_defense": false,
+        "pierce_shield": true,
+        "dispel_shield": true,
+        "ignore_guard": false,
+        "dispel_guard": false,
+        "stun": false,
+        "armor": false,
+        "reset_self": false,
+        "special_uses_dam": false
+      },
+      {
+        "name": "Shock Wave",
+        "power": 105,
+        "kinds": [
+          "crit"
+        ],
+        "target": "single",
+        "harvest": 0.35,
+        "rage": false,
+        "cooldown": 0,
+        "pierce_defense": true,
+        "pierce_shield": false,
+        "dispel_shield": false,
+        "ignore_guard": true,
+        "dispel_guard": true,
+        "stun": false,
+        "armor": false,
+        "reset_self": false,
+        "special_uses_dam": false
+      },
+      {
+        "name": "Electro Drift",
+        "power": 190,
+        "kinds": [
+          "crit"
+        ],
+        "target": "all",
+        "harvest": 0.35,
+        "rage": true,
+        "cooldown": 0,
+        "pierce_defense": false,
+        "pierce_shield": false,
+        "dispel_shield": false,
+        "ignore_guard": true,
+        "dispel_guard": true,
+        "stun": true,
+        "armor": false,
+        "reset_self": false,
+        "special_uses_dam": false
+      }
+    ],
+    "koraidon": [
+      {
+        "name": "Outrage",
+        "power": 105,
+        "kinds": [
+          "dam",
+          "crit"
+        ],
+        "target": "single",
+        "harvest": 0,
+        "rage": false,
+        "cooldown": 0,
+        "pierce_defense": false,
+        "pierce_shield": true,
+        "dispel_shield": true,
+        "ignore_guard": false,
+        "dispel_guard": false,
+        "stun": false,
+        "armor": false,
+        "reset_self": false,
+        "special_uses_dam": false
+      },
+      {
+        "name": "Broken Light Waves",
+        "power": 130,
+        "kinds": [
+          "dam",
+          "crit"
+        ],
+        "target": "single",
+        "harvest": 0,
+        "rage": false,
+        "cooldown": 0,
+        "pierce_defense": false,
+        "pierce_shield": false,
+        "dispel_shield": false,
+        "ignore_guard": true,
+        "dispel_guard": true,
+        "stun": false,
+        "armor": false,
+        "reset_self": false,
+        "special_uses_dam": false
+      },
+      {
+        "name": "Collision Course",
+        "power": 190,
+        "kinds": [
+          "dam",
+          "crit"
+        ],
+        "target": "all",
+        "harvest": 0,
+        "rage": true,
+        "cooldown": 0,
+        "pierce_defense": false,
+        "pierce_shield": false,
+        "dispel_shield": false,
+        "ignore_guard": true,
+        "dispel_guard": true,
+        "stun": true,
+        "armor": false,
+        "reset_self": false,
+        "special_uses_dam": true
+      }
+    ],
+    "archaludon": [
+      {
+        "name": "Electro Shot",
+        "power": 80,
+        "kinds": [
+          "crit"
+        ],
+        "target": "single",
+        "harvest": 0.15,
+        "rage": false,
+        "cooldown": 0,
+        "pierce_defense": false,
+        "pierce_shield": false,
+        "dispel_shield": false,
+        "ignore_guard": false,
+        "dispel_guard": false,
+        "stun": false,
+        "armor": false,
+        "reset_self": false,
+        "special_uses_dam": false
+      },
+      {
+        "name": "Dragon Cheer",
+        "power": 0,
+        "kinds": [],
+        "target": "allies",
+        "harvest": 0,
+        "rage": false,
+        "cooldown": 3,
+        "pierce_defense": false,
+        "pierce_shield": false,
+        "dispel_shield": false,
+        "ignore_guard": false,
+        "dispel_guard": false,
+        "stun": false,
+        "armor": true,
+        "reset_self": false,
+        "special_uses_dam": false
+      },
+      {
+        "name": "Breaking Swipe",
+        "power": 70,
+        "kinds": [
+          "crit"
+        ],
+        "target": "all",
+        "harvest": 0,
+        "rage": false,
+        "cooldown": 3,
+        "pierce_defense": false,
+        "pierce_shield": false,
+        "dispel_shield": false,
+        "ignore_guard": false,
+        "dispel_guard": false,
+        "stun": false,
+        "armor": false,
+        "reset_self": false,
+        "special_uses_dam": false
+      },
+      {
+        "name": "Flash Cannon",
+        "power": 180,
+        "kinds": [
+          "crit"
+        ],
+        "target": "single",
+        "harvest": 0,
+        "rage": false,
+        "cooldown": 0,
+        "pierce_defense": false,
+        "pierce_shield": false,
+        "dispel_shield": false,
+        "ignore_guard": false,
+        "dispel_guard": false,
+        "stun": false,
+        "armor": false,
+        "reset_self": false,
+        "special_uses_dam": false
+      },
+      {
+        "name": "G-Max Depletion",
+        "power": 80,
+        "kinds": [
+          "crit"
+        ],
+        "target": "single",
+        "harvest": 0,
+        "rage": false,
+        "cooldown": 0,
+        "pierce_defense": false,
+        "pierce_shield": false,
+        "dispel_shield": false,
+        "ignore_guard": false,
+        "dispel_guard": false,
+        "stun": false,
+        "armor": false,
+        "reset_self": true,
+        "special_uses_dam": false
+      }
+    ],
+    "white-kyurem": [
+      {
+        "name": "Dragon Roar",
+        "power": 100,
+        "kinds": [
+          "crit"
+        ],
+        "target": "single",
+        "harvest": 0,
+        "rage": false,
+        "cooldown": 0,
+        "pierce_defense": false,
+        "pierce_shield": false,
+        "dispel_shield": false,
+        "ignore_guard": false,
+        "dispel_guard": false,
+        "stun": false,
+        "armor": false,
+        "reset_self": false,
+        "special_uses_dam": false
+      },
+      {
+        "name": "Glaciate",
+        "power": 50,
+        "kinds": [
+          "crit"
+        ],
+        "target": "all",
+        "harvest": 0,
+        "rage": false,
+        "cooldown": 0,
+        "pierce_defense": false,
+        "pierce_shield": false,
+        "dispel_shield": false,
+        "ignore_guard": false,
+        "dispel_guard": false,
+        "stun": false,
+        "armor": false,
+        "reset_self": false,
+        "special_uses_dam": false
+      },
+      {
+        "name": "Fusion Flare",
+        "power": 90,
+        "kinds": [
+          "crit"
+        ],
+        "target": "single",
+        "harvest": 0,
+        "rage": false,
+        "cooldown": 0,
+        "pierce_defense": false,
+        "pierce_shield": false,
+        "dispel_shield": false,
+        "ignore_guard": false,
+        "dispel_guard": false,
+        "stun": false,
+        "armor": false,
+        "reset_self": false,
+        "special_uses_dam": false
+      }
+    ],
+    "black-kyurem": [
+      {
+        "name": "Dragon Roar",
+        "power": 100,
+        "kinds": [
+          "dam"
+        ],
+        "target": "single",
+        "harvest": 0,
+        "rage": false,
+        "cooldown": 0,
+        "pierce_defense": false,
+        "pierce_shield": false,
+        "dispel_shield": false,
+        "ignore_guard": false,
+        "dispel_guard": false,
+        "stun": false,
+        "armor": false,
+        "reset_self": false,
+        "special_uses_dam": false
+      },
+      {
+        "name": "Glaciate",
+        "power": 50,
+        "kinds": [
+          "dam"
+        ],
+        "target": "all",
+        "harvest": 0,
+        "rage": false,
+        "cooldown": 0,
+        "pierce_defense": false,
+        "pierce_shield": false,
+        "dispel_shield": false,
+        "ignore_guard": false,
+        "dispel_guard": false,
+        "stun": false,
+        "armor": false,
+        "reset_self": false,
+        "special_uses_dam": false
+      },
+      {
+        "name": "Fusion Bolt",
+        "power": 90,
+        "kinds": [
+          "dam"
+        ],
+        "target": "single",
+        "harvest": 0,
+        "rage": false,
+        "cooldown": 0,
+        "pierce_defense": false,
+        "pierce_shield": false,
+        "dispel_shield": false,
+        "ignore_guard": false,
+        "dispel_guard": false,
+        "stun": false,
+        "armor": false,
+        "reset_self": false,
+        "special_uses_dam": false
+      }
+    ],
+    "unova-kyurem": [
+      {
+        "name": "Outrage Blade",
+        "power": 80,
+        "kinds": [
+          "dam",
+          "crit"
+        ],
+        "target": "single",
+        "harvest": 0,
+        "rage": false,
+        "cooldown": 0,
+        "pierce_defense": false,
+        "pierce_shield": false,
+        "dispel_shield": false,
+        "ignore_guard": true,
+        "dispel_guard": false,
+        "stun": false,
+        "armor": false,
+        "reset_self": false,
+        "special_uses_dam": false
+      }
+    ],
+    "arceus": [
+      {
+        "name": "Realm of Origin",
+        "power": 80,
+        "kinds": [
+          "dam",
+          "crit"
+        ],
+        "target": "single",
+        "harvest": 0,
+        "rage": false,
+        "cooldown": 0,
+        "pierce_defense": false,
+        "pierce_shield": false,
+        "dispel_shield": false,
+        "ignore_guard": true,
+        "dispel_guard": true,
+        "stun": false,
+        "armor": false,
+        "reset_self": false,
+        "special_uses_dam": false
+      }
+    ],
+    "necrozma-sun": [
+      {
+        "name": "Mirror Light",
+        "power": 70,
+        "kinds": [
+          "dam"
+        ],
+        "target": "single",
+        "harvest": 0,
+        "rage": false,
+        "cooldown": 0,
+        "pierce_defense": false,
+        "pierce_shield": true,
+        "dispel_shield": true,
+        "ignore_guard": true,
+        "dispel_guard": true,
+        "stun": false,
+        "armor": false,
+        "reset_self": false,
+        "special_uses_dam": false
+      },
+      {
+        "name": "Searing Sunraze Smash",
+        "power": 150,
+        "kinds": [
+          "dam"
+        ],
+        "target": "single",
+        "harvest": 0,
+        "rage": true,
+        "cooldown": 0,
+        "pierce_defense": false,
+        "pierce_shield": true,
+        "dispel_shield": true,
+        "ignore_guard": true,
+        "dispel_guard": true,
+        "stun": false,
+        "armor": false,
+        "reset_self": false,
+        "special_uses_dam": false
+      }
+    ],
+    "necrozma-moon": [
+      {
+        "name": "Shadow Claw",
+        "power": 70,
+        "kinds": [
+          "crit"
+        ],
+        "target": "single",
+        "harvest": 0,
+        "rage": false,
+        "cooldown": 0,
+        "pierce_defense": false,
+        "pierce_shield": true,
+        "dispel_shield": true,
+        "ignore_guard": true,
+        "dispel_guard": true,
+        "stun": false,
+        "armor": false,
+        "reset_self": false,
+        "special_uses_dam": false
+      }
+    ],
+    "mega-necrozma": [
+      {
+        "name": "Outrage",
+        "power": 50,
+        "kinds": [
+          "dam",
+          "crit"
+        ],
+        "target": "single",
+        "harvest": 0,
+        "rage": false,
+        "cooldown": 3,
+        "pierce_defense": false,
+        "pierce_shield": true,
+        "dispel_shield": true,
+        "ignore_guard": true,
+        "dispel_guard": true,
+        "stun": false,
+        "armor": false,
+        "reset_self": false,
+        "special_uses_dam": false
+      }
+    ]
+  },
+  "sections": {
+    "miraidon": "11",
+    "koraidon": "12",
+    "archaludon": "13",
+    "white-kyurem": "5",
+    "black-kyurem": "6",
+    "unova-kyurem": "7",
+    "arceus": "4.2",
+    "necrozma-sun": "28",
+    "necrozma-moon": "29",
+    "mega-necrozma": "27"
+  },
+  "assumptions": [
+    "Mô hình nghiên cứu; sát thương cơ sở theo xấp xỉ mục 19.2, không dùng công thức máy chủ.",
+    "Đồng hồ 1000 / Speed; giới hạn 240 hành động tính hòa; seed phân thứ tự khi đồng tốc.",
+    "Tất cả tương tác hệ trung tính; chưa áp dụng STAB, né, bạo kích, nội tại riêng, Pro hay trang bị.",
+    "Dùng sáu chỉ số gốc; Nộ thử nghiệm chỉ tăng 30 khi tấn công và 50 khi kết liễu.",
+    "Sát thương hỗn hợp dùng từng cặp công/thủ; riêng mẫu Collision Course dùng DAM cho đòn đặc biệt.",
+    "Mỗi chiêu chỉ thực thi phần được ghi trong danh mục độ bao phủ. Thiếu lựa chọn hợp lệ thì chờ.",
+    "Hồi chiêu và thời hạn tính theo lượt người sở hữu; Giáp Nặng áp trước hấp thụ khiên.",
+    "Resonant Power chỉ đếm chủ sở hữu còn trụ; tương tác khi gục chưa xác minh."
+  ]
+}

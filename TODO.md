@@ -1,7 +1,7 @@
 # Backlog
 
 1. Gắn đầy đủ species/form và quan hệ tiến hóa sau khi đối chiếu danh tính; giữ ID hồ sơ ổn định.
-2. Duyệt thủ công phần chưa parse của §25 và đưa damage component, trigger/condition, buff, effect, Pro, variant và trang bị vào schema có validation.
+2. Cấu trúc hóa các hiệu ứng của 109 nhánh đột phá và kiểm thử thực thi. Duyệt thủ công phần chưa parse của §25 và đưa damage component, trigger/condition, buff, effect, Pro, variant và trang bị vào schema có validation.
 3. Ghi log thực nghiệm cho công thức cơ sở, hiệu ứng Nộ, hệ, timing và Giáp Nặng. Thêm fixture phục vụ Strict Mode.
 4. Mở rộng nghiên cứu trạng thái và nội tại của Paldea, Unova, Galar và Necrozma. Thêm kiểm thử hồi quy theo từng hiệu ứng.
 5. Thiết kế rubric đa chiều và snapshot có phiên bản. Chỉ mở tier đủ dữ liệu.

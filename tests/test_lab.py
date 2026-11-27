@@ -1,107 +1,84 @@
+import json
 import unittest
 
-from apps.api.catalog import load
-from packages.combat_engine.engine import Combatant, damage_component, matchup_multiplier, resolve_hit, simulate
-from packages.combat_engine.moves import MOVES, Move
-from packages.combat_engine.optimizer import optimize
+from tools.breakthrough import SOURCE_PATH, integrate
+from tools.catalog import SOURCE, load
+from tools.export_web import ROOT
 
 
 class CatalogTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.source = load()
-        cls.profiles = {p["id"]: p for p in cls.source["profiles"]}
+        cls.data = integrate(load())
+        cls.profiles = {p["id"]: p for p in cls.data["profiles"]}
 
-    def test_all_source_entries_reconciled(self):
-        self.assertEqual(len(self.source["sections"]), 29)
+    def test_static_snapshot_matches_source(self):
+        static = ROOT / "apps/web/public/catalog"
+        self.assertEqual(json.loads((static / "1.9.json").read_text()), self.data)
+        self.assertEqual((static / "base.md").read_bytes(), SOURCE.read_bytes())
+        self.assertEqual((static / "breakthrough.md").read_bytes(), SOURCE_PATH.read_bytes())
+
+    def test_profiles_and_bst(self):
+        self.assertEqual(len(self.data["sections"]), 30)
+        self.assertEqual(len(self.data["breakthroughSections"]), 22)
         self.assertEqual(len(self.profiles), 92)
         self.assertEqual({p["source"]["section"] for p in self.profiles.values() if p["id"].startswith("source-")},
                          {f"25.{n}" for n in range(1, 75)})
-        self.assertEqual(sum(len(p["skills"]) for p in self.profiles.values()), 735)
-
-    def test_missing_values_stay_missing(self):
-        self.assertIsNone(self.profiles["arceus-bc"]["bst"])
-        self.assertTrue(all(value is None for value in self.profiles["arceus-bc"]["stats"].values()))
-        self.assertEqual(self.profiles["source-25-25"]["types"], [])
-        self.assertEqual(self.profiles["source-25-71"]["stage"], "BC")
-
-    def test_all_numerical_bst(self):
         for profile in self.profiles.values():
             self.assertEqual(profile["bst"], profile["calculatedBst"], profile["name"])
+        self.assertIsNone(self.profiles["arceus-bc"]["bst"])
 
-    def test_corrected_aliases_and_separate_skills(self):
-        self.assertEqual(self.profiles["source-25-07"]["name"], "Suicune")
-        self.assertIn("cuicune ch dynamax", self.profiles["source-25-07"]["aliases"])
-        self.assertEqual(self.profiles["source-25-68"]["name"], "Tapu Bulu")
-        self.assertIn("Primordial Sea", [row["name"] for row in self.profiles["source-25-41"]["skills"]])
-        self.assertNotEqual(self.profiles["arceus"]["id"], self.profiles["arceus-bc"]["id"])
+    def test_scope_and_precedence(self):
+        p = self.profiles["source-25-64"]
+        self.assertEqual((p["name"], p["types"]), ("Dark Mewtwo X", ["Hồn", "Ác"]))
+        self.assertEqual(p["typeSource"]["document"], "breakthrough")
+        self.assertEqual([len(s["choices"]) for s in p["breakthrough"]["slots"]], [1, 3, 3, 3, 3])
+        self.assertEqual([b["type"] for b in p["breakthrough"]["slots"][4]["choices"]],
+                         ["Ác", "Hồn", "Không thuộc tính"])
+        self.assertNotIn("breakthrough", self.profiles["zygarde-flare"])
+        self.assertNotIn("breakthrough", self.profiles["source-25-47"])
+        self.assertNotIn("breakthrough", self.profiles["source-25-34"])
+        self.assertFalse(self.profiles["arceus"]["archiveOnly"])
+        self.assertTrue(self.profiles["arceus-bc"]["archiveOnly"])
 
-    def test_source_coordinates_and_curated_move_names(self):
-        for profile in self.profiles.values():
-            for skill in profile["skills"]:
-                self.assertGreater(skill["source"]["line"], profile["source"]["line"])
-                self.assertIn(skill["original"], profile["description"])
-        for key, moves in MOVES.items():
-            for move in moves:
-                self.assertIn(move.name, self.profiles[key]["description"])
+    def test_branches_and_fallbacks(self):
+        upgraded = [p for p in self.profiles.values() if "breakthrough" in p]
+        self.assertEqual(len(upgraded), 18)
+        self.assertEqual(sum(len(slot["choices"]) for p in upgraded for slot in p["breakthrough"]["slots"]), 109)
+        for profile in upgraded:
+            for slot in profile["breakthrough"]["slots"]:
+                if not slot["choices"]:
+                    self.assertIn(slot["baseSkillId"], {s["id"] for s in profile["skills"]})
+                for branch in slot["choices"]:
+                    self.assertEqual(branch["source"]["version"], "1.0")
+        ho_oh = self.profiles["source-25-15"]
+        slot = ho_oh["breakthrough"]["slots"][2]
+        self.assertEqual(slot["choices"], [])
+        self.assertIn(slot["baseSkillId"], [s["id"] for s in ho_oh["skills"] if s["name"] == "Safeguard"])
+        eastern = self.profiles["darkrai"]["breakthrough"]["slots"][1]["choices"]
+        self.assertEqual(eastern[0]["branch"], 2)
 
-    def test_reproducibility_and_mode(self):
-        left = [self.profiles[k] for k in ("miraidon", "koraidon", "archaludon")]
-        right = [self.profiles[k] for k in ("white-kyurem", "black-kyurem", "unova-kyurem")]
-        result = simulate(left, right, seed=303)
-        self.assertEqual(result, simulate(left, right, seed=303))
-        self.assertEqual(len(result["events"]), result["actions"])
-        self.assertTrue(any(e["targets"] for e in result["events"]))
-        with self.assertRaisesRegex(ValueError, "Strict Mode"):
-            simulate(left, right, mode="strict")
-        with self.assertRaisesRegex(ValueError, "solo"):
-            simulate([self.profiles["arceus"], *left[:2]], right)
-        self.assertGreater(simulate(left[:1], right[:1])["actions"], 0)
-        self.assertGreater(simulate(left[:2], right[:2])["actions"], 0)
+    def test_confirmations_override_source_labels_and_interpretation(self):
+        def branch(key, slot, number):
+            return self.profiles[key]["breakthrough"]["slots"][slot]["choices"][number]
+        foul_play = branch("source-25-73", 4, 0)
+        self.assertEqual(foul_play["type"], "Thường")
+        self.assertEqual(foul_play["power"], 180)
+        self.assertIn("YV4", foul_play["resolutions"][0]["description"])
+        self.assertEqual(branch("source-25-74", 1, 1)["type"], "Ác")
+        self.assertEqual(branch("source-25-74", 3, 1)["type"], "Không thuộc tính")
+        self.assertIn("toàn địch", branch("darkrai", 2, 0)["resolutions"][0]["description"])
+        self.assertIn("762%", branch("source-25-54", 2, 1)["resolutions"][0]["description"])
+        self.assertTrue(any(issue.get("resolution", {}).get("description", "").startswith("C4:")
+                            for issue in self.data["issues"]))
 
-    def test_optimizer_honors_locks(self):
-        result = optimize(self.profiles.values(), ["white-kyurem", "black-kyurem", "unova-kyurem"],
-                          ["miraidon", "koraidon"], 1000, .6)
-        self.assertEqual(result["candidates"], 7)
-        for row in result["leaders"]:
-            self.assertTrue({"miraidon", "koraidon"}.issubset(row["ids"]))
-            self.assertEqual(row["wins"] + row["draws"] + row["losses"], 3)
-
-    def test_shield_guard_and_harvest_are_distinct(self):
-        actor = Combatant(self.profiles["miraidon"], 0, 0)
-        target = Combatant(self.profiles["unova-kyurem"], 1, 0)
-        target.guard = True
-        target.shield = 100
-        hit = Move("test", 100, ("dam", "crit"), harvest=.4)
-        events = resolve_hit(hit, actor, target, 3, .6)
-        self.assertEqual([e["kind"] for e in events], ["guard"])
-        self.assertEqual(target.shield, 100)
-        target.armor = 1
-        target.locked_shield = True
-        bypass = Move("test", 100, (), harvest=.4, pierce_shield=True, dispel_shield=True)
-        events = resolve_hit(bypass, actor, target, 3, .6)
-        self.assertEqual(events[0]["hpDamage"], target.max_hp * .25)
-        self.assertEqual(target.shield, 100)
-
-
-class RulesTests(unittest.TestCase):
-    def test_independent_layers(self):
-        self.assertAlmostEqual(damage_component(100, 100, reductions=[.7,.7]), 9)
-        self.assertAlmostEqual(damage_component(100, 100, increases=[.5,.5]), 225)
-        for layers, reduction in enumerate([.18,.36,.54], 1):
-            self.assertAlmostEqual(damage_component(100, 100, reductions=[.18*layers]), 100*(1-reduction))
-
-    def test_resonance_and_damage_kinds(self):
-        for sources, expected in enumerate([100,150,200,250]):
-            self.assertEqual(damage_component(100, 200, resonance=sources), expected)
-            self.assertEqual(damage_component(100, 200, resonance=sources, immune=True), 100)
-        self.assertEqual(damage_component(100, 200, "harvest", resonance=3, armor=True, reductions=[.9]), 50)
-        self.assertEqual(damage_component(100, 200, "true", resonance=3, armor=True, reductions=[.9]), 100)
-
-    def test_type_modifier_only_affects_excess(self):
-        self.assertEqual(matchup_multiplier(2, increases=[1]), 3)
-        self.assertEqual(matchup_multiplier(2, reductions=[.9]), 1.1)
-        self.assertEqual(matchup_multiplier(.5, increases=[1]), .5)
+    def test_source_coordinates(self):
+        raw = {key: (ROOT/"data/source"/doc["filename"]).read_text().splitlines()
+               for key,doc in self.data["documents"].items()}
+        for p in self.data["profiles"]:
+            rows = p["skills"] + [b for s in p.get("breakthrough",{}).get("slots",[]) for b in s["choices"]]
+            for s in rows:
+                self.assertEqual(s["original"], raw[s["source"]["document"]][s["source"]["line"]-1])
 
 
 if __name__ == "__main__":

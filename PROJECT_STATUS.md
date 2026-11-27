@@ -1,19 +1,14 @@
-# Trạng thái nghiệm thu
+# Trạng thái v0.2.0
 
-| Tiêu chí | Trạng thái |
+| Phạm vi | Kết quả |
 |---|---|
-| Đọc bằng pipeline và đối chiếu tất cả mục nguồn; bảo toàn bản gốc | 29 mục, 92/92 hồ sơ |
-| Định danh dạng độc lập | Chưa xác nhận số lượng; giữ các mục chưa rõ riêng |
-| Audit, xuất dữ liệu, nguồn, import lặp lại | Có; quản trị lưu ghi chú duyệt, chưa có xử lý xung đột cấp trường và kho ảnh |
-| Schema PostgreSQL và migration | Có cho catalog, audit, nguồn và run. Chưa đủ toàn bộ thực thể yêu cầu |
-| Pokédex, lọc, chi tiết, so sánh | Có bảng/lưới và bộ lọc nguồn. Thiếu bộ lọc vai trò, hệ cơ thể nhiều hồ sơ |
-| Individual Power Analysis và Tier List | Tín hiệu định tính và trạng thái Unranked. Chưa có rubric/điểm |
-| Team Builder và Synergy | Có chọn tối đa 3 và đối chiếu bốn đội; chưa cấu hình Pro/trang bị hay nội tại tổng quát |
-| Xếp hạng đội hình và Counter Analysis | Có benchmark lịch sử, đối chiếu điều kiện và dẫn kỹ năng. Thiếu đa chiều và kết luận thực nghiệm |
-| Combat Engine và Ruleset | Research chạy được trên 10 hồ sơ. Strict còn bị chặn. Độ bao phủ từng phần |
-| Simulator, batch, replay, optimizer | Có phiên bản giới hạn; có round robin và đổi hệ số qua CLI. Thiếu UI ma trận độ nhạy, resume từ checkpoint và chiến thuật nâng cao |
-| Admin và lịch sử | Có duyệt kiểm toán, xác thực token, lịch sử và export. Thiếu biên tập và RBAC |
-| Tài liệu, test, build, local deploy | Có. Xem TEST_REPORT.md và DEPLOYMENT.md |
-| Production công khai | Chưa triển khai |
+| Hồ sơ nền | v1.9, 92 mục, giữ riêng các dạng chưa xác minh danh tính |
+| Hồ sơ Đột phá | v1.0, 18 dạng, 109 nhánh, truy xuất nguồn |
+| Quy tắc ưu tiên | Hiển thị xác nhận kỹ năng và nguồn. Áp dụng luật Arceus và loại cặp Ceruledge/Armarouge trong phân đội |
+| Web | Tĩnh, nguồn JSON và Markdown, bộ tính chạy trên trình duyệt |
+| Lưu trữ | Nhánh, duyệt và replay theo thiết bị. Có nhập replay tương thích v1.8 |
+| Nghiên cứu | Giới hạn ở 10 dạng có engine. Biến thể đột phá chỉ tra cứu |
+| Xếp hạng | Tier List vẫn Unranked. Xếp hạng đội lịch sử giữ nguyên từ mục 19 |
+| Quản trị | Duyệt vấn đề và lưu lịch sử cục bộ. Biên tập và xuất bản catalog qua tệp nguồn |
 
-Mã được xây trong checkout `/workspace/pokemon`. Máy nguồn ban đầu có working tree trống và upstream chưa có `main`. Không có commit/push ở bước thiết lập này. Tệp thực hiện gồm `apps/`, `packages/`, `database/`, `data/source/`, `scripts/`, `tests/`, Dockerfiles, Compose và các tài liệu gốc repo.
+Xem [báo cáo kiểm thử](TEST_REPORT.md) và [hướng dẫn triển khai](DEPLOYMENT.md).

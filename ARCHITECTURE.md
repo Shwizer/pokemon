@@ -1,21 +1,16 @@
 # Kiến trúc
 
-Next.js 16, React 19, TypeScript và CSS dùng tông tối mặc định. Các trang dùng chung catalog JSON với API được chuyển tiếp cùng origin. FastAPI và Pydantic xác thực yêu cầu. PostgreSQL 17 lưu định danh phiên bản nguồn, chỉ số, hồ sơ, từng mục kỹ năng, quy tắc trích, kiểm toán, lịch sử và mô phỏng. SQL có tham số dùng psycopg, với migration SQL và khóa giao dịch cho lần import đầu. Chọn psycopg trực tiếp vì schema và lượng truy vấn hiện nhỏ.
+Next.js xuất tĩnh bằng `output: "export"`. Ứng dụng đọc JSON v1.9 và hai tài liệu Markdown từ cùng máy chủ tĩnh.
 
 | Vị trí | Trách nhiệm |
 |---|---|
-| `apps/web/` | Giao diện, tra cứu và trực quan hóa |
-| `apps/api/catalog.py` | Đọc bảng, đề mục, bullet và nguồn trích dẫn |
-| `apps/api/database.py` | Migration, import và truy xuất catalog |
-| `apps/api/main.py` | API, quản trị và xác thực đầu vào |
-| `apps/api/jobs.py` | Worker PostgreSQL, tiến độ, hủy, tổng hợp và replay mẫu |
-| `packages/combat_engine/` | Mô hình nghiên cứu, tập kỹ năng đăng ký, CLI và tối ưu tổ hợp |
-| `database/migrations/` | Schema SQL |
-| `data/source/` | Markdown gốc v1.8 |
-| `tests/` | Unit tests và smoke test trình duyệt |
+| `data/source/` | Ba tài liệu nguyên byte, gồm bản nền lịch sử v1.8 |
+| `tools/` | Đọc bảng nền và bảng đột phá, nhập xác nhận, xuất dữ liệu tĩnh |
+| `apps/web/public/catalog/` | Bản xuất sử dụng trên hosting tĩnh |
+| `apps/web/app/storage.ts` | IndexedDB, tải catalog, lưu nhánh, audit và replay |
+| `apps/web/app/research/` | Engine TypeScript và Web Worker |
+| `tests/` | Kiểm tra nguồn, engine và luồng trình duyệt |
 
-ID hồ sơ cốt lõi được khai báo cố định. ID mục bổ sung theo số mục và có namespace riêng. Skill có ID theo hồ sơ và thứ tự parse trong phiên bản. Mỗi nhóm giữ bản ghi riêng và thông tin nguồn. Những điều kiện phức tạp vẫn ở mô tả nguồn trong khi chờ phân giải có cấu trúc.
+Nhánh đột phá liên kết với ID của dạng và ô kỹ năng. Bảng giữ vị trí nhánh gốc, kể cả khi nhánh 1 trống. Xác nhận muộn hơn được dẫn riêng và có ưu tiên trước mô tả chép từ ảnh. Lựa chọn nhánh lưu theo từng ô.
 
-Worker lấy việc bằng `FOR UPDATE SKIP LOCKED`. Yêu cầu lưu cấu hình, thứ tự hai đội, seed, hệ số, chiến thuật và phiên bản, rồi ghi tổng hợp với một replay. Hàng đợi hiện giới hạn 8 việc hoạt động, mỗi việc tối đa 1.000 trận. Job bị bỏ dở quá 5 phút được thực hiện lại từ seed đầu. Worker lưu tiến độ theo lô 20.
-
-Supabase, ORM, Alembic và dịch vụ queue bên thứ ba để mở rộng khi cần. Chưa có đăng nhập nhiều người dùng và cách ly dữ liệu theo tenant. Giai đoạn này dành cho môi trường riêng.
+Mỗi lần duyệt cập nhật trạng thái và lịch sử trong một giao dịch IndexedDB có kiểm tra revision. Mô phỏng theo lô tối đa 1.000 trận, có hủy worker và lưu một replay mẫu theo lần chạy. Đồng bộ nhiều thiết bị nằm ngoài kiến trúc web tĩnh hiện tại.

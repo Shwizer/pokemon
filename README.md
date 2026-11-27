@@ -1,38 +1,39 @@
 # Pokeland Legends Lab
 
-Không gian nghiên cứu PvP tiếng Việt với Pokédex v1.8, tra cứu nguồn, kiểm toán, so sánh, Team Builder, mô phỏng nghiên cứu theo seed và Battle Replay.
+Pokédex và phòng nghiên cứu PvP tiếng Việt. Hồ sơ nền v1.9 có 92 mục. Hồ sơ Đột phá v1.0 có 18 Pokémon và 109 nhánh, ưu tiên các xác nhận mới khi dữ liệu mâu thuẫn.
 
-## Chạy local
+## Chạy web
 
-Cần Docker, Node 24 và uv với Python 3.12. Chạy từ thư mục gốc của repo.
+Cần Node.js 24 và npm. Từ thư mục gốc:
 
 ```bash
 bash scripts/setup-cloud.sh
 bash scripts/start-cloud.sh
 ```
 
-Mở web tại cổng 3000. API bind loopback cổng 8000, PostgreSQL loopback cổng 55432. Tiến trình web chạy foreground. Terminal khác có thể xác nhận dữ liệu truy cập được qua Next.js.
+Web phát triển mặc định ở cổng 3000. Để thử bản xuất tĩnh:
 
 ```bash
-curl -fsS http://127.0.0.1:3000/api/health
+npm --prefix apps/web run build
+npm --prefix apps/web start
 ```
 
-Có cấu hình Docker Compose cho cả stack trong [DEPLOYMENT.md](DEPLOYMENT.md).
+Có thể đưa thư mục `apps/web/out/` lên hosting tĩnh. Trình duyệt đọc catalog từ JSON đi kèm, chạy mô phỏng và tối ưu trong Web Worker, lưu nhánh đã chọn, replay và ghi chú duyệt bằng IndexedDB. Dữ liệu cá nhân thuộc hồ sơ trình duyệt và địa chỉ web đang dùng.
 
-## Dữ liệu và mô phỏng
+## Cập nhật dữ liệu và kiểm thử
+
+Bản JSON đã lưu trong repo để build chỉ cần Node.js. Python 3.12 dùng khi cập nhật nguồn hoặc kiểm tra bản xuất.
 
 ```bash
-.venv/bin/python -m apps.api.database --dry-run
-.venv/bin/python -m packages.combat_engine --left miraidon koraidon archaludon \
-  --right black-kyurem white-kyurem unova-kyurem --seed 1000
-.venv/bin/python -m packages.combat_engine.benchmark --count 100 --seed 1000
-.venv/bin/python -m unittest discover -s tests -v
+python -m tools.export_web
+python -m unittest discover -s tests -v
+node --test tests/engine.mjs
+node tools/benchmark.mjs --count 100 --seed 1000
+npm --prefix apps/web run typecheck
 ```
 
-Pokédex có 92 mục nguồn. Trạng thái danh tính còn chờ đối chiếu ở một số mục. Trong Battle Simulator, chọn Research để chạy mô hình giới hạn và mở giả định của phiên bản. Strict sẽ chỉ ra dữ liệu còn thiếu. Tier List hiện hiển thị Unranked do chưa đủ bằng chứng chấm tier. Xếp hạng đội hình lịch sử lấy từ mục 19 của v1.8.
+Mở tab **Đột phá v1.0** trong Pokédex để xem và lưu nhánh. Tab **Kỹ năng gốc** lưu bằng chứng lịch sử. Các nhánh đột phá chưa được tính trong engine. Battle Simulator và Team Optimizer hiện dùng mô hình Research trên 10 dạng có nhánh thực thi riêng.
 
-## Quản trị dữ liệu
+Vào **Cài đặt → Replay từ bản v1.8** để nhập replay hoàn tất từ bản sao lưu JSON cũ với trường `dataVersion: "1.8"` và mảng `jobs`. Nhập lại tệp giữ nguyên các replay đã có. Ghi chú cũ vẫn nằm trong tệp sao lưu.
 
-Đặt `POKELAND_ADMIN_TOKEN` qua môi trường chạy API để mở thao tác duyệt. Trong trang Quản trị, nhập token, mở vấn đề và ghi lý do. API kiểm tra quyền và revision, rồi ghi bản ghi trước/sau trong một giao dịch. Token chỉ giữ trong bộ nhớ trang hiện tại. Chức năng quản trị hiện tập trung vào ghi chú kiểm toán và thay đổi trạng thái duyệt. Người dùng có thể xuất Markdown nguyên bản, JSON và CSV.
-
-Xem [ARCHITECTURE.md](ARCHITECTURE.md), [PROJECT_STATUS.md](PROJECT_STATUS.md), [DATA_AUDIT.md](DATA_AUDIT.md) và [ENGINE_COVERAGE.md](ENGINE_COVERAGE.md).
+[Kiến trúc](ARCHITECTURE.md) · [Triển khai](DEPLOYMENT.md) · [Trạng thái](PROJECT_STATUS.md) · [Kiểm thử](TEST_REPORT.md)

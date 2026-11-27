@@ -1,10 +1,10 @@
-"""Source parser for the table, subsection and bullet formats in document v1.8."""
+"""Source parser for the table, subsection and bullet formats in document v1.9."""
 import hashlib
 import re
 import unicodedata
 from pathlib import Path
 
-SOURCE = next((Path(__file__).resolve().parents[2] / "data/source").glob("*.md"))
+SOURCE = Path(__file__).resolve().parents[1] / "data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md"
 STATS = ("hp", "dam", "crit", "def", "arm", "speed")
 KEY = ("arceus", "white-kyurem", "black-kyurem", "unova-kyurem", "zacian",
        "zamazenta", "eternatus", "miraidon", "koraidon", "archaludon", "darkrai",
@@ -15,7 +15,7 @@ TYPES = ("Không thuộc tính", "không hệ", "Thường", "Lửa", "Nước",
 TARGETS = {"đơn": "Đơn thể", "đơn thể": "Đơn thể", "toàn thể": "AOE",
            "quần thể": "AOE", "nhóm": "AOE", "bản thân": "Bản thân"}
 MECHANICS = {
-    "harvest": r"Harvest|Gặt Hái|Thu hoạch|Hành Quyết|Lưỡi Hái",
+    "harvest": r"Harvest|Gặt Hái|Thu hoạch|Hành Quyết|Lưỡi Hái|Thu Hồi",
     "shield": r"hộ thuẫn|khiên",
     "armor": r"Giáp Nặng",
     "control": r"Đóng băng|Tê liệt|Choáng|\bNgủ\b|khống chế",
@@ -47,8 +47,8 @@ def mentions(body):
 
 
 def reference(section, line, status="DOCUMENTED"):
-    return {"section": section, "line": line, "version": "1.8",
-            "updated": "2026-11-27", "status": status}
+    return {"section": section, "line": line, "version": "1.9",
+            "updated": "2026-11-28", "document": "base", "status": status}
 
 
 def skill(name, meta, body, original, source, label=None):
@@ -144,8 +144,8 @@ def load(path=SOURCE):
         if match:
             headings[match[1]] = index
     major = {int(key): value for key, value in headings.items() if "." not in key}
-    if sorted(major) != list(range(1, 30)):
-        raise ValueError("Expected source sections 1–29")
+    if sorted(major) != list(range(1, 31)):
+        raise ValueError("Expected source sections 1–30")
     base = [(row, i) for i in range(major[2], major[3])
             if lines[i].startswith("|") and len(row := cells(lines[i])) == 10
             and (row[2].isdecimal() or row[2] == "—")]
@@ -196,7 +196,7 @@ def load(path=SOURCE):
                                                   "DOCUMENTED" if all_stats else "UNKNOWN"),
                          "identity": identity, "skills": skills, "description": description,
                          "mentions": sorted({tag for item in skills for tag in item["mentions"]}),
-                         "coverage": 0, "soloOnly": key.startswith("arceus")})
+                         "coverage": 0, "archiveOnly": key == "arceus-bc"})
         if not types:
             issue(f"types-{key}", section, start + 1, "Chưa có hệ cơ thể chuẩn hóa", lines[start],
                   "LOW", key, "Chặn các kết luận cần hệ cơ thể.")
@@ -261,5 +261,5 @@ def load(path=SOURCE):
                  "body": "\n".join(lines[i:major.get(n + 1, len(lines))]).strip(),
                  "source": reference(str(n), i + 1)} for n, i in major.items()]
     assert len({p["id"] for p in profiles}) == len(profiles) == 92
-    return {"version": "1.8", "file": SOURCE.name, "sha256": hashlib.sha256(raw).hexdigest(),
+    return {"version": "1.9", "file": SOURCE.name, "sha256": hashlib.sha256(raw).hexdigest(),
             "profiles": profiles, "issues": issues, "rules": rules, "sections": sections}

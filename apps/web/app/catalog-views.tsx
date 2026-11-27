@@ -1,7 +1,10 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Database, Grid2X2, List, Search } from "lucide-react";
-import { api, Catalog, categories, fold, number, Profile, Stat, stats, tags, teams } from "./data";
+import { Catalog, categories, fold, number, Optimization, Profile, Skill, Stat, stats, tags, teams } from "./data";
+import { getLoadout, selectBranch } from "./storage";
+import { teamProblem } from "./research/engine";
+import { optimizeInBrowser } from "./research/client";
 import { ProfileTable, RefLink, Stage } from "./lab";
 
 export function Heading({title,description}:{title:string;description:string}) {
@@ -13,22 +16,23 @@ export function Picker({profiles,value,onChange,label,exclude=[]}:{profiles:Prof
   </select></label>;
 }
 function ProfileDetail({p,data}:{p:Profile;data:Catalog}) {
-  const [tab,setTab]=useState("overview");
+  const [tab,setTab]=useState(p.breakthrough?"breakthrough":"overview");
   const coverage=data.engine.profiles[p.id];
   return <>
     <a className="text-button back" href="#dex"><ArrowLeft size={16}/> Pokédex</a>
     <section className="panel detail-head"><div className="eyebrow"><Database size={15}/> HỒ SƠ NGUỒN</div><h1>{p.name}</h1>
       <div className="pill-row"><Stage stage={p.stage}/>{p.types.map(type=><span className="chip neutral" key={type}>{type}</span>)}{!p.types.length&&<span className="chip neutral">Hệ chưa xác định</span>}
-        {p.soloOnly&&<span className="chip amber">Solo</span>}<RefLink {...p.source}/></div>
+        {p.archiveOnly&&<span className="chip amber">Hồ sơ lịch sử</span>}{p.typeSource&&<RefLink {...p.typeSource}/>}<RefLink {...p.source}/></div>
     </section>
-    <div className="tabs" aria-label="Thông tin hồ sơ">{[["overview","Tổng quan"],["skills","Kỹ năng"],["analysis","Phân tích"],["history","Nguồn & phiên bản"]].map(([key,label])=><button key={key} className={tab===key?"active":""} onClick={()=>setTab(key)}>{label}</button>)}</div>
+    <div className="tabs" aria-label="Thông tin hồ sơ">{[["overview","Tổng quan"],["skills","Kỹ năng gốc"],...(p.breakthrough?[["breakthrough","Đột phá v1.0"]]:[]),["analysis","Phân tích"],["history","Nguồn & phiên bản"]].map(([key,label])=><button key={key} className={tab===key?"active":""} onClick={()=>setTab(key)}>{label}</button>)}</div>
     {tab==="overview"&&<section className="panel pad"><h2>Chỉ số cơ bản</h2><div className="stat-grid">{[...stats.map(([key,label])=>[label,p.stats[key]] as const),["BST",p.bst]].map(([label,value])=><div className="stat-card" key={label}><small>{label}</small><strong>{value??"—"}</strong></div>)}</div><p className="muted">Trạng thái hồ sơ {p.identity} · <RefLink {...p.statsSource}/></p>
     {p.aliases.length>0&&<p>Tên nguồn / alias · {p.aliases.join(", ")}</p>}</section>}
     {tab==="skills"&&<section className="panel pad"><h2>Kỹ năng và bị động</h2><p className="muted">Ô Pro chỉ được gán khi có bằng chứng. Dấu — chỉ trường chưa có giá trị chuẩn hóa.</p>
       <div className="list">{p.skills.map(s=><details className="record" key={s.id}><summary><strong>{s.name}</strong><span className="chip neutral">{categories[s.category]??s.category}</span></summary>
       <div className="record-body"><p className="muted">{[s.type,s.target,s.damageKind,s.power===null?null:`Uy lực ${s.power}`,s.cooldown===null?null:`CD ${s.cooldown}`].filter(Boolean).join(" · ")||s.metadata||"—"}</p>
-      <p>{s.description}</p><div className="pill-row"><RefLink {...s.source}/><span className="chip neutral">{s.source.status}</span>
+      {s.resolutions?.map(rule=><p key={rule.id} className="notice spaced">{rule.description} <RefLink {...rule.source}/></p>)}<p>{s.description}</p><div className="pill-row"><RefLink {...s.source}/><span className="chip neutral">{s.source.status}</span>
       {coverage?.moves.includes(s.name)&&<span className="chip mint">Thực thi một phần</span>}</div></div></details>)}</div></section>}
+    {tab==="breakthrough"&&p.breakthrough&&<Breakthrough profile={p}/>}
     {tab==="analysis"&&<section className="panel pad"><h2>Tín hiệu cơ chế</h2><p className="muted">Các cụm từ có trong mô tả nguồn. Cần đọc điều kiện kích hoạt để đánh giá tác dụng.</p>
       <div className="pill-row">{p.mentions.map(key=><span className="chip mint" key={key}>{tags[key]}</span>)}</div>
       <p>{coverage?`${coverage.moves.length} kỹ năng có nhánh thực thi nghiên cứu.`:"Chưa có kỹ năng được đăng ký trong mô hình."}</p><p>Xếp tier chung · <strong>Unranked</strong></p></section>}
@@ -36,23 +40,59 @@ function ProfileDetail({p,data}:{p:Profile;data:Catalog}) {
   </>;
 }
 
+function Breakthrough({profile}:{profile:Profile}) {
+  const [choices,setChoices]=useState<Record<string,string>>({});
+  const [preview,setPreview]=useState<Record<string,string>>({});
+  const [error,setError]=useState(""),[writing,setWriting]=useState(false);
+  useEffect(()=>{
+    let active=true;
+    getLoadout(profile.id).then(value=>{if(active){setChoices(value);setPreview(value);}})
+      .catch(()=>{if(active)setError("Không thể đọc dữ liệu nhánh trên thiết bị này.");});
+    return ()=>{active=false;};
+  },[profile.id]);
+  const kit=profile.breakthrough;
+  if(!kit)return null;
+  return <section className="panel pad"><h2>Bộ đột phá v1.0</h2>
+    <p className="muted">Xem từng nhánh và lưu một lựa chọn cho mỗi ô. Ô đã chọn có thể đổi sang nhánh đột phá khác. Các ô không có nhánh vẫn dùng kỹ năng gốc.</p>
+    <p><RefLink {...kit.source}/></p>{error&&<p className="notice" role="alert">{error}</p>}
+    <div className="list">{kit.slots.map((slot,i)=>{
+      const key=String(i), branch=slot.choices.find(b=>b.id===preview[key])??slot.choices[0];
+      const original=profile.skills.find(s=>s.id===slot.baseSkillId);
+      const chosen=slot.choices.find(b=>b.id===choices[key]);
+      return <article className="record pad" key={slot.label}><div className="pill-row"><h3>{slot.label}</h3>
+        <RefLink {...slot.source}/>{chosen&&<span className="chip mint">Đã chọn · {chosen.name}</span>}</div>
+        {branch?<><label className="field spaced">Xem nhánh · {slot.label}<select value={branch.id} onChange={e=>setPreview({...preview,[key]:e.target.value})}>
+          {slot.choices.map(b=><option value={b.id} key={b.id}>Nhánh {b.branch} · {b.name}</option>)}</select></label>
+          <p className="muted">{[branch.type,branch.target,branch.damageKind,branch.power===null?null:`Uy lực ${branch.power}`,branch.cooldown===null?null:`CD ${branch.cooldown}`].filter(Boolean).join(" · ")}</p>
+          {branch.resolutions.map(rule=><p key={rule.id} className="notice spaced"><strong>Xác nhận ưu tiên</strong> · {rule.description} <RefLink {...rule.source}/></p>)}
+          {branch.resolutions.length?<details className="spaced"><summary>Mô tả nguồn để đối chiếu</summary><p>{branch.description}</p></details>:<p>{branch.description}</p>}
+          <div className="pill-row spaced"><RefLink {...branch.source}/><button className="secondary" disabled={writing||chosen?.id===branch.id}
+            onClick={async()=>{setError("");setWriting(true);try{setChoices(await selectBranch(profile.id,key,branch.id));}
+            catch{setError("Không thể lưu nhánh trong trình duyệt.");}finally{setWriting(false);}}}>Dùng nhánh này</button></div></>:<>
+          <p><strong>{original?.name}</strong> <span className="chip neutral">Kỹ năng gốc</span></p><p>{original?.description}</p>
+          {original&&<p><RefLink {...original.source}/></p>}</>}
+      </article>;
+    })}</div>
+  </section>;
+}
+
 export function Dex({data,id,open,quick=false}:{data:Catalog;id?:string;open:(id:string)=>void;quick?:boolean}) {
   const [query,setQuery]=useState(""),[stage,setStage]=useState(""),[type,setType]=useState(""),[dynamax,setDynamax]=useState(""),
     [status,setStatus]=useState(""),[mechanic,setMechanic]=useState(""),[sort,setSort]=useState<Stat|"bst"|"name">("name"),
-    [min,setMin]=useState(""),[grid,setGrid]=useState(false);
+    [min,setMin]=useState(""),[grid,setGrid]=useState(false),[upgraded,setUpgraded]=useState(false);
   const result=useMemo(()=>data.profiles.filter(p=>
     fold([p.name,...p.aliases].join(" ")).includes(fold(query.trim()))&&(!stage||p.stage===stage)&&
     (!type||p.types.includes(type))&&(!dynamax||p.dynamax===(dynamax==="yes"))&&(!status||p.identity===status)&&
-    (!mechanic||p.mentions.includes(mechanic))&&(!min||(p.bst??-1)>=Number(min))
+    (!upgraded||!!p.breakthrough)&&(!mechanic||p.mentions.includes(mechanic))&&(!min||(p.bst??-1)>=Number(min))
   ).sort((a,b)=>sort==="name"?a.name.localeCompare(b.name,"vi"):
     sort==="bst"?(b.bst??-1)-(a.bst??-1):(b.stats[sort]??-1)-(a.stats[sort]??-1)),
-  [data,query,stage,type,dynamax,status,mechanic,min,sort]);
+  [data,query,stage,type,dynamax,status,mechanic,min,sort,upgraded]);
   if(id) {
     const p=data.profiles.find(p=>p.id===id);
     return p?<ProfileDetail key={p.id} p={p} data={data}/>:<p className="notice">Hồ sơ không tồn tại. <a href="#dex">Về Pokédex</a></p>;
   }
   return <>
-    {!quick&&<Heading title="Pokédex" description="Tra cứu hồ sơ, kỹ năng và chỉ số gốc từ tài liệu v1.8."/>}
+    {!quick&&<Heading title="Pokédex" description="Tra cứu hồ sơ nền v1.9 và kỹ năng đột phá v1.0."/>}
     <div className={quick?"quick-search":"panel filters"}><label className="search-field"><Search size={17}/>
       <input aria-label="Tên hoặc alias Pokémon" autoFocus={quick} placeholder="Nhập tên hoặc alias Pokémon…" value={query} onChange={e=>setQuery(e.target.value)}/></label>
       {!quick&&<><label className="field">Dạng<select value={stage} onChange={e=>setStage(e.target.value)}><option value="">Tất cả</option>{[...new Set(data.profiles.map(p=>p.stage))].map(s=><option key={s}>{s}</option>)}</select></label>
@@ -61,6 +101,7 @@ export function Dex({data,id,open,quick=false}:{data:Catalog;id?:string;open:(id
       <label className="field">Cơ chế<select value={mechanic} onChange={e=>setMechanic(e.target.value)}><option value="">Tất cả</option>{Object.entries(tags).map(([key,tag])=><option key={key} value={key}>{tag}</option>)}</select></label>
       <label className="field">Xác minh<select value={status} onChange={e=>setStatus(e.target.value)}><option value="">Tất cả</option>{["DOCUMENTED","INFERRED","UNKNOWN"].map(s=><option key={s}>{s}</option>)}</select></label>
       <label className="field">BST tối thiểu<input type="number" min="0" placeholder="—" value={min} onChange={e=>setMin(e.target.value)}/></label>
+      <label className="field">Đột phá<select value={upgraded?"yes":""} onChange={e=>setUpgraded(e.target.value==="yes")}><option value="">Tất cả</option><option value="yes">Có hồ sơ đột phá</option></select></label>
       <label className="field">Sắp xếp<select value={sort} onChange={e=>setSort(e.target.value as typeof sort)}><option value="name">Tên</option><option value="bst">BST</option>{stats.map(([key,label])=><option value={key} key={key}>{label}</option>)}</select></label></>}
     </div>
     {quick?<div className="quick-results">{result.slice(0,12).map(p=><button key={p.id} onClick={()=>open(p.id)}>{p.name}<Stage stage={p.stage}/><ArrowRight size={15}/></button>)}{!result.length&&<p className="empty">Không có kết quả.</p>}</div>:
@@ -75,14 +116,34 @@ const interactions=[["bypass","shield","Xuyên hoặc xóa bảo vệ có thể 
   ["anti-heal","healing","Chống hồi phục có thể làm giảm giá trị hồi HP khi điều kiện áp dụng được thỏa mãn."],
   ["harvest","armor","Giáp Nặng vẫn giới hạn Harvest theo từng thành phần."]];
 
+function currentEvidence(profile:Profile|undefined, loadout:Record<string,string>) {
+  if (!profile) return [];
+  if (!profile.breakthrough) return profile.skills;
+  const selected = profile.breakthrough.slots.flatMap((slot,i):Skill[]=>{
+    if (!slot.choices.length) return profile.skills.filter(s=>s.id===slot.baseSkillId);
+    const chosen=slot.choices.find(s=>s.id===loadout[i]);
+    return chosen?[chosen]:slot.choices;
+  });
+  return [...selected,...profile.skills.filter(s=>!["ability","active","rage"].includes(s.category))];
+}
+
 export function Compare({data,counter,open}:{data:Catalog;counter:boolean;open:(id:string)=>void}) {
   const [a,setA]=useState("miraidon"),[b,setB]=useState("koraidon");
   const left=data.profiles.find(p=>p.id===a),right=data.profiles.find(p=>p.id===b);
+  const [loadouts,setLoadouts]=useState<Record<string,Record<string,string>>>({});
+  useEffect(()=>{
+    if (!counter) return;
+    let live=true;
+    Promise.all([getLoadout(a),getLoadout(b)]).then(([x,y])=>{if(live)setLoadouts({[a]:x,[b]:y});})
+      .catch(()=>{if(live)setLoadouts({});});
+    return ()=>{live=false;};
+  },[a,b,counter]);
   const hints=interactions.flatMap(([attack,defense,msg])=>[[left,right],[right,left]].flatMap(([att,def])=>{
-    const evidence=att?.skills.find(s=>s.mentions.includes(attack)), response=def?.skills.find(s=>s.mentions.includes(defense));
+    const evidence=currentEvidence(att,loadouts[att?.id??""]??{}).find(s=>s.mentions.includes(attack));
+    const response=currentEvidence(def,loadouts[def?.id??""]??{}).find(s=>s.mentions.includes(defense));
     return evidence&&response&&att&&def?[{att,def,evidence,response,msg}]:[];
   }));
-  return <><Heading title={counter?"Counter Analysis":"So sánh Pokémon"} description={counter?"Đối chiếu các cơ chế được nhắc trong kỹ năng của hai hồ sơ.":"Đặt hai hồ sơ cạnh nhau để kiểm tra sáu chỉ số và phạm vi dữ liệu."}/>
+  return <><Heading title={counter?"Counter Analysis":"So sánh Pokémon"} description={counter?"Đối chiếu các cơ chế trong nhánh đã chọn hoặc nhánh hiện hành có thể chọn.":"Đặt hai hồ sơ cạnh nhau để kiểm tra sáu chỉ số và phạm vi dữ liệu."}/>
     <section className="panel pad split"><Picker profiles={data.profiles} label="Hồ sơ A" value={a} onChange={setA} exclude={[b]}/>
       <Picker profiles={data.profiles} label="Hồ sơ B" value={b} onChange={setB} exclude={[a]}/></section>
     {left&&right&&(counter?<section className="panel pad spaced"><h2>Tương tác có điều kiện</h2>
@@ -96,33 +157,47 @@ export function Compare({data,counter,open}:{data:Catalog;counter:boolean;open:(
 
 export function Builder({data,preset,optimizer,open}:{data:Catalog;preset?:string;optimizer:boolean;open:(id:string)=>void}) {
   const [ids,setIds]=useState<string[]>(teams[Number(preset)]?.ids??["","",""]);
-  const eligible=data.profiles.filter(p=>!p.soloOnly);
+  const eligible=data.profiles.filter(p=>!p.archiveOnly);
   const picked=ids.map(id=>eligible.find(p=>p.id===id)).filter((p):p is Profile=>!!p);
   const active=teams.filter(t=>t.ids.every(id=>ids.includes(id)));
+  const [feedback,setFeedback]=useState("");
+  function chooseSlot(index:number, value:string) {
+    const next=ids.map((id,i)=>i===index?value:id);
+    const problem=teamProblem(next.flatMap(id=>eligible.filter(p=>p.id===id)));
+    setFeedback(problem??"");
+    if (!problem) setIds(next);
+  }
   if (optimizer) return <Optimizer data={data}/>;
   return <><Heading title="Team Builder" description="Chọn tối đa ba dạng và kiểm tra điều kiện hiệp đồng đã ghi nhận."/>
-    <section className="panel pad"><div className="pill-row">{teams.map(t=><button className="secondary" key={t.name} onClick={()=>setIds(t.ids)}>{t.name}</button>)}</div>
-    <div className="three split spaced">{ids.map((id,i)=><Picker key={i} profiles={eligible} value={id} onChange={value=>setIds(ids.map((v,j)=>i===j?value:v))} label={`Vị trí ${i+1}`} exclude={ids}/>)}</div></section>
+    <section className="panel pad"><div className="pill-row">{teams.map(t=><button className="secondary" key={t.name} onClick={()=>{setIds(t.ids);setFeedback("");}}>{t.name}</button>)}</div>
+    <div className="three split spaced">{ids.map((id,i)=><Picker key={i} profiles={eligible} value={id} onChange={value=>chooseSlot(i,value)} label={`Vị trí ${i+1}`} exclude={ids}/>)}</div></section>
+    {feedback&&<p className="notice spaced" role="alert">{feedback}</p>}
     {picked.length>0&&<div className="panel spaced"><ProfileTable rows={picked} open={open}/></div>}
+    {picked.some(p=>p.breakthrough)&&<div className="panel pad spaced"><h2>Nhánh đã chọn cho đội</h2>
+      <div className="list">{picked.filter(p=>p.breakthrough).map(p=><TeamLoadout key={p.id} profile={p} open={open}/>)}</div></div>}
     <div className="section-title"><h2>Hiệp đồng đã ghi nhận</h2></div>
-    <div className="team-grid">{active.map(t=><article className="panel pad" key={t.name}><h3>{t.name}</h3><p>{t.summary}</p><p className="muted">{t.condition}</p><RefLink section={t.source}/></article>)}</div>
+    <div className="team-grid">{active.map(t=><article className="panel pad" key={t.name}><h3>{t.name}</h3><p>{t.summary}</p><p className="muted">{t.condition}</p><RefLink section={t.source}/>{"currentRule" in t&&t.currentRule&&<RefLink document="breakthrough" section={t.currentRule}/>}</article>)}</div>
     {!active.length&&<p className="notice">Chưa có bộ ba tham chiếu khớp đủ. Các tương tác khác cần đọc hồ sơ thành viên.</p>}
   </>;
 }
 
-type Optimization = {candidates:number;trialsPerTeam:number;version:string;engineVersion:string;seed:number;scale:number;
-  leaders:{ids:string[];wins:number;draws:number;losses:number}[]};
+function TeamLoadout({profile,open}:{profile:Profile;open:(id:string)=>void}) {
+  const [loadout,setLoadout]=useState<Record<string,string>>();
+  useEffect(()=>{getLoadout(profile.id).then(setLoadout).catch(()=>setLoadout({}));},[profile.id]);
+  const selected = profile.breakthrough?.slots.flatMap((slot,i)=>slot.choices.filter(b=>b.id===loadout?.[i]))??[];
+  return <div className="record pad"><button className="profileName" onClick={()=>open(profile.id)}>{profile.name}</button>
+    <p>{selected.map(branch=>branch.name).join(" · ") || (loadout?"Chưa chọn nhánh":"Đang đọc lựa chọn…")}</p></div>;
+}
 function Optimizer({data}:{data:Catalog}) {
   const [opponents,setOpponents]=useState(["black-kyurem","white-kyurem","unova-kyurem"]);
   const [locked,setLocked]=useState(["","",""]),[seed,setSeed]=useState(1000),[scale,setScale]=useState(.6);
   const [result,setResult]=useState<Optimization>(),[pending,setPending]=useState(false),[error,setError]=useState("");
-  const pool=data.profiles.filter(p=>!p.soloOnly&&p.id in data.engine.profiles);
+  const pool=data.profiles.filter(p=>!p.archiveOnly&&p.id in data.engine.profiles);
   return <><Heading title="Team Optimizer" description="Thử các tổ hợp 3v3 trong tập hồ sơ engine hỗ trợ, giữ những thành viên bạn đã khóa."/>
     <p className="notice">Tỷ lệ thắng mô phỏng không phải tỷ lệ thắng thực chiến trên máy chủ Pokeland Legends.</p>
     <form className="panel pad spaced" onSubmit={async e=>{
       e.preventDefault();setPending(true);setResult(undefined);setError("");
-      try{setResult(await api<Optimization>("/optimizer",{method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({opponents,locked:locked.filter(Boolean),seed,scale})}));}
+      try{setResult(await optimizeInBrowser(data,{opponents,locked:locked.filter(Boolean),seed,scale}).result);}
       catch(e){setError((e as Error).message);}finally{setPending(false);}
     }}>
       <h2>Đội đối thủ</h2><div className="three split spaced">{opponents.map((value,i)=><Picker key={i} label={`Vị trí ${i+1}`} value={value} exclude={opponents}
@@ -144,11 +219,10 @@ function Optimizer({data}:{data:Catalog}) {
 }
 
 export function Ranked({data,team,open}:{data:Catalog;team:boolean;open:(id:string)=>void}) {
-  const [benchmark,setBenchmark]=useState<string[][]>([]),[scenario,setScenario]=useState("baseline"),[error,setError]=useState("");
-  const [filter,setFilter]=useState("");
-  useEffect(()=>{if(!team)return;api<{body:string}>("/sections/19").then(p=>setBenchmark(p.body.split("\n")
+  const [scenario,setScenario]=useState("baseline"),[filter,setFilter]=useState("");
+  const benchmark=useMemo(()=>(data.sections.find(s=>s.id==="19")?.body??"").split("\n")
     .filter(line=>/^\| [a-z_]+ \| (Paldea|Unova|Galar) \| (Paldea|Unova|Galar) \|/.test(line))
-    .map(line=>line.trim().slice(1,-1).split("|").map(cell=>cell.trim())))).catch(e=>setError(e.message));},[team]);
+    .map(line=>line.trim().slice(1,-1).split("|").map(cell=>cell.trim())),[data.sections]);
   if(!team) return <><Heading title="Tier List" description="Chưa đủ dữ liệu đã xác minh để xếp tier sức mạnh tổng hợp."/>
     <div className="notice">Trạng thái Unranked áp dụng cho các hồ sơ trong phiên bản này. Chỉ số cơ bản có thể đối chiếu riêng trong Pokédex.</div>
     <div className="panel filters spaced"><label className="search-field"><Search size={17}/><input aria-label="Lọc theo tên" placeholder="Lọc hồ sơ Unranked…" value={filter} onChange={e=>setFilter(e.target.value)}/></label></div>
@@ -160,7 +234,6 @@ export function Ranked({data,team,open}:{data:Catalog;team:boolean;open:(id:stri
     scores[b].wins+=Number(y);scores[b].losses+=Number(x);scores[b].draws+=Number(d);});
   return <><Heading title="Xếp hạng đội hình" description="Kết quả vòng tròn lịch sử trích từ benchmark v1.7 trong tài liệu nguồn."/>
     <div className="notice">Tỷ lệ thắng mô phỏng không phải tỷ lệ thắng thực chiến trên máy chủ Pokeland Legends. <RefLink section="19"/></div>
-    {error&&<p className="notice" role="alert">{error}</p>}
     <section className="panel pad spaced"><label className="field">Kịch bản benchmark<select value={scenario} onChange={e=>setScenario(e.target.value)}>{[...new Set(benchmark.map(r=>r[0]))].map(s=><option key={s}>{s}</option>)}</select></label>
     <div className="table-wrap"><table><thead><tr><th>Đội</th><th>Thắng</th><th>Thua</th><th>Hòa</th><th>Điểm (3–1–0)</th><th>Tần suất thắng</th></tr></thead><tbody>
     {Object.entries(scores).sort(([,a],[,b])=>(3*b.wins+b.draws)-(3*a.wins+a.draws)).map(([name,s])=><tr key={name}><td>{name}</td><td>{s.wins}</td><td>{s.losses}</td><td>{s.draws}</td><td>{3*s.wins+s.draws}</td><td>{number(100*s.wins/(s.wins+s.losses+s.draws))}%</td></tr>)}</tbody></table></div></section>

@@ -1,32 +1,23 @@
-# Kiểm thử triển khai 0.1.0
+# Kiểm thử v0.2.0
 
 | Kiểm tra | Kết quả |
 |---|---|
-| Đối chiếu file upload và export Markdown theo byte | Pass, SHA-256 trùng |
-| Dry-run và import PostgreSQL | Pass, 29 mục, 92 hồ sơ, 735 mục kỹ năng, 92 vấn đề |
-| Import lại cùng nguồn | Pass, bỏ qua lần ghi thứ hai |
-| Unit tests | 11/11 pass |
-| TypeScript | Pass |
-| Next.js production build | Pass |
-| Startup bằng scripts | Pass, Web chuyển tiếp FastAPI health thành công |
-| Lô worker | 100/100 trận, lưu replay 8 sự kiện cho seed đầu, Strict trả 422 |
-| Docker Compose | Pass, build với CA proxy tin cậy, database mới, import thành công, API health và worker hoạt động |
-| API trên stack Docker Compose | Pass, JSON/CSV/Markdown, Strict, lô 50 trận, token quản trị, kiểm tra revision và lịch sử |
-| Trình duyệt Chromium | Pass, alias, chi tiết skill, Strict, batch, bước replay, optimizer, benchmark v1.7, mobile và light mode |
+| Kiểm thử Python cho dữ liệu | 6/6 đạt. Đối chiếu nguyên byte hai tệp và vị trí nguồn, 92 hồ sơ, 18 hồ sơ đột phá, 109 nhánh, BST và các xác nhận ưu tiên |
+| Kiểm thử engine TypeScript bằng Node | 4/4 đạt. Luật ghép đội, lớp sát thương, giữ seed tái lập, giới hạn batch và optimizer |
+| npm ci, kiểm tra kiểu, next build --webpack | Đạt. Build xuất HTML, JSON, Markdown và JavaScript của worker ra `out/` |
+| Docker Compose web tĩnh | Build, khởi động, phục vụ catalog đúng byte và kiểm thử Chromium đạt |
+| Chromium trên output tĩnh | Đạt. Chặn toàn bộ đường dẫn API. Kiểm tra tra cứu alias, chọn nhánh và tải lại, xác nhận ưu tiên, luật ghép đội, Strict bị chặn, mô phỏng 3v3, replay qua tải lại, optimizer, benchmark cũ, ghi chú audit, giao diện di động và chế độ sáng |
+| Nhập replay v1.8 | Đạt. Nhập 2 replay từ bản sao lưu và lần nhập thứ hai thêm 0 mục |
+| Benchmark CLI | Chạy 900 trận nghiên cứu với 3 hệ số và 3 cặp. Thống kê cũ ở mục 19 giữ ở trạng thái lịch sử |
 
-## Benchmark mới
-
-Chạy `.venv/bin/python -m packages.combat_engine.benchmark --count 100 --seed 1000`. Tổng 900 trận với Paldea, Unova và Necrozma, ba cặp, hệ số 0,4 / 0,6 / 0,9, đảo thứ tự phe theo trận. Cả ba kịch bản đều cho cùng số đếm 100–0 cho Paldea trước Unova, Paldea trước Necrozma và Unova trước Necrozma; không có hòa. Thời gian quan sát 0,16 giây. Mô hình thiếu nhiều nội tại và tương tác, vì vậy các số đếm chỉ xác nhận tính lặp lại trong tập giả định này.
-
-Benchmark v1.7 của nguồn không chạy lại vì checkout thiếu mã, CSV và log gốc. Xếp hạng đội hình đọc các dòng thống kê lịch sử trực tiếp từ mục 19.
-
-## Lệnh kiểm chứng
+Lúc test tệp tĩnh, các tiến trình FastAPI và PostgreSQL cũ đã dừng. Bản sao lưu v1.8 và volume gốc được giữ.
 
 ```bash
-.venv/bin/python -m unittest discover -s tests -v
+python -m unittest discover -s tests -v
+node --test tests/engine.mjs
 npm --prefix apps/web run typecheck
 npm --prefix apps/web run build
-LAB_URL=http://127.0.0.1:3000 python tests/api_smoke.py
+node tools/benchmark.mjs --count 100 --seed 1000
 ```
 
-Browser test cần package Playwright và Chromium. Chạy `node tests/browser.cjs` với `LAB_URL` trỏ vào stack đang chạy. Có thể cấu hình `NODE_PATH` và `CHROMIUM_PATH` khi môi trường cung cấp chúng sẵn. API smoke tạo lần chạy nghiên cứu trong DB được trỏ tới. Đặt `POKELAND_ADMIN_TOKEN` chỉ khi chạy thử trên DB tách riêng để kiểm tra luồng ghi lịch sử.
+Để chạy `tests/browser.cjs`, cần Playwright và Chromium. Đặt `LAB_URL` trỏ vào ứng dụng đang chạy. Có thể đặt `NODE_PATH`, `CHROMIUM_PATH` và `LEGACY_REPLAYS` khi dùng các tệp có sẵn trong môi trường kiểm thử.
