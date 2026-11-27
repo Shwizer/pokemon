@@ -1,0 +1,14 @@
+FROM python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+WORKDIR /lab
+COPY --chown=65532:65532 apps/api/requirements.lock /tmp/requirements.lock
+RUN --mount=type=secret,id=build_ca \
+    if [ -s /run/secrets/build_ca ]; then export PIP_CERT=/run/secrets/build_ca; fi; \
+    pip install --no-cache-dir -r /tmp/requirements.lock
+COPY --chown=65532:65532 apps/__init__.py apps/__init__.py
+COPY --chown=65532:65532 apps/api apps/api
+COPY --chown=65532:65532 packages packages
+COPY --chown=65532:65532 data/source data/source
+COPY --chown=65532:65532 database/migrations database/migrations
+USER 65532:65532
+CMD ["uvicorn", "apps.api.main:app", "--host", "0.0.0.0", "--port", "8000"]

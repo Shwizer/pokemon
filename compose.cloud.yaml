@@ -1,0 +1,16 @@
+services:
+  importer:
+    build:
+      secrets: [build_ca]
+  api:
+    build:
+      secrets: [build_ca]
+  worker:
+    build:
+      secrets: [build_ca]
+  web:
+    build:
+      secrets: [build_ca]
+secrets:
+  build_ca:
+    file: ${LAB_BUILD_CA_FILE:?Path to trusted CA bundle}

@@ -1,0 +1,58 @@
+services:
+  db:
+    image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    environment:
+      POSTGRES_USER: pokeland
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configure POSTGRES_PASSWORD before starting Compose}
+      POSTGRES_DB: pokeland
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD","pg_isready","-U","pokeland","-d","pokeland"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  importer:
+    &backend
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    image: pokeland-lab-api:local
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Configure DATABASE_URL before starting Compose}
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["python","-m","apps.api.database"]
+  api:
+    <<: *backend
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Configure DATABASE_URL before starting Compose}
+      POKELAND_ADMIN_TOKEN: ${POKELAND_ADMIN_TOKEN:-}
+    depends_on:
+      importer:
+        condition: service_completed_successfully
+    command: ["uvicorn","apps.api.main:app","--host","0.0.0.0","--port","8000"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health',timeout=2).read()"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  worker:
+    <<: *backend
+    depends_on:
+      importer:
+        condition: service_completed_successfully
+    command: ["python","-m","apps.api.jobs"]
+  web:
+    build:
+      context: apps/web
+      args:
+        API_ORIGIN: http://api:8000
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  pgdata:
