@@ -21,6 +21,34 @@ export function standings(rows:Standing[]) {
   });
 }
 
+export function assignRankedTeams<Row extends {ids:readonly string[]}>(ranked:readonly Row[]) {
+  const remaining=new Set(ranked.flatMap(row=>row.ids));
+  const teamByPokemon=new Map<string,number>();
+  const assigned:{team:Row;order:number;borrowed:{id:string;from:number}[]}[]=[];
+  while (remaining.size) {
+    let team:Row|undefined;
+    let newMembers=0;
+    for (const row of ranked) {
+      const uncovered=row.ids.filter(id=>remaining.has(id)).length;
+      if (uncovered<=newMembers) continue;
+      team=row;
+      newMembers=uncovered;
+      if (newMembers===Math.min(3,remaining.size)) break;
+    }
+    if (!team) break;
+    const order=assigned.length+1;
+    const borrowed=team.ids.flatMap(id=>{
+      const from=teamByPokemon.get(id);
+      return from===undefined?[]:[{id,from}];
+    });
+    assigned.push({team,order,borrowed});
+    for (const id of team.ids) {
+      if (remaining.delete(id)) teamByPokemon.set(id,order);
+    }
+  }
+  return assigned;
+}
+
 export function playRoundRobin(teams:Profile[][],settings:Details,progress?:(games:number,total:number)=>void) {
   const {profile,policy,seed}=settings;
   if (teams.length<2||new Set(teams.map(team=>teamKey(team.map(p=>p.id)))).size!==teams.length||

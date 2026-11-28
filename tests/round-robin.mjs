@@ -3,7 +3,8 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { Battle } from "../apps/web/app/research/unified/battle.ts";
-import { defaultLeague, playRoundRobin, standings } from "../apps/web/app/research/unified/round-robin.ts";
+import { assignRankedTeams, defaultLeague, playRoundRobin, standings } from "../apps/web/app/research/unified/round-robin.ts";
+import { assignSynergyTeams, teamSynergies } from "../apps/web/app/research/unified/team-synergy.ts";
 import { teamIds } from "../apps/web/app/research/unified/opening.ts";
 import { lineup, researchTeams, supportedRoster, teamKey } from "../apps/web/app/research/unified/team-search.ts";
 
@@ -69,4 +70,59 @@ test("published league covers every supported lineup and all match and score tot
   assert.equal(wins+draws/2,artifact.games);
   assert.ok(artifact.timeouts<=draws/2);
   assert.deepEqual(artifact.standings,standings(artifact.standings));
+});
+
+test("team assignment skips reused Pokémon while a fresh team exists",()=>{
+  const rows=[
+    {ids:["a","b","c"],points:12},
+    {ids:["a","d","e"],points:11},
+    {ids:["d","e","f"],points:10},
+    {ids:["c","g","h"],points:9},
+    {ids:["a","g","f"],points:8},
+  ];
+  const selected=assignRankedTeams(rows);
+  assert.deepEqual(selected.map(x=>x.team),[rows[0],rows[2],rows[3]]);
+  assert.deepEqual(selected.map(x=>x.borrowed),[[],[],[{id:"c",from:1}]]);
+});
+
+test("published standings allocate 17 Pokémon across six teams with just one borrowed slot",()=>{
+  const artifact=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/round-robin-v41.json",import.meta.url)));
+  const selected=assignRankedTeams(artifact.standings);
+  assert.equal(selected.length,6);
+  assert.equal(new Set(selected.flatMap(row=>row.team.ids)).size,17);
+  assert.deepEqual(selected.map(row=>row.borrowed),[[],[],[],[],[],[{id:"arceus",from:2}]]);
+  assert.equal(selected[0].team,artifact.standings[0]);
+  const used=new Set();
+  for (const row of selected) {
+    const newMembers=row.team.ids.filter(id=>!used.has(id));
+    const firstEligible=artifact.standings.find(team=>team.ids.filter(id=>!used.has(id)).length===newMembers.length);
+    assert.equal(row.team,firstEligible);
+    newMembers.forEach(id=>used.add(id));
+  }
+});
+
+test("synergy assignment keeps the Necrozma trio and both named Dragon cores with one loan",()=>{
+  const league=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/round-robin-v41.json",import.meta.url)));
+  const plan=assignSynergyTeams(league.standings);
+  assert.equal(plan.length,6);
+  assert.equal(new Set(plan.flatMap(row=>row.team.ids)).size,17);
+  for (const ids of Object.values(teamIds)) assert.ok(plan.some(row=>teamKey(row.team.ids)===teamKey(ids)));
+  assert.deepEqual(plan.flatMap(row=>row.borrowed),[{id:"archaludon",from:1}]);
+  const home=plan.flatMap(row=>row.team.ids.filter(id=>!row.borrowed.some(entry=>entry.id===id)));
+  assert.equal(home.length,new Set(home).size);
+  assert.deepEqual(teamSynergies(["miraidon","koraidon","mega-necrozma"]).map(link=>link.kind),["partial"]);
+  assert.equal(teamSynergies(teamIds.necrozma)[0].kind,"core");
+});
+
+test("without documented links, the synergy solver chooses the greatest total points for a full split",()=>{
+  const rows=[
+    {ids:["a","b","c"],points:11},
+    {ids:["d","e","f"],points:4},
+    {ids:["a","b","d"],points:9},
+    {ids:["c","e","f"],points:8},
+    {ids:["a","d","e"],points:9},
+  ];
+  const plan=assignSynergyTeams(rows);
+  assert.equal(plan.reduce((sum,row)=>sum+row.team.points,0),17);
+  assert.equal(plan.flatMap(row=>row.borrowed).length,0);
 });

@@ -136,6 +136,17 @@ async function run() {
 
     await page.goto(origin + "/#experimental-ranking");
     await page.getByRole("heading",{name:"Xếp hạng thử nghiệm",exact:true}).waitFor();
+    await page.getByRole("heading",{name:"Phân đội 17 Pokémon",exact:true}).waitFor();
+    await page.getByText("6 đội · 17 Pokémon · 1 lượt mượn thành viên.",{exact:true}).waitFor();
+    const synergyTable=page.getByRole("table").filter({has:page.getByRole("columnheader",{name:"Hiệp đồng trong đội"})});
+    assert.equal(await synergyTable.locator("tbody tr").count(),6);
+    await page.getByText("Mượn Archaludon từ đội 1",{exact:true}).waitFor();
+    await synergyTable.getByRole("row").filter({hasText:/Mega Necrozma.*Nhật thực.*Nguyệt thực/}).getByText(/Prism Armor/).waitFor();
+    await page.getByText("Đối chứng đóng góp khi giữ nguyên hai đồng đội",{exact:true}).click();
+    await page.getByRole("heading",{name:"Giữ Miraidon · Koraidon",exact:true}).waitFor();
+    await page.getByRole("button",{name:"Chỉ theo điểm"}).click();
+    await page.getByText("Mượn Arceus Sáng Thế từ đội 2",{exact:true}).waitFor();
+    await page.getByRole("button",{name:"Toàn bộ tổ hợp"}).click();
     await page.getByRole("heading",{name:"Vòng tròn 680 đội",exact:true}).waitFor();
     await page.getByText(/461.720 trận · 1.358 trận mỗi đội/).waitFor();
     const league=page.getByRole("table").filter({has:page.getByRole("columnheader",{name:"Điểm",exact:true})});
