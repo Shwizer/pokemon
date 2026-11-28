@@ -7,6 +7,7 @@ import { teamProblem } from "../apps/web/app/research/engine.ts";
 const catalog=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/2.0.json",import.meta.url)));
 const snapshot=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/catalog-teams-v41.json",import.meta.url)));
 const byId=new Map(catalog.profiles.map(p=>[p.id,p]));
+const home=(id)=>snapshot.teams.find(team=>team.ids.includes(id)&&!team.borrowed.some(member=>member.id===id));
 
 test("catalog assignment uses all 91 profiles, with loans confined to the final incomplete team",()=>{
   const plan=catalogTeamPlan(catalog);
@@ -26,6 +27,10 @@ test("catalog assignment uses all 91 profiles, with loans confined to the final 
     for(const note of team.evidence) {
       assert.ok(team.ids.includes(note.from)&&team.ids.includes(note.to));
       assert.ok(note.source.line>0&&note.text);
+      if (note.kind==="typed") {
+        assert.ok(note.types.length>0);
+        assert.ok(note.types.every(type=>plan.typing[note.to].types.includes(type)));
+      }
     }
   }
   assert.deepEqual([...assigned.keys()].sort(),catalog.profiles.filter(p=>!p.archiveOnly).map(p=>p.id).sort());
@@ -51,19 +56,51 @@ test("catalog team links resolve the exact Overlord forms and use skill citation
 test("typed buff scopes include both listed types and exclude enemies or team-wide effects",()=>{
   assert.deepEqual(readTypeBuffTargets("mở màn pet Rồng/Siêu phe ta +30% DEF/ARM 4 lượt"),["Rồng","Siêu"]);
   assert.deepEqual(readTypeBuffTargets("đồng minh hệ Băng và Nước +100% uy lực"),["Băng","Nước"]);
+  assert.deepEqual(readTypeBuffTargets("pet phe ta Nham/Đất nhận khiên"),["Đá","Đất"]);
   assert.deepEqual(readTypeBuffTargets("toàn phe miễn CC khi có Latias BC"),[]);
   assert.deepEqual(readTypeBuffTargets("đồng minh hệ Rồng bay được"),["Rồng"]);
   assert.deepEqual(readTypeBuffTargets("pet Rồng phe địch bị giảm DAM, đồng minh tăng thủ"),[]);
+  assert.deepEqual(readTypeBuffTargets("skill Ác của toàn đồng minh +25% ST"),[]);
+  assert.deepEqual(readTypeBuffTargets("pet Ác phe ta chịu ST thì bản thân +8% DAM"),[]);
 });
 
 test("Eon Red and Eon Blue choose a new ally who receives both typed buffs",()=>{
-  const latias="source-25-42",latios="source-25-43",jirachi="source-25-39",hoOh="source-25-15";
-  const team=snapshot.teams.find(row=>row.ids.includes(latias));
-  assert.deepEqual(team.ids,[latias,latios,jirachi]);
+  const latias="source-25-42",latios="source-25-43",hoOh="source-25-15";
+  const team=home(latias);
+  assert.ok(team.ids.includes(latios));
   assert.equal(team.borrowed.length,0);
-  assert.ok(byId.get(jirachi).types.includes("Siêu"));
   assert.ok(!team.ids.includes(hoOh));
-  assert.deepEqual(team.evidence.filter(row=>row.kind==="typed"&&row.to===jirachi).map(row=>[row.from,row.source.line]),
+  const third=team.ids.find(id=>id!==latias&&id!==latios);
+  assert.ok(snapshot.typing[third].types.some(type=>type==="Siêu"||type==="Rồng"));
+  assert.deepEqual(team.evidence.filter(row=>row.kind==="typed"&&row.to===third&&[latias,latios].includes(row.from))
+    .map(row=>[row.from,row.source.line]),
     [[latias,1536],[latios,1545]]);
-  assert.ok(snapshot.teams.find(row=>row.ids.includes(hoOh)).evidence.some(row=>row.kind==="typed"&&row.to===hoOh));
+  assert.ok(home(hoOh).evidence.some(row=>row.kind==="typed"&&row.to===hoOh&&row.types.includes("Lửa")));
+});
+
+test("type eligibility uses catalog overrides, traceable species references, and no guess for a custom form",()=>{
+  assert.equal(Object.keys(snapshot.typing).length,91);
+  assert.equal(snapshot.unknownTypes,14);
+  assert.deepEqual(snapshot.typing["source-25-64"],{types:["Hồn","Ác"],basis:"catalog"});
+  assert.deepEqual(snapshot.typing["source-25-26"],{
+    types:["Siêu","Đánh"],basis:"species",reference:"https://pokeapi.co/api/v2/pokemon/mewtwo-mega-x/",
+  });
+  for (const id of ["source-25-34","source-25-35","source-25-71"]) {
+    assert.deepEqual(snapshot.typing[id],{types:[],basis:"unknown"});
+    assert.equal(home(id).evidence.some(note=>note.kind==="typed"&&note.to===id),false);
+  }
+});
+
+test("scoped buffs drive multiple independent teams outside the named pairs",()=>{
+  for (const [from,to,type,line] of [
+    ["source-25-38","zygarde","Đất",1499],
+    ["source-25-41","source-25-57","Nước",1528],
+    ["source-25-66","source-25-72","Điện",1775],
+    ["source-25-52","source-25-06","Bay",1635],
+    ["source-25-65","source-25-28","Đá",1766],
+    ["source-25-68","source-25-18","Cỏ",1796],
+  ]) {
+    assert.ok(home(from).evidence.some(note=>note.from===from&&note.to===to&&note.kind==="typed"&&
+      note.types.includes(type)&&note.source.line===line),`${from} → ${to} should receive ${type} support`);
+  }
 });

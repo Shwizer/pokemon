@@ -24,7 +24,7 @@ export function CatalogTeamView({data}:{data:Catalog}) {
         if (!response.ok) throw new Error("Không tải được danh sách phân đội.");
         return response.json() as Promise<CatalogTeamPlan>;
       }).then(result=>{
-        if (result.schema!==1||result.official!==false||result.catalogSha256!==data.sha256||!Array.isArray(result.teams)) {
+        if (result.schema!==2||result.official!==false||result.catalogSha256!==data.sha256||!result.typing||!Array.isArray(result.teams)) {
           throw new Error("Danh sách phân đội chưa khớp bản dữ liệu đang mở.");
         }
         setPlan(result);
@@ -36,19 +36,19 @@ export function CatalogTeamView({data}:{data:Catalog}) {
   const filtered=plan?.teams.map((team,index)=>({team,number:index+1})).filter(({team})=>
     team.ids.some(id=>{
       const profile=profiles.get(id)!;
-      return [profile.name,profile.stage,...profile.aliases].some(name=>fold(name).includes(term));
+      return [profile.name,profile.stage,...profile.aliases,...plan.typing[id].types].some(name=>fold(name).includes(term));
     }));
   return <>
     <header className="page-heading"><h1>Phân đội Pokémon</h1>
-      <p>Ưu tiên kỹ năng bổ trợ và Pokémon chưa có đội.</p></header>
+      <p>Giữ các cặp có kỹ năng liên kết, ưu tiên đồng đội nhận buff đúng hệ và Pokémon chưa có đội.</p></header>
     {error&&<p className="notice" role="alert">{error}</p>}
     {!plan&&!error&&<p role="status">Đang tải danh sách phân đội…</p>}
     {plan&&<>
       <section className="panel pad roster-intro">
         <div><strong>{plan.rosterSize} Pokémon · {plan.teams.length} đội · {plan.loans} lượt mượn</strong>
-          <p className="muted">Phân đội theo hồ sơ kỹ năng và vai trò. Benchmark vẫn ở phần nghiên cứu.</p></div>
-        <label className="field">Tìm đội theo Pokémon<input value={query} onChange={e=>setQuery(e.target.value)}
-          placeholder="Tên hoặc dạng Pokémon"/></label>
+          <p className="muted">Hệ gốc là hệ tham chiếu. {plan.unknownTypes} dạng chưa xác nhận hệ, vẫn được ghép theo kỹ năng và vai trò.</p></div>
+        <label className="field">Tìm theo Pokémon hoặc hệ<input value={query} onChange={e=>setQuery(e.target.value)}
+          placeholder="Ví dụ Ho-Oh hoặc Điện"/></label>
       </section>
       <p className="muted spaced" aria-live="polite">{filtered!.length}/{plan.teams.length} đội</p>
       <div className="roster-results">{filtered!.map(({team,number})=><article className="panel pad roster-card" key={number}>
@@ -56,15 +56,22 @@ export function CatalogTeamView({data}:{data:Catalog}) {
         <ul>{team.ids.map(id=>{
           const profile=profiles.get(id)!;
           const borrowed=team.borrowed.find(member=>member.id===id);
+          const typing=plan.typing[id];
           return <li key={id}><a href={`#dex/${id}`}>{profile.name}</a><small className="muted">{profile.stage}</small>
+            <small className="muted">{typing.types.join("/")||"Hệ chưa xác nhận"}
+              {typing.basis==="species"&&<> · <a href={typing.reference}>Hệ gốc</a></>}</small>
             {borrowed&&<small className="roster-loan">Mượn từ đội {borrowed.from}</small>}</li>;
         })}</ul>
-        {team.roleBased?<p className="muted">Ghép theo vai trò và độ phủ đòn.</p>:
+        {team.sharedTypes.length>0&&<p className="muted">Hệ chung: {team.sharedTypes.join(", ")}.</p>}
+        {team.evidence.length===0 ? (
+          team.sharedTypes.length===0&&<p className="muted">Ghép theo vai trò và độ phủ đòn.</p>
+        ) : (
           <details><summary>Lý do ghép đội</summary><ul className="roster-evidence">{team.evidence.map((entry,i)=>
             <li key={i}>
               <strong>{evidenceLabel[entry.kind]} · {profiles.get(entry.from)!.name} → {profiles.get(entry.to)!.name}</strong>
               <p>{entry.text}</p><a className="text-button" href={sourcePath(entry.source)}>Xem nguồn · dòng {entry.source.line}</a>
-            </li>)}</ul></details>}
+            </li>)}</ul></details>
+        )}
       </article>)}</div>
       {!filtered!.length&&<p className="empty">Không tìm thấy đội phù hợp.</p>}
     </>}
