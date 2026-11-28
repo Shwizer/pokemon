@@ -2,7 +2,7 @@ import type { Event, Profile, RunRequest, RunResult, SimulationSummary } from ".
 import { Battle } from "./battle.ts";
 import { UNIFIED_VERSION, type Policy } from "./config.ts";
 import { requireDiagnostic } from "./gate.ts";
-import { EXPERIMENTAL_VERSION, historicalProfile, mechanicProfiles, profileId, type ProfileId } from "./profiles.ts";
+import { EXPERIMENTAL_VERSION, RESEARCH_RELEASE, isReleaseProfile, historicalProfile, mechanicProfiles, profileId, type ProfileId } from "./profiles.ts";
 import { supportedIds } from "./skills.ts";
 
 export const diagnosticNotes=[
@@ -51,7 +51,7 @@ export function runUnifiedBatch(profiles:Profile[],version:string,request:RunReq
 }
 
 function policy(strategy:RunRequest["strategy"]):Policy {
-  return strategy==="focus"?"aggressive":strategy==="defensive"?"random":"tactical";
+  return strategy==="contextual"?"contextual":strategy==="focus"?"aggressive":strategy==="defensive"?"random":"tactical";
 }
 const modelLimits=[
   "Phạm vi 17 hồ sơ. Cơ chế chưa đủ bằng chứng có thể làm thay đổi kết quả, kể cả khi hai hồ sơ cho cùng kết quả.",
@@ -125,6 +125,6 @@ function runProfile(teams:ReturnType<typeof diagnosticTeams>,version:string,requ
       ...(request.calibration?["Đang dùng tham số Chính xác/Né hoặc bạo kích do người chạy nhập để đối chứng."]:[]),
       ...(Object.values(request.variants??{}).includes("zygarde-bt-3-1")?["Revelation Dance dùng 50% Nộ hiện có, áp lên địch còn sống sau khi trúng. Đột phá v1.0, §14."]:[])]:diagnosticNotes;
   const summary:SimulationSummary={counts,actionsMean:actions/request.count,leftWinInterval:wilson(counts.left,request.count),
-    assumptions,example,dataVersion:version,engineVersion:selected===historicalProfile?UNIFIED_VERSION:EXPERIMENTAL_VERSION,meanTotals:totals};
+    assumptions,example,dataVersion:version,engineVersion:selected===historicalProfile?UNIFIED_VERSION:isReleaseProfile(selected)?RESEARCH_RELEASE:EXPERIMENTAL_VERSION,meanTotals:totals};
   return {summary,winners};
 }

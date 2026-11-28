@@ -1,6 +1,8 @@
 import { configuration, criticalChance, damageCoefficient, regularDamage, resonantDefenseFactor, resonantFactor, roundComponent } from "./config.ts";
 import { wilson } from "./batch.ts";
-import { experimentalProfiles, profileConfig } from "./profiles.ts";
+import { experimentalProfiles, profileConfig, releaseProfiles } from "./profiles.ts";
+
+export const evidenceProfiles=[...releaseProfiles,...experimentalProfiles];
 
 export const unresolvedRules = [
   "G2.03","G4.02","G4.03","G6.04","G7.04","G8.03","G9.04","G9.05","G10.01","P2.01",
@@ -114,7 +116,7 @@ export function importGameEvidence(payload:unknown) {
       observation=line(observed.notes,"notes");
       predict=()=>null;
     }
-    const predictions=experimentalProfiles.map(profile=>{
+    const predictions=evidenceProfiles.map(profile=>{
       const predicted=predict(profile);
       const delta=typeof predicted==="number"&&typeof observation==="number"?predicted-observation:null;
       const informative=predicted!==null&&observation!=="indeterminate";

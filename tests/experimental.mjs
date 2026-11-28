@@ -5,7 +5,7 @@ import catalog from "../apps/web/public/catalog/2.0.json" with {type:"json"};
 import { Battle } from "../apps/web/app/research/unified/battle.ts";
 import { runUnifiedBatch } from "../apps/web/app/research/unified/batch.ts";
 import { configuration, resonantDefenseFactor, resonantFactor } from "../apps/web/app/research/unified/config.ts";
-import { importGameEvidence, unresolvedRules } from "../apps/web/app/research/unified/evidence.ts";
+import { evidenceProfiles, importGameEvidence, unresolvedRules } from "../apps/web/app/research/unified/evidence.ts";
 import { analyzeProfiles, experiments, experimentalTeams } from "../apps/web/app/research/unified/experimental.ts";
 import { requireDiagnostic } from "../apps/web/app/research/unified/gate.ts";
 import { experimentalProfiles, historicalProfile, mechanicProfiles, profileConfig, profileId, referenceProfile } from "../apps/web/app/research/unified/profiles.ts";
@@ -194,7 +194,7 @@ test("v4 evidence validation compares controlled inputs while never marking cove
   ].map(row=>({...row,source:"synthetic:test",context:fixtureContext}));
   const report=importGameEvidence({schema:1,records:rows});
   assert.deepEqual(report.verifiedRules,[]);
-  assert.deepEqual(report.records[1].predictions.map(pred=>pred.predicted),experimentalProfiles.map(()=>2));
+  assert.deepEqual(report.records[1].predictions.map(pred=>pred.predicted),evidenceProfiles.map(()=>2));
   assert.ok(report.records[2].predictions.every(pred=>pred.predicted===null));
   assert.equal(report.records[3].predictions.find(pred=>pred.profile==="resonant-multiply-penalty").predicted,.95);
   assert.equal(report.records[4].predictions.find(pred=>pred.profile===referenceProfile).withinSampling95,true);

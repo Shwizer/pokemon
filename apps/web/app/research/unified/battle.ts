@@ -114,18 +114,18 @@ export class Battle {
     if (key==="stat-lock") target.stats.locked=true;
     this.log("status",{key,rule,source:source.key,target:target.key,expires:target.statuses.get(key)?.expires});
   }
-  routeDebuff(source:Unit,target:Unit,rule:string) {
+  routeDebuff(source:Unit,target:Unit,rule:string,observe=true) {
     let recipient=target;
     if (target.has("mirror")) {
       if (source.has("mirror")||source===target) {
-        this.log("debuff-blocked",{rule,source:source.key,target:target.key,reason:"double-reflection"});
+        if (observe) this.log("debuff-blocked",{rule,source:source.key,target:target.key,reason:"double-reflection"});
         return;
       }
       recipient=source;
-      this.log("debuff-reflected",{rule,source:source.key,target:target.key});
+      if (observe) this.log("debuff-reflected",{rule,source:source.key,target:target.key});
     }
     if (recipient.has("bind")||recipient.has("debuff-immune")) {
-      this.log("debuff-blocked",{rule,source:source.key,target:recipient.key,reason:"immune"});
+      if (observe) this.log("debuff-blocked",{rule,source:source.key,target:recipient.key,reason:"immune"});
       return;
     }
     return recipient;
@@ -518,6 +518,7 @@ export class Battle {
         eligible:skills.map(move=>move.id),reason:"seeded-random"});
       return {skill,target};
     }
+    if (policy==="contextual") return this.contextualChoice(u,skills,enemies);
     const target=enemies.reduce((a,b)=>a.hp+(a.shield?.amount??0)<=b.hp+(b.shield?.amount??0)?a:b);
     let best=skills[0], bestScore=-Infinity;
     for (const skill of skills) {
@@ -542,6 +543,49 @@ export class Battle {
     if (this.trace&&this.profile!==historicalProfile) this.log("ai-decision",{actor:u.key,policy,skill:best.id,target:target.key,
       eligible:skills.map(move=>move.id),score:bestScore,reason:"highest-heuristic-score"});
     return {skill:best,target};
+  }
+  private contextualChoice(u:Unit,skills:Skill[],enemies:Unit[]) {
+    // Shared policy for every roster. Evaluate real cast context without mutating the battle or drawing RNG.
+    let best={skill:skills[0],target:enemies[0],score:-Infinity};
+    for (const skill of skills) for (const target of (this.targetList(u,skill,enemies[0]).length>1?[enemies[0]]:enemies)) {
+      let score=0;
+      for (const foe of this.targetList(u,skill,target)) {
+        if (foe.guard&&!skill.guard) continue;
+        const hit=accuracy(skill,u,foe,()=>0);
+        if (!hit.hit) continue;
+        const stacks=(this.photon.get(foe)??[]).filter(stack=>stack.expires>foe.turn).length;
+        const binds=foe.has("hostile-bind")?Math.min(3,foe.count("hostile-bind:"+u.key)):0;
+        const chain=Math.min(3,this.focus.get(u)?.get(foe)??0);
+        const {parts,multiplier}=this.componentContext(u,foe,skill,chain,stacks,binds);
+        let hp=foe.hp;
+        let shield=skill.shield==="both"||skill.shield==="pass"||skill.shield==="clear"&&!foe.shield?.protected?0:foe.shield?.amount??0;
+        for (const part of parts) {
+          let incoming=damage(this.config,u,foe,part,this.resonance[u.side],multiplier,1,undefined,skill.bypassLevitate);
+          if (foe.has("heavy")&&part.kind!=="true") incoming=Math.min(incoming,.25*foe.maxHp);
+          const absorbed=part.kind==="true"?0:Math.min(shield,incoming);
+          shield-=absorbed;
+          score+=absorbed*.15;
+          const lost=Math.min(hp,incoming-absorbed);
+          hp-=lost;
+          score+=lost;
+          if (hp<=0) {
+            if (!foe.revive&&!foe.immortal&&!foe.has("immortal-window")) score+=foe.maxHp*.25;
+            break;
+          }
+        }
+        if (skill.effect==="photon"&&hp>0) score+=foe.maxHp*.08;
+        if (skill.effect==="perish") score+=foe.rage*1.2;
+      }
+      const alliedHp=this.allies(u).reduce((sum,ally)=>sum+ally.maxHp,0);
+      if (skill.effect==="cosmic") score+=alliedHp*.5;
+      if (skill.effect==="birth"&&!u.has("primal-used")||skill.effect==="cheer"&&!u.has("charge")) score+=alliedHp*.24;
+      if (skill.effect==="depletion") score+=u.maxHp*.15;
+      if (skill.ult&&u.rage<100) score-=(this.mesprit(u)?.maxHp??0)*.35;
+      if (score>best.score) best={skill,target,score};
+    }
+    if (this.trace) this.log("ai-decision",{actor:u.key,policy:"contextual",skill:best.skill.id,target:best.target.key,
+      eligible:skills.map(move=>move.id),score:best.score,reason:"contextual-heuristic"});
+    return best;
   }
   private componentContext(u:Unit,t:Unit,s:Skill,chain:number,oldPhoton:number,binds:number) {
     let multiplier=1;
@@ -569,6 +613,11 @@ export class Battle {
     if (s.effect==="prison"&&binds) parts.push(...s.parts);
     if (s.effect==="flare-core") multiplier*=1+.7*binds;
     if (s.effect==="photon") multiplier*=1+2*oldPhoton;
+    if (s.effect==="necro-ultimate") {
+      const dragon=t.has("dragon-type")||t.types.includes("Rồng")||
+        this.routeDebuff(u,t,"N10",false)===t&&!this.immune(t,"dragon-type");
+      if (dragon) for (let i=0;i<parts.length;i++) parts[i]={...parts[i],fixedType:2};
+    }
     if (s.effect==="psycho"&&t.hp<.5*t.maxHp) multiplier*=2.5;
     if (["necro-afflicted","purge"].includes(s.effect??"")&&this.afflicted(t)) multiplier*=1.5;
     if (s.effect==="outrage-blade") multiplier*=1+Math.floor(u.rage/10)/10;
@@ -830,12 +879,17 @@ export class Battle {
       if (u===zam||u.id==="eternatus"&&zam) {
         for (const target of zac?this.allies(u):[u]) guardian(target,u,Boolean(zac));
       }
-      if (u===zac||u.id==="eternatus"&&zac&&this.config.copySmashing) {
+      if (u===zac||u.id==="eternatus"&&zac&&this.config.copySmashing&&this.config.smashingRefresh!=="zacian") {
         for (const target of zam?this.allies(u):[u]) {
           buff(target,u,{rule:"GA2",key:u===zac?"smashing":"smashing-copy",values:{speed:zam ? .5 : .1,damage:zam ? .5 : .1},
             duration:1,scope:zam?"team":"self",protected:true,trigger:"ultimate",status:u===zac?"interpretation":"assumption"});
         }
       }
+    }
+    if (s.ult&&u.id==="zacian"&&this.config.copySmashing&&this.config.smashingRefresh==="zacian") {
+      const copy=this.find(u,"eternatus"), zam=this.find(u,"zamazenta");
+      if (copy?.alive&&zam) for (const target of this.allies(u)) buff(target,copy,{rule:"GA2",key:"smashing-copy",
+        values:{speed:.5,damage:.5},duration:1,scope:"team",protected:true,trigger:"zacian-ultimate",status:"assumption"});
     }
     if (harmed&&u.id==="archaludon") this.staticCollector(u);
     if (harmed) {
@@ -953,6 +1007,7 @@ export class Battle {
         if (s.guard==="clear") t.guard=0;
         if ((s.shield==="clear"||s.shield==="both")&&t.shield&&!t.shield.protected) t.shield=undefined;
         if (s.effect==="purge") this.dispel(t,true);
+        if (s.effect==="necro-ultimate") this.debuff(u,t,"dragon-type",1,"N10",true);
         if (this.profile!==historicalProfile&&buffTheftEffects.has(s.effect??"")) this.stealBuffs(u,t,s);
         if (s.effect==="steel-beam") this.stealDefense(u,t);
         if (s.effect==="photon"||s.effect==="psycho"||s.effect==="purge") this.log("skill-factor",{skill:s.id,actor:u.key,target:t.key,multiplier});

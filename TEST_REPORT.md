@@ -1,7 +1,7 @@
 # Kiểm thử v0.3.0
 
 
-Kết quả hiện hành và lệnh tái lập tại [hồi quy v4.0](reports/combat-v4.0/REGRESSION.md) và [nghiệm thu v4.0](reports/combat-v4.0/ACCEPTANCE.md). Checkpoint trước đó lưu tại [hồi quy v3.6](reports/combat-v3.6/REGRESSION.md). Phần dưới đây lưu thông tin về các lần kiểm thử trước v3.4.
+Xem [kiểm thử v4.1](reports/combat-v4.1/REGRESSION.md) và [nghiệm thu nghiên cứu](reports/combat-v4.1/RELEASE.md). Xem thêm [hồi quy v4.0](reports/combat-v4.0/REGRESSION.md). Checkpoint trước đó lưu tại [hồi quy v3.6](reports/combat-v3.6/REGRESSION.md). Phần dưới đây lưu thông tin về các lần kiểm thử trước v3.4.
 
 | Kiểm tra | Kết quả |
 |---|---|

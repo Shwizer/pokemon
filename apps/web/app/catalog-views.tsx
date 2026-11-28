@@ -153,7 +153,7 @@ export function Compare({data,counter,open}:{data:Catalog;counter:boolean;open:(
     const response=currentEvidence(def,loadouts[def?.id??""]??{}).find(s=>s.mentions.includes(defense));
     return evidence&&response&&att&&def?[{att,def,evidence,response,msg}]:[];
   }));
-  return <><Heading title={counter?"Counter Analysis":"So sánh Pokémon"} description={counter?"Đối chiếu các cơ chế trong nhánh đã chọn hoặc nhánh hiện hành có thể chọn.":"Đặt hai hồ sơ cạnh nhau để kiểm tra sáu chỉ số và phạm vi dữ liệu."}/>
+  return <><Heading title={counter?"So sánh khắc chế":"So sánh Pokémon"} description={counter?"Đối chiếu các cơ chế trong nhánh đã chọn hoặc nhánh hiện hành có thể chọn.":"Đặt hai hồ sơ cạnh nhau để kiểm tra sáu chỉ số và phạm vi dữ liệu."}/>
     <section className="panel pad split"><Picker profiles={data.profiles} label="Hồ sơ A" value={a} onChange={setA} exclude={[b]}/>
       <Picker profiles={data.profiles} label="Hồ sơ B" value={b} onChange={setB} exclude={[a]}/></section>
     {left&&right&&(counter?<section className="panel pad spaced"><h2>Tương tác có điều kiện</h2>
@@ -198,8 +198,9 @@ export function Builder({data,preset,optimizer,open}:{data:Catalog;preset?:strin
     setFeedback(problem??"");
     if (!problem) {setSelectedLineup("");setIds(next);}
   }
-  if (optimizer) return releaseGate.open?<Optimizer data={data}/>:<><Heading title="Team Optimizer" description="Khảo sát đội hình 3v3."/><p className="notice">{releaseGate.reason}</p></>;
-  return <><Heading title="Team Builder" description="Chọn tối đa ba dạng và kiểm tra điều kiện hiệp đồng đã ghi nhận."/>
+  if (optimizer) return releaseGate.open?<Optimizer data={data}/>:<><Heading title="Tối ưu đội chính thức" description="Khảo sát đội hình 3v3."/><p className="notice">{releaseGate.reason}</p>
+    <a className="secondary" href="#experimental-optimizer">Mở tối ưu đội thử nghiệm</a> <a className="secondary" href="#experimental-sweep">Mở quét đội hình thử nghiệm</a></>;
+  return <><Heading title="Lập đội" description="Chọn tối đa ba dạng và kiểm tra điều kiện hiệp đồng đã ghi nhận."/>
     <section className="panel pad"><div className="pill-row">{teams.map(t=><button className="secondary" key={t.name} onClick={()=>{setSelectedLineup("");setIds(t.ids);setFeedback("");}}>{t.name}</button>)}</div>
     {report&&<label className="field spaced">Đội benchmark lưu trữ<select value={selectedLineup} onChange={e=>{
       const next=report.lineups.find(t=>t.id===e.target.value);
@@ -264,7 +265,7 @@ function Optimizer({data}:{data:Catalog}) {
 export function Ranked({data,team,open}:{data:Catalog;team:boolean;open:(id:string)=>void}) {
   const [filter,setFilter]=useState("");
   if (team) return <TeamRanking data={data}/>;
-  return <><Heading title="Tier List" description="Chưa đủ dữ liệu đã xác minh để xếp tier sức mạnh tổng hợp."/>
+  return <><Heading title="Xếp hạng Pokémon" description="Chưa đủ dữ liệu đã xác minh để xếp tier sức mạnh tổng hợp."/>
     <div className="notice">Trạng thái Unranked áp dụng cho các hồ sơ trong phiên bản này. Chỉ số cơ bản có thể đối chiếu riêng trong Pokédex.</div>
     <div className="panel filters spaced"><label className="search-field"><Search size={17}/><input aria-label="Lọc theo tên" placeholder="Lọc hồ sơ Unranked…" value={filter} onChange={e=>setFilter(e.target.value)}/></label></div>
     <div className="panel spaced"><ProfileTable rows={data.profiles.filter(p=>fold(p.name).includes(fold(filter)))} open={open}/></div></>;
@@ -304,7 +305,7 @@ function TeamRanking({data}:{data:Catalog}) {
   return <><Heading title="Xếp hạng đội hình" description="Các đội 3v3 đấu vòng tròn. Thắng 3 điểm, hòa 1 điểm, thua 0 điểm."/>
     <section className="panel pad spaced"><div className="split">
       <label className="field">Phiên bản benchmark<select value={edition} onChange={e=>{setEdition(e.target.value);setPairTeam("");setQuery("");}}>
-        <option value="unified">Unified Mechanics v4.0</option><option value="current">Lưu trữ roster-1.0</option><option value="historical">Lịch sử v1.7</option>
+        <option value="unified">Unified Mechanics v4.1</option><option value="current">Lưu trữ roster-1.0</option><option value="historical">Lịch sử v1.7</option>
       </select></label>
       <label className="field">Kịch bản benchmark<select disabled={!scenarios.length} value={selected}
         onChange={e=>(current?setResearchScenario:setHistoricScenario)(e.target.value)}>
@@ -313,7 +314,7 @@ function TeamRanking({data}:{data:Catalog}) {
     </div>
     {current&&compatible&&<p className="muted">{scores.length} đội · {report.profileCount} Pokémon · {report.repeatCount} lượt dùng trùng · {number(games)} trận · {report.countPerPair} trận/cặp mỗi kịch bản</p>}
     {current&&!compatible&&<p className="notice" role="status">{error || (report?"Benchmark chưa khớp phiên bản dữ liệu và engine hiện hành.":"Đang tải benchmark…")}</p>}
-    {edition==="unified"&&<p className="notice">{releaseGate.reason} Bảng xếp hạng v4.0 chính thức chưa mở. <a href="#experimental-ranking">Experimental Ranking</a></p>}
+    {edition==="unified"&&<p className="notice">{releaseGate.reason} Bảng xếp hạng v4.1 chính thức chưa mở. <a href="#experimental-ranking">Mở xếp hạng thử nghiệm</a></p>}
     {edition==="historical"&&<p className="muted">Benchmark lịch sử v1.7 theo mục 19. <RefLink section="19"/></p>}
     </section>
     {!!scores.length&&<section className="panel pad spaced"><h2>{leaders.length===1?"Đội dẫn đầu":"Đồng hạng nhất"} · {leaders.join(", ")}</h2>

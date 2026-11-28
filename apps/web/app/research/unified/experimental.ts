@@ -2,7 +2,7 @@ import type { Profile } from "../../data";
 import { Battle } from "./battle.ts";
 import type { Policy } from "./config";
 import { teamIds } from "./opening.ts";
-import { experimentalProfiles, referenceProfile, type ProfileId } from "./profiles.ts";
+import { experimentalProfiles, isReleaseProfile, referenceProfile, type ProfileId } from "./profiles.ts";
 
 type Team = keyof typeof teamIds;
 const teams = Object.keys(teamIds) as Team[];
@@ -184,14 +184,15 @@ function measure(rosters:Record<Team,Profile[]>,scenarios:Scenario[],profile:Pro
   };
 }
 function span(values:number[]) {return [Math.min(...values),Math.max(...values)];}
-export function analyzeProfiles(catalog:Profile[],seeds:number[],ids:ProfileId[]=experimentalProfiles) {
-  if (!ids.includes(referenceProfile)||new Set(ids).size!==ids.length||ids.some(id=>!experimentalProfiles.includes(id))) {
+export function analyzeProfiles(catalog:Profile[],seeds:number[],ids:ProfileId[]=experimentalProfiles,baseline:ProfileId=referenceProfile) {
+  const allowed=(id:ProfileId)=>isReleaseProfile(baseline)?isReleaseProfile(id):experimentalProfiles.includes(id);
+  if (!ids.includes(baseline)||new Set(ids).size!==ids.length||ids.some(id=>!allowed(id))) {
     throw new Error("Experiment requires the paired reference and uniquely selected experimental profiles.");
   }
   const scenarios=experiments(seeds);
   const rosters=experimentalTeams(catalog);
   const results=ids.map(id=>measure(rosters,scenarios,id));
-  const reference=results[ids.indexOf(referenceProfile)];
+  const reference=results[ids.indexOf(baseline)];
   const ranges=teams.map(team=>{
     const rows=results.map(result=>result.data.ranked.find(row=>row.team===team)!);
     const matches=teams.filter(other=>other!==team).map(other=>({other,winRate:span(results.map(result=>result.data.matchups[`${team}/${other}`].winRate))}));

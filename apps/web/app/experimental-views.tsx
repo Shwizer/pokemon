@@ -31,7 +31,7 @@ export function ExperimentalRankingView({data}:{data:Catalog}) {
   const selectedTeam=ranking?.ranges.find(row=>row.team===team);
   const metadata=mechanicProfiles[selected];
   const comparisons=ranking?.comparisons.slice().sort((a,b)=>b.flipRate-a.flipRate);
-  return <><Heading title="Experimental Ranking" description="Kết quả mô phỏng nghiên cứu theo từng hồ sơ cơ chế."/>
+  return <><Heading title="Xếp hạng lưu trữ v4.0" description="Kết quả mô phỏng nghiên cứu theo từng hồ sơ cơ chế."/>
     <p className="notice">Cả sáu đội còn cơ chế chưa xác minh. Thứ hạng dưới đây phụ thuộc vào các giả thuyết được thử. Ranking và Global Sweep chính thức vẫn khóa.</p>
     {problem&&<p role="alert">{problem}</p>}
     {!ranking&&!problem&&<p role="status">Đang tải đối chứng…</p>}

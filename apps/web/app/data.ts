@@ -25,7 +25,7 @@ export type Catalog = {version: string; file: string; sha256: string; profiles: 
 export type Event = {turn: number; actor: string; move: string | null; rage: number; state: string | null;
   targets: {id: string; hp: number; maxHp: number; parts: {kind: string; hpDamage: number; absorbed: number}[]}[]};
 export type RunRequest = {left: string[]; right: string[]; count: number; seed: number; scale: number;
-  strategy: "balanced"|"defensive"|"focus"; rightStrategy?: RunRequest["strategy"];
+  strategy: "balanced"|"defensive"|"focus"|"contextual"; rightStrategy?: RunRequest["strategy"];
   profile?:ProfileId; compareProfile?:ProfileId; builds?:Record<string,number>; variants?:Record<string,string>;
   calibration?:Pick<Config,"accuracy"|"highCritBonus">;
   mode:"research"|"strict"|"diagnostic"};

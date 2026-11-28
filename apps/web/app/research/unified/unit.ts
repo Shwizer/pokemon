@@ -50,7 +50,7 @@ export class Unit {
     const breakthrough=factor===1?config.breakthrough:
       Object.fromEntries(statKeys.map(stat=>[stat,(config.breakthrough[stat]??1)*factor]));
     this.stats=new BattleStats(this.key,initialBattleStats(profile.stats,config.scale,breakthrough),config.scale,ledger);
-    this.skills=skillKit(profile,config.variants?.[this.key]);
+    this.skills=skillKit(profile,config.variants?.[this.key],config.sourceCorrections);
     this.hp=this.maxHp;
   }
   private changeRage(value:number,reason:string,source=this.key,requested=value-this.rage) {

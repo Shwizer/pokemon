@@ -12,7 +12,7 @@ import { teamIds } from "./research/unified/opening";
 import { supportedIds, variantChoices } from "./research/unified/skills";
 
 const choices=Object.entries(mechanicProfiles);
-const strategies=[["balanced","Tactical"],["focus","Aggressive"],["defensive","Random"]];
+const strategies=[["balanced","Chiến thuật"],["focus","Tấn công"],["contextual","Theo trạng thái trận"],["defensive","Ngẫu nhiên"]];
 const notice = "Tỷ lệ thắng mô phỏng không phải tỷ lệ thắng thực chiến trên máy chủ Pokeland Legends.";
 
 export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(path:string)=>void;onComplete:()=>void}) {
@@ -21,7 +21,7 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
   const [seed,setSeed]=useState(1000),[count,setCount]=useState(1),
     [strategy,setStrategy]=useState<RunRequest["strategy"]>("balanced"),
     [rightStrategy,setRightStrategy]=useState<RunRequest["strategy"]>("balanced"),
-    [profile,setProfile]=useState<ProfileId>(referenceProfile),[compareProfile,setCompareProfile]=useState<ProfileId|"">(""),
+    [profile,setProfile]=useState<ProfileId>("reference-v41"),[compareProfile,setCompareProfile]=useState<ProfileId|"">(""),
     [builds,setBuilds]=useState<Record<string,number>>({}),[variants,setVariants]=useState<Record<string,string>>({}),
     [accuracy,setAccuracy]=useState(""),[evasion,setEvasion]=useState("");
   const [job,setJob]=useState<Job>(),[error,setError]=useState(""),[sending,setSending]=useState(false);
@@ -68,7 +68,7 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
   }
   const submitted=job?.request;
   const work=submitted?submitted.count*(submitted.compareProfile?2:1):0;
-  return <><Heading title="Battle Simulator" description="Mô hình nghiên cứu có seed, tính toán trên trình duyệt và lưu replay tại thiết bị này."/>
+  return <><Heading title="Mô phỏng trận đấu" description="Mô hình nghiên cứu có seed, tính toán trên trình duyệt và lưu replay tại thiết bị này."/>
     <div className="notice">{notice}</div>
     <form className="panel pad spaced" onSubmit={start}>
       <p className="notice">Engine v{ENGINE_VERSION} · mô phỏng 3v3 nghiên cứu. Ranking chính thức vẫn khóa.</p>
@@ -149,7 +149,7 @@ function FullTrace({data,example,step}:{data:Catalog;example:SimulationSummary["
     link.href=url;link.download="combat-trace.json";link.click();
     setTimeout(()=>URL.revokeObjectURL(url),0);
   }
-  return <details className="record"><summary><strong>Combat log và modifier ledger</strong> · {events.length} sự kiện</summary>
+  return <details className="record"><summary><strong>Nhật ký trận và thay đổi chỉ số</strong> · {events.length} sự kiện</summary>
     <div className="actions"><label className="field">Phạm vi log<select value={scope} onChange={e=>setScope(e.target.value==="all"?"all":"turn")}>
       <option value="turn">Lượt đang xem</option><option value="all">Toàn bộ trận</option>
     </select></label><button className="secondary" onClick={download}>Tải trace JSON</button></div>
@@ -181,10 +181,10 @@ export function ReplayView({data,id,navigate}:{data:Catalog;id?:string;navigate:
   const summary=compare?selected?.result?.comparison?.summary:selected?.result;
   const events=summary?.example.events??[];
   const event=events[step];
-  return <><Heading title="Battle Replay" description="Xem sự kiện từng lượt của trận mẫu trong mỗi lần chạy."/>
+  return <><Heading title="Xem lại trận đấu" description="Xem sự kiện từng lượt của trận mẫu trong mỗi lần chạy."/>
     {error&&<p className="notice" role="alert">{error}</p>}
     {!id&&<div className="panel pad"><h2>Lần chạy gần đây</h2>
-      {!jobs&&<p role="status">Đang tải…</p>}{jobs?.length===0&&<p>Chưa có lần chạy. <a href="#simulation">Mở Battle Simulator</a></p>}
+      {!jobs&&<p role="status">Đang tải…</p>}{jobs?.length===0&&<p>Chưa có lần chạy. <a href="#simulation">Mở mô phỏng trận đấu</a></p>}
       {jobs?.map(j=><div className="record job-line" key={j.id}><div><strong>Seed {j.request.seed}</strong><p>{j.completed}/{j.request.count*(j.request.compareProfile?2:1)} trận · {j.status}</p></div>
         {j.status==="COMPLETED"&&<button className="secondary" onClick={()=>navigate(`replay/${j.id}`)}>Xem replay <ArrowRight size={16}/></button>}</div>)}</div>}
     {id&&<a href="#replay" className="text-button back"><ArrowLeft size={16}/> Các lần chạy</a>}

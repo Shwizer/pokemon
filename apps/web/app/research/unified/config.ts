@@ -1,6 +1,6 @@
 import type { Factors } from "./stats";
 export const UNIFIED_VERSION="3.6.0-diagnostic";
-export type Policy = "aggressive"|"tactical"|"random";
+export type Policy = "aggressive"|"tactical"|"random"|"contextual";
 export type AccuracyProfile = {
   baseAccuracy:number; baseEvasion:number;
   bySkill?:Readonly<Record<string,number>>; byTarget?:Readonly<Record<string,number>>;
@@ -18,6 +18,7 @@ export type Config = {
   thresholdTiming:"after-component"|"after-cast"; hpComponentUsesDefense:boolean;
   consecutiveFocus:boolean; flashSelfDamage:"hp-loss"|"incoming";
   voidMarkTiming?:"on-ko"|"after-cast";
+  sourceCorrections?:boolean; smashingRefresh?:"owner"|"zacian";
   copySmashing:boolean; openingSmashingSpeed:boolean; paldeaRoyale:boolean; cosmicBuffTurns:number;
 };
 export const defaults:Readonly<Config>=Object.freeze({

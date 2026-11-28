@@ -73,12 +73,30 @@ export const mechanicProfiles = {
   "hp-component-no-defense": {label:"ST theo HP · không áp F₀", status:"implementation-hypothesis", source:pvp+" Z6 · §10 G10",
     assumptions:"Giữ ST theo HP ở kênh thường, thử bỏ riêng hệ số phòng thủ cho các thành phần HP phụ.",
     affected:["Z6.03","G10.01"], config:{hpComponentUsesDefense:false}},
+  "reference-v41": {label:"Tham chiếu v4.1",status:"reference",source:"Hồ sơ v1.9 §27–29 · PvP v2.0",
+    assumptions:"Giữ F₀=150, r=25%, k=7/15. Áp mô tả kỹ năng Mega Necrozma; uy lực CRIT thứ hai của Sunsteel Strike dùng 60 theo mô hình.",
+    affected:["N3","N10"],config:{sourceCorrections:true}},
+  "release-g10": {label:"G10 + Bền tương đối",status:"source-hypothesis",source:pvp+" §10 · Hồ sơ v1.9 §3",
+    assumptions:"F₀=200, k=0,6; Bền giảm tương đối và nhiều nguồn Cộng hưởng làm giảm Bền/Né theo phép nhân.",
+    affected:["G10.01","G8.03"],config:{sourceCorrections:true,f0:200,damageK:.6,critResistMode:"multiply",resonantPenalty:"multiply"}},
+  "release-timing": {label:"Phản ứng cuối chiêu + Overclocking tương đối",status:"implementation-hypothesis",source:pvp+" N3/N9, AR6, U1",
+    assumptions:"Dusk/Dawn và dấu Void xử lý cuối chiêu. Overclocking tăng 80% từ tỷ lệ bạo cơ sở.",
+    affected:["N3.03","AR6.03","U1.03"],config:{sourceCorrections:true,thresholdTiming:"after-cast",voidMarkTiming:"after-cast",overclockChanceMode:"base-relative"}},
+  "release-inheritance": {label:"Kế thừa Smashing + thời hạn Cosmic ngắn",status:"implementation-hypothesis",source:pvp+" GA1/GA2/GA4 · Hồ sơ v1.9 §8/§10",
+    assumptions:"Eternatus có lớp Smashing độc lập, làm mới khi Zacian dùng Nộ. Buff công Cosmic một lượt người nhận.",
+    affected:["GA2.03","GA4.04"],config:{sourceCorrections:true,copySmashing:true,smashingRefresh:"zacian",cosmicBuffTurns:1}},
 } as const satisfies Record<string,MechanicProfile>;
 export type ProfileId = keyof typeof mechanicProfiles;
 export const referenceProfile:ProfileId = "reference-v40";
 export const historicalProfile:ProfileId = "legacy-v36";
-export const experimentalProfiles:ProfileId[]=(Object.keys(mechanicProfiles) as ProfileId[]).filter(id=>id!==historicalProfile);
+export const releaseProfiles=["reference-v41","release-g10","release-timing","release-inheritance"] as const satisfies readonly ProfileId[];
+export type ReleaseProfile=typeof releaseProfiles[number];
+const releaseSet:ReadonlySet<ProfileId>=new Set(releaseProfiles);
+export const isReleaseProfile=(id:ProfileId):id is ReleaseProfile=>releaseSet.has(id);
+export const experimentalProfiles:ProfileId[]=(Object.keys(mechanicProfiles) as ProfileId[])
+  .filter(id=>id!==historicalProfile&&!isReleaseProfile(id));
 export const EXPERIMENTAL_VERSION="4.0.0-experimental";
+export const RESEARCH_RELEASE="4.1.0";
 export function profileId(value:unknown):ProfileId {
   if (typeof value!=="string"||!Object.hasOwn(mechanicProfiles,value)) throw new Error("Hồ sơ cơ chế không hợp lệ.");
   return value as ProfileId;

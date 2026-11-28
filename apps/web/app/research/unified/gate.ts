@@ -1,6 +1,6 @@
 export const releaseGate={
   open:false,
-  reason:"Engine v4.0 chưa đạt tiêu chí coverage và nghiệm thu độ chính xác game.",
+  reason:"Chế độ chính thức đang khóa. Engine v4.1 còn thiếu coverage và dữ liệu xác minh độ chính xác trong game.",
 } as const;
 
 export function requireDiagnostic(diagnostic:boolean) {
