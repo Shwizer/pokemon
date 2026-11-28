@@ -5,6 +5,7 @@ import { Catalog, categories, fold, number, Optimization, Profile, Rule, ruleSta
 import { getLoadout, selectBranch } from "./storage";
 import { teamProblem } from "./research/engine";
 import { optimizeInBrowser } from "./research/client";
+import { releaseGate } from "./research/unified/gate";
 import { ProfileTable, RefLink, Stage } from "./lab";
 import { aggregateMatches, historicalMatches, loadTeamBenchmark, rankTeams, TeamBenchmark } from "./team-ranking";
 
@@ -197,10 +198,10 @@ export function Builder({data,preset,optimizer,open}:{data:Catalog;preset?:strin
     setFeedback(problem??"");
     if (!problem) {setSelectedLineup("");setIds(next);}
   }
-  if (optimizer) return <Optimizer data={data}/>;
+  if (optimizer) return releaseGate.open?<Optimizer data={data}/>:<><Heading title="Team Optimizer" description="Khảo sát đội hình 3v3."/><p className="notice">{releaseGate.reason}</p></>;
   return <><Heading title="Team Builder" description="Chọn tối đa ba dạng và kiểm tra điều kiện hiệp đồng đã ghi nhận."/>
     <section className="panel pad"><div className="pill-row">{teams.map(t=><button className="secondary" key={t.name} onClick={()=>{setSelectedLineup("");setIds(t.ids);setFeedback("");}}>{t.name}</button>)}</div>
-    {report&&<label className="field spaced">Đội benchmark<select value={selectedLineup} onChange={e=>{
+    {report&&<label className="field spaced">Đội benchmark lưu trữ<select value={selectedLineup} onChange={e=>{
       const next=report.lineups.find(t=>t.id===e.target.value);
       setSelectedLineup(e.target.value);if(next){setIds(next.ids);setFeedback("");}
     }}><option value="">Chọn đội đã benchmark</option>{report.lineups.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>}
@@ -208,7 +209,7 @@ export function Builder({data,preset,optimizer,open}:{data:Catalog;preset?:strin
     {feedback&&<p className="notice spaced" role="alert">{feedback}</p>}
     {lineup&&<section className="panel pad spaced"><h2>{lineup.name}</h2>
       {lineup.reused.length>0&&<p>Thành viên bổ sung đã có đội · {lineup.reused.map(id=>eligible.find(p=>p.id===id)?.name).join(", ")}</p>}
-      <a href="#team-rank" className="text-button">Xem xếp hạng benchmark</a>
+      <a href="#team-rank" className="text-button">Xem benchmark lưu trữ</a>
     </section>}
     {picked.length>0&&<div className="panel spaced"><ProfileTable rows={picked} open={open}/></div>}
     {picked.some(p=>p.breakthrough)&&<div className="panel pad spaced"><h2>Nhánh đã chọn cho đội</h2>
@@ -273,7 +274,7 @@ const strategyNames:Record<string,string> = {balanced:"Cân bằng",focus:"Tập
 
 function TeamRanking({data}:{data:Catalog}) {
   const {report,error}=useTeamBenchmark();
-  const [edition,setEdition]=useState("current");
+  const [edition,setEdition]=useState("unified");
   const [researchScenario,setResearchScenario]=useState("all");
   const [historicScenario,setHistoricScenario]=useState("baseline");
   const [query,setQuery]=useState("");
@@ -287,7 +288,7 @@ function TeamRanking({data}:{data:Catalog}) {
     {id:"all",matches:cumulative,label:`Tổng hợp ${report.scenarios.length} kịch bản`},
     ...report.scenarios.map(s=>({id:s.id, matches:s.matches,label:`Hệ số ${number(s.scale)} · ${strategyNames[s.strategy]}`})),
   ] : [];
-  const scenarios = current ? researchScenarios : historic.map(s=>({...s,label:s.id}));
+  const scenarios = edition==="unified" ? [] : current ? researchScenarios : historic.map(s=>({...s,label:s.id}));
   const selected = current ? researchScenario : historicScenario;
   const rows = (scenarios.find(s=>s.id===selected)??scenarios[0])?.matches??[];
   const scores = useMemo(()=>rankTeams(rows),[rows]);
@@ -303,7 +304,7 @@ function TeamRanking({data}:{data:Catalog}) {
   return <><Heading title="Xếp hạng đội hình" description="Các đội 3v3 đấu vòng tròn. Thắng 3 điểm, hòa 1 điểm, thua 0 điểm."/>
     <section className="panel pad spaced"><div className="split">
       <label className="field">Phiên bản benchmark<select value={edition} onChange={e=>{setEdition(e.target.value);setPairTeam("");setQuery("");}}>
-        <option value="current">Research toàn danh sách</option><option value="historical">Lịch sử v1.7</option>
+        <option value="unified">Unified Mechanics v3.5</option><option value="current">Lưu trữ roster-1.0</option><option value="historical">Lịch sử v1.7</option>
       </select></label>
       <label className="field">Kịch bản benchmark<select disabled={!scenarios.length} value={selected}
         onChange={e=>(current?setResearchScenario:setHistoricScenario)(e.target.value)}>
@@ -312,7 +313,8 @@ function TeamRanking({data}:{data:Catalog}) {
     </div>
     {current&&compatible&&<p className="muted">{scores.length} đội · {report.profileCount} Pokémon · {report.repeatCount} lượt dùng trùng · {number(games)} trận · {report.countPerPair} trận/cặp mỗi kịch bản</p>}
     {current&&!compatible&&<p className="notice" role="status">{error || (report?"Benchmark chưa khớp phiên bản dữ liệu và engine hiện hành.":"Đang tải benchmark…")}</p>}
-    {!current&&<p className="muted">Benchmark lịch sử v1.7 theo mục 19. <RefLink section="19"/></p>}
+    {edition==="unified"&&<p className="notice">{releaseGate.reason} Bảng xếp hạng v3.5 chưa mở.</p>}
+    {edition==="historical"&&<p className="muted">Benchmark lịch sử v1.7 theo mục 19. <RefLink section="19"/></p>}
     </section>
     {!!scores.length&&<section className="panel pad spaced"><h2>{leaders.length===1?"Đội dẫn đầu":"Đồng hạng nhất"} · {leaders.join(", ")}</h2>
       <p className="muted">{current&&selected==="all"?"Điểm tổng hợp tính ngang nhau giữa các kịch bản. Các kịch bản dùng lại cùng bộ seed.":"Kết quả xếp hạng áp dụng trong kịch bản mô phỏng đang chọn."}</p>

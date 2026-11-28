@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.5.0-diagnostic
+
+- Tiếp tục engine v3.4 trong Battle Simulator, thêm Chính xác/Né đối chứng, trạng thái né theo nguồn và ưu tiên sân mới nhất cho thừa số chồng lấn.
+- Sửa vị trí nhận Hàm Quang, bảo vệ theo hiệp, kế thừa từng vua Galar và hiệu ứng chi tiết đã xác định của Unova, Mesprit và Steel Beam.
+- Thêm ledger có event ID, snapshot và thừa số sát thương. Đóng băng v3.4, tái lập 270 trận, truy vết đủ 24 first-wipe, và so sánh với smoke v3.5 theo đúng cấu hình cũ.
+- Kiểm toán 68 mã thành 195 quy tắc nguyên tử và cập nhật trạng thái nghiệm thu. Ranking và global sweep vẫn khóa. [Báo cáo v3.5](reports/combat-v3.5/REPORT.md)
+
+## 3.4.0-diagnostic
+
+- Tích hợp Unified Mechanics vào Battle Simulator và Web Worker cho sáu đội 3v3, giữ replay IndexedDB và catalog tĩnh.
+- Tách Base, Initial và Current Battle Stats. Chuyển đổi cộng phẳng theo Current, snapshot Unova sau Overclocking, scheduler 10.000 và ledger theo nguồn.
+- Đối chiếu Alpha 2, Alpha 3, Galar Audit và Galar Opening Audit. Lưu checkpoint Alpha 2 bằng ZIP nguyên trạng và tái lập cả hai CSV.
+- Bổ sung [coverage 68 mã](reports/combat-v3.4/COVERAGE.md), [giả định](ASSUMPTIONS.md), test, trace và báo cáo smoke. Cổng ranking và Team Optimizer v3.4 đóng trong thời gian nghiệm thu. Benchmark roster-1.0 vẫn truy cập được trong mục lưu trữ.
+
 ## 0.3.0
 
 - Tích hợp phụ lục PvP v2.0 với 68 mã tra cứu có dẫn nguồn, ba dạng Necrozma cập nhật và sáu đội tham chiếu.

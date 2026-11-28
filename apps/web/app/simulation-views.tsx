@@ -6,25 +6,27 @@ import { Catalog, Job, number, RunRequest } from "./data";
 import { getJob, listJobs, saveJob } from "./storage";
 import { ENGINE_VERSION, prepareRun, simulateInBrowser } from "./research/client";
 import { Heading, Picker } from "./catalog-views";
+import { diagnosticNotes } from "./research/unified/batch";
+import { supportedIds } from "./research/unified/skills";
 
 const notice = "Tỷ lệ thắng mô phỏng không phải tỷ lệ thắng thực chiến trên máy chủ Pokeland Legends.";
 
 export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(path:string)=>void;onComplete:()=>void}) {
-  const [size,setSize]=useState(3), [left,setLeft]=useState(["miraidon","koraidon","archaludon"]),
+  const [left,setLeft]=useState(["miraidon","koraidon","archaludon"]),
     [right,setRight]=useState(["black-kyurem","white-kyurem","unova-kyurem"]);
-  const [seed,setSeed]=useState(1000),[count,setCount]=useState(1),[scale,setScale]=useState(.6),
-    [strategy,setStrategy]=useState<RunRequest["strategy"]>("balanced"),[mode,setMode]=useState<RunRequest["mode"]>("research");
+  const [seed,setSeed]=useState(1000),[count,setCount]=useState(1),
+    [strategy,setStrategy]=useState<RunRequest["strategy"]>("balanced");
   const [job,setJob]=useState<Job>(),[error,setError]=useState(""),[sending,setSending]=useState(false);
   const execution=useRef<{cancel:()=>void}|null>(null);
   const running=job?.status==="RUNNING";
-  const eligible=data.profiles.filter(p=>p.id in data.engine.profiles&&!p.archiveOnly);
+  const eligible=data.profiles.filter(p=>supportedIds.includes(p.id)&&!p.archiveOnly);
   useEffect(()=>()=>{execution.current?.cancel();},[]);
   async function start(e:FormEvent){
     e.preventDefault();setError("");setJob(undefined);setSending(true);
     let current:Job|undefined;
     let completed=0;
     try {
-      const request:RunRequest={left:left.slice(0,size),right:right.slice(0,size),count,seed,scale,strategy,mode};
+      const request:RunRequest={left,right,count,seed,scale:7/15,strategy,mode:"diagnostic"};
       const task=prepareRun(data,request);
       const bytes=crypto.getRandomValues(new Uint32Array(4));
       current={id:Array.from(bytes,n=>n.toString(16).padStart(8,"0")).join(""),status:"RUNNING",completed:0,created_at:new Date().toISOString(),request:{...request,engineVersion:ENGINE_VERSION}};
@@ -52,21 +54,18 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
   return <><Heading title="Battle Simulator" description="Mô hình nghiên cứu có seed, tính toán trên trình duyệt và lưu replay tại thiết bị này."/>
     <div className="notice">{notice}</div>
     <form className="panel pad spaced" onSubmit={start}>
-      <div className="split three"><label className="field">Kích thước đội<select value={size} onChange={e=>{
-        setSize(Number(e.target.value));
-      }}><option value={1}>1v1 · nghiên cứu</option><option value={2}>2v2 · nghiên cứu</option><option value={3}>3v3</option></select></label>
-      <label className="field">Chế độ<select value={mode} onChange={e=>setMode(e.target.value as RunRequest["mode"])}><option value="research">Research</option><option value="strict">Strict</option></select></label>
-      <label className="field">Chiến thuật<select value={strategy} onChange={e=>setStrategy(e.target.value as RunRequest["strategy"])}><option value="balanced">Cân bằng</option><option value="defensive">Ưu tiên phòng thủ</option><option value="focus">Tập trung HP thấp</option></select></label></div>
+      <div className="split"><p className="notice">Engine v{ENGINE_VERSION} · chỉ mở 3v3 diagnostic</p>
+      <label className="field">Chiến thuật<select value={strategy} onChange={e=>setStrategy(e.target.value as RunRequest["strategy"])}><option value="balanced">Tactical</option><option value="focus">Aggressive</option><option value="defensive">Random</option></select></label></div>
       <div className="split spaced">{[[left,setLeft,"Đội A"],[right,setRight,"Đội B"]].map(([list,setList,title])=>{
         const ids=list as string[],setter=setList as (ids:string[])=>void;
-        return <div className="team-side" key={String(title)}><h3>{String(title)}</h3>{ids.slice(0,size).map((id,i)=><Picker key={i} label={`Vị trí ${i+1}`}
-          profiles={eligible} value={id} exclude={ids.slice(0,size)} onChange={value=>setter(ids.map((v,j)=>i===j?value:v))}/>)}</div>;
+        return <div className="team-side" key={String(title)}><h3>{String(title)}</h3>{ids.map((id,i)=><Picker key={i} label={`Vị trí ${i+1}`}
+          profiles={eligible} value={id} exclude={ids} onChange={value=>setter(ids.map((v,j)=>i===j?value:v))}/>)}</div>;
       })}</div>
-      <div className="split three spaced"><label className="field">Số trận<input type="number" min="1" max="1000" required value={count} onChange={e=>setCount(Number(e.target.value))}/></label>
+      <div className="split spaced"><label className="field">Số trận<input type="number" min="1" max="1000" required value={count} onChange={e=>setCount(Number(e.target.value))}/></label>
       <label className="field">Seed đầu<input type="number" min="0" max={2**32-1} required value={seed} onChange={e=>setSeed(Number(e.target.value))}/></label>
-      <label className="field">Hệ số sát thương<select value={scale} onChange={e=>setScale(Number(e.target.value))}>{[.2,.4,.6,.9].map(value=><option value={value} key={value}>{value}</option>)}</select></label></div>
-      <details className="record spaced"><summary><strong>Giả định và giới hạn engine v{data.engine.version}</strong></summary><ul className="readable">{data.engine.assumptions.map(text=><li key={text}>{text}</li>)}</ul></details>
-      <div className="actions"><button type="submit" className="primary" disabled={sending||running}><Play size={16}/>{sending?"Đang tính…":"Chạy mô phỏng"}</button>
+      </div>
+      <details className="record spaced"><summary><strong>Cấu hình và giới hạn diagnostic</strong></summary><ul className="readable">{diagnosticNotes.map(text=><li key={text}>{text}</li>)}</ul></details>
+      <div className="actions"><button type="submit" className="primary" disabled={sending||running}><Play size={16}/>{sending?"Đang tính…":"Chạy diagnostic"}</button>
       {running&&<button type="button" className="secondary" onClick={()=>execution.current?.cancel()}><X size={16}/> Hủy lần chạy</button>}</div>
     </form>
     {error&&<p className="notice spaced" role="alert">{error}</p>}

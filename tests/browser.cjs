@@ -77,27 +77,39 @@ async function run() {
     await page.getByRole("alert").filter({hasText:"Ceruledge và Armarouge"}).waitFor();
 
     await page.getByRole("link", { name: "Battle Simulator" }).click();
-    await page.getByLabel("Chế độ").selectOption("strict");
-    await page.getByRole("button", { name: "Chạy mô phỏng" }).click();
-    await page.getByRole("alert").filter({ hasText: "Strict Mode" }).waitFor();
-    await page.getByLabel("Chế độ").selectOption("research");
-    await page.getByLabel("Vị trí 1").first().selectOption("arceus");
+    await page.getByText(/chỉ mở 3v3 diagnostic/).waitFor();
+    await page.getByLabel("Vị trí 1").first().selectOption("mega-necrozma");
     await page.getByLabel("Số trận").fill("3");
-    await page.getByRole("button", { name: "Chạy mô phỏng" }).click();
+    await page.getByRole("button", { name: "Chạy diagnostic" }).click();
     await page.getByText("COMPLETED · 3/3 trận").waitFor();
     await page.getByRole("button", { name: "Xem replay mẫu" }).click();
     await page.getByRole("heading", { name: /^Lượt 1 / }).waitFor();
+    const storedJob=await page.evaluate(id=>new Promise((resolve,reject)=>{
+      const request=indexedDB.open("pokeland-legends-lab",1);
+      request.onerror=()=>reject(request.error);
+      request.onsuccess=()=>{
+        const db=request.result;
+        const job=db.transaction("jobs").objectStore("jobs").get(id);
+        job.onsuccess=()=>{db.close();resolve(job.result);};
+        job.onerror=()=>{db.close();reject(job.error);};
+      };
+    }),page.url().split("/").at(-1));
+    const {runUnifiedBatch}=await import("../apps/web/app/research/unified/batch.ts");
+    const data=JSON.parse(require("node:fs").readFileSync(require.resolve("../apps/web/public/catalog/2.0.json")));
+    const direct=runUnifiedBatch(data.profiles,data.version,storedJob.request,()=>{});
+    assert.deepEqual(storedJob.result,direct);
+
     await page.reload();
     await page.getByRole("heading", { name: /^Lượt 1 / }).waitFor();
     await page.getByRole("button", { name: "Tiếp" }).click();
     await page.getByRole("heading", { name: /^Lượt 2 / }).waitFor();
 
     await page.getByRole("link", { name: "Team Optimizer" }).click();
-    await page.getByLabel("Khóa 1").selectOption("miraidon");
-    await page.getByLabel("Khóa 2").selectOption("koraidon");
-    await page.getByRole("button", { name: "Khảo sát tổ hợp" }).click();
-    await page.getByText(/8 tổ hợp · 3 trận/).waitFor();
+    await page.getByText(/chưa đạt tiêu chí coverage/).waitFor();
     await page.getByRole("link", { name: "Xếp hạng đội hình" }).click();
+    await page.getByText(/Bảng xếp hạng v3.5 chưa mở/).waitFor();
+    assert.equal(await page.getByRole("table").count(),0);
+    await page.getByLabel("Phiên bản benchmark").selectOption("current");
     await page.getByRole("heading",{name:"Đội dẫn đầu · Tam Long Paldea"}).waitFor();
     await page.getByText(/31 đội · 91 Pokémon · 2 lượt dùng trùng/).waitFor();
     await page.getByText("31905",{exact:true}).waitFor();
@@ -105,7 +117,8 @@ async function run() {
     await page.getByRole("link",{name:/Overlord Greninja/}).click();
     await page.getByRole("heading",{name:/Overlord Greninja/}).waitFor();
     await page.getByText(/Thành viên bổ sung đã có đội/).waitFor();
-    await page.getByRole("link",{name:"Xem xếp hạng benchmark"}).click();
+    await page.getByRole("link",{name:"Xem benchmark lưu trữ"}).click();
+    await page.getByLabel("Phiên bản benchmark").selectOption("current");
     await page.getByLabel("Kịch bản benchmark").selectOption("0.8:defensive");
     await page.getByText(/18[.]600 trận/).waitFor();
     await page.getByLabel("Đối đầu của đội").selectOption("galar");
@@ -155,7 +168,7 @@ async function run() {
     assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
     assert.deepEqual(errors, []);
     assert.deepEqual(apiRequests, []);
-    console.log("Browser checks passed: PvP rule search and citations, Necrozma stats and skills, presets, branches, batch, replay, optimizer, audit migration, mobile, no API.");
+    console.log("Browser checks passed: PvP rule search and citations, Necrozma stats and skills, presets, branches, diagnostic, replay, ranking and optimizer gates, audit migration, mobile, no API.");
   } finally {
     await browser.close();
   }

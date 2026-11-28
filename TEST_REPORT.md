@@ -1,5 +1,8 @@
 # Kiểm thử v0.3.0
 
+
+Kết quả thực thi và lệnh tái lập Unified Mechanics tại [hồi quy v3.5](reports/combat-v3.5/REGRESSION.md). Phần dưới đây lưu thông tin về các lần kiểm thử trước v3.4.
+
 | Kiểm tra | Kết quả |
 |---|---|
 | Dữ liệu | 8/8 đạt. 68 mã PvP, nguồn nguyên byte, chỉ số Necrozma, nhóm đội tham chiếu và dữ liệu Đột phá |
@@ -11,7 +14,7 @@ Benchmark toàn danh sách dùng mô hình `roster-1.0`. Giữ nhóm tham chiế
 
 Đã chạy 167.400 trận: 465 cặp × 40 trận × 9 kịch bản. Mỗi seed từ 1000 đến 1019 được dùng cho cả hai phía của mỗi cặp. Tam Long Paldea, Arceus Sáng Thế và Tam Vương Galar dẫn đầu tổng hợp với 10.635, 10.139 và 9.498 trận thắng trên 10.800 trận mỗi đội. Kết quả sử dụng dữ liệu mô hình và đội hình đã chọn; mô phỏng còn giới hạn về kỹ năng hỗ trợ, nội tại và hệ chưa xác minh.
 
-`node tools/benchmark.mjs --check` đã tái lập đúng bản kết quả. Chromium đã kiểm tra bảng tổng hợp, kịch bản riêng, lọc đối đầu, tìm Pokémon, mở đội cuối trong Team Builder và chuyển về benchmark v1.7.
+`node tools/benchmark.mjs --legacy --check` đã tái lập đúng bản kết quả. Chromium đã kiểm tra bảng tổng hợp, kịch bản riêng, lọc đối đầu, tìm Pokémon, mở đội cuối trong Team Builder và chuyển về benchmark v1.7.
 
 # Kiểm thử v0.2.0
 
@@ -32,7 +35,7 @@ python -m unittest discover -s tests -v
 node --test tests/engine.mjs
 npm --prefix apps/web run typecheck
 npm --prefix apps/web run build
-node tools/benchmark.mjs --count 100 --seed 1000
+node tools/benchmark.mjs --legacy --count 100 --seed 1000
 ```
 
 Để chạy `tests/browser.cjs`, cần Playwright và Chromium. Đặt `LAB_URL` trỏ vào ứng dụng đang chạy. Có thể đặt `NODE_PATH`, `CHROMIUM_PATH` và `LEGACY_REPLAYS` khi dùng các tệp có sẵn trong môi trường kiểm thử.

@@ -1,0 +1,1196 @@
+{
+  "summary": {
+    "rules": {
+      "Full": 52,
+      "Partial": 16,
+      "Missing": 0
+    },
+    "effects": {
+      "Full": 0,
+      "Partial": 10,
+      "Missing": 5
+    }
+  },
+  "rules": [
+    {
+      "id": "G1",
+      "source": {
+        "document": "mechanics",
+        "section": "2",
+        "line": 20,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.start",
+      "test": "G1/G5/AR12",
+      "notes": "Tê liệt chặn cast ở ngưỡng 50%."
+    },
+    {
+      "id": "G2",
+      "source": {
+        "document": "mechanics",
+        "section": "2",
+        "line": 21,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Partial",
+      "implementation": "Battle.cast, skillKit",
+      "test": "G2/G6/G7/G8/G9",
+      "notes": "10%, ×2,5 và hệ số riêng trong kit; còn thiếu tương tác chính xác/bền của một số chiêu."
+    },
+    {
+      "id": "G3",
+      "source": {
+        "document": "mechanics",
+        "section": "2",
+        "line": 22,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "schedule",
+      "test": "G3",
+      "notes": "Giữ gauge, seed khi bằng thời điểm, tie cố định cho kiểm thử."
+    },
+    {
+      "id": "G4",
+      "source": {
+        "document": "mechanics",
+        "section": "2",
+        "line": 23,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "PARTIAL_MODEL"
+      },
+      "sourceStatus": "PARTIAL_MODEL",
+      "status": "Partial",
+      "implementation": "Battle.postCast",
+      "test": "P3/P4/P7/P8",
+      "notes": "Roll 40% cho Dragon Royale, thêm hiệp; chưa áp cho mọi nguồn tăng lực hành động."
+    },
+    {
+      "id": "G5",
+      "source": {
+        "document": "mechanics",
+        "section": "2",
+        "line": 24,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.step, Battle.start",
+      "test": "G1/G5/AR12",
+      "notes": "Chạy đầu hiệp và hết hạn trước khi xét khả năng cast."
+    },
+    {
+      "id": "G6",
+      "source": {
+        "document": "mechanics",
+        "section": "2",
+        "line": 25,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "PARTIAL_MODEL"
+      },
+      "sourceStatus": "PARTIAL_MODEL",
+      "status": "Partial",
+      "implementation": "Battle.hit, Battle.onKo, Unit.gain",
+      "test": "G2/G6/G7/G8/G9",
+      "notes": "Nội suy 90% HP, Nộ theo tấn công và KO; thời điểm/bù nhiều nguồn vẫn là mô hình."
+    },
+    {
+      "id": "G7",
+      "source": {
+        "document": "mechanics",
+        "section": "2",
+        "line": 26,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Partial",
+      "implementation": "Battle.dispel, Battle.routeDebuff, Battle.cast",
+      "test": "G7/P6/Z4 và N8/N11/N12/N13",
+      "notes": "Miễn/chặn, buff được bảo vệ, khiên và Hộ Vệ tách riêng; còn thiếu ngoại lệ giải trừ từng chiêu và né."
+    },
+    {
+      "id": "G8",
+      "source": {
+        "document": "mechanics",
+        "section": "2",
+        "line": 27,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Partial",
+      "implementation": "Battle.resonance, damage",
+      "test": "G2/G6/G7/G8/G9",
+      "notes": "Đếm CH đầu trận, giữ khi KO, bỏ qua với mục tiêu CH và Harvest; Kháng bạo/Né chưa mô phỏng."
+    },
+    {
+      "id": "G9",
+      "source": {
+        "document": "mechanics",
+        "section": "2",
+        "line": 28,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Partial",
+      "implementation": "damage, effectiveness, sameType",
+      "test": "G2/G6/G7/G8/G9",
+      "notes": "Bảng hệ, STAB, ∞, tuyết và ngoại lệ đã mã hóa; chưa có đầy đủ ngoại lệ gốc của mọi chiêu."
+    },
+    {
+      "id": "G10",
+      "source": {
+        "document": "mechanics",
+        "section": "2",
+        "line": 29,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "MODEL"
+      },
+      "sourceStatus": "MODEL",
+      "status": "Full",
+      "implementation": "coefficient, damage, initialBattleStats",
+      "test": "G10",
+      "notes": "Công thức nghiên cứu, chuẩn hóa theo K_scale, giữ F₀/r và hệ số suy ra."
+    },
+    {
+      "id": "P1",
+      "source": {
+        "document": "mechanics",
+        "section": "3",
+        "line": 44,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "opening, convert",
+      "test": "P1/P2/P5/GA3/GA7",
+      "notes": "Snapshot DAM→CRIT và CRIT→HP, cộng phẳng, giữ nguồn."
+    },
+    {
+      "id": "P2",
+      "source": {
+        "document": "mechanics",
+        "section": "3",
+        "line": 45,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "MODEL"
+      },
+      "sourceStatus": "MODEL",
+      "status": "Full",
+      "implementation": "damage.offense, skillKit",
+      "test": "P1/P2/P5/GA3/GA7",
+      "notes": "Công hiệu dụng dùng DAM/DEF thực chiến; Collision Course giữ loại CRIT và dùng DAM."
+    },
+    {
+      "id": "P3",
+      "source": {
+        "document": "mechanics",
+        "section": "3",
+        "line": 46,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.cast, Battle.componentContext",
+      "test": "P3/P4/P7/P8",
+      "notes": "Chuỗi theo mục tiêu, AOE giữ chuỗi mục tiêu trúng, trần 3."
+    },
+    {
+      "id": "P4",
+      "source": {
+        "document": "mechanics",
+        "section": "3",
+        "line": 47,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.postCast",
+      "test": "P3/P4/P7/P8",
+      "notes": "Phạm vi cặp, roll ở tấn công đầu và CD4; 40% là tham số mô hình G4."
+    },
+    {
+      "id": "P5",
+      "source": {
+        "document": "mechanics",
+        "section": "3",
+        "line": 48,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Partial",
+      "implementation": "opening, Battle.start, Battle.postCast, Battle.hit",
+      "test": "P1/P2/P5/GA3/GA7 và P5 refresh",
+      "notes": "Power Charging/Heavy Guard phân biệt đội/cá nhân, Firm, Dragon Field, Dragon Cheer, Tụ Quang; Firm theo lượt dùng phạm vi mô hình; còn thiếu ngoại lệ Spotlight."
+    },
+    {
+      "id": "P6",
+      "source": {
+        "document": "mechanics",
+        "section": "3",
+        "line": 49,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.hit, damage",
+      "test": "G7/P6/Z4",
+      "notes": "Phản 60% HP thực mất, xét giảm ST của đích; khiên hấp hết không phản."
+    },
+    {
+      "id": "P7",
+      "source": {
+        "document": "mechanics",
+        "section": "3",
+        "line": 50,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Partial",
+      "implementation": "Battle.postCast, Battle.sacrifice",
+      "test": "P3/P4/P7/P8",
+      "notes": "Chi phí bằng HP thực mất từ cast; thứ tự tương tác với khiên/giảm ST cần log."
+    },
+    {
+      "id": "P8",
+      "source": {
+        "document": "mechanics",
+        "section": "3",
+        "line": 51,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.postCast",
+      "test": "P3/P4/P7/P8",
+      "notes": "Hai loại buff vĩnh viễn theo cặp, tích >3 tầng."
+    },
+    {
+      "id": "Z1",
+      "source": {
+        "document": "mechanics",
+        "section": "4",
+        "line": 57,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Partial",
+      "implementation": "opening, Battle.hit, Battle.bind",
+      "test": "Z1/Z2/Z3/Z5/Z6/Z7/Z8",
+      "notes": "Kế thừa Aura, miễn debuff, kháng hệ và Horde; còn thiếu vài điều kiện Aura Break và tương tác né."
+    },
+    {
+      "id": "Z2",
+      "source": {
+        "document": "mechanics",
+        "section": "4",
+        "line": 58,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Partial",
+      "implementation": "opening",
+      "test": "Z1/Z2/Z3/Z5/Z6/Z7/Z8",
+      "notes": "Nguồn Power Construct độc lập và tồn tại khi chủ chết; đánh trúng né đặc biệt chưa chạy."
+    },
+    {
+      "id": "Z3",
+      "source": {
+        "document": "mechanics",
+        "section": "4",
+        "line": 59,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.bind",
+      "test": "Z1/Z2/Z3/Z5/Z6/Z7/Z8",
+      "notes": "Bind lợi refresh khiên 30%, tăng ST/bền/hai thủ, miễn debuff vẫn nhận."
+    },
+    {
+      "id": "Z4",
+      "source": {
+        "document": "mechanics",
+        "section": "4",
+        "line": 60,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.hit",
+      "test": "G7/P6/Z4",
+      "notes": "Từng hit thường, kể cả vào khiên, Harvest không cấp tầng, trần 10."
+    },
+    {
+      "id": "Z5",
+      "source": {
+        "document": "mechanics",
+        "section": "4",
+        "line": 61,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.postTarget, Battle.bind",
+      "test": "Z1/Z2/Z3/Z5/Z6/Z7/Z8 và Z5 miễn Bind",
+      "notes": "Nộ trực tiếp và Nộ từ debuff độc lập."
+    },
+    {
+      "id": "Z6",
+      "source": {
+        "document": "mechanics",
+        "section": "4",
+        "line": 62,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.componentContext, damage",
+      "test": "Z1/Z2/Z3/Z5/Z6/Z7/Z8",
+      "notes": "Uy lực 20 và phần 200% HP đích riêng; phần HP giữ tương tác ST thường."
+    },
+    {
+      "id": "Z7",
+      "source": {
+        "document": "mechanics",
+        "section": "4",
+        "line": 63,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "INFERRED"
+      },
+      "sourceStatus": "INFERRED",
+      "status": "Full",
+      "implementation": "Battle.dispel, Battle.cast",
+      "test": "Z7 Core Enforcer",
+      "notes": "Chỉ xóa khiên đích chính; xóa Nộ và buff thường toàn địch, giữ buff/khiên bảo vệ."
+    },
+    {
+      "id": "Z8",
+      "source": {
+        "document": "mechanics",
+        "section": "4",
+        "line": 64,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.routeDebuff, Battle.bind",
+      "test": "Z1/Z2/Z3/Z5/Z6/Z7/Z8 và Z5 miễn Bind",
+      "notes": "Miễn Bind và phần Nộ thuộc Bind, còn giảm Nộ trực tiếp."
+    },
+    {
+      "id": "U1",
+      "source": {
+        "document": "mechanics",
+        "section": "5",
+        "line": 72,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Partial",
+      "implementation": "opening, Battle.cast",
+      "test": "U1–U7",
+      "notes": "Overclocking 80% hai hiệp; kiểm hết hạn Speed và snapshot, thiếu test riêng tỷ lệ/hệ số bạo."
+    },
+    {
+      "id": "U2",
+      "source": {
+        "document": "mechanics",
+        "section": "5",
+        "line": 73,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "opening, convert",
+      "test": "U1–U7",
+      "notes": "Unova lấy Current đã Overclock."
+    },
+    {
+      "id": "U3",
+      "source": {
+        "document": "mechanics",
+        "section": "5",
+        "line": 74,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "opening, convert",
+      "test": "U1–U7",
+      "notes": "Thêm 25% Current Speed mỗi nguồn; giữ Speed nguồn và không cập nhật khi hết buff."
+    },
+    {
+      "id": "U4",
+      "source": {
+        "document": "mechanics",
+        "section": "5",
+        "line": 75,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.start",
+      "test": "U1–U7 và U4 solo",
+      "notes": "Kiểm tra sau ba hiệp, miễn cá nhân nếu đối tác sống hoặc +100% Speed."
+    },
+    {
+      "id": "U5",
+      "source": {
+        "document": "mechanics",
+        "section": "5",
+        "line": 76,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.start",
+      "test": "U1–U7",
+      "notes": "Miễn vẫn giữ khi đối tác chết sau mốc."
+    },
+    {
+      "id": "U6",
+      "source": {
+        "document": "mechanics",
+        "section": "5",
+        "line": 77,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "opening",
+      "test": "U1–U7",
+      "notes": "25 điểm Nộ đúng một lần đầu trận."
+    },
+    {
+      "id": "U7",
+      "source": {
+        "document": "mechanics",
+        "section": "5",
+        "line": 78,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.crystal, Battle.cast",
+      "test": "U1–U7",
+      "notes": "×2,5 chỉ nhân hai hit thường, hai hit HP thực chiến độc lập."
+    },
+    {
+      "id": "GA1",
+      "source": {
+        "document": "mechanics",
+        "section": "6",
+        "line": 86,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Partial",
+      "implementation": "guardian, opening, Battle.postCast",
+      "test": "GA1/GA2/GA4/GA5/GA6/GA8",
+      "notes": "Hai Guardian Press có nguồn độc lập; ví dụ còn 9%; cần kiểm ma trận tổ hợp đội hình ngoài sáu đội."
+    },
+    {
+      "id": "GA2",
+      "source": {
+        "document": "mechanics",
+        "section": "6",
+        "line": 87,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Partial",
+      "implementation": "opening, Battle.galarStart, Battle.postCast",
+      "test": "GA1/GA2/GA4/GA5/GA6/GA8",
+      "notes": "Bốn nội tại, Veteran, phạm vi và Smashing copy tắt; chưa đủ hiệu ứng kích hoạt hành động của hai vua."
+    },
+    {
+      "id": "GA3",
+      "source": {
+        "document": "mechanics",
+        "section": "6",
+        "line": 88,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "opening, convert, Battle.hit, damage",
+      "test": "P1/P2/P5/GA3/GA7 và GA3 riêng",
+      "notes": "DAM/HP Current, Energy Charge và phản 60% HP thực mất."
+    },
+    {
+      "id": "GA4",
+      "source": {
+        "document": "mechanics",
+        "section": "6",
+        "line": 89,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Partial",
+      "implementation": "Battle.available, Battle.postCast",
+      "test": "GA1/GA2/GA4/GA5/GA6/GA8",
+      "notes": "3 cast tấn công, +25%/+40 Nộ, khóa 2 hiệp và thêm lượt; thời hạn +25% chưa xác minh."
+    },
+    {
+      "id": "GA5",
+      "source": {
+        "document": "mechanics",
+        "section": "6",
+        "line": 90,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.cast, Battle.componentContext",
+      "test": "GA5 Intrepid",
+      "notes": "Chuỗi riêng từng đối thủ; AOE giữ chuỗi đích tiếp tục trúng, trần 3."
+    },
+    {
+      "id": "GA6",
+      "source": {
+        "document": "mechanics",
+        "section": "6",
+        "line": 91,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Partial",
+      "implementation": "Battle.galarStart, opening, Battle.onKo",
+      "test": "GA1/GA2/GA4/GA5/GA6/GA8",
+      "notes": "Kế thừa đã mã hóa tồn tại khi cả hai vua chết; còn thiếu tương tác nội tại/Pro theo danh tính."
+    },
+    {
+      "id": "GA7",
+      "source": {
+        "document": "mechanics",
+        "section": "6",
+        "line": 92,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "MODEL"
+      },
+      "sourceStatus": "MODEL",
+      "status": "Full",
+      "implementation": "damage.offense, skillKit",
+      "test": "P1/P2/P5/GA3/GA7",
+      "notes": "DAM hiệu dụng cộng 25% hai thủ theo giả định."
+    },
+    {
+      "id": "GA8",
+      "source": {
+        "document": "mechanics",
+        "section": "6",
+        "line": 93,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.galarStart",
+      "test": "GA1/GA2/GA4/GA5/GA6/GA8",
+      "notes": "Stack bản sao chỉ vào Eternatus, gốc vào hai vua."
+    },
+    {
+      "id": "AR1",
+      "source": {
+        "document": "mechanics",
+        "section": "7",
+        "line": 101,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "opening",
+      "test": "AR1–AR7/AR12",
+      "notes": "Primordial Light +50% hai công và +40% Speed dù có một Arceus."
+    },
+    {
+      "id": "AR2",
+      "source": {
+        "document": "mechanics",
+        "section": "7",
+        "line": 102,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "opening, Battle.hit",
+      "test": "AR1–AR7/AR12",
+      "notes": "Bất tử cá nhân chỉ một lần và tiêu hao khi chặn chết."
+    },
+    {
+      "id": "AR3",
+      "source": {
+        "document": "mechanics",
+        "section": "7",
+        "line": 103,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.postCast, Unit.protect",
+      "test": "AR1–AR7/AR12",
+      "notes": "Làm mới khiên 200% HP có bảo vệ 3 hiệp."
+    },
+    {
+      "id": "AR4",
+      "source": {
+        "document": "mechanics",
+        "section": "7",
+        "line": 104,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.postCast",
+      "test": "AR1–AR7/AR12",
+      "notes": "Void cộng vĩnh viễn 15% mỗi lần, theo số lần không giới hạn trần."
+    },
+    {
+      "id": "AR5",
+      "source": {
+        "document": "mechanics",
+        "section": "7",
+        "line": 105,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.available, skillKit",
+      "test": "AR1–AR7/AR12",
+      "notes": "Primal Birth kỹ năng thường, phong ấn Nộ chỉ khóa Void."
+    },
+    {
+      "id": "AR6",
+      "source": {
+        "document": "mechanics",
+        "section": "7",
+        "line": 106,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.onKo",
+      "test": "AR1–AR7/AR12",
+      "notes": "Void kết liễu đích đang mang dấu thì xếp lượt thêm ngay."
+    },
+    {
+      "id": "AR7",
+      "source": {
+        "document": "mechanics",
+        "section": "7",
+        "line": 107,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.postTarget, Battle.routeDebuff",
+      "test": "AR1–AR7/AR12",
+      "notes": "Chọn hai skill, có thể gồm Nộ; bảo vệ khỏi dispel, có tuyến phản xạ/miễn."
+    },
+    {
+      "id": "AR8",
+      "source": {
+        "document": "mechanics",
+        "section": "7",
+        "line": 108,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.cast, Battle.available",
+      "test": "AR8–AR11",
+      "notes": "Cấp Nộ cho đồng đội khác, riêng policy có thể không chọn."
+    },
+    {
+      "id": "AR9",
+      "source": {
+        "document": "mechanics",
+        "section": "7",
+        "line": 109,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.sacrifice, Battle.hit",
+      "test": "AR8–AR11",
+      "notes": "Đồng đội được cast kể cả giá HP làm Mesprit gục."
+    },
+    {
+      "id": "AR10",
+      "source": {
+        "document": "mechanics",
+        "section": "7",
+        "line": 110,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "opening, Battle.hit",
+      "test": "AR8–AR11",
+      "notes": "Pro đã chọn hồi sinh một lần ở mức 50%."
+    },
+    {
+      "id": "AR11",
+      "source": {
+        "document": "mechanics",
+        "section": "7",
+        "line": 111,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.cast",
+      "test": "AR8–AR11",
+      "notes": "Chi phí 80% max HP bất kể Nộ thiếu bao nhiêu."
+    },
+    {
+      "id": "AR12",
+      "source": {
+        "document": "mechanics",
+        "section": "7",
+        "line": 112,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.start",
+      "test": "G1/G5/AR12 và AR1–AR7/AR12",
+      "notes": "Xóa bất tử toàn địch trước hành động, kể cả lượt mất do khống chế."
+    },
+    {
+      "id": "N1",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 134,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "opening, initialBattleStats",
+      "test": "N1/N2/N3/N7/N9/N10/N15",
+      "notes": "Catalog đã làm tròn +20%, giữ cấp và không cấp Resonant."
+    },
+    {
+      "id": "N2",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 135,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "opening, damage",
+      "test": "N1/N2/N3/N7/N9/N10/N15",
+      "notes": "Hai nguồn giảm riêng, mỗi nguồn +20% hai công và +10% Speed."
+    },
+    {
+      "id": "N3",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 136,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Partial",
+      "implementation": "Battle.thresholds, Battle.start, opening",
+      "test": "N1/N2/N3/N7/N9/N10/N15 và N8/N11/N12/N13",
+      "notes": "Bốn Pro có logic; bổ sung kiểm cooldown, thứ tự hồi máu và đánh giáp ngưỡng."
+    },
+    {
+      "id": "N4",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 137,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.componentContext",
+      "test": "N4/N5/N6/N14",
+      "notes": "Hệ số tuyến tính từ tầng còn hiệu lực có trước đòn."
+    },
+    {
+      "id": "N5",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 138,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.postTarget, Battle.debuff",
+      "test": "N4/N5/N6/N14",
+      "notes": "Khóa Nộ 3 hiệp nếu còn dấu từ dạng khác, qua tuyến debuff."
+    },
+    {
+      "id": "N6",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 139,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "skillKit, Battle.cast",
+      "test": "N4/N5/N6/N14",
+      "notes": "DAM/CRIT đúng dạng, uy lực 50, AOE, không hệ, bypass/xóa bảo vệ."
+    },
+    {
+      "id": "N7",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 140,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.start, Unit.expire",
+      "test": "N1/N2/N3/N7/N9/N10/N15",
+      "notes": "Shadow đầu mỗi hiệp của Moon/Mega, hiệu lực một hiệp."
+    },
+    {
+      "id": "N8",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 141,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.routeDebuff",
+      "test": "N8/N11/N12/N13",
+      "notes": "Debuff chuẩn đi chung tuyến phản xạ, thao tác tài nguyên tức thời tách riêng."
+    },
+    {
+      "id": "N9",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 142,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.thresholds",
+      "test": "N1/N2/N3/N7/N9/N10/N15",
+      "notes": "Cả hai dạng dưới 50%, dạng KO tính thỏa; dạng còn sống cần đáp ứng ngưỡng."
+    },
+    {
+      "id": "N10",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 143,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.start",
+      "test": "N1/N2/N3/N7/N9/N10/N15",
+      "notes": "Neuroforce cho Rồng gồm Mega, Ultra Burst lượt chẵn."
+    },
+    {
+      "id": "N11",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 144,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.routeDebuff, opening",
+      "test": "N8/N11/N12/N13",
+      "notes": "Phản chắc chắn; Bền đưa vào bộ tính Kháng bạo riêng."
+    },
+    {
+      "id": "N12",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 145,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.routeDebuff",
+      "test": "N8/N11/N12/N13",
+      "notes": "Hai nguồn phản cùng có thì hủy hiệu ứng."
+    },
+    {
+      "id": "N13",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 146,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.routeDebuff",
+      "test": "N8/N11/N12/N13",
+      "notes": "Miễn của nguồn chặn debuff bị phản."
+    },
+    {
+      "id": "N14",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 147,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "Battle.cast, Battle.postTarget",
+      "test": "N4/N5/N6/N14",
+      "notes": "Mỗi tầng tách hạn, thêm sau trúng, không refresh cả cụm."
+    },
+    {
+      "id": "N15",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 148,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "sourceStatus": "USER_CONFIRMED",
+      "status": "Full",
+      "implementation": "opening",
+      "test": "N1/N2/N3/N7/N9/N10/N15",
+      "notes": "Prism giữ khi một dạng gục, không gắn với HP chủ."
+    }
+  ],
+  "effects": [
+    {
+      "team": "Chung",
+      "effect": "Chính xác, Né, ẩn thân và tương tác đánh xuyên né",
+      "status": "Missing",
+      "notes": "Chưa có mô hình né đủ để kiểm định các ngoại lệ của skill."
+    },
+    {
+      "team": "Chung",
+      "effect": "Ngủ giảm hiệp khi bị đánh; phong ấn theo các ngoại lệ độc nhất",
+      "status": "Missing",
+      "notes": "Trạng thái chặn hành động có chỗ dùng chung, thiếu cơ chế giảm hiệp khi bị đánh và ngoại lệ."
+    },
+    {
+      "team": "Chung",
+      "effect": "Nhiều sân đồng thời và ưu tiên phần uy lực/thủ",
+      "status": "Missing",
+      "notes": "Tuyết, lực Rồng và Eternamax mới có tác dụng cục bộ; chưa có quy tắc sân tổng quát."
+    },
+    {
+      "team": "Paldea",
+      "effect": "Dragon Blast và Dragon Flame",
+      "status": "Missing",
+      "notes": "Nguồn gốc chưa có thông số; không tạo chiêu thay thế."
+    },
+    {
+      "team": "Paldea",
+      "effect": "Cướp DEF, cướp buff, cướp ST skill, Sóng Điện và Firm theo lượt",
+      "status": "Partial",
+      "notes": "Có xóa buff trong một số chiêu; còn thiếu chuyển chỉ số/công và trigger riêng."
+    },
+    {
+      "team": "Paldea",
+      "effect": "Spotlight, Tụ Quang, phản của Breaking Swipe, Flash Cannon",
+      "status": "Partial",
+      "notes": "Tụ Quang một hiệp theo hồ sơ hiệu chỉnh; ngưỡng tính và sự kiện Flash còn giả định."
+    },
+    {
+      "team": "Zygarde",
+      "effect": "Flare Core Enforcer đòn 100% toàn địch bổ sung, cắt tích lực",
+      "status": "Partial",
+      "notes": "Có pha AOE sau đòn chính, không nhận hệ số Bind; còn thiếu các loại tích lực. Test Zygarde Core."
+    },
+    {
+      "team": "Zygarde",
+      "effect": "Holy Body, Aura Break, Bind lợi/hại và miễn né",
+      "status": "Partial",
+      "notes": "Thời hạn/tầng Bind đã mô hình; Aura Break lên Ác/Yêu đã có, né đặc biệt chưa đủ."
+    },
+    {
+      "team": "Unova",
+      "effect": "Natural Gift, Teravolt/Turboblaze, Tinh Thể Băng và tuyệt kỹ liên kết",
+      "status": "Partial",
+      "notes": "Tuyết và các phần HP đã có; thiếu boost chéo, đủ loại miễn và hiệu ứng từng kỹ năng Black/White."
+    },
+    {
+      "team": "Galar",
+      "effect": "Beast Slash/Beast Blast",
+      "status": "Missing",
+      "notes": "Nguồn chưa có mô tả kỹ năng."
+    },
+    {
+      "team": "Galar",
+      "effect": "Moonblast, cướp chỉ số Steel Beam, lần kích hoạt Dynamax Mystery",
+      "status": "Partial",
+      "notes": "Moonblast có buff/mark; còn thiếu cướp DEF và kích hoạt khi HP xuống dưới 50%."
+    },
+    {
+      "team": "Arceus",
+      "effect": "Ultimate Being, Primal Birth, Void, Perish Song",
+      "status": "Partial",
+      "notes": "Các ID PvP có test; Azure Flute đã có reset và Nộ sau Void; dấu khi nhiều nguồn và phần chống giảm vẫn cần đối chiếu."
+    },
+    {
+      "team": "Arceus",
+      "effect": "Mesprit: Weaken, Defend, Drain, Farewell và đòn phụ",
+      "status": "Partial",
+      "notes": "Cấp Nộ/chi phí/hồi sinh có test; công đòn Drain giả định, còn thiếu cơ chế chuyên biệt của từng chiêu hỗ trợ."
+    },
+    {
+      "team": "Arceus",
+      "effect": "Ho-Oh: Afterglow, Aeroblast 2, Safeguard nền, Flamethrower 1, Sacred Fire 2",
+      "status": "Partial",
+      "notes": "Có Ash/Cháy và phí HP được ghi; dấu nhiều nguồn, thời điểm kết thúc bất tử và đường cong uy lực theo HP thiếu kiểm chứng."
+    },
+    {
+      "team": "Necrozma",
+      "effect": "Moongeist Beam đòn cộng thêm, Mirror Light, phủ sân và các chiêu riêng",
+      "status": "Partial",
+      "notes": "Chuỗi Photon có test; đòn Moongeist bổ sung còn mâu thuẫn nguồn và chưa được bật."
+    }
+  ]
+}

@@ -14,9 +14,11 @@ const {values} = parseArgs({options:{
   seed:{type:"string", default:"1000"},
   scales:{type:"string", default:".4,.6,.8"},
   strategies:{type:"string", default:"balanced,focus,defensive"},
+  legacy:{type:"boolean"},
   write:{type:"boolean"},
   check:{type:"boolean"},
 }});
+if (!values.legacy) throw new Error("Báo cáo roster-1.0 lưu trữ yêu cầu --legacy. Engine v3.5 chỉ mở tools/unified-diagnostic.mjs --diagnostic.");
 const count = Number(values.count);
 const seed = Number(values.seed);
 const scales = values.scales.split(",").map(Number);
@@ -72,7 +74,7 @@ if (values.write) {
   writeFileSync(output,serialized);
   console.log(`${teams.length} đội · ${scenarios.length} kịch bản · ${scenarios.reduce((sum,s)=>sum+s.matches.length*count,0)} trận`);
 } else if (values.check) {
-  if (readFileSync(output,"utf8") !== serialized) throw new Error("Benchmark đã đổi. Chạy node tools/benchmark.mjs --write.");
+  if (readFileSync(output,"utf8") !== serialized) throw new Error("Benchmark đã đổi. Chạy node tools/benchmark.mjs --legacy --write.");
   console.log("Benchmark khớp với danh sách, dữ liệu và engine hiện hành.");
 } else {
   console.log(JSON.stringify({...report,seconds:(performance.now()-started)/1000},null,2));

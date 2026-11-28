@@ -1,0 +1,923 @@
+import type { Profile } from "../../data";
+import { configuration, generator, type Config, type Policy } from "./config.ts";
+import { accuracy, avoidanceStates } from "./accuracy.ts";
+import { damage } from "./damage.ts";
+import { galarIds, guardian, necroIds, opening, teamIds } from "./opening.ts";
+import { schedule } from "./scheduler.ts";
+import { special, type Component, type Skill } from "./skills.ts";
+import type { LedgerEvent } from "./stats.ts";
+import { buff, Unit, type Side } from "./unit.ts";
+
+type DamageRecord = {
+  component:Component["kind"]; incoming:number; afterHeavy:number; absorbed:number;
+  before:number; after:number; loss:number; ko:boolean;
+};
+type TargetRecord = {
+  target:string; phase:"primary"|"collateral"; hpBefore:number; maxHp:number; hpAfter:number; castsBeforeKo:number;
+  components:DamageRecord[]; ko:boolean; blocked:boolean; fullHpKo:boolean;
+};
+export type CastRecord = {action:number; side:Side; skill:string; actor:string; aoe:boolean; offensive:boolean; targets:TargetRecord[]};
+type TraceEvent = {eventId:number; action:number; time:number; event:string; [key:string]:unknown};
+type Options = {config?:Partial<Config>; seed?:number; policies?:readonly [Policy,Policy]; trace?:boolean};
+const four={dam:.15,crit:.15,def:.15,arm:.15};
+const blackWhite=["black-kyurem","white-kyurem"];
+const disable=["stun","freeze","sleep"];
+
+export class Battle {
+  readonly units:Unit[];
+  readonly config:Config;
+  readonly policies:readonly [Policy,Policy];
+  readonly resonance:number[];
+  readonly events:TraceEvent[]=[];
+  readonly ledger:(LedgerEvent & {eventId:number;actor:string;action:number;time:number})[]=[];
+  readonly casts:CastRecord[]=[];
+  readonly globals:DamageRecord[]=[];
+  readonly random:()=>number;
+  readonly trace:boolean;
+  readonly queue:Unit[]=[];
+  readonly focus=new Map<Unit,Map<Unit,number>>();
+  readonly photon=new Map<Unit,{source:Unit; expires:number}[]>();
+  private last?:Unit;
+  private eventId=0;
+  time=0;
+  actions=0;
+  snow=false;
+  private arceusMarks=new Map<Unit,Unit>();
+  constructor(profiles:readonly [Profile[],Profile[]],options:Options={}) {
+    for (const team of profiles) {
+      if (team.length!==3||new Set(team.map(p=>p.id)).size!==3||team.some(p=>p.archiveOnly)) throw new Error("Mỗi phe cần ba hồ sơ chiến đấu khác nhau.");
+    }
+    this.config=configuration(options.config);
+    this.random=generator(options.seed??0);
+    this.policies=options.policies??["aggressive","tactical"];
+    this.trace=options.trace??false;
+    const ledger=this.trace?(event:LedgerEvent)=>this.ledger.push({...event,eventId:++this.eventId,
+      actor:event.source,action:this.actions,time:this.time}):undefined;
+    const observe=this.trace?(event:string,detail:Record<string,unknown>)=>this.log(event,detail):undefined;
+    this.units=profiles.flatMap((team,i)=>team.map(profile=>new Unit(profile,i as Side,this.config,ledger,observe)));
+    this.log("initialization",{units:this.units.map(u=>this.state(u))});
+    if (this.units.some(u=>!u.skills.length)) throw new Error("Diagnostic v3.5 chỉ hỗ trợ 17 hồ sơ trong sáu đội.");
+    this.resonance=[0,1].map(side=>this.units.filter(u=>u.side===side&&u.resonant).length);
+    for (const side of [0,1]) opening(this.units.filter(u=>u.side===side),this.config);
+    for (const flare of this.units.filter(u=>u.id==="zygarde-flare")) {
+      for (const target of this.enemies(flare).filter(u=>u.types.includes("Ác")||u.types.includes("Yêu"))) {
+        const recipient=this.routeDebuff(flare,target,"Z1");
+        if (recipient) buff(recipient,flare,{rule:"Z1",key:"flare-aura-penalty",values:{damage:-.25},scope:"opponent-dark-or-fairy"});
+      }
+    }
+    for (const unit of this.units.filter(u=>u.id==="zygarde-flare")) this.bind(unit,unit);
+    this.log("setup",{units:this.units.map(u=>this.state(u)),resonance:this.resonance});
+  }
+  allies(unit:Unit,alive=true) {return this.units.filter(u=>u.side===unit.side&&(!alive||u.alive));}
+  enemies(unit:Unit) {return this.units.filter(u=>u.side!==unit.side&&u.alive);}
+  find(unit:Unit,id:string) {return this.allies(unit,false).find(u=>u.id===id);}
+  pick<T>(items:T[]) {return items[Math.floor(this.random()*items.length)];}
+  log(event:string,detail:Record<string,unknown>) {
+    if (this.trace) this.events.push({eventId:++this.eventId,action:this.actions,time:this.time,event,...detail});
+  }
+  state(u:Unit) {
+    return {key:u.key,hp:u.hp,maxHp:u.maxHp,shield:u.shield?.amount??0,immortal:u.immortal,
+      rage:u.rage,gauge:u.gauge,turn:u.turn,initial:u.stats.initial,current:u.stats.current,
+      guard:u.guard,revive:u.revive,reflection:u.reflect,statuses:[...u.statuses.keys()],protectedShield:u.shield?.protected??false};
+  }
+  status(source:Unit,target:Unit,key:string,duration:number,rule:string,protectedStatus=false) {
+    target.statuses.set(key,{source:source.key,rule,protected:protectedStatus||Boolean(target.statuses.get(key)?.protected),
+      expires:Math.max(target.statuses.get(key)?.expires??0,target.turn+duration+1)});
+    if (key==="stat-lock") target.stats.locked=true;
+    this.log("status",{key,rule,source:source.key,target:target.key,expires:target.statuses.get(key)?.expires});
+  }
+  routeDebuff(source:Unit,target:Unit,rule:string) {
+    let recipient=target;
+    if (target.has("mirror")) {
+      if (source.has("mirror")||source===target) {
+        this.log("debuff-blocked",{rule,source:source.key,target:target.key,reason:"double-reflection"});
+        return;
+      }
+      recipient=source;
+      this.log("debuff-reflected",{rule,source:source.key,target:target.key});
+    }
+    if (recipient.has("bind")||recipient.has("debuff-immune")) {
+      this.log("debuff-blocked",{rule,source:source.key,target:recipient.key,reason:"immune"});
+      return;
+    }
+    return recipient;
+  }
+  private immune(unit:Unit,key:string) {
+    return unit.has("bind")||unit.has("debuff-immune")||unit.has(key+"-immune");
+  }
+  debuff(source:Unit,target:Unit,key:string,duration:number,rule:string,protectedStatus=false) {
+    const recipient=this.routeDebuff(source,target,rule);
+    if (!recipient) return;
+    if (this.immune(recipient,key)) {
+      this.log("debuff-blocked",{rule,source:source.key,target:recipient.key,key,reason:"specific-immunity"});
+      return;
+    }
+    this.status(source,recipient,key,duration,rule,protectedStatus);
+    return recipient;
+  }
+  dispel(target:Unit,positive:boolean) {
+    target.stats.remove(m=>!m.protected&&m.amount!==0&&(m.stat==="reduction"||m.stat==="typeReduction"||m.stat.startsWith("element:")
+      ? m.amount<0:m.amount>0)===positive);
+    if (!positive) for (const [key,value] of target.statuses) {
+      if (!value.protected&&!(["snow","dawn","charge","heavy","spotlight","immortal","immortal-window","levitate",...avoidanceStates].includes(key)||key.endsWith("-immune"))) target.statuses.delete(key);
+    }
+    if (!positive) target.burns=[];
+    target.stats.locked=target.has("stat-lock");
+    target.hp=Math.min(target.hp,target.maxHp);
+  }
+  heal(u:Unit,amount:number) {
+    if (!u.alive||u.has("anti-heal")) return;
+    if (u.has("bleeding")&&amount>0) this.sacrifice(u,amount);
+    else {
+      const before=u.hp;
+      u.hp=Math.min(u.maxHp,u.hp+Math.max(0,amount));
+      this.log("heal",{target:u.key,before,after:u.hp,requested:amount});
+    }
+  }
+  bind(source:Unit,target:Unit) {
+    if (source.side===target.side) {
+      if (!target.stats.has("bind")) target.counters.set("friendly-bind",0);
+      const n=Math.min(5,target.bump("friendly-bind"));
+      const duration=target.id==="zygarde-flare"?Infinity:5;
+      target.protect(.3,5);
+      buff(target,source,{rule:"Z3",key:"bind",values:{def:.3*n,arm:.3*n,damage:.3*n,critResist:.3*n},
+        duration,scope:"friendly-target",trigger:"bind"});
+    } else {
+      const recipient=this.routeDebuff(source,target,"Z8");
+      if (!recipient) return false;
+      if (!recipient.has("hostile-bind")) recipient.counters.set("hostile-bind:"+source.key,0);
+      this.status(source,recipient,"hostile-bind",3,"Z8",true);
+      const n=Math.min(3,recipient.bump("hostile-bind:"+source.key));
+      recipient.gain(-10,"Z8:bind",source.key);
+      buff(recipient,source,{rule:"Z8",key:"hostile-bind",values:{damage:-.2*n,typeDamage:-.2*n,critResist:-.2*n},duration:3,
+        scope:"debuff-target",trigger:"bind",protected:true});
+    }
+    return true;
+  }
+  private thresholds() {
+    for (const u of this.units.filter(v=>v.alive&&necroIds.includes(v.id))) {
+      const sun=this.find(u,"necrozma-sun"), moon=this.find(u,"necrozma-moon");
+      if (!sun||!moon||sun.hp>=.5*sun.maxHp||moon.hp>=.5*moon.maxHp) continue;
+      if (u!==moon&&(u.cooldowns.get("dusk")??0)<=u.turn) {
+        u.cooldowns.set("dusk",u.turn+3);
+        this.queue.push(u);
+        this.log("dusk",{actor:u.key});
+      }
+      if (u!==sun&&(u.cooldowns.get("dawn")??0)<=u.turn) {
+        u.cooldowns.set("dawn",u.turn+3);
+        this.status(u,u,"dawn",1,"N9");
+        buff(u,u,{rule:"N9",key:"dawn",values:{reduction:-.5},duration:1,trigger:"hp-threshold"});
+      }
+    }
+  }
+  private onKo(a:Unit,t:Unit,skill?:Skill) {
+    if (a!==t) a.gain(50,"G6:ko",t.key);
+    this.log("ko",{source:a.key,target:t.key,skill:skill?.id,cause:skill?"skill-component":"secondary-or-cost"});
+    for (const u of this.units.filter(v=>v.alive)) {
+      if (u.id==="eternatus"||u.id==="mega-necrozma") u.cooldowns.clear();
+      if (u.id==="miraidon") {
+        const n=u.bump("miraidon-ko");
+        buff(u,u,{rule:"P5",key:"miraidon-ko",values:{crit:.2*n,speed:.2*n},trigger:"ko",protected:true});
+      }
+      if (u.id==="arceus"&&this.arceusMarks.get(u)===t) {
+        if (u===a&&skill?.effect==="void") this.queue.push(u);
+        const next=this.enemies(u);
+        if (next.length) {
+          const target=this.pick(next);
+          this.arceusMarks.set(u,target);
+          this.log("ultimate-being",{actor:u.key,previous:t.key,target:target.key,cause:"marked-target-ko"});
+        }
+        else this.arceusMarks.delete(u);
+      }
+      if (u.id==="zacian"||u.id==="eternatus"&&this.find(u,"zacian")) {
+        const n=u.bump("king-ko");
+        buff(u,u,{rule:"GA2",key:"king-ko",values:{dam:.2*n,speed:.2*n},protected:true,trigger:"ko"});
+      }
+    }
+  }
+  hit(a:Unit,t:Unit,incoming:number,c:Component,skill?:Skill,direct=true,wakesOnHit=true):DamageRecord {
+    const before=t.hp;
+    const shieldable=c.kind!=="true";
+    const afterHeavy=shieldable&&t.has("heavy")?Math.min(incoming,.25*t.maxHp):incoming;
+    const shield=t.shield;
+    const shieldBefore=shield?.amount??0;
+    const absorbed=shieldable&&shield&&skill?.shield!=="pass"&&skill?.shield!=="both"?Math.min(shield.amount,afterHeavy):0;
+    if (shield) shield.amount-=absorbed;
+    t.hp=Math.max(0,before-(afterHeavy-absorbed));
+    if (!t.alive&&(t.immortal||t.has("immortal")||t.has("immortal-window"))) {
+      t.hp=Math.min(before,1);
+      if (t.immortal) t.immortal--;
+      else if (!t.has("immortal-window")) t.statuses.delete("immortal");
+      this.log("immortality",{target:t.key});
+    }
+    const loss=Math.max(0,before-t.hp);
+    const after=t.hp;
+    const record={component:c.kind,incoming,afterHeavy,absorbed,before,after,loss,ko:!t.alive&&!t.revive};
+    this.log("damage",{source:a.key,target:t.key,skill:skill?.id,...record,shieldBefore,shieldAfter:shield?.amount??0,
+      heavyArmor:t.has("heavy"),protectedShield:shield?.protected??false});
+    if (a!==t) t.gain(100*loss/(.9*t.maxHp),"G6:hp-lost",a.key);
+    if (direct&&a!==t&&incoming>0&&wakesOnHit&&t.has("sleep")&&!skill?.keepsSleep) this.shortenSleep(t,a);
+    if (direct&&a!==t&&incoming>0&&c.kind==="normal"&&["zygarde","zygarde-flare"].includes(t.id)&&this.find(t,"zygarde")) {
+      const n=Math.min(10,t.bump("horde"));
+      buff(t,t,{rule:"Z4",key:"horde",values:{[t.id==="zygarde"?"dam":"crit"]:.1*n,def:.1*n,arm:.1*n,damage:.1*n},
+        trigger:"incoming-normal-component",protected:true});
+    }
+    if (direct&&a!==t&&loss>0&&t.has("charge")) {
+      for (const u of this.allies(t).filter(ally=>ally.types.includes("Rồng"))) {
+        const n=u.bump("charge");
+        buff(u,t,{rule:"P5",key:"charge",values:{crit:.2*n,speed:.1*n},trigger:"hp-loss",scope:"dragon-allies"});
+      }
+    }
+    if (!t.alive&&t.revive) {
+      t.hp=t.maxHp*t.revive;
+      t.revive=0;
+      this.log("revive",{target:t.key,hp:t.hp});
+    } else if (!t.alive) this.onKo(a,t,skill);
+    if (!direct) this.globals.push(record);
+    const reflected=t.reflect||(t.has("swipe-reflect") ? .6 : 0);
+    if (direct&&a!==t&&loss>0&&reflected&&a.alive&&c.kind!=="true") {
+      const reflect=special("reflect",loss*reflected);
+      this.hit(t,a,damage(this.config,t,a,reflect,0),reflect,undefined,false);
+    }
+    if (direct&&loss&&a.alive&&a!==t) {
+      if (a.has("dawn")) this.heal(a,.5*loss);
+      if (a.has("snow")) this.heal(a,.3*loss);
+    }
+    this.thresholds();
+    return record;
+  }
+  private shortenSleep(target:Unit,source:Unit) {
+    const sleep=target.statuses.get("sleep");
+    if (!sleep||!Number.isFinite(sleep.expires)) return;
+    sleep.expires--;
+    if (sleep.expires<=target.turn+1) target.statuses.delete("sleep");
+    this.log("sleep-shortened",{source:source.key,target:target.key,expires:sleep.expires,awake:!target.has("sleep")});
+  }
+  sacrifice(unit:Unit,amount:number) {return this.hit(unit,unit,amount,special("true",amount),undefined,false);}
+  start(u:Unit) {
+    const foes=this.enemies(u);
+    const allies=this.allies(u);
+    const id=u.id;
+    if (id==="arceus") {
+      for (const foe of foes) {
+        const had=foe.immortal>0||foe.has("immortal")||foe.has("immortal-window");
+        foe.immortal=0;
+        foe.statuses.delete("immortal");
+        foe.statuses.delete("immortal-window");
+        if (had) this.log("immortality-cleared",{actor:u.key,target:foe.key,rule:"AR12"});
+      }
+      if (u.turn===1&&foes.length) {
+        const target=this.pick(foes);
+        this.arceusMarks.set(u,target);
+        this.log("ultimate-being",{actor:u.key,target:target.key,cause:"first-turn"});
+      }
+    }
+    if (id==="source-25-15") {
+      if (u.turn===1) {
+        this.queue.push(u);
+      }
+      if ((u.turn-1)%10===0||this.random()<.2) {
+        this.ash(u,2);
+        u.revive=.3;
+      }
+    }
+    if (id==="zygarde-flare") {
+      const pool=this.units.filter(v=>v.alive);
+      const count=Math.min(3,pool.length);
+      for (let i=0;i<count;i++) {
+        const target=this.pick(pool);
+        pool.splice(pool.indexOf(target),1);
+        this.bind(u,target);
+      }
+    }
+    if (u.types.includes("Rồng")) for (const arch of allies.filter(v=>v.id==="archaludon"&&v!==u)) {
+      const n=arch.bump("firm-growth");
+      buff(arch,arch,{rule:"P5",key:"firm-growth",values:{crit:.1*n,speed:.1*n},
+        trigger:"allied-dragon-turn",status:"assumption"});
+    }
+    if (u.turn===1&&u.types.includes("Rồng")) for (const unova of this.units.filter(v=>v.alive&&v.id==="unova-kyurem")) {
+      if (unova.count("dragon-turn")<5) {
+        const n=unova.bump("dragon-turn");
+        buff(unova,u,{rule:"U6",key:"dragon-turn-"+n,values:{dam:.15,crit:.15},duration:5,trigger:"first-dragon-turn"});
+      }
+    }
+    if (id==="unova-kyurem") {
+      if (u.turn===1&&!this.snow) {
+        this.snow=true;
+        for (const target of this.units.filter(v=>v.types.includes("Băng"))) {
+          this.status(u,target,"snow",Infinity,"U6",true);
+          buff(target,u,{rule:"U6",key:"snow",values:{damage:.3,reduction:-.2},protected:true,scope:"both-sides-ice"});
+        }
+      }
+      this.crystal(u);
+    }
+    if (blackWhite.includes(id)) {
+      const partner=this.find(u,blackWhite.find(value=>value!==id)!);
+      if (u.turn===4) {
+        if (partner?.alive) this.status(u,u,"debuff-immune",Infinity,"U4",true);
+        else buff(u,u,{rule:"U4",key:"solo-speed",values:{speed:1},trigger:"after-three-turns"});
+      }
+      if (foes.length) {
+        const target=this.pick(foes);
+        this.debuff(u,target,"freeze",1,"U1");
+      }
+    }
+    if (id==="miraidon"||id==="koraidon") {
+      for (const foe of foes) foe.statuses.delete("spotlight");
+      const pair=allies.filter(v=>teamIds.paldea.slice(0,2).some(member=>member===v.id));
+      if (id==="miraidon") for (const target of pair) {
+        const n=Math.min(3,target.bump("dragon-field"));
+        buff(target,u,{rule:"P5",key:"dragon-field",values:{crit:.25*n,damage:.18*n},scope:"paldea-pair",trigger:"start"});
+      }
+      if (id==="koraidon") for (const target of pair) {
+        const n=Math.min(3,target.bump("dragon-power"));
+        buff(target,u,{rule:"P5",key:"dragon-power",values:{def:.25*n,arm:.25*n,reduction:-.18*n},scope:"paldea-pair",trigger:"start"});
+      }
+    }
+    if (galarIds.includes(id)) {
+      for (const foe of foes) foe.statuses.delete("spotlight");
+      this.galarStart(u);
+    }
+    const moon=this.find(u,"necrozma-moon");
+    if (moon&&necroIds.includes(id)) for (const target of foes) this.debuff(u,target,"stat-lock",1,"N7");
+    if (id==="mega-necrozma") {
+      for (const v of allies.filter(x=>x.types.includes("Rồng"))) {
+        this.applyField(u,v,"N10","neuroforce",{power:1},3,"dragon-allies");
+        buff(v,u,{rule:"N10",key:"neuroforce-mitigation",values:{typeReduction:-.9},duration:3,
+          protected:true,scope:"dragon-allies",trigger:"start"});
+      }
+      if (foes.length) this.debuff(u,this.pick(foes),"dragon-type",1,"N10",true);
+      if (u.turn%2===0) buff(u,u,{rule:"N10",key:"ultra",values:{power:1.5},duration:0,trigger:"even-turn"});
+    }
+    this.thresholds();
+    return disable.some(key=>u.has(key))||u.has("paralysis")&&this.random()<.5;
+  }
+  private crystal(u:Unit) {
+    if (u.glut.length<3) u.glut.push(u.turn+3);
+    u.stats.remove(m=>m.key==="ice-crystal");
+    const values={damage:u.glut.length>0 ? .3 : 0,typeReduction:u.glut.length>1?-.5:0,typeDamage:u.glut.length>2 ? .5 : 0};
+    buff(u,u,{rule:"U7",key:"ice-crystal",values,trigger:"ice-crystal"});
+  }
+  private ash(u:Unit,duration:number) {
+    const current=u.marks.get("ash-expires")??0;
+    const remaining=current-u.turn-1;
+    const active=Math.max(duration,remaining);
+    u.marks.set("ash-expires",u.turn+active+1);
+    for (const target of this.enemies(u)) this.status(u,target,"hooh-flame-mark",Infinity,"AR12",true);
+    buff(u,u,{rule:"AR12",key:"ash",values:{reduction:-.5},duration:active,protected:true,trigger:"afterglow-or-sacred-fire"});
+  }
+  private galarStart(u:Unit) {
+    for (const sourceId of ["zacian","zamazenta"]) {
+      if (u.id!==sourceId&&(u.id!=="eternatus"||!this.find(u,sourceId))) continue;
+      const key=sourceId==="zacian"?"dance":"steel";
+      const recipients=u.id==="eternatus"?[u]:this.allies(u).filter(v=>v.id==="zacian"||v.id==="zamazenta");
+      for (const target of recipients) {
+        const n=Math.min(3,target.bump(key));
+        buff(target,u,{rule:"GA8",key,values:key==="dance"?{dam:.25*n,damage:.18*n}:{def:.25*n,arm:.25*n,reduction:-.18*n},
+          protected:key==="dance",scope:u.id==="eternatus"?"inheritance-self":"original-kings",trigger:"start"});
+      }
+    }
+    if (u.id!=="eternatus") return;
+    const n=Math.min(6,u.bump("nether"));
+    buff(u,u,{rule:"GA8",key:"nether",values:{speed:.15*n,damage:.25*n},trigger:"start"});
+    for (const target of this.allies(u).filter(v=>v.types.includes("Yêu")||v.types.includes("Đánh"))) {
+      this.applyField(u,target,"GA6","eternamax",{damage:1},3,"fairy-or-fighting");
+      buff(target,u,{rule:"GA6",key:"eternamax-mitigation",values:{typeReduction:-.9},duration:3,
+        protected:true,scope:"fairy-or-fighting",trigger:"start"});
+    }
+    for (const target of this.allies(u)) buff(target,u,{rule:"GA6",key:"eternamax-element",values:{typeDamage:1},duration:1,protected:true,scope:"team",trigger:"start"});
+    for (const target of this.enemies(u)) this.debuff(u,target,"stat-lock",1,"GA6");
+  }
+  private applyField(source:Unit,target:Unit,rule:string,key:string,offense:{power:number}|{damage:number},duration:number,scope:string) {
+    const meta={rule,key,duration,scope,protected:true,trigger:"start"};
+    buff(target,source,{...meta,group:"field-offense",values:offense});
+    buff(target,source,{...meta,group:"field-defense",values:{def:.5,arm:.5}});
+  }
+  private applyBurn(source:Unit,target:Unit,ratio:number,duration:number,stacks:number,rule:string) {
+    const recipient=this.routeDebuff(source,target,rule);
+    if (!recipient) return;
+    for (let n=0;n<stacks&&recipient.burns.filter(b=>b.ratio===ratio).length<5;n++) {
+      recipient.burns.push({source,ratio,expires:recipient.turn+duration+1});
+    }
+  }
+  private afflicted(target:Unit) {
+    const adverse=["stun","freeze","paralysis","sleep","stat-lock","ult-lock","rage-lock","bleeding","vulnerability","hostile-bind","extra-lock"];
+    return adverse.some(key=>target.has(key))||target.burns.length>0||
+      target.stats.activeModifiers().some(m=>m.amount<0&&["dam","crit","def","arm","speed","power","damage"].includes(m.stat));
+  }
+  private partner(actor:Unit) {
+    return this.find(actor,actor.id==="miraidon"?"koraidon":"miraidon");
+  }
+  private mesprit(u:Unit) {
+    const mesprit=this.find(u,"source-25-24");
+    return mesprit?.alive&&mesprit!==u?mesprit:undefined;
+  }
+  available(u:Unit) {
+    return u.skills.filter(s=>(u.cooldowns.get(s.id)??0)<=u.turn&&!u.has("skill-lock:"+s.id)&&
+      (!s.ult||!u.has("ult-lock")&&(u.rage>=100||this.mesprit(u)))&&
+      (s.effect!=="cosmic"||u.count("cosmic")>=3));
+  }
+  targetList(u:Unit,s:Skill,target:Unit) {
+    const rageRoar=s.effect==="roar"&&this.last?.side===u.side&&blackWhite.includes(this.last.id)&&this.last!==u;
+    if (s.aoe||rageRoar) return this.enemies(u);
+    return [this.enemies(u).find(v=>v.has("spotlight"))??target];
+  }
+  select(u:Unit) {
+    const skills=this.available(u);
+    const enemies=this.enemies(u);
+    if (!skills.length||!enemies.length) return;
+    const policy=this.policies[u.side];
+    if (policy==="random") return {skill:this.pick(skills),target:this.pick(enemies)};
+    const target=enemies.reduce((a,b)=>a.hp+(a.shield?.amount??0)<=b.hp+(b.shield?.amount??0)?a:b);
+    let best=skills[0], bestScore=-Infinity;
+    for (const skill of skills) {
+      let score=0;
+      for (const foe of this.targetList(u,skill,target)) {
+        if (foe.guard&&!skill.guard) continue;
+        const total=skill.parts.reduce((value,part)=>value+damage(this.config,u,foe,part,this.resonance[u.side]),0);
+        const available=skill.shield==="pass"||skill.shield==="both"?total:Math.max(0,total-(foe.shield?.amount??0));
+        score+=available;
+        if (policy==="tactical"&&available>=foe.hp) score+=foe.maxHp*.25;
+        if (policy==="tactical"&&skill.effect==="perish") score+=foe.rage*1.2;
+      }
+      if (policy==="tactical") {
+        const hp=this.allies(u).reduce((n,v)=>n+v.maxHp,0);
+        if (skill.effect==="cosmic") score+=hp*.5;
+        if (skill.effect==="birth"&&!u.has("primal-used")||skill.effect==="cheer"&&!u.has("charge")) score+=hp*.24;
+        if (skill.effect==="depletion") score+=u.maxHp*.15;
+        if (skill.ult&&u.rage<100) score-=(this.mesprit(u)?.maxHp??0)*.35;
+      } else if (skill.ult&&u.rage<100) score-=(this.mesprit(u)?.maxHp??0)*.15;
+      if (score>bestScore) {best=skill;bestScore=score;}
+    }
+    return {skill:best,target};
+  }
+  private componentContext(u:Unit,t:Unit,s:Skill,chain:number,oldPhoton:number,binds:number) {
+    let multiplier=1;
+    const parts=[...s.parts];
+    if (u.id==="miraidon"||u.id==="zacian"||u.id==="eternatus"&&this.find(u,"zacian")) multiplier*=1+.6*chain;
+    if (this.arceusMarks.get(u)===t) multiplier*=2;
+    if (["close","steel-beam"].includes(s.effect??"")&&this.find(u,"zacian")||
+        s.effect==="sacred-sword"&&this.find(u,"zamazenta")||
+        ["ancient-power","broken-waves"].includes(s.effect??"")&&this.find(u,"miraidon")) multiplier*=1.5;
+    if (["bite","zacian-impact"].includes(s.effect??"")&&t.marks.has("hit-by-"+u.side+":zamazenta")||
+        ["crunch","zamazenta-impact"].includes(s.effect??"")&&t.marks.has("hit-by-"+u.side+":zacian")||
+        s.effect==="koraidon-outrage"&&t.marks.has("hit-by-"+u.side+":miraidon")||
+        u.id==="koraidon"&&s.ult&&t.marks.has("electro-drift-"+u.side)) multiplier*=2;
+    if (s.effect==="surge"&&t.marks.has("hit-by-"+u.side+":koraidon")||
+        s.effect==="electro-drift"&&t.marks.has("collision-"+u.side)) multiplier*=2;
+    if (s.effect==="shock-wave") {
+      if (t.guard) multiplier*=2;
+      if (this.find(u,"koraidon")) multiplier*=2;
+    }
+    if (s.effect==="sacred-sword"&&t.marks.has("guardian-ever")) parts.push(...s.parts);
+    if (s.effect==="realm"&&u.has("primal-used")) parts.push(...s.parts.map(p=>({...p,pierce:true})));
+    if (s.effect==="order"&&binds) parts.push(special("hp-self",.5,"Đất",{pierce:true}));
+    if (s.effect==="flare-pulse"&&binds>=3) parts.push(special("hp-target",2,"Rồng"));
+    if (s.effect==="prison"&&binds) parts.push(...s.parts);
+    if (s.effect==="flare-core") multiplier*=1+.7*binds;
+    if (s.effect==="photon") multiplier*=1+2*oldPhoton;
+    if (s.effect==="psycho"&&t.hp<.5*t.maxHp) multiplier*=2.5;
+    if (["necro-afflicted","purge"].includes(s.effect??"")&&this.afflicted(t)) multiplier*=1.5;
+    if (s.effect==="outrage-blade") multiplier*=1+Math.floor(u.rage/10)/10;
+    if (blackWhite.includes(u.id)) {
+      const partner=this.find(u,blackWhite.find(id=>id!==u.id)!);
+      const crossHit=partner&&t.marks.has("hit-by-"+partner.key);
+      if (s.effect==="kyurem-glaciate"&&(crossHit||partner&&!partner.alive)) multiplier*=2;
+      if (s.effect==="kyurem-ult"&&crossHit) multiplier*=1.5;
+      if (s.effect==="fusion") {
+        if (this.afflicted(t)) multiplier*=2;
+        if (t.marks.has("fusion")) multiplier*=2;
+      }
+    }
+    if (s.effect==="aeroblast"&&u.stats.has("ash")) parts.push(...s.parts);
+    if (s.effect==="flamethrower"&&t.has("hooh-flame-mark")) parts.push(special("harvest",.3));
+    if (s.effect==="sheer"&&this.immune(t,"freeze")) {
+      multiplier*=2;
+      parts.push(special("harvest",.2));
+    }
+    return {parts,multiplier};
+  }
+  private postTarget(u:Unit,t:Unit,s:Skill,old:{source:Unit;expires:number}[]) {
+    if (["stun","electro-drift","zacian-impact","zamazenta-impact"].includes(s.effect??"")) this.debuff(u,t,"stun",1,"G5");
+    if (s.effect==="electro-drift") t.marks.set("electro-drift-"+u.side,1);
+    if (s.id==="koraidon-7") t.marks.set("collision-"+u.side,1);
+    if (s.effect==="wild-charge"||s.effect==="moonblast") this.debuff(u,t,"vulnerability",1,u.id==="miraidon"?"P3":"GA5");
+    if (s.effect==="surge") {
+      this.dispel(t,true);
+      this.debuff(u,t,"rage-lock",3,"P3");
+      if (t.marks.has("hit-by-"+u.side+":koraidon")) this.debuff(u,t,"bleeding",3,"P3");
+    }
+    if (s.effect==="bite") this.debuff(u,t,"rage-lock",3,"GA5");
+    if (s.effect==="bite"&&t.marks.has("hit-by-"+u.side+":zamazenta")) this.debuff(u,t,"bleeding",3,"GA5");
+    if (s.effect==="crunch"||s.effect==="koraidon-outrage") {
+      this.debuff(u,t,"extra-lock",3,u.id==="koraidon"?"P2":"GA7");
+      const weakened=this.routeDebuff(u,t,"G7");
+      if (weakened) buff(weakened,u,{rule:"G7",key:s.effect,values:{damage:-.5},duration:1,trigger:"cast"});
+    }
+    if (s.effect==="bite"||s.effect==="crunch"||s.effect==="koraidon-outrage") this.dispel(t,true);
+    if (s.effect==="eternabeam") {
+      for (const foe of this.enemies(u)) this.debuff(u,foe,"ult-lock",3,"GA6",true);
+    }
+    if (s.effect==="flamethrower") this.applyBurn(u,t,.06,5,1,"AR12");
+    if (s.effect==="sacred") this.applyBurn(u,t,.01,6,2,"AR12");
+    if (s.effect==="glare") {
+      t.gain(-100);
+      this.debuff(u,t,"paralysis",3,"G1");
+      this.debuff(u,t,"rage-lock",3,"G1");
+    }
+    if (s.effect==="zero") {
+      this.debuff(u,t,"freeze",1,"U7");
+      const slowed=this.routeDebuff(u,t,"U7");
+      if (slowed) buff(slowed,u,{rule:"U7",key:"glaciate-slow",values:{speed:-.3},protected:true,duration:2,trigger:"cast"});
+    }
+    if (s.effect==="necro-seal") for (const foe of this.enemies(u)) this.debuff(u,foe,"ult-lock",3,"N3",true);
+    if (s.effect==="fusion") {
+      t.marks.set("fusion",1);
+      if (u.id==="black-kyurem") this.debuff(u,t,"paralysis",3,"U1");
+      else this.applyBurn(u,t,.06,5,1,"U1");
+    }
+    if (s.effect==="kyurem-glaciate") {
+      const recipient=this.routeDebuff(u,t,"U1");
+      if (recipient) {
+        const stack=recipient.stats.has("kyurem-glaciate")?2:1;
+        buff(recipient,u,{rule:"U1",key:"kyurem-glaciate",values:{speed:-.1*stack},duration:3,trigger:"cast"});
+      }
+    }
+    if (s.effect==="kyurem-ult") {
+      const partner=this.find(u,blackWhite.find(id=>id!==u.id)!);
+      if (u.id==="black-kyurem") this.debuff(u,t,"paralysis",3,"U1");
+      if (partner&&t.marks.has("hit-by-"+partner.key)) {
+        this.debuff(u,t,"freeze",1,"U1");
+        const recipient=this.routeDebuff(u,t,"U1");
+        if (recipient) buff(recipient,u,{rule:"U1",key:"kyurem-ult-speed",values:{speed:-.12},duration:3,trigger:"linked-attack"});
+        if (u.id==="white-kyurem") this.applyBurn(u,t,.06,5,1,"U1");
+      }
+    }
+    if (s.effect==="waves") {
+      t.gain(-10);
+      if (this.bind(u,t)) {
+        const n=Math.min(5,u.bump("waves"));
+        buff(u,u,{rule:"Z5",key:"waves",values:{speed:.3*n,damage:.3*n},duration:2,trigger:"bind-waves"});
+      }
+    }
+    if (s.effect==="prison"||s.effect==="flare-core") this.bind(u,t);
+    if (s.effect==="clean-enemy") {
+      for (const foe of this.enemies(u)) this.dispel(foe,false);
+      this.debuff(u,t,"bleeding",3,"Z7");
+    }
+    if (["realm","flare-core"].includes(s.effect??"")) this.dispel(t,true);
+    if (s.effect==="realm") this.arceusMarks.set(u,t);
+    if (s.effect==="perish") {
+      const target=this.routeDebuff(u,t,"AR7");
+      if (target) {
+        const choices=[...target.skills];
+        for (let i=0;i<Math.min(2,target.skills.length);i++) {
+          const selected=this.pick(choices);
+          choices.splice(choices.indexOf(selected),1);
+          this.status(u,target,"skill-lock:"+selected.id,3,"AR7",true);
+        }
+      }
+    }
+    if (s.effect==="photon") {
+      if (old.some(stack=>stack.source.id!==u.id)) this.debuff(u,t,"ult-lock",3,"N5",true);
+      this.photon.set(t,[...old,{source:u,expires:t.turn+4}]);
+      this.log("photon-stack",{actor:u.key,target:t.key,count:old.length+1,expires:t.turn+4});
+    }
+    if (s.effect==="drain") t.gain(-20,"Mesprit:Thần Lực",u.key);
+    if (s.effect==="weaken"||s.effect==="farewell") {
+      const recipient=this.routeDebuff(u,t,"AR8");
+      if (recipient) {
+        const farewell=s.effect==="farewell";
+        const values=farewell?{dam:-.5,crit:-.5,def:-.5,arm:-.5,speed:-.3}:{dam:-.3,crit:-.3,power:-.3};
+        buff(recipient,u,{rule:"AR8",key:s.effect,values,duration:farewell?5:3,protected:farewell,trigger:"cast"});
+      }
+    }
+  }
+  private postCast(u:Unit,s:Skill,record:CastRecord) {
+    const effect=s.effect;
+    const harmed=record.targets.some(t=>t.components.some(c=>c.incoming>0));
+    const ended=record.targets.some(t=>t.ko);
+    const loss=record.targets.reduce((n,t)=>n+t.components.reduce((sum,c)=>sum+c.loss,0),0);
+    if (s.parts.length) {
+      u.gain(30,"G6:attack");
+      if (u.id==="eternatus") u.bump("cosmic");
+    }
+    if (effect==="cosmic") {
+      u.counters.set("cosmic",0);
+      for (const v of this.allies(u)) {
+        buff(v,u,{rule:"GA4",key:"cosmic",values:{dam:.25,crit:.25},duration:this.config.cosmicBuffTurns,
+          scope:"team",trigger:"third-attack-unlock",protected:true,status:"assumption"});
+        v.gain(40,"GA4:cosmic",u.key);
+      }
+      for (const v of this.enemies(u)) this.debuff(u,v,"stat-lock",2,"GA4");
+      this.queue.push(u);
+    }
+    if (effect==="birth") {
+      const first=!u.has("primal-used");
+      buff(u,u,{rule:"AR3",key:"creation",values:{dam:.5,crit:.5,def:.5,arm:.5},trigger:"cast",protected:true});
+      u.protect(2,3,true);
+      this.dispel(u,false);
+      for (const foe of this.enemies(u)) {
+        foe.guard=0;
+        for (const key of ["airborne","burrowed","diving","shadow-force"]) foe.statuses.delete(key);
+      }
+      if (first) {
+        this.status(u,u,"primal-used",Infinity,"AR3",true);
+        this.status(u,u,"debuff-immune",0,"AR3",true);
+        buff(u,u,{rule:"AR3",key:"primal-first",values:{dam:.3,crit:.3,speed:.3},once:true,trigger:"first-cast",protected:true});
+        u.gain(100,"AR3:first-primal-birth");
+      }
+    }
+    if (effect==="azure-flute"&&u.count("void")) {
+      u.gain(50,"Arceus:azure-flute");
+      u.cooldowns.clear();
+      buff(u,u,{rule:"AR4",key:"azure-flute",values:{speed:.3},duration:1,trigger:"after-void"});
+    }
+    if (effect==="void") {
+      const n=u.bump("void");
+      for (const [stat,ratio] of Object.entries(four)) {
+        buff(u,u,{rule:"AR4",key:"void",values:{[stat]:ratio*n},trigger:"cast"});
+      }
+    }
+    if (harmed&&(effect==="dragon-claw"||effect==="fierce-tail")) for (const target of this.allies(u).filter(v=>v===u||v===this.partner(u))) {
+      const n=target.bump(effect);
+      buff(target,u,{rule:"P8",key:effect,values:effect==="dragon-claw"?{crit:.25*n,damage:.25*n}:{def:.3*n,arm:.3*n},
+        scope:"paldea-pair",trigger:"cast"});
+    }
+    if (u.id==="miraidon"||u.id==="koraidon") {
+      const partner=this.partner(u);
+      if (s.parts.length&&partner?.alive&&(u.cooldowns.get("royale")??0)<=u.turn) {
+        u.cooldowns.set("royale",u.turn+4);
+        if (this.random()<.4&&!partner.has("extra-lock")) this.queue.push(partner);
+      }
+      if (s.ult) {
+        const targets=partner?.alive?this.allies(u):[u];
+        for (const target of targets) {
+          const key=u.id==="miraidon"?"power-charging":"heavy-guard";
+          const amount=u.id==="miraidon"?(partner?.alive ? .5 : .1):(partner?.alive ? .7 : .14);
+          buff(target,u,{rule:"P5",key,values:u.id==="miraidon"?{speed:amount,damage:amount}:{reduction:-amount,critResist:amount},
+            scope:partner?.alive?"team":"self",duration:1,protected:true,trigger:"ultimate"});
+        }
+      }
+      if (u.id==="koraidon"&&s.ult&&ended) {
+        this.queue.push(...this.allies(u).filter(v=>v.types.includes("Rồng")&&!v.has("extra-lock")));
+      }
+    }
+    if (effect==="cheer") {
+      for (const target of this.allies(u).filter(v=>v.types.includes("Rồng"))) this.status(u,target,"heavy",1,"P5");
+      this.status(u,u,"spotlight",0,"P5");
+      this.status(u,u,"charge",0,"P5");
+    }
+    if (effect==="swipe") {
+      for (const v of this.allies(u).filter(v=>v.types.includes("Rồng"))) {
+        buff(v,u,{rule:"P5",key:"swipe",values:{damage:.5,reduction:-.2},duration:3,scope:"dragon-allies",trigger:"cast"});
+      }
+      this.status(u,u,"swipe-reflect",3,"P6");
+    }
+    if (effect==="flash"&&loss&&u.alive) {
+      this.sacrifice(u,loss);
+      for (const target of this.allies(u).filter(v=>v!==u&&v.types.includes("Rồng"))) {
+        buff(target,u,{rule:"P7",key:"flash",values:{damage:1},scope:"other-dragon-allies",trigger:"flash-cannon"});
+      }
+    } else if (s.parts.length&&u.types.includes("Rồng")) {
+      for (const target of this.allies(u)) target.stats.remove(m=>m.key==="flash");
+    }
+    if (effect==="depletion") {
+      u.cooldowns.clear();
+      if (s.cd) u.cooldowns.set(s.id,u.turn+s.cd+1);
+    if (s.effect==="moonblast"||s.effect==="wild-charge") {
+      const moon=s.effect==="moonblast";
+      const count=this.find(u,moon?"zamazenta":"koraidon")?2:1;
+      for (let stack=0;stack<count;stack++) {
+        const slot=(u.bump("type-bonus")-1)%3;
+        buff(u,u,{rule:moon?"GA5":"P3",key:"type-bonus-"+slot,values:{typeBonus:.5},duration:2,
+          trigger:"before-cast",protected:true});
+      }
+    }
+    if (s.effect==="electro-drift"||s.effect==="zacian-impact") {
+      const spell=s.effect==="electro-drift"?"crit":"dam";
+      buff(u,u,{rule:s.effect==="electro-drift"?"P3":"GA5",key:s.effect,values:{[spell]:.3},duration:2,trigger:"before-cast"});
+    }
+      this.queue.push(u);
+    }
+    if (effect==="sheer") for (const target of this.allies(u)) {
+      buff(target,u,{rule:"U7",key:"sheer-frozen",values:{typeDamage:.3},duration:2,trigger:"cast",scope:"team"});
+    }
+    if (effect==="kyurem-infinite") for (const target of this.allies(u)) {
+      const key="kyurem-infinite-"+u.key;
+      const stacks=target.stats.activeModifiers().some(m=>m.source===u.key&&m.key===key)?2:1;
+      buff(target,u,{rule:"U1",key,values:{[u.id==="black-kyurem"?"dam":"crit"]:.15*stacks},
+        duration:2,protected:true,trigger:"cast",scope:"team"});
+    }
+    if (effect==="zero") {
+      if (u.glut.length>=3) u.glut=[];
+      this.crystal(u);
+    }
+    if (effect==="prison") this.heal(u,.7*loss);
+    if (effect==="zygarde-core") {
+      for (const target of this.enemies(u)) {this.dispel(target,true);target.gain(-100);}
+      this.heal(u,loss);
+    }
+    if ((effect==="zacian-impact"||effect==="electro-drift")&&ended) for (const teammate of this.allies(u)) teammate.cooldowns.clear();
+    if (effect==="ancient-power") for (const target of this.allies(u)) buff(target,u,{rule:"P2",key:"ancient-speed",values:{speed:.5},duration:1,trigger:"cast",scope:"team"});
+    if (effect==="defend") {
+      for (const v of this.allies(u)) v.protect(.5,3);
+      u.guard=1;
+      u.marks.set("guardian-ever",1);
+      buff(u,u,{rule:"AR8",key:"defend",values:{def:.5,arm:.5},duration:3,trigger:"cast"});
+    }
+    if (effect==="farewell"&&u.alive) {
+      this.sacrifice(u,.7*u.maxHp);
+    }
+    if (effect==="mesprit-cost"&&u.alive) this.sacrifice(u,.5*u.maxHp);
+    if (effect==="safeguard") for (const v of this.allies(u)) {
+      buff(v,u,{rule:"AR12",key:"safeguard",values:{reduction:-.5,dam:.35,crit:.35},duration:2,scope:"team",trigger:"cast"});
+      this.status(u,v,"immortal-window",1,"AR12",true);
+    }
+    if (effect==="sacred") this.ash(u,50);
+    if (effect==="aeroblast"&&u.alive) this.sacrifice(u,.22*u.hp);
+    if (effect==="close") for (const target of this.allies(u)) {
+      buff(target,u,{rule:"GA7",key:"close-speed",values:{speed:.5},duration:1,scope:"team",trigger:"cast"});
+    }
+    if (harmed&&(effect==="veteran-sword"||effect==="veteran-shield")) for (const target of this.allies(u).filter(v=>galarIds.includes(v.id))) {
+      const n=target.bump(effect);
+      buff(target,u,{rule:"GA2",key:effect,values:effect==="veteran-sword"?{dam:.25*n,damage:.25*n}:{def:.25*n,arm:.25*n},
+        scope:"galar-trio",trigger:"veteran-cast"});
+    }
+    if (s.ult&&galarIds.includes(u.id)) {
+      const zac=this.find(u,"zacian"), zam=this.find(u,"zamazenta");
+      if (u===zam||u.id==="eternatus"&&zam) {
+        for (const target of zac?this.allies(u):[u]) guardian(target,u,Boolean(zac));
+      }
+      if (u===zac||u.id==="eternatus"&&zac&&this.config.copySmashing) {
+        for (const target of zam?this.allies(u):[u]) {
+          buff(target,u,{rule:"GA2",key:u===zac?"smashing":"smashing-copy",values:{speed:zam ? .5 : .1,damage:zam ? .5 : .1},
+            duration:1,scope:zam?"team":"self",protected:true,trigger:"ultimate",status:u===zac?"interpretation":"assumption"});
+        }
+      }
+    }
+    if (harmed&&u.id==="archaludon") this.staticCollector(u);
+    if (harmed) {
+      const arch=this.units.find(v=>v.side!==u.side&&v.id==="archaludon"&&v.alive);
+      if (arch) for (const fellow of this.allies(arch)) buff(fellow,arch,{rule:"P5",key:"firm-defense",
+        values:{def:.1,arm:.1},duration:1,scope:"team",trigger:"enemy-attack",status:"assumption"});
+    }
+  }
+  private staticCollector(arch:Unit) {
+    for (const u of this.allies(arch)) {
+      const n=Math.min(6,u.bump("static-collector"));
+      buff(u,arch,{rule:"P5",key:"static-collector",values:{critResist:.1*n},trigger:"archaludon-contact",scope:"team"});
+    }
+  }
+  private stealDefense(source:Unit,target:Unit) {
+    const ratio=.5;
+    const amount=target.stats.current.def*ratio;
+    const snapshot={actor:target.key,stat:"def" as const,value:target.stats.normalized("def"),ratio};
+    const meta={stat:"def" as const,rule:"GA7",key:"steel-beam",source:source.key,
+      basis:"current" as const,operation:"add" as const,duration:1,protected:false,
+      trigger:"before-hit",status:"interpretation" as const,snapshot};
+    if (target.stats.apply({...meta,amount:-amount,scope:"target"})) {
+      source.stats.apply({...meta,amount,scope:"caster"});
+    }
+  }
+  cast(u:Unit,s:Skill,target:Unit) {
+    if (s.ult) {
+      this.log("ultimate-eligibility",{actor:u.key,skill:s.id,rage:u.rage,locked:u.has("ult-lock")||u.has("skill-lock:"+s.id),
+        cooldownUntil:u.cooldowns.get(s.id)??0,payer:this.mesprit(u)?.key??null,reason:u.rage>=100?"full-rage":"AR8:hp-substitution"});
+      if (u.rage<100) {
+        const payer=this.mesprit(u);
+        if (!payer) throw new Error("Không đủ Nộ để dùng Tuyệt kỹ.");
+        const cost=.8*payer.maxHp;
+        this.log("rage-substitution",{actor:u.key,payer:payer.key,amount:cost,rageBefore:u.rage});
+        this.sacrifice(payer,cost);
+      }
+      u.spendRage("ultimate:"+s.id);
+    }
+    if (s.cd) u.cooldowns.set(s.id,u.turn+s.cd+1);
+    const targets=this.targetList(u,s,target);
+    const primary=targets.map(unit=>({unit,collateral:false}));
+    const extra=s.effect==="flare-core"&&this.find(u,"zygarde")
+      ?this.enemies(u).map(unit=>({unit,collateral:true})):[];
+    const record:CastRecord={action:this.actions,side:u.side,skill:s.id,actor:u.id,aoe:Boolean(s.aoe)||targets.length>1||extra.length>0,
+      offensive:s.parts.length>0,targets:[]};
+    this.log("cast",{actor:u.key,skill:s.id,targets:s.parts.length?[...new Set([...primary,...extra].map(v=>v.unit.key))]:[],state:this.state(u),aoe:record.aoe});
+    const chains=this.focus.get(u)??new Map<Unit,number>();
+    const nextChains=new Map<Unit,number>();
+    for (const {unit:t,collateral} of [...primary,...extra]) {
+      if (!u.alive) break;
+      if (!t.alive) continue;
+      const prior=(this.photon.get(t)??[]).filter(stack=>stack.expires>t.turn);
+      const binds=t.has("hostile-bind")?Math.min(3,t.count("hostile-bind:"+u.key)):0;
+      const chain=Math.min(3,chains.get(t)??0);
+      const {parts,multiplier}=collateral?{parts:s.parts,multiplier:1}:this.componentContext(u,t,s,chain,prior.length,binds);
+      const row:TargetRecord={target:t.id,phase:collateral?"collateral":"primary",hpBefore:t.hp,maxHp:t.maxHp,hpAfter:t.hp,castsBeforeKo:0,
+        components:[],ko:false,blocked:false,fullHpKo:false};
+      if (parts.length) {
+        record.targets.push(row);
+        const alreadyCounted=record.targets.some(previous=>previous!==row&&previous.target===t.id);
+        row.castsBeforeKo=t.received.length+(alreadyCounted?0:1);
+        const bonus=s.effect==="volt-flame"&&this.find(u,"black-kyurem")?2:0;
+        const hit=accuracy(s,u,t,this.random,this.config.accuracy,bonus);
+        this.log("accuracy",{actor:u.key,target:t.key,skill:s.id,...hit});
+        if (!hit.hit) {
+          if (!alreadyCounted) t.received.push({action:this.actions,skill:s.id,parts:0,loss:0});
+          continue;
+        }
+        if (t.guard) t.marks.set("guardian-ever",1);
+        if (t.guard&&!s.guard) {
+          t.guard--;
+          row.blocked=true;
+          if (!alreadyCounted) t.received.push({action:this.actions,skill:s.id,parts:0,loss:0});
+          this.log("guardian",{actor:u.key,target:t.key,skill:s.id});
+          continue;
+        }
+        if (s.guard==="clear") t.guard=0;
+        if ((s.shield==="clear"||s.shield==="both")&&t.shield&&!t.shield.protected) t.shield=undefined;
+        if (s.effect==="purge") this.dispel(t,true);
+        if (s.effect==="steel-beam") this.stealDefense(u,t);
+        if (s.effect==="photon"||s.effect==="psycho"||s.effect==="purge") this.log("skill-factor",{skill:s.id,actor:u.key,target:t.key,multiplier});
+        for (const part of parts) {
+          if (!u.alive||!t.alive) break;
+          const normal=part.kind==="normal";
+          const linkedCrit=s.effect==="volt-flame"&&this.find(u,"white-kyurem")?2:0;
+          const chance=Math.max(0,Math.min(1,.1+(s.critChance??0)+linkedCrit+u.stats.sum("critChance")-t.stats.sum("critResist")));
+          const crit=this.config.crit==="random"&&(normal||part.kind==="hp-self"||part.kind==="hp-target")&&this.random()<chance
+            ?(s.crit??2.5)*u.stats.factors("critFactor"):1;
+          const ice=s.effect==="zero"&&normal&&u.glut.length>=3?2.5:1;
+          const audit=this.trace?(details:Record<string,unknown>)=>this.log("damage-calculation",{
+            actor:u.key,target:t.key,skill:s.id,phase:row.phase,componentIndex:row.components.length+1,
+            chance,ice,skillMultiplier:multiplier,...details}):undefined;
+          const incoming=damage(this.config,u,t,part,this.resonance[u.side],multiplier*ice,crit,audit,s.bypassLevitate);
+          const firstContact=!row.components.some(component=>component.incoming>0);
+          row.components.push(this.hit(u,t,incoming,part,s,true,firstContact));
+          if (t.hp>row.components.at(-1)!.after) break;
+        }
+        row.hpAfter=t.hp;
+        row.ko=!t.alive;
+        row.fullHpKo=row.ko&&row.hpBefore>=row.maxHp-1e-9;
+        const targetLoss=row.components.reduce((sum,c)=>sum+c.loss,0);
+        const previous=alreadyCounted?t.received.at(-1):undefined;
+        if (previous) {previous.parts+=row.components.length;previous.loss+=targetLoss;}
+        else t.received.push({action:this.actions,skill:s.id,parts:row.components.length,loss:targetLoss});
+        if (row.components.some(part=>part.incoming>0)) {
+          nextChains.set(t,Math.min(3,chain+1));
+          t.marks.set("hit-by-"+u.key,1);
+          if (t.id==="archaludon"&&t.alive) this.staticCollector(t);
+        }
+      }
+      if (!collateral&&t.alive&&(parts.length===0||row.components.some(part=>part.incoming>0))) this.postTarget(u,t,s,prior);
+    }
+    if (s.parts.length) this.focus.set(u,nextChains);
+    this.casts.push(record);
+    if (u.alive) this.postCast(u,s,record);
+    this.last=u;
+    return record;
+  }
+  step() {
+    const alive=this.units.filter(u=>u.alive);
+    if (alive.every(u=>u.side===alive[0]?.side)) return false;
+    let actor:Unit|undefined;
+    while (!actor&&this.queue.length) {
+      const candidate=this.queue.shift();
+      if (candidate?.alive&&!candidate.has("extra-lock")) actor=candidate;
+    }
+    const extra=Boolean(actor);
+    if (!actor) {
+      const scheduled=schedule(alive,this.random,this.config.tie);
+      if (!scheduled) return false;
+      actor=scheduled.actor;
+      this.time+=scheduled.elapsed;
+    }
+    this.actions++;
+    actor.stats.turn++;
+    actor.expire();
+    this.log("scheduled",{actor:actor.key,extra,state:this.state(actor),gauges:alive.map(u=>[u.key,u.gauge])});
+    const disabled=this.start(actor);
+    for (const burn of actor.burns) {
+      if (!actor.alive) break;
+      const dot=special("dot",burn.ratio*actor.maxHp);
+      this.hit(burn.source,actor,damage(this.config,burn.source,actor,dot,0),dot,undefined,false);
+    }
+    if (!actor.alive||disabled) this.log("skipped",{actor:actor.key,reason:actor.alive?"control":"ko"});
+    else {
+      const choice=this.select(actor);
+      if (choice) this.cast(actor,choice.skill,choice.target);
+      else this.log("skipped",{actor:actor.key,reason:"unavailable"});
+    }
+    if (actor.id==="source-25-15") this.heal(actor,.1*actor.maxHp);
+    if (actor.id==="source-25-24") this.heal(actor,.15*actor.maxHp);
+    this.last=actor;
+    return true;
+  }
+  run() {
+    while (this.actions<this.config.maxActions&&this.step()) { /* Resolve each scheduled personal turn. */ }
+    const alive=this.units.filter(u=>u.alive);
+    const timeout=alive.some(u=>u.side===0)&&alive.some(u=>u.side===1);
+    const winner=timeout||!alive.length?"draw":alive[0].side===0?"left":"right";
+    const offensive=this.casts.filter(c=>c.offensive);
+    const last=offensive.at(-1);
+    const firstWipe=Boolean(last&&this.actions===1&&last.targets.filter(t=>t.ko).length===3);
+    this.log("battle-end",{winner,timeout,firstWipe,units:this.units.map(u=>this.state(u))});
+    return {winner,timeout,actions:this.actions,firstWipe,casts:this.casts,events:this.events,ledger:this.ledger,incidental:this.globals} as const;
+  }
+}

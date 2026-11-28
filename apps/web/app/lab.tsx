@@ -9,6 +9,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { Catalog, DATA_VERSION, DocumentKind, number, Profile, sourceUrl } from "./data";
 import { loadCatalog } from "./storage";
+import { supportedIds } from "./research/unified/skills";
 import { Audit, Builder, Compare, Dex, HistoryView, Mechanics, Ranked, ReplayView, Simulator, SettingsView } from "./views";
 
 const groups: {label:string;items:[string,string,LucideIcon][]}[] = [
@@ -56,7 +57,7 @@ function Overview({data,navigate}:{data:Catalog;navigate:(path:string)=>void}) {
     {label:"Hồ sơ nguồn",value:data.profiles.length,icon:Database,detail:`${missing} hồ sơ thiếu chỉ số`,color:"mint", href:"dex"},
     {label:"Mục kỹ năng",value:skills,icon:Activity,detail:"Có vị trí trích dẫn",color:"violet", href:"dex"},
     {label:"Vấn đề đang mở",value:openIssues.length,icon:ShieldCheck,detail:`${openIssues.filter(i=>i.severity==="HIGH").length} mức cao`,color:"amber", href:"audit"},
-    {label:"Trận đã mô phỏng",value:data.battles,icon:Swords,detail:`Engine v${data.engine.version} · Nghiên cứu`,color:"blue", href:"replay"},
+    {label:"Hồ sơ mô phỏng",value:supportedIds.length,icon:Swords,detail:"Combat Engine v3.5 · Diagnostic 3v3",color:"blue", href:"simulation"},
   ];
   return <>
     <section className="hero"><div className="hero-content">

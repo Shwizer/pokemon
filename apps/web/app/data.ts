@@ -20,7 +20,7 @@ export type Catalog = {version: string; file: string; sha256: string; profiles: 
 export type Event = {turn: number; actor: string; move: string | null; rage: number; state: string | null;
   targets: {id: string; hp: number; maxHp: number; parts: {kind: string; hpDamage: number; absorbed: number}[]}[]};
 export type RunRequest = {left: string[]; right: string[]; count: number; seed: number; scale: number;
-  strategy: "balanced"|"defensive"|"focus"; mode:"research"|"strict"};
+  strategy: "balanced"|"defensive"|"focus"; mode:"research"|"strict"|"diagnostic"};
 export type RunResult = {counts: Record<"left" | "right" | "draw", number>; actionsMean: number; leftWinInterval: number[];
   assumptions: string[]; example: {winner: string; events: Event[]}; dataVersion: string; engineVersion: string;
   meanTotals: Record<string, Record<string, number>>};
