@@ -1,4 +1,5 @@
 import { catalogUrl, Catalog, Issue, Job, stats } from "./data";
+import { applyProfileConfirmation } from "./profile-confirmations";
 import { assumptions, engineProfiles, ENGINE_VERSION } from "./research/engine";
 
 type Review = {id:string; state:"OPEN"|"REVIEWED"; note:string; revision:number};
@@ -49,7 +50,8 @@ let basePromise: Promise<Omit<Catalog,"battles"|"engine">> | undefined;
 export async function loadCatalog(): Promise<Catalog> {
   basePromise ??= fetch(catalogUrl).then(async response => {
     if (!response.ok) throw new Error(`Không thể tải dữ liệu hồ sơ (${response.status}).`);
-    return response.json();
+    const snapshot:Omit<Catalog,"battles"|"engine">=await response.json();
+    return {...snapshot,profiles:snapshot.profiles.map(applyProfileConfirmation)};
   }).catch(error => {basePromise=undefined;throw error;});
   const doc = await basePromise;
   let reviews: Review[] = [], jobs: Job[] = [];

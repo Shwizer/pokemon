@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { fold, type Catalog, type Ref } from "./data";
+import { profileConfirmationSource } from "./profile-confirmations";
 import type { CatalogTeamPlan } from "./research/catalog-teams";
 
 const prefix=process.env.NEXT_PUBLIC_BASE_PATH??"";
@@ -19,12 +20,13 @@ export function CatalogTeamView({data}:{data:Catalog}) {
   const profiles=useMemo(()=>new Map(data.profiles.map(profile=>[profile.id,profile])),[data.profiles]);
   useEffect(()=>{
     const request=new AbortController();
-    fetch(`${prefix}/catalog/catalog-teams-v41.json`,{signal:request.signal})
+    fetch(`${prefix}/catalog/catalog-teams-v41.json?confirmations=${profileConfirmationSource.version}`,{signal:request.signal})
       .then(response=>{
         if (!response.ok) throw new Error("Không tải được danh sách phân đội.");
         return response.json() as Promise<CatalogTeamPlan>;
       }).then(result=>{
-        if (result.schema!==2||result.official!==false||result.catalogSha256!==data.sha256||!result.typing||!Array.isArray(result.teams)) {
+        if (result.schema!==2||result.official!==false||result.catalogSha256!==data.sha256||
+            result.profileConfirmationVersion!==profileConfirmationSource.version||!result.typing||!Array.isArray(result.teams)) {
           throw new Error("Danh sách phân đội chưa khớp bản dữ liệu đang mở.");
         }
         setPlan(result);
@@ -36,7 +38,7 @@ export function CatalogTeamView({data}:{data:Catalog}) {
   const filtered=plan?.teams.map((team,index)=>({team,number:index+1})).filter(({team})=>
     team.ids.some(id=>{
       const profile=profiles.get(id)!;
-      return [profile.name,profile.stage,...profile.aliases,...plan.typing[id].types].some(name=>fold(name).includes(term));
+      return [profile.name,profile.stage,...profile.aliases,...profile.types,...plan.typing[id].types].some(name=>fold(name).includes(term));
     }));
   return <>
     <header className="page-heading"><h1>Phân đội Pokémon</h1>
@@ -46,7 +48,7 @@ export function CatalogTeamView({data}:{data:Catalog}) {
     {plan&&<>
       <section className="panel pad roster-intro">
         <div><strong>{plan.rosterSize} Pokémon · {plan.teams.length} đội · {plan.loans} lượt mượn</strong>
-          <p className="muted">Hệ gốc là hệ tham chiếu. {plan.unknownTypes} dạng chưa xác nhận hệ, vẫn được ghép theo kỹ năng và vai trò.</p></div>
+          <p className="muted">Đã có hệ cho {plan.rosterSize-plan.unknownTypes}/{plan.rosterSize} Pokémon. Hệ gốc là hệ tham chiếu.</p></div>
         <label className="field">Tìm theo Pokémon hoặc hệ<input value={query} onChange={e=>setQuery(e.target.value)}
           placeholder="Ví dụ Ho-Oh hoặc Điện"/></label>
       </section>
@@ -57,8 +59,9 @@ export function CatalogTeamView({data}:{data:Catalog}) {
           const profile=profiles.get(id)!;
           const borrowed=team.borrowed.find(member=>member.id===id);
           const typing=plan.typing[id];
+          const types=profile.confirmation ? profile.types : typing.types;
           return <li key={id}><a href={`#dex/${id}`}>{profile.name}</a><small className="muted">{profile.stage}</small>
-            <small className="muted">{typing.types.join("/")||"Hệ chưa xác nhận"}
+            <small className="muted">{types.join("/")||"Hệ chưa xác nhận"}
               {typing.basis==="species"&&<> · <a href={typing.reference}>Hệ gốc</a></>}</small>
             {borrowed&&<small className="roster-loan">Mượn từ đội {borrowed.from}</small>}</li>;
         })}</ul>

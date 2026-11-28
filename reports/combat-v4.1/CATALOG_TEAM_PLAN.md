@@ -14,11 +14,11 @@ Danh sách kiểm tra các ràng buộc 3v3 trong dự án, gồm loại hồ s�
 
 ## Hệ cơ thể dùng để ghép đội
 
-33 dạng dùng hệ đã có trong catalog, bao gồm ngoại lệ Dark Mewtwo X (Hồn/Ác). 48 dạng dùng hệ gốc tham chiếu. Giao diện đánh dấu **Hệ gốc** và liên kết đến bản ghi tham chiếu. Bảng hệ chỉ dùng trong phân đội. [Hồ sơ v1.9](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L460) · [PvP G9](../../data/source/Pokeland_Legends_Co_che_PvP_v2.0.md#L28) · [Dữ liệu dạng PokéAPI](https://github.com/PokeAPI/pokeapi/blob/de6760be38b60a3024f1d9054330ff265f0dc619/data/v2/csv/pokemon.csv) · [Dữ liệu hệ PokéAPI](https://github.com/PokeAPI/pokeapi/blob/de6760be38b60a3024f1d9054330ff265f0dc619/data/v2/csv/pokemon_types.csv)
+33 dạng dùng hệ đã có trong catalog, 10 dạng dùng hệ người dùng xác nhận và 48 dạng dùng hệ gốc tham chiếu. Phân đội có hệ cho cả 91 Pokémon. Giao diện đánh dấu **Hệ gốc** và liên kết đến bản ghi tham chiếu. [Hồ sơ v1.9](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L460) · [PvP G9](../../data/source/Pokeland_Legends_Co_che_PvP_v2.0.md#L28) · [Dữ liệu dạng PokéAPI](https://github.com/PokeAPI/pokeapi/blob/de6760be38b60a3024f1d9054330ff265f0dc619/data/v2/csv/pokemon.csv) · [Dữ liệu hệ PokéAPI](https://github.com/PokeAPI/pokeapi/blob/de6760be38b60a3024f1d9054330ff265f0dc619/data/v2/csv/pokemon_types.csv)
 
-Armor Mewtwo, Primal Dialga và Shadow Lugia lấy theo loài gốc. Ocean Devil hệ Nước vì hồ sơ PvP xác nhận nó mô phỏng Kyogre, cả Kyogre thường và Nguyên Thủy đều hệ Nước. Earth Devil chờ xác nhận vì Groudon thường hệ Đất còn Groudon Nguyên Thủy hệ Đất/Lửa. [Nguồn Earth Devil và Ocean Devil](../../data/source/Pokeland_Legends_Co_che_PvP_v2.0.md#L200)
+Armor Mewtwo, Primal Dialga và Shadow Lugia lấy theo loài gốc. Ocean Devil hệ Nước vì hồ sơ PvP xác nhận nó mô phỏng Kyogre, cả Kyogre thường và Nguyên Thủy đều hệ Nước. Người dùng xác nhận Quái vật lòng đất (Earth Devil) hệ Đất/Lửa. [Nguồn Earth Devil và Ocean Devil](../../data/source/Pokeland_Legends_Co_che_PvP_v2.0.md#L200)
 
-10 dạng chờ hệ trong game gồm Hoopa BC, Pummel Urshifu BC Dynamax, Overlord Earth Devil, Overlord Crystal Onix, Overlord Dark Ho-Oh, Lusamine Nihilego, Overlord Master of Illusions, Hồn Tâm, MetalGarurumon X và WarGreymon X.
+Xác nhận v1.0 ngày 29/11/2026 áp dụng cho Pokédex hiện hành và Phân đội. Quái vật lòng đất và Bậc thầy ảo ảnh giữ tên tiếng Anh làm alias tìm kiếm. Hệ Nham đối chiếu với Đá khi kiểm tra buff. [Bản ghi xác nhận](../../apps/web/app/profile-confirmations.ts)
 
 Cơ chế nhận buff kiểm tra hệ cơ thể của đồng minh. Tăng sát thương đòn theo hệ, tác động địch và phần buff toàn phe được phân biệt với buff theo hệ cơ thể. Ví dụ Desolate Land liệt kê buff Đất/Lửa sau phần mô tả sân phe ta. [Nguồn Groudon](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1499)
 
@@ -26,10 +26,10 @@ Cơ chế nhận buff kiểm tra hệ cơ thể của đồng minh. Tăng sát t
 
 | Đội hình | Phối hợp | Nguồn |
 |---|---|---|
-| Overlord Latias · Overlord Latios · Overlord Primal Dialga | Eon Red và Eon Blue buff Primal Dialga qua hệ Rồng. | [Latias](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1536) · [Latios](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1545) |
-| Entei · Blacephalon · Ho-Oh | Dung Nham Nóng Chảy buff đồng minh Lửa. | [Entei](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1222) |
-| Suicune · Pummel Urshifu · Overlord Ocean Devil | Mirror water stop hỗ trợ Suicune và Ocean Devil qua hệ Nước. | [Pummel Urshifu](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1717) |
-| Overlord Reshiram · Overlord Zekrom · Overlord Charizard X | Giữ cặp BC. Charizard X nhận phần buff hệ Lửa của Turboblaze. | [Reshiram](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1593) · [Zekrom](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1663) |
-| Tapu Koko · Raikou · Xurkitree | Electric Terrain buff đồng minh Điện. | [Tapu Koko](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1775) |
+| Overlord Latias · Overlord Latios · Overlord Jirachi | Eon Red và Eon Blue buff Jirachi qua hệ Siêu. | [Latias](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1536) · [Latios](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1545) |
+| Entei · Overlord Dark Ho-Oh · Quái vật lòng đất | Dung Nham Nóng Chảy buff hai đồng minh Lửa. | [Entei](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1222) |
+| MetalGarurumon X · Palkia · Pummel Urshifu | Mirror water stop hỗ trợ MetalGarurumon X và Palkia qua hệ Nước. | [Pummel Urshifu](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1717) |
+| Bậc thầy ảo ảnh · Overlord Zoroark · Darkrai | Giữ cặp Ảo Ảnh. Cả Bậc thầy ảo ảnh và Darkrai nhận buff hệ Ác từ Taunt của Zoroark. | [Bậc thầy ảo ảnh](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1564) · [Zoroark](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1675) |
+| Stakataka · Overlord Aerodactyl · Overlord Crystal Onix | Sandstorm buff đồng minh hệ Nham/Đất. | [Stakataka](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1766) |
 
-21 đội có ít nhất một buff đúng hệ. Tái lập bằng `node tools/catalog-teams.mjs` và kiểm tra bằng `node tools/catalog-teams.mjs --check`. [Danh sách đủ 31 đội](../../apps/web/public/catalog/catalog-teams-v41.json)
+23 đội có ít nhất một buff đúng hệ. Tái lập bằng `node tools/catalog-teams.mjs` và kiểm tra bằng `node tools/catalog-teams.mjs --check`. [Danh sách đủ 31 đội](../../apps/web/public/catalog/catalog-teams-v41.json)

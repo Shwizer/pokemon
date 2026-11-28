@@ -11,6 +11,7 @@ export type Skill = {id: string; name: string; category: string; metadata: strin
 export type Profile = {id: string; name: string; stage: string; types: string[]; bst: number | null; stats: Record<Stat, number | null>;
   source: Ref; statsSource: Ref; aliases: string[]; skills: Skill[]; mentions: string[]; identity: string;
   archiveOnly: boolean; dynamax: boolean; resonant: boolean; description: string; typeSource: Ref | null;
+  confirmation?: {version:string; date:string; status:"USER_CONFIRMED"; previousName:string; previousTypes:string[]};
   previousStats?: {values:Profile["stats"]; bst:number; source:Ref}; stageSource?:Ref; mechanicsRules?:Rule[];
   breakthrough?: {title: string; source: Ref; slots: BreakthroughSlot[]}};
 export type Branch = Skill & {branch: number; resolutions: Rule[]};
