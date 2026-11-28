@@ -3,10 +3,13 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { applyProfileConfirmation, profileConfirmationSource } from "../apps/web/app/profile-confirmations.ts";
 import { catalogTeamPlan, readTypeBuffTargets } from "../apps/web/app/research/catalog-teams.ts";
+import { runCatalogLeague } from "../apps/web/app/research/catalog-league.ts";
+import { catalogLeagueSettings, catalogRosterKey } from "../apps/web/app/research/catalog-league-config.ts";
 import { teamProblem } from "../apps/web/app/research/engine.ts";
 
 const catalog=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/2.0.json",import.meta.url)));
 const snapshot=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/catalog-teams-v41.json",import.meta.url)));
+const league=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/catalog-league-v1.json",import.meta.url)));
 const byId=new Map(catalog.profiles.map(p=>[p.id,p]));
 const home=(id)=>snapshot.teams.find(team=>team.ids.includes(id)&&!team.borrowed.some(member=>member.id===id));
 
@@ -141,4 +144,49 @@ test("scoped buffs drive multiple independent teams outside the named pairs",()=
     assert.ok(home(from).evidence.some(note=>note.from===from&&note.to===to&&note.kind==="typed"&&
       note.types.includes(type)&&note.source.line===line),`${from} → ${to} should receive ${type} support`);
   }
+});
+
+test("published standings cover every assigned team and every mirrored matchup",()=>{
+  assert.equal(league.official,false);
+  assert.equal(league.rosterKey,catalogRosterKey(catalog));
+  assert.equal(league.standings.length,snapshot.teams.length);
+  assert.equal(league.pairs,465);
+  assert.equal(league.games,11160);
+  assert.equal(league.gamesPerPair,2*catalogLeagueSettings.seedsPerPair);
+  const pairs=new Set();
+  for (const match of league.matches) {
+    assert.notEqual(match.a,match.b);
+    pairs.add([match.a,match.b].sort().join("/"));
+    assert.equal(match.aWins+match.bWins+match.draws,league.gamesPerPair);
+  }
+  assert.equal(pairs.size,league.pairs);
+  for (const [index,row] of league.standings.entries()) {
+    assert.deepEqual(row.ids,snapshot.teams[Number(row.id)-1].ids);
+    assert.equal(row.played,(league.standings.length-1)*league.gamesPerPair);
+    assert.equal(row.played,row.wins+row.draws+row.losses);
+    assert.equal(row.points,3*row.wins+row.draws);
+    const higher=league.standings.filter(other=>other.points>row.points).length;
+    assert.equal(row.rank,higher+1);
+    if (index) assert.ok(league.standings[index-1].points>=row.points);
+  }
+});
+
+test("re-running with extra profiles rebuilds lineups and recalculates the schedule",()=>{
+  const members=catalog.profiles.filter(p=>["source-25-11","source-25-14","source-25-38",
+    "source-25-16","source-25-10","source-25-12"].includes(p.id));
+  const small={...catalog,teams:[],profiles:members};
+  const sample=members.find(profile=>profile.id==="source-25-11");
+  const added={...sample,id:"extra-benchmark-profile",name:"Pokémon mới",aliases:[],types:["Lửa"]};
+  const larger={...small,profiles:[...members,added]};
+  const games=[];
+  const first=runCatalogLeague(small);
+  const second=runCatalogLeague(larger,completed=>games.push(completed));
+  assert.notEqual(first.rosterKey,second.rosterKey);
+  assert.equal(first.pairs,1);
+  assert.equal(second.pairs,3);
+  assert.equal(second.games,3*second.gamesPerPair);
+  assert.equal(games.at(-1),second.games);
+  assert.equal(second.rosterSize,7);
+  assert.ok(second.standings.some(row=>row.ids.includes(added.id)));
+  assert.deepEqual(runCatalogLeague(larger),second);
 });

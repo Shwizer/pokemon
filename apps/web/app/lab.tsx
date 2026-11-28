@@ -15,6 +15,7 @@ import { supportedIds } from "./research/unified/skills";
 import { Builder, Compare, Dex, Ranked } from "./catalog-views";
 
 const ReleaseRankingView=dynamic(()=>import("./research-release-views").then(module=>module.ReleaseRankingView));
+const CatalogRankingView=dynamic(()=>import("./catalog-ranking-view").then(module=>module.CatalogRankingView));
 const TeamResearchView=dynamic(()=>import("./research-release-views").then(module=>module.TeamResearchView));
 const ExperimentalRankingView=dynamic(()=>import("./experimental-views").then(module=>module.ExperimentalRankingView));
 const GameEvidenceView=dynamic(()=>import("./experimental-views").then(module=>module.GameEvidenceView));
@@ -27,14 +28,14 @@ const SettingsView=dynamic(()=>import("./data-views").then(module=>module.Settin
 
 type NavigationItem=[string,string,LucideIcon];
 const primary:NavigationItem[]=[
-  ["overview","Tổng quan",LayoutDashboard],["roster","Phân đội",Users],["dex","Pokédex",Database],
+  ["overview","Tổng quan",LayoutDashboard],["roster","Phân đội",Users],["team-rank","Xếp hạng đội hình",ListChecks],["dex","Pokédex",Database],
   ["simulation","Mô phỏng trận đấu",Swords],["replay","Xem lại trận đấu",Video],["settings","Cài đặt",Settings],
 ];
 const advanced:NavigationItem[]=[
   ["team","Lập đội",Users],["compare","So sánh Pokémon",GitCompareArrows],
   ["experimental-ranking","Xếp hạng thử nghiệm",FlaskConical],["team-comparison","So sánh đội hình",GitCompareArrows],
   ["experimental-optimizer","Tối ưu đội thử nghiệm",FlaskConical],["experimental-sweep","Quét đội hình thử nghiệm",Target],
-  ["team-rank","Xếp hạng đội hình",ListChecks],["tier","Xếp hạng Pokémon",Trophy],
+  ["team-rank-archive","Benchmark lưu trữ",ListChecks],["tier","Xếp hạng Pokémon",Trophy],
   ["counter","So sánh khắc chế",Target],["optimizer","Tối ưu đội chính thức",FlaskConical],
   ["mechanics","Cơ chế chiến đấu",BookOpen],["game-evidence","Dữ liệu thực chiến",Database],
   ["audit","Kiểm toán dữ liệu",ShieldCheck],["history","Lịch sử cập nhật",History],["admin","Quản trị",PanelTop],
@@ -129,7 +130,8 @@ export default function Lab() {
           {view==="dex"&&<Dex data={data} id={id} open={open}/>}
           {(view==="compare"||view==="counter")&&<Compare key={view} data={data} counter={view==="counter"} open={open}/>}
           {(view==="team"||view==="optimizer")&&<Builder key={path} data={data} preset={id} optimizer={view==="optimizer"} open={open}/>}
-          {(view==="tier"||view==="team-rank")&&<Ranked data={data} team={view==="team-rank"} open={open}/>}
+          {view==="team-rank"&&<CatalogRankingView data={data} onCatalog={setData}/>}
+          {(view==="tier"||view==="team-rank-archive")&&<Ranked data={data} team={view==="team-rank-archive"} open={open}/>}
           {view==="experimental-ranking"&&<ReleaseRankingView data={data}/>}
           {view==="experimental-v40"&&<ExperimentalRankingView data={data}/>}
           {(view==="experimental-optimizer"||view==="experimental-sweep"||view==="team-comparison")&&

@@ -219,7 +219,7 @@ export function Builder({data,preset,optimizer,open}:{data:Catalog;preset?:strin
     {feedback&&<p className="notice spaced" role="alert">{feedback}</p>}
     {lineup&&<section className="panel pad spaced"><h2>{lineup.name}</h2>
       {lineup.reused.length>0&&<p>Thành viên bổ sung đã có đội · {lineup.reused.map(id=>eligible.find(p=>p.id===id)?.name).join(", ")}</p>}
-      <a href="#team-rank" className="text-button">Xem benchmark lưu trữ</a>
+      <a href="#team-rank-archive" className="text-button">Xem benchmark lưu trữ</a>
     </section>}
     {picked.length>0&&<div className="panel spaced"><ProfileTable rows={picked} open={open}/></div>}
     {picked.some(p=>p.breakthrough)&&<div className="panel pad spaced"><h2>Nhánh đã chọn cho đội</h2>
@@ -311,7 +311,7 @@ function TeamRanking({data}:{data:Catalog}) {
   const visibleScores = scores.filter(row=>fold(name(row.id)+" "+members(row.id)).includes(fold(query.trim())));
   const chosenPairTeam = pairTeam || (current?scores[0]?.id??"*":"*");
   const pairs = chosenPairTeam==="*" ? rows : rows.filter(m=>m.a===chosenPairTeam||m.b===chosenPairTeam);
-  return <><Heading title="Xếp hạng đội hình" description="Các đội 3v3 đấu vòng tròn. Thắng 3 điểm, hòa 1 điểm, thua 0 điểm."/>
+  return <><Heading title="Benchmark đội hình lưu trữ" description="Đối chiếu các bảng điểm của những phiên bản benchmark trước."/>
     <section className="panel pad spaced"><div className="split">
       <label className="field">Phiên bản benchmark<select value={edition} onChange={e=>{setEdition(e.target.value);setPairTeam("");setQuery("");}}>
         <option value="unified">Unified Mechanics v4.1</option><option value="current">Lưu trữ roster-1.0</option><option value="historical">Lịch sử v1.7</option>

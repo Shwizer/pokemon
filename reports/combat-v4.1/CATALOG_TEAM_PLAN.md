@@ -33,3 +33,11 @@ Cơ chế nhận buff kiểm tra hệ cơ thể của đồng minh. Tăng sát t
 | Stakataka · Overlord Aerodactyl · Overlord Crystal Onix | Sandstorm buff đồng minh hệ Nham/Đất. | [Stakataka](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1766) |
 
 23 đội có ít nhất một buff đúng hệ. Tái lập bằng `node tools/catalog-teams.mjs` và kiểm tra bằng `node tools/catalog-teams.mjs --check`. [Danh sách đủ 31 đội](../../apps/web/public/catalog/catalog-teams-v41.json)
+
+## Xếp hạng theo điểm vòng tròn
+
+Mở **Xếp hạng đội hình** từ menu chính hoặc từ trang **Phân đội**. **Chạy lại benchmark** tải Pokédex hiện hành, ghép lại tất cả đội rồi chạy vòng tròn trong Web Worker. Kết quả mới thay bảng điểm trong trình duyệt và được dùng khi mở lại cùng roster. Khi dữ liệu đã có Pokémon mới, bấm chạy lại để tính cả đội của Pokémon đó.
+
+Mỗi cặp chạy 12 seed từ 1000 đến 1011. Mỗi seed đấu hai lượt đảo phe. AI Cân bằng dùng cùng hệ số sát thương 0,6 cho mọi đội. Thắng 3 điểm, hòa 1 điểm, thua 0 điểm. Đội bằng điểm đồng hạng. Benchmark với 91 Pokémon có 31 đội, 465 cặp và 11.160 trận. Miraidon · Koraidon · Archaludon dẫn đầu với 2.076 điểm. [Bảng điểm và kết quả từng cặp](../../apps/web/public/catalog/catalog-league-v1.json)
+
+Bảng điểm dùng mô hình nghiên cứu roster-1.0 với hệ cơ thể từ bước phân đội. Mô hình mô phỏng uy lực và tương khắc, còn các buff, nội tại đội, thời tiết và hồi sinh mới được mô phỏng một phần. Cổng xếp hạng chính thức vẫn theo tiêu chí nghiệm thu độ chính xác game. Bảng mặc định được tạo bằng `node tools/catalog-league.mjs` và tái lập bằng `node tools/catalog-league.mjs --check`.

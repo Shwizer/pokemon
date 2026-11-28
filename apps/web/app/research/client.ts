@@ -3,6 +3,8 @@ import { diagnosticTeams } from "./unified/batch";
 
 import { supportedRoster, type SearchResult, type SearchRequest } from "./unified/team-search";
 import type { ResearchTask } from "./worker";
+import type { CatalogLeague } from "./catalog-league";
+import type { CatalogTeamPlan } from "./catalog-teams";
 
 type Signal<T> = {kind:"done"; value:T} | {kind:"error"; message:string} | {kind:"progress"; completed:number};
 
@@ -41,5 +43,11 @@ export function optimizeInBrowser(data:Catalog, input:{opponents:string[];locked
 }
 export function researchTeamsInBrowser(data:Catalog, request:SearchRequest, progress:(completed:number)=>void) {
   return submit<SearchResult>({kind:"team-research",request,profiles:supportedRoster(data.profiles),version:data.version},progress);
+}
+export function planCatalogInBrowser({profiles,teams,documents,version,sha256}:Catalog) {
+  return submit<CatalogTeamPlan>({kind:"catalog-plan",catalog:{profiles,teams,documents,version,sha256}});
+}
+export function rankCatalogInBrowser({profiles,teams,documents,version,sha256}:Catalog, progress:(completed:number)=>void) {
+  return submit<CatalogLeague>({kind:"catalog-league",catalog:{profiles,teams,documents,version,sha256}},progress);
 }
 export { RESEARCH_RELEASE as ENGINE_VERSION } from "./unified/profiles";
