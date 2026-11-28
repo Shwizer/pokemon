@@ -36,6 +36,7 @@ jobs:
       - run: node ../../tools/audit-combat-v41.mjs --check
       - run: node ../../tools/research-release-v41.mjs --check
       - run: node ../../tools/round-robin.mjs --check
+      - run: node ../../tools/team-synergy-audit.mjs --check
       - run: npm run typecheck
       - run: npm run build
       - name: Playwright on static build

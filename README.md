@@ -40,7 +40,7 @@ Mở tab **Đột phá v1.0** trong Pokédex để xem và lưu nhánh. **Mô ph
 
 Vào **Cài đặt → Replay từ bản v1.8** để nhập replay hoàn tất từ bản sao lưu JSON cũ với trường `dataVersion: "1.8"` và mảng `jobs`. Nhập lại tệp giữ nguyên các replay đã có. Ghi chú cũ vẫn nằm trong tệp sao lưu.
 
-Trong **Xếp hạng thử nghiệm**, bảng mặc định phân đội theo điểm, ưu tiên Pokémon chưa có đội. Mục **Toàn bộ tổ hợp** có kết quả 680 đội đấu vòng tròn, hai lượt đổi bên và tính điểm thắng 3, hòa 1, thua 0. [Phương pháp vòng tròn](reports/combat-v4.1/ROUND_ROBIN.md)
+Trong **Xếp hạng thử nghiệm**, bảng mặc định phân đội theo kỹ năng bổ trợ, mỗi Pokémon có một đội chính. Có thể đổi sang cách chia chỉ theo điểm. Mục **Toàn bộ tổ hợp** có kết quả 680 đội đấu vòng tròn, hai lượt đổi bên và tính điểm thắng 3, hòa 1, thua 0. [Phương pháp vòng tròn](reports/combat-v4.1/ROUND_ROBIN.md)
 
 **Xếp hạng đội hình chính thức** đang khóa theo nghiệm thu độ chính xác game. Mục **Lưu trữ roster-1.0** xem lại báo cáo 31 đội, gồm 9 kịch bản có cùng seed đảo bên. Dùng `node tools/benchmark.mjs --legacy --check` để tái lập báo cáo lưu trữ. Mục **Lịch sử v1.7** dẫn tới benchmark trong tài liệu cũ.
 

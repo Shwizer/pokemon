@@ -5,6 +5,8 @@ import { Heading, Picker } from "./catalog-views";
 import { number, type Catalog } from "./data";
 import { researchTeamsInBrowser } from "./research/client";
 import type { ReleaseStudy } from "./research/unified/release-study";
+import teamSynergyAudit from "../public/catalog/team-synergy-audit-v41.json";
+import { assignSynergyTeams, teamSynergies } from "./research/unified/team-synergy";
 import { assignRankedTeams, type RoundRobin } from "./research/unified/round-robin";
 import { mechanicProfiles, releaseProfiles, type ReleaseProfile } from "./research/unified/profiles";
 import { teamIds } from "./research/unified/opening";
@@ -179,7 +181,8 @@ function RoundRobinView({data}:{data:Catalog}) {
   const [league,setLeague]=useState<RoundRobin>();
   const [error,setError]=useState("");
   const [query,setQuery]=useState(""),[page,setPage]=useState(0);
-  const [showAll,setShowAll]=useState(false);
+  const [mode,setMode]=useState<"synergy"|"points"|"all">("synergy");
+  const synergy=useMemo(()=>league?assignSynergyTeams(league.standings):undefined,[league]);
   useEffect(()=>{
     const controller=new AbortController();
     fetch(`${prefix}/catalog/round-robin-v41.json`,{signal:controller.signal})
@@ -194,17 +197,20 @@ function RoundRobinView({data}:{data:Catalog}) {
   },[]);
   if (error) return <p className="notice" role="alert">{error}</p>;
   if (!league) return <p role="status">Đang tải bảng vòng tròn…</p>;
-  const assigned=assignRankedTeams(league.standings);
+  const showAll=mode==="all";
+  const pointTeams=assignRankedTeams(league.standings);
+  const assigned=(mode==="synergy"?synergy:undefined)??pointTeams.map(row=>({...row,links:teamSynergies(row.team.ids)}));
   const rosterCount=new Set(assigned.flatMap(row=>row.team.ids)).size;
   const borrowedCount=assigned.reduce((count,row)=>count+row.borrowed.length,0);
-  const entries=showAll?league.standings.map(team=>({team,order:team.rank,borrowed:[]})):assigned;
+  const entries=showAll?league.standings.map(team=>({team,order:team.rank,borrowed:[],links:[]})):assigned;
   const term=query.trim().toLocaleLowerCase("vi");
   const results=entries.filter(row=>namesFor(row.team.ids,names).toLocaleLowerCase("vi").includes(term));
   const limit=24;
   return <section className="panel pad spaced">
     <div className="actions">
-      <button className={!showAll?"primary":"secondary"} aria-pressed={!showAll} onClick={()=>{setShowAll(false);setPage(0);}}>Phân đội theo điểm</button>
-      <button className={showAll?"primary":"secondary"} aria-pressed={showAll} onClick={()=>{setShowAll(true);setPage(0);}}>Toàn bộ tổ hợp</button>
+      {([["synergy","Ưu tiên bổ trợ"],["points","Chỉ theo điểm"],["all","Toàn bộ tổ hợp"]] as const).map(([value,label])=>
+        <button key={value} className={mode===value?"primary":"secondary"} aria-pressed={mode===value}
+          onClick={()=>{setMode(value);setPage(0);}}>{label}</button>)}
     </div>
     <h2>{showAll?`Vòng tròn ${number(league.standings.length)} đội`:`Phân đội ${number(rosterCount)} Pokémon`}</h2>
     {showAll?<>
@@ -212,19 +218,32 @@ function RoundRobinView({data}:{data:Catalog}) {
       <p>Thắng {league.scoring.win} điểm · Hòa {league.scoring.draw} điểm · Thua {league.scoring.loss} điểm. Đội bằng điểm đồng hạng.</p>
     </>:<>
       <p>{number(assigned.length)} đội · {number(rosterCount)} Pokémon · {number(borrowedCount)} lượt mượn thành viên.</p>
-      <p>Ưu tiên đội có ba Pokémon chưa được xếp, theo điểm vòng tròn từ cao xuống. Khi thiếu người để đủ 3v3, mượn từ đội đã xếp.</p>
+      {mode==="synergy"&&synergy?<p>Giữ tối đa các nhóm có kỹ năng và nội tại cần nhau, rồi xét hỗ trợ và tổng điểm vòng tròn. Mỗi Pokémon có một đội chính.</p>:
+        <p>Chọn đội có ba Pokémon chưa được xếp theo điểm vòng tròn từ cao xuống. Khi thiếu người để đủ 3v3, mượn từ đội đã xếp.</p>}
+      {mode==="synergy"&&!synergy&&<p className="notice">Dữ liệu hiện có chưa đủ để phân đội theo bổ trợ. Đang hiển thị cách chia theo điểm.</p>}
     </>}
     <p className="muted">{mechanicProfiles[league.profile].label} · AI {policyName[league.policy]} ở cả hai bên · Seed {league.seed}.
       {league.timeouts>0&&` ${number(league.timeouts)} trận chạm giới hạn hành động được tính hòa.`}</p>
     <label className="field">Lọc theo Pokémon<input value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}}/></label>
-    <div className="table-wrap"><table><thead><tr><th>{showAll?"Hạng":"Đội"}</th><th>Thành viên</th><th>Trận</th><th>Thắng</th><th>Hòa</th><th>Thua</th><th>Điểm</th></tr></thead>
-      <tbody>{results.slice(page*limit,page*limit+limit).map(({team,order,borrowed})=><tr key={teamKey(team.ids)}>
+    <div className="table-wrap"><table><thead><tr><th>{showAll?"Hạng":"Đội"}</th><th>Thành viên</th><th>Trận</th><th>Thắng</th><th>Hòa</th><th>Thua</th><th>Điểm</th>{!showAll&&<th>Hiệp đồng trong đội</th>}</tr></thead>
+      <tbody>{results.slice(page*limit,page*limit+limit).map(({team,order,borrowed,links})=><tr key={teamKey(team.ids)}>
         <td>{order}</td><td>{namesFor(team.ids,names)}
           {borrowed.map(({id,from})=><div key={id} className="muted">Mượn {names.get(id)} từ đội {from}</div>)}</td>
         <td>{number(team.games)}</td><td>{number(team.wins)}</td>
         <td>{number(team.draws)}</td><td>{number(team.losses)}</td><td><strong>{number(team.points)}</strong></td>
+        {!showAll&&<td>{links.length?links.map(link=><p key={link.rules}>{link.effect} <small className="muted">{link.rules}</small></p>):"Chưa có liên kết riêng trong bộ quy tắc phân đội."}</td>}
       </tr>)}</tbody></table></div>
     {!results.length&&<p>Không có đội khớp bộ lọc.</p>}
+    {mode==="synergy"&&<details className="record pad">
+      <summary>Đối chứng đóng góp khi giữ nguyên hai đồng đội</summary>
+      <p>Mỗi tổ hợp đấu {number(teamSynergyAudit.gamesPerLineup)} trận với cùng đối thủ, seed và AI. Chênh lệch tính so với thành viên đầu tiên trong từng bảng.</p>
+      {teamSynergyAudit.comparisons.map(group=><div key={group.id} className="spaced">
+        <h3>Giữ {namesFor(group.core,names)}</h3>
+        <div className="table-wrap"><table><thead><tr><th>Thành viên thứ ba</th><th>Điểm vòng tròn</th><th>Thắng trong đối chứng</th><th>Chênh tỷ lệ thắng</th><th>Khoảng mẫu 95%</th></tr></thead>
+          <tbody>{group.rows.map((row,i)=><tr key={row.id}><td>{names.get(row.id)}</td><td>{number(row.leaguePoints)}</td><td>{percent(row.rate)}</td>
+            <td>{i?signed(row.pairedDelta.estimate):"Mốc so sánh"}</td><td>{i?difference(row.pairedDelta.confidence):"—"}</td></tr>)}</tbody></table></div>
+      </div>)}
+    </details>}
     {showAll&&<div className="actions">
       <button className="secondary" disabled={page===0} onClick={()=>setPage(p=>p-1)}>Trang trước</button>
       <span>{results.length?number(page*limit+1):0} – {number(Math.min((page+1)*limit,results.length))}/{number(results.length)} đội</span>
