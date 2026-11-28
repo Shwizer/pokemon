@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { Battle } from "../apps/web/app/research/unified/battle.ts";
+import { defaultLeague, playRoundRobin, standings } from "../apps/web/app/research/unified/round-robin.ts";
+import { teamIds } from "../apps/web/app/research/unified/opening.ts";
+import { lineup, researchTeams, supportedRoster, teamKey } from "../apps/web/app/research/unified/team-search.ts";
+
+const bytes=readFileSync(new URL("../apps/web/public/catalog/2.0.json",import.meta.url));
+const catalog=JSON.parse(bytes);
+const byId=new Map(catalog.profiles.map(p=>[p.id,p]));
+
+test("round-robin standings count wins, draws and losses and share ranks on equal points",()=>{
+  const [a,b,c,d]=standings([
+    {ids:["e"],wins:0,draws:3,losses:1},
+    {ids:["c"],wins:1,draws:0,losses:3},
+    {ids:["b"],wins:1,draws:3,losses:0},
+    {ids:["d"],wins:0,draws:2,losses:2},
+  ]);
+  assert.deepEqual([a,b,c,d].map(row=>[row.ids[0],row.rank,row.games,row.points]),
+    [["b",1,4,6],["c",2,4,3],["e",2,4,3],["d",4,4,2]]);
+});
+
+test("round-robin plays every pair in both directions and attributes the winner to its team",()=>{
+  const teams=[teamIds.necrozma,teamIds.paldea,teamIds.arceus].map(ids=>ids.map(id=>byId.get(id)));
+  const events=[];
+  const report=playRoundRobin(teams,defaultLeague,(done,total)=>events.push([done,total]));
+  assert.deepEqual(events,[[4,6],[6,6]]);
+  assert.equal(report.pairs,3);
+  assert.equal(report.games,6);
+  assert.ok(report.standings.every(row=>row.games===4));
+  const counts=teams.map(team=>({ids:team.map(p=>p.id),wins:0,draws:0,losses:0}));
+  for (let left=0;left<teams.length;left++) for (let right=0;right<teams.length;right++) {
+    if (left===right) continue;
+    const game=new Battle([teams[left],teams[right]],{profile:defaultLeague.profile,
+      seed:defaultLeague.seed,policies:[defaultLeague.policy,defaultLeague.policy]}).run();
+    if (game.winner==="draw") {
+      counts[left].draws++;
+      counts[right].draws++;
+    } else {
+      counts[game.winner==="left"?left:right].wins++;
+      counts[game.winner==="left"?right:left].losses++;
+    }
+  }
+  assert.deepEqual(report.standings,standings(counts));
+  assert.throws(()=>playRoundRobin([teams[0],teams[0].toReversed()],defaultLeague),/không hợp lệ/);
+});
+
+test("published league covers every supported lineup and all match and score totals balance",()=>{
+  const artifact=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/round-robin-v41.json",import.meta.url)));
+  const expected=researchTeams(supportedRoster(catalog.profiles)).map(ids=>lineup(ids)).map(teamKey).sort();
+  assert.deepEqual(artifact.standings.map(row=>teamKey(row.ids)).sort(),expected);
+  assert.equal(artifact.catalogSha256,createHash("sha256").update(bytes).digest("hex"));
+  assert.equal(artifact.official,false);
+  assert.equal(artifact.standings.length,680);
+  assert.equal(artifact.pairs,230860);
+  assert.equal(artifact.games,461720);
+  let wins=0,draws=0,losses=0;
+  for(const row of artifact.standings) {
+    assert.equal(row.games,1358);
+    assert.equal(row.wins+row.draws+row.losses,1358);
+    assert.equal(row.points,3*row.wins+row.draws);
+    wins+=row.wins;
+    draws+=row.draws;
+    losses+=row.losses;
+  }
+  assert.equal(wins,losses);
+  assert.equal(wins+draws/2,artifact.games);
+  assert.ok(artifact.timeouts<=draws/2);
+  assert.deepEqual(artifact.standings,standings(artifact.standings));
+});

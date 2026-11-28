@@ -32,12 +32,15 @@ node tools/unified-coverage-v36.mjs --check
 bash tools/check-legacy-v40.sh
 node tools/audit-combat-v41.mjs --check
 node tools/research-release-v41.mjs --check
+node tools/round-robin.mjs --check
 npm --prefix apps/web run typecheck
 ```
 
 Mở tab **Đột phá v1.0** trong Pokédex để xem và lưu nhánh. **Mô phỏng trận đấu** có 17 dạng từ sáu đội mẫu, chọn hồ sơ cơ chế, AI và seed, so sánh cùng trận, xem nhật ký và replay. **Xếp hạng thử nghiệm**, **Tối ưu đội thử nghiệm**, **Quét đội hình thử nghiệm** và **So sánh đội hình** dùng roster hỗ trợ với các giới hạn được ghi trong UI. [Bản nghiên cứu v4.1](reports/combat-v4.1/RELEASE.md)
 
 Vào **Cài đặt → Replay từ bản v1.8** để nhập replay hoàn tất từ bản sao lưu JSON cũ với trường `dataVersion: "1.8"` và mảng `jobs`. Nhập lại tệp giữ nguyên các replay đã có. Ghi chú cũ vẫn nằm trong tệp sao lưu.
+
+Trong **Xếp hạng thử nghiệm**, bảng mặc định cho cả 680 đội đấu vòng tròn hai lượt đổi bên và tính điểm thắng 3, hòa 1, thua 0. [Phương pháp vòng tròn](reports/combat-v4.1/ROUND_ROBIN.md)
 
 **Xếp hạng đội hình chính thức** đang khóa theo nghiệm thu độ chính xác game. Mục **Lưu trữ roster-1.0** xem lại báo cáo 31 đội, gồm 9 kịch bản có cùng seed đảo bên. Dùng `node tools/benchmark.mjs --legacy --check` để tái lập báo cáo lưu trữ. Mục **Lịch sử v1.7** dẫn tới benchmark trong tài liệu cũ.
 

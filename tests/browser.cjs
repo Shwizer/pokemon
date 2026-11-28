@@ -136,6 +136,15 @@ async function run() {
 
     await page.goto(origin + "/#experimental-ranking");
     await page.getByRole("heading",{name:"Xếp hạng thử nghiệm",exact:true}).waitFor();
+    await page.getByRole("heading",{name:"Vòng tròn 680 đội",exact:true}).waitFor();
+    await page.getByText(/461.720 trận · 1.358 trận mỗi đội/).waitFor();
+    const league=page.getByRole("table").filter({has:page.getByRole("columnheader",{name:"Điểm",exact:true})});
+    assert.equal(await league.locator("tbody tr").count(),24);
+    await page.getByLabel("Lọc theo Pokémon").fill("Necrozma");
+    assert.match(await league.locator("tbody tr").first().innerText(),/Necrozma/);
+    await page.getByRole("button",{name:"Trang sau"}).click();
+    await page.getByRole("link",{name:"Tải bảng điểm JSON"}).waitFor();
+    await page.getByRole("button",{name:"Các nghiên cứu đối chứng"}).click();
     await page.getByLabel("Hồ sơ xếp hạng").selectOption("release-g10");
     await page.getByLabel("Đội xem đối đầu").selectOption("galar");
     await page.getByRole("heading",{name:"Đối đầu của Galar"}).waitFor();
