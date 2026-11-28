@@ -18,7 +18,7 @@ npm --prefix apps/web run build
 npm --prefix apps/web start
 ```
 
-Có thể đưa thư mục `apps/web/out/` lên hosting tĩnh. Trình duyệt đọc catalog v2.0 từ JSON đi kèm, chạy mô phỏng và tối ưu trong Web Worker, lưu nhánh đã chọn, replay và ghi chú duyệt bằng IndexedDB. Dữ liệu cá nhân thuộc hồ sơ trình duyệt và địa chỉ web đang dùng.
+Có thể đưa thư mục `apps/web/out/` lên hosting tĩnh. Trình duyệt đọc catalog v2.0 từ JSON đi kèm, chạy mô phỏng và tìm đội thử nghiệm trong Web Worker, lưu nhánh đã chọn, replay và ghi chú duyệt bằng IndexedDB. Dữ liệu cá nhân thuộc hồ sơ trình duyệt và địa chỉ web đang dùng.
 
 ## Cập nhật dữ liệu và kiểm thử
 
@@ -27,17 +27,18 @@ Bản JSON đã lưu trong repo để build chỉ cần Node.js. Python 3.12 dù
 ```bash
 python -m tools.export_web
 python -m unittest discover -s tests -v
-node --test tests/engine.mjs
-node tools/benchmark.mjs --write
+node --test tests/engine.mjs tests/unified.mjs tests/experimental.mjs tests/research-release.mjs
+node tools/unified-coverage-v36.mjs --check
+bash tools/check-legacy-v40.sh
+node tools/audit-combat-v41.mjs --check
+node tools/research-release-v41.mjs --check
 npm --prefix apps/web run typecheck
 ```
 
-Mở tab **Đột phá v1.0** trong Pokédex để xem và lưu nhánh. Tab **Kỹ năng gốc** lưu bằng chứng lịch sử. Các nhánh đột phá chưa được tính trong engine. Battle Simulator và Team Optimizer hiện dùng mô hình Research trên 10 dạng có nhánh thực thi riêng.
+Mở tab **Đột phá v1.0** trong Pokédex để xem và lưu nhánh. **Mô phỏng trận đấu** có 17 dạng từ sáu đội mẫu, chọn hồ sơ cơ chế, AI và seed, so sánh cùng trận, xem nhật ký và replay. **Xếp hạng thử nghiệm**, **Tối ưu đội thử nghiệm**, **Quét đội hình thử nghiệm** và **So sánh đội hình** dùng roster hỗ trợ với các giới hạn được ghi trong UI. [Bản nghiên cứu v4.1](reports/combat-v4.1/RELEASE.md)
 
 Vào **Cài đặt → Replay từ bản v1.8** để nhập replay hoàn tất từ bản sao lưu JSON cũ với trường `dataVersion: "1.8"` và mảng `jobs`. Nhập lại tệp giữ nguyên các replay đã có. Ghi chú cũ vẫn nằm trong tệp sao lưu.
 
-Trong **Xếp hạng đội hình**, bảng Research toàn danh sách xếp 31 đội từ 91 Pokémon. Đội cuối dùng lại hai thành viên để đủ 3v3. Mỗi kịch bản gồm 465 cặp, 40 trận mỗi cặp, đảo phe với cùng seed. Bảng mặc định tổng hợp 9 kịch bản có trọng số bằng nhau. Có thể tìm đội theo tên Pokémon, lọc kết quả đối đầu, mở từng đội trong Team Builder và tải JSON chứa đội, build và toàn bộ kết quả. Bộ chọn **Lịch sử v1.7** mở bảng trong tài liệu cũ.
-
-`node tools/benchmark.mjs --write` sinh lại đội hình và kết quả. `node tools/benchmark.mjs --check` tái lập để kiểm tra catalog, engine và kết quả trong repo.
+**Xếp hạng đội hình chính thức** đang khóa theo nghiệm thu độ chính xác game. Mục **Lưu trữ roster-1.0** xem lại báo cáo 31 đội, gồm 9 kịch bản có cùng seed đảo bên. Dùng `node tools/benchmark.mjs --legacy --check` để tái lập báo cáo lưu trữ. Mục **Lịch sử v1.7** dẫn tới benchmark trong tài liệu cũ.
 
 [Kiến trúc](ARCHITECTURE.md) · [Triển khai](DEPLOYMENT.md) · [Trạng thái](PROJECT_STATUS.md) · [Kiểm thử](TEST_REPORT.md)

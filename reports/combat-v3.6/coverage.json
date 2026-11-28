@@ -1,0 +1,3198 @@
+{
+  "summary": {
+    "rules": {
+      "Full": 47,
+      "Partial": 21,
+      "Missing": 0
+    },
+    "atoms": {
+      "Verified": 171,
+      "Model": 15,
+      "Blocked": 9
+    },
+    "changed": [
+      {
+        "id": "G10",
+        "from": "Full",
+        "to": "Partial"
+      },
+      {
+        "id": "P2",
+        "from": "Full",
+        "to": "Partial"
+      },
+      {
+        "id": "GA7",
+        "from": "Full",
+        "to": "Partial"
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "G1",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "2",
+        "line": 20,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "G1.01",
+          "rule": "G1",
+          "dimension": "activation",
+          "description": "Khi Tê liệt và đến lượt, hệ thống thử khả năng dùng skill",
+          "status": "Verified",
+          "source": "mechanics:20",
+          "implementation": "Battle.start",
+          "test": "G1/G5/AR12",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "G1.02",
+          "rule": "G1",
+          "dimension": "calculation",
+          "description": "roll < 0,50 chặn cast; đúng mốc 0,50 vẫn cast",
+          "status": "Verified",
+          "source": "mechanics:20",
+          "implementation": "Battle.start",
+          "test": "G1/G5/AR12",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "G1.03",
+          "rule": "G1",
+          "dimension": "interaction",
+          "description": "Đầu hiệp và hiệp cá nhân vẫn được tính nếu mất lượt",
+          "status": "Verified",
+          "source": "mechanics:20",
+          "implementation": "Battle.start",
+          "test": "G1/G5/AR12",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "G2",
+      "baseline": "Partial",
+      "status": "Partial",
+      "source": {
+        "document": "mechanics",
+        "section": "2",
+        "line": 21,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "G2.01",
+          "rule": "G2",
+          "dimension": "calculation",
+          "description": "Bạo kích gốc 10%, hệ số ×2,5",
+          "status": "Verified",
+          "source": "mechanics:21",
+          "implementation": "Battle.cast, skillKit",
+          "test": "v3.5 U1",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "G2.02",
+          "rule": "G2",
+          "dimension": "priority",
+          "description": "Hệ số riêng được ưu tiên; Overclocking thay đổi riêng xác suất và hệ số",
+          "status": "Verified",
+          "source": "mechanics:21",
+          "implementation": "Battle.cast, skillKit",
+          "test": "v3.5 U1",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "G2.03",
+          "rule": "G2",
+          "dimension": "exceptions",
+          "description": "Mức chữ “cao” và cách gộp các lớp Bền/Resonant chưa có hệ số nguồn đầy đủ",
+          "status": "Blocked",
+          "source": "mechanics:21",
+          "implementation": "Battle.cast, skillKit",
+          "test": "",
+          "v35Status": "Blocked"
+        }
+      ]
+    },
+    {
+      "id": "G3",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "2",
+        "line": 22,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "G3.01",
+          "rule": "G3",
+          "dimension": "trigger",
+          "description": "So thời điểm đến 10.000 từ Speed thực chiến",
+          "status": "Verified",
+          "source": "mechanics:22",
+          "implementation": "schedule",
+          "test": "G3 · scheduling",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "G3.02",
+          "rule": "G3",
+          "dimension": "calculation",
+          "description": "Đồng thời thì RNG có seed; fixed chỉ dùng đối chứng",
+          "status": "Verified",
+          "source": "mechanics:22",
+          "implementation": "schedule",
+          "test": "G3 · scheduling",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "G3.03",
+          "rule": "G3",
+          "dimension": "interaction",
+          "description": "Gauge giữ phần vượt, lượt lập lịch dừng khi mọi Speed bằng 0 thay vì tiếp tục vòng lặp.",
+          "status": "Verified",
+          "source": "mechanics:22",
+          "implementation": "scheduler.schedule, Battle.run",
+          "test": "v3.6 boundaries",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "G4",
+      "baseline": "Partial",
+      "status": "Partial",
+      "source": {
+        "document": "mechanics",
+        "section": "2",
+        "line": 23,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "PARTIAL_MODEL"
+      },
+      "atoms": [
+        {
+          "id": "G4.01",
+          "rule": "G4",
+          "dimension": "interaction",
+          "description": "Thêm hiệp chạy đầu hiệp, không cộng gauge giả định",
+          "status": "Verified",
+          "source": "mechanics:23",
+          "implementation": "Battle.postCast",
+          "test": "P3/P4/P7/P8",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "G4.02",
+          "rule": "G4",
+          "dimension": "probability",
+          "description": "Roll 40% cho Dragon Royale theo ước lượng đã ghi",
+          "status": "Model",
+          "source": "mechanics:23",
+          "implementation": "Battle.postCast",
+          "test": "P3/P4/P7/P8",
+          "v35Status": "Model"
+        },
+        {
+          "id": "G4.03",
+          "rule": "G4",
+          "dimension": "activation",
+          "description": "Nhiều nguồn “tăng lực hành động” thiếu mốc đầu, phạm vi gộp hoặc độ lớn",
+          "status": "Blocked",
+          "source": "mechanics:23",
+          "implementation": "Battle.postCast",
+          "test": "",
+          "v35Status": "Blocked"
+        }
+      ]
+    },
+    {
+      "id": "G5",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "2",
+        "line": 24,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "G5.01",
+          "rule": "G5",
+          "dimension": "order",
+          "description": "Hết hiệu lực và nội tại đầu hiệp chạy trước kiểm tra mất lượt",
+          "status": "Verified",
+          "source": "mechanics:24",
+          "implementation": "Battle.step, Battle.start",
+          "test": "G1/G5/AR12",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "G5.02",
+          "rule": "G5",
+          "dimension": "immunity",
+          "description": "Choáng, ngủ, đóng băng chặn cast khi còn hiệu lực",
+          "status": "Verified",
+          "source": "mechanics:24",
+          "implementation": "Battle.step, Battle.start",
+          "test": "G1/G5/AR12",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "G5.03",
+          "rule": "G5",
+          "dimension": "interaction",
+          "description": "Hiệp thêm vẫn tính là hiệp cá nhân",
+          "status": "Verified",
+          "source": "mechanics:24",
+          "implementation": "Battle.step, Battle.start",
+          "test": "G1/G5/AR12",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "G6",
+      "baseline": "Partial",
+      "status": "Partial",
+      "source": {
+        "document": "mechanics",
+        "section": "2",
+        "line": 25,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "PARTIAL_MODEL"
+      },
+      "atoms": [
+        {
+          "id": "G6.01",
+          "rule": "G6",
+          "dimension": "resource",
+          "description": "Dùng HP thực mất, không dùng incoming hay khiên",
+          "status": "Verified",
+          "source": "mechanics:25",
+          "implementation": "Battle.hit, Battle.onKo, Unit.gain",
+          "test": "v3.5 audit",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "G6.02",
+          "rule": "G6",
+          "dimension": "limit",
+          "description": "Chặn tăng khi khóa, cap ở 100, ghi cả lần bị khóa",
+          "status": "Verified",
+          "source": "mechanics:25",
+          "implementation": "Battle.hit, Battle.onKo, Unit.gain",
+          "test": "v3.5 audit",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "G6.03",
+          "rule": "G6",
+          "dimension": "activation",
+          "description": "+30 khi tấn công, +50 khi kết liễu",
+          "status": "Verified",
+          "source": "mechanics:25",
+          "implementation": "Battle.hit, Battle.onKo, Unit.gain",
+          "test": "v3.5 audit",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "G6.04",
+          "rule": "G6",
+          "dimension": "calculation",
+          "description": "Nội suy theo 90% maxHP là mô hình, thứ tự nhiều nguồn còn thiếu bằng chứng",
+          "status": "Model",
+          "source": "mechanics:25",
+          "implementation": "Battle.hit, Battle.onKo, Unit.gain",
+          "test": "v3.5 audit",
+          "v35Status": "Model"
+        }
+      ]
+    },
+    {
+      "id": "G7",
+      "baseline": "Partial",
+      "status": "Partial",
+      "source": {
+        "document": "mechanics",
+        "section": "2",
+        "line": 26,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "G7.01",
+          "rule": "G7",
+          "dimension": "order",
+          "description": "Miễn debuff kiểm tra ngay khi gắn trước áp bảo vệ",
+          "status": "Verified",
+          "source": "mechanics:26; mechanics:34–38",
+          "implementation": "Battle.dispel, Battle.routeDebuff, Battle.cast",
+          "test": "G7/P6/Z4",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "G7.02",
+          "rule": "G7",
+          "dimension": "immunity",
+          "description": "Buff bảo vệ giữ khi xóa thường",
+          "status": "Verified",
+          "source": "mechanics:26; mechanics:34–38",
+          "implementation": "Battle.dispel, Battle.routeDebuff, Battle.cast",
+          "test": "G7/P6/Z4",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "G7.03",
+          "rule": "G7",
+          "dimension": "interaction",
+          "description": "Tẩy theo đúng cực tính, giữ bảo vệ và trạng thái né có đường xử lý riêng.",
+          "status": "Verified",
+          "source": "mechanics:26; mechanics:34–38",
+          "implementation": "Battle.dispel, Battle.routeDebuff, Battle.hit",
+          "test": "v3.6 G7",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "G7.04",
+          "rule": "G7",
+          "dimension": "exceptions",
+          "description": "Cướp/thao tác stat phức hợp, quy tắc phản và bảo vệ riêng chưa đầy đủ mọi chiêu",
+          "status": "Blocked",
+          "source": "mechanics:26; mechanics:34–38",
+          "implementation": "Battle.dispel, Battle.routeDebuff, Battle.cast",
+          "test": "",
+          "v35Status": "Blocked"
+        }
+      ]
+    },
+    {
+      "id": "G8",
+      "baseline": "Partial",
+      "status": "Partial",
+      "source": {
+        "document": "mechanics",
+        "section": "2",
+        "line": 27,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "G8.01",
+          "rule": "G8",
+          "dimension": "scope",
+          "description": "Đếm nguồn đội khởi tạo, gồm cả đã KO",
+          "status": "Verified",
+          "source": "mechanics:27",
+          "implementation": "Battle.resonance, damage",
+          "test": "G2/G6/G7/G8/G9",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "G8.02",
+          "rule": "G8",
+          "dimension": "calculation",
+          "description": "CH miễn và Harvest không hưởng, đòn hợp lệ dùng 1 + 0,5n",
+          "status": "Verified",
+          "source": "mechanics:27",
+          "implementation": "Battle.resonance, damage",
+          "test": "G2/G6/G7/G8/G9",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "G8.03",
+          "rule": "G8",
+          "dimension": "exceptions",
+          "description": "Chưa biết cách áp/ghép −50% Bền và Né từ nhiều nguồn",
+          "status": "Blocked",
+          "source": "mechanics:27",
+          "implementation": "Battle.resonance, damage",
+          "test": "",
+          "v35Status": "Blocked"
+        }
+      ]
+    },
+    {
+      "id": "G9",
+      "baseline": "Partial",
+      "status": "Partial",
+      "source": {
+        "document": "mechanics",
+        "section": "2",
+        "line": 28,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "G9.01",
+          "rule": "G9",
+          "dimension": "type",
+          "description": "Hệ gốc dùng bảng Pokémon, STAB; ∞/trung tính theo bảng nguồn",
+          "status": "Verified",
+          "source": "mechanics:28; base:365, 254, 307–327, 1879–1926; breakthrough:269, 432–436",
+          "implementation": "damage, effectiveness, sameType",
+          "test": "v3.5 accuracy",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "G9.02",
+          "rule": "G9",
+          "dimension": "reach",
+          "description": "Tách đánh chắc trúng, Chính xác 100%, bốn trạng thái đặc biệt và Levitate",
+          "status": "Verified",
+          "source": "mechanics:28; base:365, 254, 307–327, 1879–1926; breakthrough:269, 432–436",
+          "implementation": "damage, effectiveness, sameType",
+          "test": "v3.5 accuracy",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "G9.03",
+          "rule": "G9",
+          "dimension": "timing",
+          "description": "Nguồn khai báo reach xét riêng từng đích trước Guardian/khiên",
+          "status": "Verified",
+          "source": "mechanics:28; base:365, 254, 307–327, 1879–1926; breakthrough:269, 432–436",
+          "implementation": "damage, effectiveness, sameType",
+          "test": "v3.5 accuracy",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "G9.04",
+          "rule": "G9",
+          "dimension": "accuracy",
+          "description": "Có profile đối chứng p = accuracy − evasion, mặc định ordinary unquantified",
+          "status": "Model",
+          "source": "mechanics:28; base:365, 254, 307–327, 1879–1926; breakthrough:269, 432–436",
+          "implementation": "damage, effectiveness, sameType",
+          "test": "v3.5 accuracy",
+          "v35Status": "Model"
+        },
+        {
+          "id": "G9.05",
+          "rule": "G9",
+          "dimension": "exceptions",
+          "description": "Chưa có tỷ lệ Né mặc định và đầy đủ ngoại lệ theo từng chiêu",
+          "status": "Blocked",
+          "source": "mechanics:28; base:365, 254, 307–327, 1879–1926; breakthrough:269, 432–436",
+          "implementation": "damage, effectiveness, sameType",
+          "test": "",
+          "v35Status": "Blocked"
+        }
+      ]
+    },
+    {
+      "id": "G10",
+      "baseline": "Full",
+      "status": "Partial",
+      "source": {
+        "document": "mechanics",
+        "section": "2",
+        "line": 29,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "MODEL"
+      },
+      "atoms": [
+        {
+          "id": "G10.01",
+          "rule": "G10",
+          "dimension": "research",
+          "description": "Công thức F₀/r/k được kiểm độc lập, chưa có công thức hay quy tắc làm tròn của game.",
+          "status": "Model",
+          "source": "mechanics:29",
+          "implementation": "config.coefficient, damage.damage, Battle.hit, BattleStats.apply",
+          "test": "G10 · F0;v3.6 boundaries",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "G10.02",
+          "rule": "G10",
+          "dimension": "normalization",
+          "description": "Battle Stats và chuẩn hóa K_scale theo từng thuộc tính",
+          "status": "Verified",
+          "source": "mechanics:29",
+          "implementation": "coefficient, damage, initialBattleStats",
+          "test": "G10 · F0;v3.5 HP invariant",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "G10.03",
+          "rule": "G10",
+          "dimension": "limits",
+          "description": "Xuyên thủ đặt F=0, miễn cho 0 và không sàn ST dương",
+          "status": "Verified",
+          "source": "mechanics:29",
+          "implementation": "coefficient, damage, initialBattleStats",
+          "test": "G10 · F0;v3.5 HP invariant",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "P1",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "3",
+        "line": 44,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "P1.01",
+          "rule": "P1",
+          "dimension": "calculation",
+          "description": "Miraidon +36% DAM vào CRIT, Koraidon +50% CRIT vào maxHP",
+          "status": "Verified",
+          "source": "mechanics:44",
+          "implementation": "opening, convert",
+          "test": "P1/P2/P5/GA3/GA7",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "P1.02",
+          "rule": "P1",
+          "dimension": "order",
+          "description": "Chụp Current ở setup, không trừ nguồn và không hồi tố",
+          "status": "Verified",
+          "source": "mechanics:44",
+          "implementation": "opening, convert",
+          "test": "P1/P2/P5/GA3/GA7",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "P1.03",
+          "rule": "P1",
+          "dimension": "stacking",
+          "description": "Một khoản phẳng cho từng kích hoạt, lưu khóa nguồn",
+          "status": "Verified",
+          "source": "mechanics:44",
+          "implementation": "opening, convert",
+          "test": "P1/P2/P5/GA3/GA7",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "baseline": "Full",
+      "status": "Partial",
+      "source": {
+        "document": "mechanics",
+        "section": "3",
+        "line": 45,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "MODEL"
+      },
+      "atoms": [
+        {
+          "id": "P2.01",
+          "rule": "P2",
+          "dimension": "calculation",
+          "description": "DAM + 0,5 DEF là mô hình đã ghi rõ, thiếu hệ số game.",
+          "status": "Model",
+          "source": "mechanics:45",
+          "implementation": "damage.offense, Battle.componentContext",
+          "test": "P1/P2/P5/GA3/GA7",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "P2.02",
+          "rule": "P2",
+          "dimension": "typing",
+          "description": "Collision giữ loại CRIT của đòn 2 và đọc DAM",
+          "status": "Verified",
+          "source": "mechanics:45",
+          "implementation": "damage.offense, skillKit",
+          "test": "P1/P2/P5/GA3/GA7",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "P2.03",
+          "rule": "P2",
+          "dimension": "interaction",
+          "description": "Giữ uy lực và chọn đúng phòng thủ đối ứng",
+          "status": "Verified",
+          "source": "mechanics:45",
+          "implementation": "damage.offense, skillKit",
+          "test": "P1/P2/P5/GA3/GA7",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "baseline": "Partial",
+      "status": "Partial",
+      "source": {
+        "document": "mechanics",
+        "section": "3",
+        "line": 46,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "P3.01",
+          "rule": "P3",
+          "dimension": "scope",
+          "description": "Electric Trace chuỗi theo mục tiêu, AOE chỉ tăng đích trúng",
+          "status": "Verified",
+          "source": "mechanics:46",
+          "implementation": "Battle.cast, Battle.componentContext",
+          "test": "P3/P4/P7/P8",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "P3.02",
+          "rule": "P3",
+          "dimension": "calculation",
+          "description": "60%/tầng, tối đa 3",
+          "status": "Verified",
+          "source": "mechanics:46",
+          "implementation": "Battle.cast, Battle.componentContext",
+          "test": "P3/P4/P7/P8",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "P3.03",
+          "rule": "P3",
+          "dimension": "persistence",
+          "description": "Reset đích bỏ lỡ ở lượt đánh xen giữa là diễn giải",
+          "status": "Model",
+          "source": "mechanics:46",
+          "implementation": "Battle.cast, Battle.componentContext",
+          "test": "P3/P4/P7/P8",
+          "v35Status": "Model"
+        }
+      ]
+    },
+    {
+      "id": "P4",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "3",
+        "line": 47,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "P4.01",
+          "rule": "P4",
+          "dimension": "trigger",
+          "description": "Mở lần đầu tấn công của chủ sở hữu, CD4",
+          "status": "Verified",
+          "source": "mechanics:47",
+          "implementation": "Battle.postCast",
+          "test": "P3/P4/P7/P8",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "P4.02",
+          "rule": "P4",
+          "dimension": "scope",
+          "description": "Chỉ đối tác sống nhận lần thử thêm hiệp",
+          "status": "Verified",
+          "source": "mechanics:47",
+          "implementation": "Battle.postCast",
+          "test": "P3/P4/P7/P8",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "P4.03",
+          "rule": "P4",
+          "dimension": "interaction",
+          "description": "Không đẩy gauge; hiệu ứng G4 có tỷ lệ mô hình được tách riêng",
+          "status": "Verified",
+          "source": "mechanics:47",
+          "implementation": "Battle.postCast",
+          "test": "P3/P4/P7/P8",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "P5",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "3",
+        "line": 48,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "P5.01",
+          "rule": "P5",
+          "dimension": "trigger",
+          "description": "Refresh sau Nộ của đúng chủ buff",
+          "status": "Verified",
+          "source": "mechanics:48; base:371,408,441",
+          "implementation": "opening, Battle.start, Battle.postCast, Battle.hit",
+          "test": "P5 refresh;v3.5 P5 both sources",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "P5.02",
+          "rule": "P5",
+          "dimension": "solo",
+          "description": "Koraidon −14% ST nhận/+14 điểm Kháng bạo, Miraidon +10% Speed/ST",
+          "status": "Verified",
+          "source": "mechanics:48; base:371,408,441",
+          "implementation": "opening, Battle.start, Battle.postCast, Battle.hit",
+          "test": "P5 refresh;v3.5 P5 both sources",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "P5.03",
+          "rule": "P5",
+          "dimension": "pair",
+          "description": "Có đối tác sống áp lớp 70%/50% cho đúng đội",
+          "status": "Verified",
+          "source": "mechanics:48; base:371,408,441",
+          "implementation": "opening, Battle.start, Battle.postCast, Battle.hit",
+          "test": "P5 refresh;v3.5 P5 both sources",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "P5.04",
+          "rule": "P5",
+          "dimension": "duration",
+          "description": "Lớp nguồn trước còn tới thời hạn của từng người nhận",
+          "status": "Verified",
+          "source": "mechanics:48; base:371,408,441",
+          "implementation": "opening, Battle.start, Battle.postCast, Battle.hit",
+          "test": "P5 refresh;v3.5 P5 both sources",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "P6",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "3",
+        "line": 49,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "P6.01",
+          "rule": "P6",
+          "dimension": "trigger",
+          "description": "Chỉ phản khi bị địch gây mất HP thực tế",
+          "status": "Verified",
+          "source": "mechanics:49",
+          "implementation": "Battle.hit, damage",
+          "test": "G7/P6/Z4",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "P6.02",
+          "rule": "P6",
+          "dimension": "calculation",
+          "description": "60% HP mất, đích phản xét giảm ST",
+          "status": "Verified",
+          "source": "mechanics:49",
+          "implementation": "Battle.hit, damage",
+          "test": "G7/P6/Z4",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "P6.03",
+          "rule": "P6",
+          "dimension": "interaction",
+          "description": "Khiên hấp hết không phản; không lặp phản qua phản",
+          "status": "Verified",
+          "source": "mechanics:49",
+          "implementation": "Battle.hit, damage",
+          "test": "G7/P6/Z4",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "P7",
+      "baseline": "Partial",
+      "status": "Partial",
+      "source": {
+        "document": "mechanics",
+        "section": "3",
+        "line": 50,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "P7.01",
+          "rule": "P7",
+          "dimension": "activation",
+          "description": "Flash Cannon tự nhận toàn bộ phần sát thương của nó, có test tránh nhân ST nhận thường",
+          "status": "Verified",
+          "source": "mechanics:50",
+          "implementation": "Battle.postCast, Battle.sacrifice",
+          "test": "P3/P4/P7/P8",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "P7.02",
+          "rule": "P7",
+          "dimension": "calculation",
+          "description": "Mặc định lấy tổng HP đích thực mất làm chi phí",
+          "status": "Model",
+          "source": "mechanics:50",
+          "implementation": "Battle.postCast, Battle.sacrifice",
+          "test": "P3/P4/P7/P8",
+          "v35Status": "Model"
+        },
+        {
+          "id": "P7.03",
+          "rule": "P7",
+          "dimension": "interaction",
+          "description": "Chưa xác minh thứ tự và lớp bảo vệ của tự sát thương",
+          "status": "Blocked",
+          "source": "mechanics:50",
+          "implementation": "Battle.postCast, Battle.sacrifice",
+          "test": "",
+          "v35Status": "Blocked"
+        }
+      ]
+    },
+    {
+      "id": "P8",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "3",
+        "line": 51,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "P8.01",
+          "rule": "P8",
+          "dimension": "targets",
+          "description": "Chỉ cặp Miraidon/Koraidon",
+          "status": "Verified",
+          "source": "mechanics:51",
+          "implementation": "Battle.postCast",
+          "test": "P3/P4/P7/P8",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "P8.02",
+          "rule": "P8",
+          "dimension": "calculation",
+          "description": "Claw +25% CRIT/ST; Tail +30% DEF/ARM",
+          "status": "Verified",
+          "source": "mechanics:51",
+          "implementation": "Battle.postCast",
+          "test": "P3/P4/P7/P8",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "P8.03",
+          "rule": "P8",
+          "dimension": "lifecycle",
+          "description": "Vĩnh viễn, kiểm vượt 3 tầng",
+          "status": "Verified",
+          "source": "mechanics:51",
+          "implementation": "Battle.postCast",
+          "test": "P3/P4/P7/P8",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "Z1",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "4",
+        "line": 57,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "Z1.01",
+          "rule": "Z1",
+          "dimension": "condition",
+          "description": "Có Zygarde mở màn cấp Aura/Z/Horde riêng cho Flare",
+          "status": "Verified",
+          "source": "mechanics:57; base:905–913,949–952",
+          "implementation": "opening, Battle.hit, Battle.bind",
+          "test": "Z1/Z2/Z3/Z5/Z6/Z7/Z8;v3.5 Z1 solo and GA1 scope",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "Z1.02",
+          "rule": "Z1",
+          "dimension": "conversion",
+          "description": "Khoản tăng DAM của nội tại chuyển thành CRIT của Flare",
+          "status": "Verified",
+          "source": "mechanics:57; base:905–913,949–952",
+          "implementation": "opening, Battle.hit, Battle.bind",
+          "test": "Z1/Z2/Z3/Z5/Z6/Z7/Z8;v3.5 Z1 solo and GA1 scope",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "Z1.03",
+          "rule": "Z1",
+          "dimension": "immunity",
+          "description": "Miễn debuff/giảm chỉ số; giảm 50% Băng/Rồng/Yêu",
+          "status": "Verified",
+          "source": "mechanics:57; base:905–913,949–952",
+          "implementation": "opening, Battle.hit, Battle.bind",
+          "test": "Z1/Z2/Z3/Z5/Z6/Z7/Z8;v3.5 Z1 solo and GA1 scope",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "Z1.04",
+          "rule": "Z1",
+          "dimension": "interaction",
+          "description": "Nhận Horde theo thành phần và giữ khi nguồn gục",
+          "status": "Verified",
+          "source": "mechanics:57; base:905–913,949–952",
+          "implementation": "opening, Battle.hit, Battle.bind",
+          "test": "Z1/Z2/Z3/Z5/Z6/Z7/Z8;v3.5 Z1 solo and GA1 scope",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "Z2",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "4",
+        "line": 58,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "Z2.01",
+          "rule": "Z2",
+          "dimension": "trigger",
+          "description": "Power Construct bắt đầu khi có cả hai dạng, giữ khi Zygarde KO",
+          "status": "Verified",
+          "source": "mechanics:58; base:907",
+          "implementation": "opening",
+          "test": "v3.5 Z2/Levitate",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "Z2.02",
+          "rule": "Z2",
+          "dimension": "scope",
+          "description": "Đội +50% ST skill và −25% ST nhận",
+          "status": "Verified",
+          "source": "mechanics:58; base:907",
+          "implementation": "opening",
+          "test": "v3.5 Z2/Levitate",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "Z2.03",
+          "rule": "Z2",
+          "dimension": "exception",
+          "description": "Đội đánh trúng bốn trạng thái né đặc biệt; không đổi tỷ lệ Né thường",
+          "status": "Verified",
+          "source": "mechanics:58; base:907",
+          "implementation": "opening",
+          "test": "v3.5 Z2/Levitate",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "Z3",
+      "baseline": "Partial",
+      "status": "Partial",
+      "source": {
+        "document": "mechanics",
+        "section": "4",
+        "line": 59,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "Z3.01",
+          "rule": "Z3",
+          "dimension": "approval",
+          "description": "Bind lợi không bị miễn debuff chặn, refresh khiên 30% maxHP",
+          "status": "Verified",
+          "source": "mechanics:59",
+          "implementation": "Battle.bind",
+          "test": "Z1/Z2/Z3/Z5/Z6/Z7/Z8",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "Z3.02",
+          "rule": "Z3",
+          "dimension": "modifiers",
+          "description": "+30% ST/Kháng bạo/DEF/ARM mỗi tầng",
+          "status": "Verified",
+          "source": "mechanics:59",
+          "implementation": "Battle.bind",
+          "test": "Z1/Z2/Z3/Z5/Z6/Z7/Z8",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "Z3.03",
+          "rule": "Z3",
+          "dimension": "expiry",
+          "description": "Nguồn đồng minh duy nhất trong roster; cách hết hạn từng tầng vẫn chưa có dữ kiện rõ",
+          "status": "Model",
+          "source": "mechanics:59",
+          "implementation": "Battle.bind",
+          "test": "Z1/Z2/Z3/Z5/Z6/Z7/Z8",
+          "v35Status": "Model"
+        }
+      ]
+    },
+    {
+      "id": "Z4",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "4",
+        "line": 60,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "Z4.01",
+          "rule": "Z4",
+          "dimension": "trigger",
+          "description": "Mỗi thành phần thường đến kể cả bị khiên ăn toàn bộ",
+          "status": "Verified",
+          "source": "mechanics:60",
+          "implementation": "Battle.hit",
+          "test": "G7/P6/Z4",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "Z4.02",
+          "rule": "Z4",
+          "dimension": "exclusions",
+          "description": "Harvest hoặc phần ngoài đòn thường không tích",
+          "status": "Verified",
+          "source": "mechanics:60",
+          "implementation": "Battle.hit",
+          "test": "G7/P6/Z4",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "Z4.03",
+          "rule": "Z4",
+          "dimension": "calculation",
+          "description": "Tối đa 10 tầng, mỗi tầng +10% công phù hợp/hai thủ/ST",
+          "status": "Verified",
+          "source": "mechanics:60",
+          "implementation": "Battle.hit",
+          "test": "G7/P6/Z4",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "Z5",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "4",
+        "line": 61,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "Z5.01",
+          "rule": "Z5",
+          "dimension": "calculation",
+          "description": "Trừ 10 Nộ trực tiếp và −10 nếu Bind được gắn",
+          "status": "Verified",
+          "source": "mechanics:61",
+          "implementation": "Battle.postTarget, Battle.bind",
+          "test": "Z5 miễn Bind",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "Z5.02",
+          "rule": "Z5",
+          "dimension": "timing",
+          "description": "Hai nguồn tách riêng, miễn Bind giữ trừ từ chiêu",
+          "status": "Verified",
+          "source": "mechanics:61",
+          "implementation": "Battle.postTarget, Battle.bind",
+          "test": "Z5 miễn Bind",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "Z6",
+      "baseline": "Partial",
+      "status": "Partial",
+      "source": {
+        "document": "mechanics",
+        "section": "4",
+        "line": 62,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "Z6.01",
+          "rule": "Z6",
+          "dimension": "normal",
+          "description": "Đòn CRIT Rồng uy lực 20 giữ nguyên",
+          "status": "Verified",
+          "source": "mechanics:62",
+          "implementation": "Battle.componentContext, damage",
+          "test": "Zygarde Core",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "Z6.02",
+          "rule": "Z6",
+          "dimension": "bonus",
+          "description": "Đủ 3 tầng Bind thêm phần theo 200% maxHP đích, riêng với Harvest",
+          "status": "Verified",
+          "source": "mechanics:62",
+          "implementation": "Battle.componentContext, damage",
+          "test": "Zygarde Core",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "Z6.03",
+          "rule": "Z6",
+          "dimension": "defense",
+          "description": "Phần HP đi qua F0 và hiệu ứng thường theo mô hình damage",
+          "status": "Model",
+          "source": "mechanics:62",
+          "implementation": "Battle.componentContext, damage",
+          "test": "Zygarde Core",
+          "v35Status": "Model"
+        }
+      ]
+    },
+    {
+      "id": "Z7",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "4",
+        "line": 63,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "INFERRED"
+      },
+      "atoms": [
+        {
+          "id": "Z7.01",
+          "rule": "Z7",
+          "dimension": "target",
+          "description": "Khiên xóa ở đích chính; buff/Nộ áp toàn địch",
+          "status": "Verified",
+          "source": "mechanics:63",
+          "implementation": "Battle.dispel, Battle.cast",
+          "test": "Z7 Core Enforcer",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "Z7.02",
+          "rule": "Z7",
+          "dimension": "protection",
+          "description": "Khiên và buff không thể xóa được giữ khi không có ngoại lệ",
+          "status": "Verified",
+          "source": "mechanics:63",
+          "implementation": "Battle.dispel, Battle.cast",
+          "test": "Z7 Core Enforcer",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "Z7.03",
+          "rule": "Z7",
+          "dimension": "effect",
+          "description": "Xóa khác xuyên; đòn có hút 100% HP mất",
+          "status": "Verified",
+          "source": "mechanics:63",
+          "implementation": "Battle.dispel, Battle.cast",
+          "test": "Z7 Core Enforcer",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "Z8",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "4",
+        "line": 64,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "Z8.01",
+          "rule": "Z8",
+          "dimension": "immunity",
+          "description": "Chặn Bind bất lợi và khoản Nộ từ Bind",
+          "status": "Verified",
+          "source": "mechanics:64",
+          "implementation": "Battle.routeDebuff, Battle.bind",
+          "test": "Z5 miễn Bind",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "Z8.02",
+          "rule": "Z8",
+          "dimension": "resource",
+          "description": "Trừ Nộ trực tiếp từ chiêu vẫn được xét",
+          "status": "Verified",
+          "source": "mechanics:64",
+          "implementation": "Battle.routeDebuff, Battle.bind",
+          "test": "Z5 miễn Bind",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "U1",
+      "baseline": "Partial",
+      "status": "Partial",
+      "source": {
+        "document": "mechanics",
+        "section": "5",
+        "line": 72,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "U1.01",
+          "rule": "U1",
+          "dimension": "trigger",
+          "description": "Hai dạng cùng vào trận, đúng hai hiệp đầu người nhận",
+          "status": "Verified",
+          "source": "mechanics:72; base:159–185",
+          "implementation": "opening, Battle.cast",
+          "test": "v3.5 U1",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "U1.02",
+          "rule": "U1",
+          "dimension": "formula",
+          "description": "+80% DAM/CRIT/Speed, giảm 80% ST",
+          "status": "Verified",
+          "source": "mechanics:72; base:159–185",
+          "implementation": "opening, Battle.cast",
+          "test": "v3.5 U1",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "U1.03",
+          "rule": "U1",
+          "dimension": "crit",
+          "description": "+80 điểm xác suất và nhân 1,8 hệ số theo cách gộp tạm, có test trước/sau expiry",
+          "status": "Model",
+          "source": "mechanics:72; base:159–185",
+          "implementation": "opening, Battle.cast",
+          "test": "v3.5 U1",
+          "v35Status": "Model"
+        }
+      ]
+    },
+    {
+      "id": "U2",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "5",
+        "line": 73,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "U2.01",
+          "rule": "U2",
+          "dimension": "order",
+          "description": "Snapshot Current sau Overclocking và buff mở màn đã áp",
+          "status": "Verified",
+          "source": "mechanics:73",
+          "implementation": "opening, convert",
+          "test": "U1–U7",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "U2.02",
+          "rule": "U2",
+          "dimension": "scope",
+          "description": "Dùng mỗi nguồn Knight đúng dạng, không trừ nguồn",
+          "status": "Verified",
+          "source": "mechanics:73",
+          "implementation": "opening, convert",
+          "test": "U1–U7",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "U3",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "5",
+        "line": 74,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "U3.01",
+          "rule": "U3",
+          "dimension": "formula",
+          "description": "25% Speed mỗi nguồn; 60% HP và công tương ứng",
+          "status": "Verified",
+          "source": "mechanics:74",
+          "implementation": "opening, convert",
+          "test": "U1–U7",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "U3.02",
+          "rule": "U3",
+          "dimension": "persistence",
+          "description": "Không chạy lại sau expiry của nguồn",
+          "status": "Verified",
+          "source": "mechanics:74",
+          "implementation": "opening, convert",
+          "test": "U1–U7",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "U3.03",
+          "rule": "U3",
+          "dimension": "units",
+          "description": "Chuẩn hóa per-stat trước khi chuyển",
+          "status": "Verified",
+          "source": "mechanics:74",
+          "implementation": "opening, convert",
+          "test": "U1–U7",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "U4",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "5",
+        "line": 75,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "U4.01",
+          "rule": "U4",
+          "dimension": "trigger",
+          "description": "Điểm kiểm tra sau ba lượt của từng dạng",
+          "status": "Verified",
+          "source": "mechanics:75",
+          "implementation": "Battle.start",
+          "test": "U4 solo",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "U4.02",
+          "rule": "U4",
+          "dimension": "partner",
+          "description": "Đồng đội tương ứng sống thì miễn cá nhân; đã chết thì +100% Speed",
+          "status": "Verified",
+          "source": "mechanics:75",
+          "implementation": "Battle.start",
+          "test": "U4 solo",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "U4.03",
+          "rule": "U4",
+          "dimension": "scope",
+          "description": "Không cấp hiệu ứng cho nhầm đối tác",
+          "status": "Verified",
+          "source": "mechanics:75",
+          "implementation": "Battle.start",
+          "test": "U4 solo",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "U5",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "5",
+        "line": 76,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "U5.01",
+          "rule": "U5",
+          "dimension": "persistence",
+          "description": "Buff miễn tới hết trận dù đối tác chết sau điểm kiểm tra",
+          "status": "Verified",
+          "source": "mechanics:76",
+          "implementation": "Battle.start",
+          "test": "U1–U7",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "U5.02",
+          "rule": "U5",
+          "dimension": "exclusivity",
+          "description": "Không chuyển sang Speed khi đã nhận miễn",
+          "status": "Verified",
+          "source": "mechanics:76",
+          "implementation": "Battle.start",
+          "test": "U1–U7",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "U6",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "5",
+        "line": 77,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "U6.01",
+          "rule": "U6",
+          "dimension": "opening",
+          "description": "25 điểm Nộ khi vào trận",
+          "status": "Verified",
+          "source": "mechanics:77",
+          "implementation": "opening",
+          "test": "U1–U7",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "U6.02",
+          "rule": "U6",
+          "dimension": "single",
+          "description": "Sau nhiều hiệp không kích hoạt lại",
+          "status": "Verified",
+          "source": "mechanics:77",
+          "implementation": "opening",
+          "test": "U1–U7",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "U7",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "5",
+        "line": 78,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "U7.01",
+          "rule": "U7",
+          "dimension": "scaling",
+          "description": "3 Tinh Thể Băng chỉ nhân ×2,5 lên hai thành phần 100 uy lực",
+          "status": "Verified",
+          "source": "mechanics:78",
+          "implementation": "Battle.crystal, Battle.cast",
+          "test": "U1–U7",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "U7.02",
+          "rule": "U7",
+          "dimension": "hp",
+          "description": "Hai hit +20% maxHP caster và không nhận riêng ×2,5",
+          "status": "Verified",
+          "source": "mechanics:78",
+          "implementation": "Battle.crystal, Battle.cast",
+          "test": "U1–U7",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "U7.03",
+          "rule": "U7",
+          "dimension": "lifecycle",
+          "description": "Trừ các tầng đã dùng rồi nhận thêm một",
+          "status": "Verified",
+          "source": "mechanics:78",
+          "implementation": "Battle.crystal, Battle.cast",
+          "test": "U1–U7",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "GA1",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "6",
+        "line": 86,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "GA1.01",
+          "rule": "GA1",
+          "dimension": "scope",
+          "description": "Hai lớp 70% độc lập nếu phù hợp, scope đội khi có Zacian; solo 14%",
+          "status": "Verified",
+          "source": "mechanics:86; base:294,325",
+          "implementation": "guardian, opening, Battle.postCast",
+          "test": "GA1/GA2/GA4/GA5/GA6/GA8;v3.5 Z1 solo and GA1 scope",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "GA1.02",
+          "rule": "GA1",
+          "dimension": "stacking",
+          "description": "Phần nhận từ hai lớp là 9%, cùng nguồn refresh",
+          "status": "Verified",
+          "source": "mechanics:86; base:294,325",
+          "implementation": "guardian, opening, Battle.postCast",
+          "test": "GA1/GA2/GA4/GA5/GA6/GA8;v3.5 Z1 solo and GA1 scope",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "GA1.03",
+          "rule": "GA1",
+          "dimension": "timing",
+          "description": "Kéo 1 hiệp theo người nhận; khác nguồn khi Nộ tương ứng",
+          "status": "Verified",
+          "source": "mechanics:86; base:294,325",
+          "implementation": "guardian, opening, Battle.postCast",
+          "test": "GA1/GA2/GA4/GA5/GA6/GA8;v3.5 Z1 solo and GA1 scope",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "GA2",
+      "baseline": "Partial",
+      "status": "Partial",
+      "source": {
+        "document": "mechanics",
+        "section": "6",
+        "line": 87,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "GA2.01",
+          "rule": "GA2",
+          "dimension": "inheritance",
+          "description": "Eternatus nhận bốn nội tại, giữ buff Veteran và không nhận skill Veteran chủ động",
+          "status": "Verified",
+          "source": "mechanics:87; base:246–260,276–294,325",
+          "implementation": "opening, Battle.galarStart, Battle.postCast",
+          "test": "GA1/GA2/GA4/GA5/GA6/GA8",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "GA2.02",
+          "rule": "GA2",
+          "dimension": "scope",
+          "description": "Bản sao đầu hiệp chỉ cấp cho Eternatus; giữ nguồn gốc hai vua",
+          "status": "Verified",
+          "source": "mechanics:87; base:246–260,276–294,325",
+          "implementation": "opening, Battle.galarStart, Battle.postCast",
+          "test": "GA1/GA2/GA4/GA5/GA6/GA8",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "GA2.03",
+          "rule": "GA2",
+          "dimension": "activation",
+          "description": "Mốc đầu và cách ghép lần cấp lực của Sword/Shield King chưa xác nhận, copy Smashing mặc định tắt",
+          "status": "Blocked",
+          "source": "mechanics:87; base:246–260,276–294,325",
+          "implementation": "opening, Battle.galarStart, Battle.postCast",
+          "test": "",
+          "v35Status": "Blocked"
+        }
+      ]
+    },
+    {
+      "id": "GA3",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "6",
+        "line": 88,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "GA3.01",
+          "rule": "GA3",
+          "dimension": "conversion",
+          "description": "DAM +36% CRIT từ Zacian; maxHP +25% CRIT từ Zamazenta, hai nguồn độc lập",
+          "status": "Verified",
+          "source": "mechanics:88; base:247,277–279,293,325",
+          "implementation": "opening, convert, Battle.hit, damage",
+          "test": "v3.5 GA",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "GA3.02",
+          "rule": "GA3",
+          "dimension": "order",
+          "description": "Chụp Current, cộng phẳng một lần",
+          "status": "Verified",
+          "source": "mechanics:88; base:247,277–279,293,325",
+          "implementation": "opening, convert, Battle.hit, damage",
+          "test": "v3.5 GA",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "GA3.03",
+          "rule": "GA3",
+          "dimension": "reflect",
+          "description": "Phản HP thực mất 60%",
+          "status": "Verified",
+          "source": "mechanics:88; base:247,277–279,293,325",
+          "implementation": "opening, convert, Battle.hit, damage",
+          "test": "v3.5 GA",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "GA3.04",
+          "rule": "GA3",
+          "dimension": "mitigation",
+          "description": "Energy Charge giảm 50% Lửa/Đất/Đánh/∞, giữ khi chủ gục",
+          "status": "Verified",
+          "source": "mechanics:88; base:247,277–279,293,325",
+          "implementation": "opening, convert, Battle.hit, damage",
+          "test": "v3.5 GA",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "GA4",
+      "baseline": "Partial",
+      "status": "Partial",
+      "source": {
+        "document": "mechanics",
+        "section": "6",
+        "line": 89,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "GA4.01",
+          "rule": "GA4",
+          "dimension": "activation",
+          "description": "Ba cast có thành phần tấn công từ riêng Eternatus, không đếm mỗi đích; sau dùng reset",
+          "status": "Verified",
+          "source": "mechanics:89",
+          "implementation": "Battle.available, Battle.postCast",
+          "test": "GA1/GA2/GA4/GA5/GA6/GA8",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "GA4.02",
+          "rule": "GA4",
+          "dimension": "scope",
+          "description": "Cả đội +25% hai công/+40 Nộ, toàn địch khóa bốn chỉ số 2 hiệp",
+          "status": "Verified",
+          "source": "mechanics:89",
+          "implementation": "Battle.available, Battle.postCast",
+          "test": "GA1/GA2/GA4/GA5/GA6/GA8",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "GA4.03",
+          "rule": "GA4",
+          "dimension": "timing",
+          "description": "Thêm hiệp, không CD thường",
+          "status": "Verified",
+          "source": "mechanics:89",
+          "implementation": "Battle.available, Battle.postCast",
+          "test": "GA1/GA2/GA4/GA5/GA6/GA8",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "GA4.04",
+          "rule": "GA4",
+          "dimension": "expiration",
+          "description": "Hai hiệp của buff đồng đội là mặc định đối chứng",
+          "status": "Model",
+          "source": "mechanics:89",
+          "implementation": "Battle.available, Battle.postCast",
+          "test": "GA1/GA2/GA4/GA5/GA6/GA8",
+          "v35Status": "Model"
+        }
+      ]
+    },
+    {
+      "id": "GA5",
+      "baseline": "Partial",
+      "status": "Partial",
+      "source": {
+        "document": "mechanics",
+        "section": "6",
+        "line": 90,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "GA5.01",
+          "rule": "GA5",
+          "dimension": "tracking",
+          "description": "Mỗi Zacian/Eternatus giữ chuỗi độc lập trên từng đích",
+          "status": "Verified",
+          "source": "mechanics:90",
+          "implementation": "Battle.cast, Battle.componentContext",
+          "test": "GA5 Intrepid",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "GA5.02",
+          "rule": "GA5",
+          "dimension": "scaling",
+          "description": "+60% mỗi tầng, trần 3",
+          "status": "Verified",
+          "source": "mechanics:90",
+          "implementation": "Battle.cast, Battle.componentContext",
+          "test": "GA5 Intrepid",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "GA5.03",
+          "rule": "GA5",
+          "dimension": "persistence",
+          "description": "Reset chuỗi khi bỏ đích trong cast xen giữa như P3",
+          "status": "Model",
+          "source": "mechanics:90",
+          "implementation": "Battle.cast, Battle.componentContext",
+          "test": "GA5 Intrepid",
+          "v35Status": "Model"
+        }
+      ]
+    },
+    {
+      "id": "GA6",
+      "baseline": "Partial",
+      "status": "Partial",
+      "source": {
+        "document": "mechanics",
+        "section": "6",
+        "line": 91,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "GA6.01",
+          "rule": "GA6",
+          "dimension": "persistence",
+          "description": "Kế thừa tồn tại khi hai vua gục. Seal của Eternabeam tới địch còn sống sau khi mục tiêu chính gục.",
+          "status": "Verified",
+          "source": "mechanics:91; base:325",
+          "implementation": "opening.opening, Battle.resolveCast",
+          "test": "GA1/GA2/GA4/GA5/GA6/GA8;v3.6 seal",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "GA6.02",
+          "rule": "GA6",
+          "dimension": "condition",
+          "description": "Chỉ kế thừa từ dạng xuất hiện, không cho thêm skill chủ động",
+          "status": "Verified",
+          "source": "mechanics:91; base:325",
+          "implementation": "Battle.galarStart, opening, Battle.onKo",
+          "test": "GA1/GA2/GA4/GA5/GA6/GA8",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "GA6.03",
+          "rule": "GA6",
+          "dimension": "scope",
+          "description": "Một số Pro/trang bị và tương tác danh tính chưa đủ nguồn",
+          "status": "Blocked",
+          "source": "mechanics:91; base:325",
+          "implementation": "Battle.galarStart, opening, Battle.onKo",
+          "test": "",
+          "v35Status": "Blocked"
+        }
+      ]
+    },
+    {
+      "id": "GA7",
+      "baseline": "Full",
+      "status": "Partial",
+      "source": {
+        "document": "mechanics",
+        "section": "6",
+        "line": 92,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "MODEL"
+      },
+      "atoms": [
+        {
+          "id": "GA7.01",
+          "rule": "GA7",
+          "dimension": "formula",
+          "description": "DAM + 0,25 DEF + 0,25 ARM là mô hình đã ghi rõ, thiếu hệ số game.",
+          "status": "Model",
+          "source": "mechanics:92",
+          "implementation": "damage.offense, Battle.stealDefense",
+          "test": "P1/P2/P5/GA3/GA7",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "GA7.02",
+          "rule": "GA7",
+          "dimension": "defense",
+          "description": "Dùng loại công/thủ và uy lực theo chiêu",
+          "status": "Verified",
+          "source": "mechanics:92",
+          "implementation": "damage.offense, skillKit",
+          "test": "P1/P2/P5/GA3/GA7",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "GA8",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "6",
+        "line": 93,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "GA8.01",
+          "rule": "GA8",
+          "dimension": "activation",
+          "description": "Kiểm đầu hiệp Eternatus khi nguồn vua đã vào trận",
+          "status": "Verified",
+          "source": "mechanics:93",
+          "implementation": "Battle.galarStart",
+          "test": "GA1/GA2/GA4/GA5/GA6/GA8",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "GA8.02",
+          "rule": "GA8",
+          "dimension": "target",
+          "description": "Bản sao chỉ cấp tầng cho Eternatus",
+          "status": "Verified",
+          "source": "mechanics:93",
+          "implementation": "Battle.galarStart",
+          "test": "GA1/GA2/GA4/GA5/GA6/GA8",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "GA8.03",
+          "rule": "GA8",
+          "dimension": "lifecycle",
+          "description": "Không đẩy tầng gốc cho hai vua",
+          "status": "Verified",
+          "source": "mechanics:93",
+          "implementation": "Battle.galarStart",
+          "test": "GA1/GA2/GA4/GA5/GA6/GA8",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "AR1",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "7",
+        "line": 101,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "AR1.01",
+          "rule": "AR1",
+          "dimension": "opening",
+          "description": "Primordial Light tự tăng gấp đôi khi chỉ có chính Arceus",
+          "status": "Verified",
+          "source": "mechanics:101",
+          "implementation": "opening",
+          "test": "AR1–AR7/AR12",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "AR1.02",
+          "rule": "AR1",
+          "dimension": "formula",
+          "description": "+50% DAM/CRIT, +40% Speed, bảo vệ khỏi xóa",
+          "status": "Verified",
+          "source": "mechanics:101",
+          "implementation": "opening",
+          "test": "AR1–AR7/AR12",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "AR2",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "7",
+        "line": 102,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "AR2.01",
+          "rule": "AR2",
+          "dimension": "activation",
+          "description": "Bất tử cá nhân cấp một lần",
+          "status": "Verified",
+          "source": "mechanics:102",
+          "implementation": "opening, Battle.hit",
+          "test": "AR1–AR7/AR12",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "AR2.02",
+          "rule": "AR2",
+          "dimension": "consumption",
+          "description": "Chặn cú chí tử một lần rồi tiêu hao",
+          "status": "Verified",
+          "source": "mechanics:102",
+          "implementation": "opening, Battle.hit",
+          "test": "AR1–AR7/AR12",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "AR2.03",
+          "rule": "AR2",
+          "dimension": "condition",
+          "description": "Không refresh đầu lượt",
+          "status": "Verified",
+          "source": "mechanics:102",
+          "implementation": "opening, Battle.hit",
+          "test": "AR1–AR7/AR12",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "AR3",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "7",
+        "line": 103,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "AR3.01",
+          "rule": "AR3",
+          "dimension": "trigger",
+          "description": "Khi dùng Primal Birth",
+          "status": "Verified",
+          "source": "mechanics:103",
+          "implementation": "Battle.postCast, Unit.protect",
+          "test": "AR1–AR7/AR12",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "AR3.02",
+          "rule": "AR3",
+          "dimension": "calculation",
+          "description": "Refresh đúng 200% Current maxHP, không cộng khiên cũ",
+          "status": "Verified",
+          "source": "mechanics:103",
+          "implementation": "Battle.postCast, Unit.protect",
+          "test": "AR1–AR7/AR12",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "AR3.03",
+          "rule": "AR3",
+          "dimension": "lapse",
+          "description": "3 hiệp người nhận, không xóa bởi thao tác thường",
+          "status": "Verified",
+          "source": "mechanics:103",
+          "implementation": "Battle.postCast, Unit.protect",
+          "test": "AR1–AR7/AR12",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "AR4",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "7",
+        "line": 104,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "AR4.01",
+          "rule": "AR4",
+          "dimension": "trigger",
+          "description": "Sau dùng Void",
+          "status": "Verified",
+          "source": "mechanics:104",
+          "implementation": "Battle.postCast",
+          "test": "AR1–AR7/AR12",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "AR4.02",
+          "rule": "AR4",
+          "dimension": "calculation",
+          "description": "+15% DAM/CRIT/DEF/ARM mỗi lần",
+          "status": "Verified",
+          "source": "mechanics:104",
+          "implementation": "Battle.postCast",
+          "test": "AR1–AR7/AR12",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "AR4.03",
+          "rule": "AR4",
+          "dimension": "duration",
+          "description": "Vĩnh viễn, không trần",
+          "status": "Verified",
+          "source": "mechanics:104",
+          "implementation": "Battle.postCast",
+          "test": "AR1–AR7/AR12",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "AR5",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "7",
+        "line": 105,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "AR5.01",
+          "rule": "AR5",
+          "dimension": "category",
+          "description": "Void là Nộ, Primal Birth là thường",
+          "status": "Verified",
+          "source": "mechanics:105",
+          "implementation": "Battle.available, skillKit",
+          "test": "AR1–AR7/AR12",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "AR5.02",
+          "rule": "AR5",
+          "dimension": "eligibility",
+          "description": "Phong ấn Nộ chỉ khóa Void; slot riêng và khống chế có thể khóa Birth",
+          "status": "Verified",
+          "source": "mechanics:105",
+          "implementation": "Battle.available, skillKit",
+          "test": "AR1–AR7/AR12",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "AR6",
+      "baseline": "Partial",
+      "status": "Partial",
+      "source": {
+        "document": "mechanics",
+        "section": "7",
+        "line": 106,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "AR6.01",
+          "rule": "AR6",
+          "dimension": "trigger",
+          "description": "Void trực tiếp kết liễu đích mang dấu",
+          "status": "Verified",
+          "source": "mechanics:106; base:127,131",
+          "implementation": "Battle.onKo",
+          "test": "AR1–AR7/AR12",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "AR6.02",
+          "rule": "AR6",
+          "dimension": "outcome",
+          "description": "Xếp một lượt kế tiếp ngay sau Void nếu có KO mục tiêu mang dấu, tối đa một yêu cầu trong một cast.",
+          "status": "Verified",
+          "source": "mechanics:106; base:127,131",
+          "implementation": "Battle.cast, Battle.onKo, Battle.reassignMark",
+          "test": "v3.6 AR6",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "AR6.03",
+          "rule": "AR6",
+          "dimension": "simultaneous",
+          "description": "Hai cách thời điểm hạch toán dấu on-ko và after-cast có trace đối chứng, nguồn chưa phân biệt.",
+          "status": "Model",
+          "source": "mechanics:106; base:127,131",
+          "implementation": "Battle.cast, Battle.onKo, Battle.reassignMark",
+          "test": "v3.6 AR6",
+          "v35Status": "Model"
+        }
+      ]
+    },
+    {
+      "id": "AR7",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "7",
+        "line": 107,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "AR7.01",
+          "rule": "AR7",
+          "dimension": "selection",
+          "description": "Chọn hai skill khác nhau có thể gồm Nộ",
+          "status": "Verified",
+          "source": "mechanics:107",
+          "implementation": "Battle.postTarget, Battle.routeDebuff",
+          "test": "AR1–AR7/AR12",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "AR7.02",
+          "rule": "AR7",
+          "dimension": "interaction",
+          "description": "Qua phản xạ và miễn rồi mới gắn",
+          "status": "Verified",
+          "source": "mechanics:107",
+          "implementation": "Battle.postTarget, Battle.routeDebuff",
+          "test": "AR1–AR7/AR12",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "AR7.03",
+          "rule": "AR7",
+          "dimension": "duration",
+          "description": "Khóa đúng 3 hiệp, không giải trừ",
+          "status": "Verified",
+          "source": "mechanics:107",
+          "implementation": "Battle.postTarget, Battle.routeDebuff",
+          "test": "AR1–AR7/AR12",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "AR8",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "7",
+        "line": 108,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "AR8.01",
+          "rule": "AR8",
+          "dimension": "eligibility",
+          "description": "Kỹ năng phải hợp lệ khi chọn, Mesprit sống và đứng khác caster nếu Nộ chưa đủ. Phí HP được xử lý trước cast.",
+          "status": "Verified",
+          "source": "mechanics:108; base:1359",
+          "implementation": "Battle.available, Battle.payUltimate",
+          "test": "AR8–AR11;v3.6 resource transaction",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "AR8.02",
+          "rule": "AR8",
+          "dimension": "policy",
+          "description": "Lựa chọn cạnh tranh với chiêu khác; trace giữ lý do và Nộ trước",
+          "status": "Verified",
+          "source": "mechanics:108; base:1359",
+          "implementation": "Battle.cast, Battle.available",
+          "test": "AR8–AR11",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "AR9",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "7",
+        "line": 109,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "AR9.01",
+          "rule": "AR9",
+          "dimension": "eligibility",
+          "description": "HP Mesprit dưới giá vẫn cấp Nộ được",
+          "status": "Verified",
+          "source": "mechanics:109",
+          "implementation": "Battle.sacrifice, Battle.hit",
+          "test": "AR8–AR11",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "AR9.02",
+          "rule": "AR9",
+          "dimension": "outcome",
+          "description": "Chi phí có thể làm Mesprit chết",
+          "status": "Verified",
+          "source": "mechanics:109",
+          "implementation": "Battle.sacrifice, Battle.hit",
+          "test": "AR8–AR11",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "AR10",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "7",
+        "line": 110,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "AR10.01",
+          "rule": "AR10",
+          "dimension": "trigger",
+          "description": "Mesprit có Pro được phép hồi sinh do phí Nộ",
+          "status": "Verified",
+          "source": "mechanics:110",
+          "implementation": "opening, Battle.hit",
+          "test": "AR8–AR11",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "AR10.02",
+          "rule": "AR10",
+          "dimension": "outcome",
+          "description": "Một lần đúng 50% maxHP, sau đó không lặp",
+          "status": "Verified",
+          "source": "mechanics:110",
+          "implementation": "opening, Battle.hit",
+          "test": "AR8–AR11",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "AR11",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "7",
+        "line": 111,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "AR11.01",
+          "rule": "AR11",
+          "dimension": "formula",
+          "description": "80% maxHP Mesprit độc lập với lượng Nộ còn thiếu",
+          "status": "Verified",
+          "source": "mechanics:111",
+          "implementation": "Battle.cast",
+          "test": "AR8–AR11",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "AR11.02",
+          "rule": "AR11",
+          "dimension": "basis",
+          "description": "Dùng Current maxHP, quy đổi nhất quán khi K_scale khác",
+          "status": "Verified",
+          "source": "mechanics:111",
+          "implementation": "Battle.cast",
+          "test": "AR8–AR11",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "AR12",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "7",
+        "line": 112,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "AR12.01",
+          "rule": "AR12",
+          "dimension": "order",
+          "description": "Xóa bất tử toàn địch một lần lúc đầu lượt, kể cả mất lượt",
+          "status": "Verified",
+          "source": "mechanics:112",
+          "implementation": "Battle.start",
+          "test": "G1/G5/AR12",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "AR12.02",
+          "rule": "AR12",
+          "dimension": "scope",
+          "description": "Không làm mới quyền bất tử cá nhân",
+          "status": "Verified",
+          "source": "mechanics:112",
+          "implementation": "Battle.start",
+          "test": "G1/G5/AR12",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "AR12.03",
+          "rule": "AR12",
+          "dimension": "survival",
+          "description": "Phân biệt cửa sổ miễn chết và nội tại một lần",
+          "status": "Verified",
+          "source": "mechanics:112",
+          "implementation": "Battle.start",
+          "test": "G1/G5/AR12",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "N1",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 134,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "N1.01",
+          "rule": "N1",
+          "dimension": "source",
+          "description": "Catalog +20% và làm tròn theo N1, giữ class Mega/thường",
+          "status": "Verified",
+          "source": "mechanics:134",
+          "implementation": "opening, initialBattleStats",
+          "test": "N1/N2/N3/N7/N9/N10/N15",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "N1.02",
+          "rule": "N1",
+          "dimension": "initialization",
+          "description": "Battle Stats lấy bản đã cập nhật, không thêm 20% thứ hai",
+          "status": "Verified",
+          "source": "mechanics:134",
+          "implementation": "opening, initialBattleStats",
+          "test": "N1/N2/N3/N7/N9/N10/N15",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "N1.03",
+          "rule": "N1",
+          "dimension": "exclusions",
+          "description": "Không tự cấp CH hay tăng uy lực kỹ năng",
+          "status": "Verified",
+          "source": "mechanics:134",
+          "implementation": "opening, initialBattleStats",
+          "test": "N1/N2/N3/N7/N9/N10/N15",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "N2",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 135,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "N2.01",
+          "rule": "N2",
+          "dimension": "sources",
+          "description": "Nhật và Nguyệt là hai nguồn, Mega không tạo nguồn thứ ba",
+          "status": "Verified",
+          "source": "mechanics:135",
+          "implementation": "opening, damage",
+          "test": "N1/N2/N3/N7/N9/N10/N15",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "N2.02",
+          "rule": "N2",
+          "dimension": "formula",
+          "description": "Mỗi nguồn +20% hai công +10% tốc, −15% ST, −25% phần vượt trung tính",
+          "status": "Verified",
+          "source": "mechanics:135",
+          "implementation": "opening, damage",
+          "test": "N1/N2/N3/N7/N9/N10/N15",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "N2.03",
+          "rule": "N2",
+          "dimension": "lifecycle",
+          "description": "Hết trận, nguồn chết không xóa",
+          "status": "Verified",
+          "source": "mechanics:135",
+          "implementation": "opening, damage",
+          "test": "N1/N2/N3/N7/N9/N10/N15",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "N3",
+      "baseline": "Partial",
+      "status": "Partial",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 136,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "N3.01",
+          "rule": "N3",
+          "dimension": "grants",
+          "description": "Bốn Pro và nguồn tương ứng vẫn tồn tại sau KO",
+          "status": "Verified",
+          "source": "mechanics:136",
+          "implementation": "Battle.thresholds, Battle.start, opening",
+          "test": "N1/N2/N3/N7/N9/N10/N15",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "N3.02",
+          "rule": "N3",
+          "dimension": "trigger",
+          "description": "Dusk thêm hiệp, Dawn giảm và hút, Shadow đầu hiệp, Hàm Quang phản",
+          "status": "Verified",
+          "source": "mechanics:136",
+          "implementation": "Battle.thresholds, Battle.start, opening",
+          "test": "N1/N2/N3/N7/N9/N10/N15",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "N3.03",
+          "rule": "N3",
+          "dimension": "cooldown",
+          "description": "Hồi chiêu Pro độc lập với hồi chiêu skill chủ động. Thứ tự các Pro đồng thời và biên 2 hiệp chưa có replay game.",
+          "status": "Model",
+          "source": "mechanics:136",
+          "implementation": "Battle.thresholds, Battle.onKo, Unit.passiveCooldowns",
+          "test": "v3.6 passive cooldown",
+          "v35Status": "Model"
+        }
+      ]
+    },
+    {
+      "id": "N4",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 137,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "N4.01",
+          "rule": "N4",
+          "dimension": "formula",
+          "description": "1 + 2n riêng đích, dùng n trước hit",
+          "status": "Verified",
+          "source": "mechanics:137",
+          "implementation": "Battle.componentContext",
+          "test": "N4/N5/N6/N14",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "N4.02",
+          "rule": "N4",
+          "dimension": "order",
+          "description": "Thêm tầng sau trúng, không tính vào lần hiện tại",
+          "status": "Verified",
+          "source": "mechanics:137",
+          "implementation": "Battle.componentContext",
+          "test": "N4/N5/N6/N14",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "N5",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 138,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "N5.01",
+          "rule": "N5",
+          "dimension": "trigger",
+          "description": "Nhớ mục tiêu từng trúng dạng kia (base:1900,1921). Hết tầng N14 chỉ ngừng nhân sát thương.",
+          "status": "Verified",
+          "source": "mechanics:138",
+          "implementation": "Battle.postTarget",
+          "test": "N4/N5/N6/N14;v3.6 N5/N14",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "N5.02",
+          "rule": "N5",
+          "dimension": "lifecycle",
+          "description": "Khóa 3 hiệp và bảo vệ khi gắn",
+          "status": "Verified",
+          "source": "mechanics:138",
+          "implementation": "Battle.postTarget, Battle.debuff",
+          "test": "N4/N5/N6/N14",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "N5.03",
+          "rule": "N5",
+          "dimension": "immunity",
+          "description": "Qua tuyến phản hoặc miễn",
+          "status": "Verified",
+          "source": "mechanics:138",
+          "implementation": "Battle.postTarget, Battle.debuff",
+          "test": "N4/N5/N6/N14",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "N6",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 139,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "N6.01",
+          "rule": "N6",
+          "dimension": "attack",
+          "description": "Nhật dùng DAM, Nguyệt dùng CRIT, mỗi đòn uy lực 50",
+          "status": "Verified",
+          "source": "mechanics:139",
+          "implementation": "skillKit, Battle.cast",
+          "test": "N4/N5/N6/N14",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "N6.02",
+          "rule": "N6",
+          "dimension": "type",
+          "description": "Không thuộc tính và AOE",
+          "status": "Verified",
+          "source": "mechanics:139",
+          "implementation": "skillKit, Battle.cast",
+          "test": "N4/N5/N6/N14",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "N6.03",
+          "rule": "N6",
+          "dimension": "bypass",
+          "description": "Xuyên và xóa Guardian/khiên, giữ quy tắc khiên bảo vệ",
+          "status": "Verified",
+          "source": "mechanics:139",
+          "implementation": "skillKit, Battle.cast",
+          "test": "N4/N5/N6/N14",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "N7",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 140,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "N7.01",
+          "rule": "N7",
+          "dimension": "trigger",
+          "description": "Shadow đầu mỗi lượt khi có nguồn Nguyệt, gồm Mega kế thừa",
+          "status": "Verified",
+          "source": "mechanics:140; base:1884,1926",
+          "implementation": "Battle.start, Unit.expire",
+          "test": "N1/N2/N3/N7/N9/N10/N15",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "N7.02",
+          "rule": "N7",
+          "dimension": "target",
+          "description": "Toàn địch bị khóa tăng bốn chỉ số",
+          "status": "Verified",
+          "source": "mechanics:140; base:1884,1926",
+          "implementation": "Battle.start, Unit.expire",
+          "test": "N1/N2/N3/N7/N9/N10/N15",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "N7.03",
+          "rule": "N7",
+          "dimension": "expiry",
+          "description": "Mỗi lượt làm mới 1 hiệp, không auto khóa vĩnh viễn",
+          "status": "Verified",
+          "source": "mechanics:140; base:1884,1926",
+          "implementation": "Battle.start, Unit.expire",
+          "test": "N1/N2/N3/N7/N9/N10/N15",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "N8",
+      "baseline": "Partial",
+      "status": "Partial",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 141,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "N8.01",
+          "rule": "N8",
+          "dimension": "scope",
+          "description": "Hàm Quang áp lên Nhật/Nguyệt và Mega kế thừa",
+          "status": "Verified",
+          "source": "mechanics:141; base:1884,1905",
+          "implementation": "Battle.routeDebuff",
+          "test": "N8/N11/N12/N13",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "N8.02",
+          "rule": "N8",
+          "dimension": "route",
+          "description": "Phản CC, Bind, khóa tài nguyên loại trạng thái trước miễn",
+          "status": "Verified",
+          "source": "mechanics:141; base:1884,1905",
+          "implementation": "Battle.routeDebuff",
+          "test": "N8/N11/N12/N13",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "N8.03",
+          "rule": "N8",
+          "dimension": "exceptions",
+          "description": "Cướp thuộc tính, thao tác trực tiếp không đồng nghĩa debuff, cần dữ liệu ranh giới",
+          "status": "Blocked",
+          "source": "mechanics:141; base:1884,1905",
+          "implementation": "Battle.routeDebuff",
+          "test": "",
+          "v35Status": "Blocked"
+        }
+      ]
+    },
+    {
+      "id": "N9",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 142,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "N9.01",
+          "rule": "N9",
+          "dimension": "trigger",
+          "description": "Cả hai dạng phải qua ngưỡng <50%",
+          "status": "Verified",
+          "source": "mechanics:142",
+          "implementation": "Battle.thresholds",
+          "test": "N1/N2/N3/N7/N9/N10/N15",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "N9.02",
+          "rule": "N9",
+          "dimension": "KO",
+          "description": "Dạng KO tính là dưới ngưỡng",
+          "status": "Verified",
+          "source": "mechanics:142",
+          "implementation": "Battle.thresholds",
+          "test": "N1/N2/N3/N7/N9/N10/N15",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "N9.03",
+          "rule": "N9",
+          "dimension": "negative",
+          "description": "Dạng sống ≥50% ngăn kích hoạt",
+          "status": "Verified",
+          "source": "mechanics:142",
+          "implementation": "Battle.thresholds",
+          "test": "N1/N2/N3/N7/N9/N10/N15",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "N10",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 143,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "N10.01",
+          "rule": "N10",
+          "dimension": "eligibility",
+          "description": "Ally hệ Rồng gồm Mega, không mặc định Nhật/Nguyệt",
+          "status": "Verified",
+          "source": "mechanics:143; base:1879,1885",
+          "implementation": "Battle.start",
+          "test": "v3.5 fields",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "N10.02",
+          "rule": "N10",
+          "dimension": "lifecycle",
+          "description": "Thủ/uy lực field mới nhất chồng lấn, giảm khắc hệ là lớp riêng",
+          "status": "Verified",
+          "source": "mechanics:143; base:1879,1885",
+          "implementation": "Battle.start",
+          "test": "v3.5 fields",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "N10.03",
+          "rule": "N10",
+          "dimension": "timing",
+          "description": "Ultra Burst kích hoạt lượt chẵn",
+          "status": "Verified",
+          "source": "mechanics:143; base:1879,1885",
+          "implementation": "Battle.start",
+          "test": "v3.5 fields",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "N11",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 144,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "N11.01",
+          "rule": "N11",
+          "dimension": "rate",
+          "description": "Phản luôn khi có Hàm Quang, không roll",
+          "status": "Verified",
+          "source": "mechanics:144; base:1905",
+          "implementation": "Battle.routeDebuff, opening",
+          "test": "N8/N11/N12/N13",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "N11.02",
+          "rule": "N11",
+          "dimension": "defense",
+          "description": "+50 Bền độc lập khỏi reflect",
+          "status": "Verified",
+          "source": "mechanics:144; base:1905",
+          "implementation": "Battle.routeDebuff, opening",
+          "test": "N8/N11/N12/N13",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "N12",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 145,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "N12.01",
+          "rule": "N12",
+          "dimension": "routing",
+          "description": "Cả hai có phản thì nhánh kết thúc trước áp dụng",
+          "status": "Verified",
+          "source": "mechanics:145",
+          "implementation": "Battle.routeDebuff",
+          "test": "N8/N11/N12/N13",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "N12.02",
+          "rule": "N12",
+          "dimension": "guard",
+          "description": "Không đệ quy hay gắn cho bên nào",
+          "status": "Verified",
+          "source": "mechanics:145",
+          "implementation": "Battle.routeDebuff",
+          "test": "N8/N11/N12/N13",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "N13",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 146,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "N13.01",
+          "rule": "N13",
+          "dimension": "routing",
+          "description": "Sau phản xét miễn của nguồn trước khi gắn",
+          "status": "Verified",
+          "source": "mechanics:146",
+          "implementation": "Battle.routeDebuff",
+          "test": "N8/N11/N12/N13",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "N13.02",
+          "rule": "N13",
+          "dimension": "protection",
+          "description": "Kể cả không thể xóa vẫn bị chặn khi gắn",
+          "status": "Verified",
+          "source": "mechanics:146",
+          "implementation": "Battle.routeDebuff",
+          "test": "N8/N11/N12/N13",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "N14",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 147,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "N14.01",
+          "rule": "N14",
+          "dimension": "scope",
+          "description": "Chung cho hai dạng trên từng mục tiêu",
+          "status": "Verified",
+          "source": "mechanics:147",
+          "implementation": "Battle.cast, Battle.postTarget",
+          "test": "N4/N5/N6/N14",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "N14.02",
+          "rule": "N14",
+          "dimension": "expiry",
+          "description": "Tầng riêng ba hiệp. Sau hết tầng, hệ số sát thương trở lại 1.",
+          "status": "Verified",
+          "source": "mechanics:147",
+          "implementation": "Battle.resolveCast, Battle.postTarget",
+          "test": "v3.6 N5/N14",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "N14.03",
+          "rule": "N14",
+          "dimension": "scaling",
+          "description": "Không áp trần khi nguồn không quy định",
+          "status": "Verified",
+          "source": "mechanics:147",
+          "implementation": "Battle.cast, Battle.postTarget",
+          "test": "N4/N5/N6/N14",
+          "v35Status": "Verified"
+        }
+      ]
+    },
+    {
+      "id": "N15",
+      "baseline": "Full",
+      "status": "Full",
+      "source": {
+        "document": "mechanics",
+        "section": "8",
+        "line": 148,
+        "version": "2.0",
+        "updated": "2026-11-28",
+        "status": "USER_CONFIRMED"
+      },
+      "atoms": [
+        {
+          "id": "N15.01",
+          "rule": "N15",
+          "dimension": "persistence",
+          "description": "Hai lớp Prism vẫn có sau khi Nhật hoặc Nguyệt gục",
+          "status": "Verified",
+          "source": "mechanics:148",
+          "implementation": "opening",
+          "test": "N1/N2/N3/N7/N9/N10/N15",
+          "v35Status": "Verified"
+        },
+        {
+          "id": "N15.02",
+          "rule": "N15",
+          "dimension": "beneficiary",
+          "description": "Mega giữ đúng nguồn đã kế thừa",
+          "status": "Verified",
+          "source": "mechanics:148",
+          "implementation": "opening",
+          "test": "N1/N2/N3/N7/N9/N10/N15",
+          "v35Status": "Verified"
+        }
+      ]
+    }
+  ]
+}

@@ -11,7 +11,9 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -v
+      - run: bash tools/alpha2-checkpoint.sh
   web:
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     env:
       NEXT_TELEMETRY_DISABLED: '1'
@@ -26,7 +28,21 @@ jobs:
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
       - run: npm ci
-      - run: node --test ../../tests/engine.mjs
-      - run: node ../../tools/benchmark.mjs --check
+      - run: node --test ../../tests/engine.mjs ../../tests/unified.mjs ../../tests/experimental.mjs ../../tests/research-release.mjs
+      - run: node ../../tools/benchmark.mjs --legacy --check
+      - run: node ../../tools/unified-coverage-v36.mjs --check
+      - run: bash ../../tools/check-legacy-v40.sh
+      - run: node ../../tools/experimental-v40.mjs --check
+      - run: node ../../tools/audit-combat-v41.mjs --check
+      - run: node ../../tools/research-release-v41.mjs --check
       - run: npm run typecheck
       - run: npm run build
+      - name: Playwright on static build
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pokeland-browser" --no-save --no-package-lock playwright@1.58.2
+          "$RUNNER_TEMP/pokeland-browser/node_modules/.bin/playwright" install --with-deps chromium
+          node node_modules/serve/build/main.js out --listen tcp://127.0.0.1:3187 --no-clipboard > "$RUNNER_TEMP/serve.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 --fail --silent http://127.0.0.1:3187/ > /dev/null
+          NODE_PATH="$RUNNER_TEMP/pokeland-browser/node_modules" LAB_URL=http://127.0.0.1:3187 node ../../tests/browser.cjs

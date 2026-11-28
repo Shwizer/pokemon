@@ -1,5 +1,7 @@
 import type { Catalog, Optimization, RunRequest, RunResult } from "../data";
-import { ENGINE_VERSION, validateTeams } from "./engine";
+import { diagnosticTeams } from "./unified/batch";
+
+import { supportedRoster, type SearchResult, type SearchRequest } from "./unified/team-search";
 import type { ResearchTask } from "./worker";
 
 type Signal<T> = {kind:"done"; value:T} | {kind:"error"; message:string} | {kind:"progress"; completed:number};
@@ -28,7 +30,7 @@ export function prepareRun(data:Catalog, request:RunRequest) {
     return profile;
   });
   const left=lookup(request.left), right=lookup(request.right);
-  validateTeams(left,right,request.mode);
+  diagnosticTeams([...left,...right],request);
   return {kind:"simulate", request, version:data.version, profiles:[...left,...right]} satisfies ResearchTask;
 }
 export function simulateInBrowser(task:ResearchTask, progress:(completed:number)=>void) {
@@ -37,4 +39,7 @@ export function simulateInBrowser(task:ResearchTask, progress:(completed:number)
 export function optimizeInBrowser(data:Catalog, input:{opponents:string[];locked:string[];seed:number;scale:number}) {
   return submit<Optimization>({kind:"optimize",version:data.version,profiles:data.profiles.filter(p=>p.id in data.engine.profiles),...input});
 }
-export { ENGINE_VERSION };
+export function researchTeamsInBrowser(data:Catalog, request:SearchRequest, progress:(completed:number)=>void) {
+  return submit<SearchResult>({kind:"team-research",request,profiles:supportedRoster(data.profiles),version:data.version},progress);
+}
+export { RESEARCH_RELEASE as ENGINE_VERSION } from "./unified/profiles";

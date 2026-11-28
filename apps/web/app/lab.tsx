@@ -9,18 +9,23 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { Catalog, DATA_VERSION, DocumentKind, number, Profile, sourceUrl } from "./data";
 import { loadCatalog } from "./storage";
+import { ReleaseRankingView,TeamResearchView } from "./research-release-views";
+import { ExperimentalRankingView, GameEvidenceView } from "./experimental-views";
+import { supportedIds } from "./research/unified/skills";
 import { Audit, Builder, Compare, Dex, HistoryView, Mechanics, Ranked, ReplayView, Simulator, SettingsView } from "./views";
 
 const groups: {label:string;items:[string,string,LucideIcon][]}[] = [
   {label:"KHÔNG GIAN LÀM VIỆC", items:[
-    ["overview","Tổng quan",LayoutDashboard],["dex","Pokédex",Database],["compare","So sánh Pokémon",GitCompareArrows],["tier","Tier List",Trophy],
+    ["overview","Tổng quan",LayoutDashboard],["dex","Pokédex",Database],["compare","So sánh Pokémon",GitCompareArrows],["tier","Xếp hạng Pokémon",Trophy],
   ]},
   {label:"PHÂN TÍCH PVP", items:[
-    ["team","Team Builder",Users],["team-rank","Xếp hạng đội hình",ListChecks],["counter","Counter Analysis",Target],
-    ["simulation","Battle Simulator",Swords],["optimizer","Team Optimizer",FlaskConical],["replay","Battle Replay",Video],
+    ["team","Lập đội",Users],["team-rank","Xếp hạng đội hình",ListChecks],["experimental-ranking","Xếp hạng thử nghiệm",FlaskConical],["counter","So sánh khắc chế",Target],
+    ["simulation","Mô phỏng trận đấu",Swords],["replay","Xem lại trận đấu",Video],
+    ["team-comparison","So sánh đội hình",GitCompareArrows],["experimental-optimizer","Tối ưu đội thử nghiệm",FlaskConical],
+    ["experimental-sweep","Quét đội hình thử nghiệm",Target],["optimizer","Tối ưu đội chính thức",FlaskConical],
   ]},
   {label:"DỮ LIỆU & QUẢN TRỊ", items:[
-    ["mechanics","Cơ chế chiến đấu",BookOpen],["audit","Kiểm toán dữ liệu",ShieldCheck],["history","Lịch sử cập nhật",History],
+    ["mechanics","Cơ chế chiến đấu",BookOpen],["game-evidence","Dữ liệu thực chiến",Database],["audit","Kiểm toán dữ liệu",ShieldCheck],["history","Lịch sử cập nhật",History],
     ["admin","Quản trị",PanelTop],["settings","Cài đặt",Settings],
   ]},
 ];
@@ -56,7 +61,7 @@ function Overview({data,navigate}:{data:Catalog;navigate:(path:string)=>void}) {
     {label:"Hồ sơ nguồn",value:data.profiles.length,icon:Database,detail:`${missing} hồ sơ thiếu chỉ số`,color:"mint", href:"dex"},
     {label:"Mục kỹ năng",value:skills,icon:Activity,detail:"Có vị trí trích dẫn",color:"violet", href:"dex"},
     {label:"Vấn đề đang mở",value:openIssues.length,icon:ShieldCheck,detail:`${openIssues.filter(i=>i.severity==="HIGH").length} mức cao`,color:"amber", href:"audit"},
-    {label:"Trận đã mô phỏng",value:data.battles,icon:Swords,detail:`Engine v${data.engine.version} · Nghiên cứu`,color:"blue", href:"replay"},
+    {label:"Hồ sơ mô phỏng",value:supportedIds.length,icon:Swords,detail:"Combat Engine v4.1 · Nghiên cứu 3v3",color:"blue", href:"simulation"},
   ];
   return <>
     <section className="hero"><div className="hero-content">
@@ -81,7 +86,7 @@ function Overview({data,navigate}:{data:Catalog;navigate:(path:string)=>void}) {
         {stageCounts.map(([name,count,color])=><div className="legend" key={name}><span className={`legend-dot ${color}`}/><span>{name}</span><strong>{count}</strong></div>)}
         <div className="coverage-note"><CircleHelp size={15}/> Hồ sơ nguồn có thể cùng thuộc một dạng Pokémon.</div></div></section>
     </div>
-    <div className="section-title"><h2>Đội hình tham chiếu</h2><button className="text-button" onClick={()=>navigate("team")}>Team Builder <ArrowRight size={15}/></button></div>
+    <div className="section-title"><h2>Đội hình tham chiếu</h2><button className="text-button" onClick={()=>navigate("team")}>Lập đội <ArrowRight size={15}/></button></div>
     <div className="team-grid">{data.teams.map(team=><button className="team-card panel" key={team.name} onClick={()=>navigate(`team/${team.id}`)}><div className="team-line"><Users size={17}/><ChevronRight size={17}/></div><strong>{team.name}</strong><p>{team.ids.map(id=>data.profiles.find(p=>p.id===id)?.name).join(" · ")}</p></button>)}</div>
   </>;
 }
@@ -126,6 +131,11 @@ export default function Lab() {
           {(view==="compare"||view==="counter")&&<Compare key={view} data={data} counter={view==="counter"} open={open}/>}
           {(view==="team"||view==="optimizer")&&<Builder key={path} data={data} preset={id} optimizer={view==="optimizer"} open={open}/>}
           {(view==="tier"||view==="team-rank")&&<Ranked data={data} team={view==="team-rank"} open={open}/>}
+          {view==="experimental-ranking"&&<ReleaseRankingView data={data}/>}
+          {view==="experimental-v40"&&<ExperimentalRankingView data={data}/>}
+          {(view==="experimental-optimizer"||view==="experimental-sweep"||view==="team-comparison")&&
+            <TeamResearchView key={view} data={data} mode={view==="experimental-optimizer"?"optimize":view==="experimental-sweep"?"sweep":"compare"}/>}
+          {view==="game-evidence"&&<GameEvidenceView/>}
           {view==="simulation"&&<Simulator data={data} navigate={navigate} onComplete={refresh}/>}
           {view==="replay"&&<ReplayView data={data} id={id} navigate={navigate}/>}
           {view==="mechanics"&&<Mechanics data={data} section={id} line={line}/>}

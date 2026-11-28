@@ -1,3 +1,8 @@
+import type { Config } from "./research/unified/config";
+import type { TraceEvent } from "./research/unified/battle";
+import type { ProfileId } from "./research/unified/profiles";
+import type { LedgerEvent } from "./research/unified/stats";
+
 export type DocumentKind = "base" | "breakthrough" | "mechanics";
 export type Ref = {document: DocumentKind; section: string; line: number; version: string; status: string};
 export type Stat = "hp" | "dam" | "crit" | "def" | "arm" | "speed";
@@ -20,10 +25,17 @@ export type Catalog = {version: string; file: string; sha256: string; profiles: 
 export type Event = {turn: number; actor: string; move: string | null; rage: number; state: string | null;
   targets: {id: string; hp: number; maxHp: number; parts: {kind: string; hpDamage: number; absorbed: number}[]}[]};
 export type RunRequest = {left: string[]; right: string[]; count: number; seed: number; scale: number;
-  strategy: "balanced"|"defensive"|"focus"; mode:"research"|"strict"};
-export type RunResult = {counts: Record<"left" | "right" | "draw", number>; actionsMean: number; leftWinInterval: number[];
-  assumptions: string[]; example: {winner: string; events: Event[]}; dataVersion: string; engineVersion: string;
+  strategy: "balanced"|"defensive"|"focus"|"contextual"; rightStrategy?: RunRequest["strategy"];
+  profile?:ProfileId; compareProfile?:ProfileId; builds?:Record<string,number>; variants?:Record<string,string>;
+  calibration?:Pick<Config,"accuracy"|"highCritBonus">;
+  mode:"research"|"strict"|"diagnostic"};
+export type SimulationSummary = {counts: Record<"left" | "right" | "draw", number>; actionsMean: number; leftWinInterval: number[];
+  assumptions: string[]; example: {winner: string; events: Event[]; trace?:TraceEvent[]; ledger?:(LedgerEvent & {eventId:number;action:number;time:number})[]}; dataVersion: string; engineVersion: string;
   meanTotals: Record<string, Record<string, number>>};
+export type RunResult = SimulationSummary & {
+  profile?:ProfileId;
+  comparison?:{profile:ProfileId; summary:SimulationSummary; changedWinners:number};
+};
 export type Job = {id: string; status: "RUNNING"|"COMPLETED"|"FAILED"|"CANCELLED"; completed: number; error?: string;
   created_at: string; request: RunRequest & {engineVersion:string}; result?: RunResult};
 export type Optimization = {candidates:number; trialsPerTeam:number; version:string; engineVersion:string; seed:number; scale:number;

@@ -1,5 +1,10 @@
 # Độ bao phủ engine v0.3.0
 
+
+Unified Mechanics v3.6 phục vụ diagnostic cho 17 hồ sơ. Xem [đối chiếu 68 mã và các hiệu ứng còn thiếu](reports/combat-v3.6/COVERAGE.md), [giả định](ASSUMPTIONS.md) và [kết quả nghiệm thu](reports/combat-v3.6/REPORT.md).
+
+Các phần sau ghi phạm vi của engine và báo cáo lưu trữ trước v3.4.
+
 Web Worker chạy 23 nhánh thực thi một phần trên 10 hồ sơ, bao gồm Arceus Cộng hưởng trong 3v3. Danh sách kỹ năng ở `apps/web/app/research/moves.json`.
 
 Engine dùng chỉ số cập nhật N1, cộng CRIT/HP tối đa lúc vào trận theo P1, và giữ nguồn Resonant Power khi chủ sở hữu gục theo G8. Công thức sát thương cơ sở vẫn là mô hình cũ. Công thức đề xuất G10, nội suy Nộ G6, Photon Geyser và các nội tại đội mới đang ở phần tra cứu. Seed tái lập trong cùng phiên bản engine. Máy phát số giả ngẫu nhiên trong bản trình duyệt tạo thứ tự đồng tốc khác so với bản Python. Replay ghi rõ phiên bản dữ liệu và engine.

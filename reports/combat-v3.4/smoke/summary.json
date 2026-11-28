@@ -1,0 +1,317 @@
+{
+  "mode": "diagnostic",
+  "version": "3.4.0-diagnostic",
+  "config": {
+    "f0": 150,
+    "r": 0.25,
+    "maxActions": 300,
+    "scale": {},
+    "breakthrough": {},
+    "tie": "seeded",
+    "crit": "random",
+    "conversion": "anchored",
+    "copySmashing": false,
+    "openingSmashingSpeed": true,
+    "paldeaRoyale": true,
+    "cosmicBuffTurns": 2
+  },
+  "k": 0.4666666666666667,
+  "firstSeed": 0,
+  "lastSeed": 0,
+  "samplesPerPairPolicySide": 1,
+  "catalog": {
+    "version": "2.0",
+    "sha256": "06ab7cb329d02901e8c542535de3ea62981f66c97915090961ed74e0d5f8eb6f",
+    "sources": {
+      "base": {
+        "filename": "Pokeland_Legends_Ho_so_Pokemon_v1.9.md",
+        "version": "1.9",
+        "sha256": "b9f25b2a851ad60a2dde9a88cd4fd75a9d122705df7c34a59d79e031ca5457f8"
+      },
+      "breakthrough": {
+        "filename": "Pokeland_Legends_Dot_pha_18_Pokemon_v1.0.md",
+        "version": "1.0",
+        "sha256": "15a987a6ac3a636086e219e7340cce88c81e706804a87fa5c139a5649943c0cb"
+      },
+      "mechanics": {
+        "filename": "Pokeland_Legends_Co_che_PvP_v2.0.md",
+        "version": "2.0",
+        "sha256": "0fdb90c6ae759854147944abb50b3b960a7b1a3e211ff9d1c134f5070a0700d3"
+      }
+    }
+  },
+  "engineSources": {
+    "batch.ts": "002b7dba3d3ad7d25d6d367a35d76446e1e2feb1f320fda3f8dec55a2157c82c",
+    "battle.ts": "1a6d4dc420b52fffa87450522ece1dc47ced7aeac608f4338f90f3b927bcfba4",
+    "config.ts": "b155714247304655148ac8261cacc4cdf8f5e39da7731b76611ec51f8ff2bad3",
+    "damage.ts": "c112cd42f0072809e2af1b48424e73f0608debaed6c3e27836842c41badd67e3",
+    "gate.ts": "e36745ffb59627b39c4774d5921c89be0e50de0a0c6e758319353e01753f27d4",
+    "opening.ts": "2a9b20febc9f1815266245e5355434f1e41289d9e075a8557076db87c327b092",
+    "scheduler.ts": "0c9bf2c81bdf0b568baef2803c7ae1e5a0be982088b9622706d684e8bc84a8bf",
+    "skills.ts": "deb177551909e70affa73f66695d13605ad5428c31a2b058e09eb9af046ede00",
+    "stats.ts": "19303b1f1491e300374a4facd83632e5fe7c35a55a1efaa94dd4d5f819ff8f36",
+    "unit.ts": "a8513d7cb0d15c6f568f0ce1ee6e02f3f8b5b62685d25386bfb0c8ad7ae2b172"
+  },
+  "coverageSha256": "eb7d6e975e904ea9e62b60ebad67a02a0c81449276b4904ecc71fafc0031a217",
+  "coverage": {
+    "rules": {
+      "Full": 52,
+      "Partial": 16,
+      "Missing": 0
+    },
+    "effects": {
+      "Full": 0,
+      "Partial": 10,
+      "Missing": 5
+    }
+  },
+  "builds": {
+    "paldea": [
+      {
+        "id": "miraidon",
+        "activeSkills": [
+          "miraidon-3",
+          "miraidon-4",
+          "miraidon-5",
+          "miraidon-6",
+          "miraidon-7"
+        ],
+        "breakthrough": []
+      },
+      {
+        "id": "koraidon",
+        "activeSkills": [
+          "koraidon-4",
+          "koraidon-5",
+          "koraidon-6",
+          "koraidon-7",
+          "koraidon-8"
+        ],
+        "breakthrough": []
+      },
+      {
+        "id": "archaludon",
+        "activeSkills": [
+          "archaludon-5",
+          "archaludon-6",
+          "archaludon-7",
+          "archaludon-8",
+          "archaludon-9"
+        ],
+        "breakthrough": []
+      }
+    ],
+    "zygarde": [
+      {
+        "id": "zygarde",
+        "activeSkills": [
+          "zygarde-bt-1-1",
+          "zygarde-bt-2-1",
+          "zygarde-bt-3-2",
+          "zygarde-bt-4-1"
+        ],
+        "breakthrough": [
+          "Thousand Arrows 1",
+          "Thousand Waves 1",
+          "Glare 2",
+          "Core Enforcer 1"
+        ]
+      },
+      {
+        "id": "zygarde-flare",
+        "activeSkills": [
+          "zygarde-flare-10",
+          "zygarde-flare-11",
+          "zygarde-flare-12",
+          "zygarde-flare-13",
+          "zygarde-flare-14"
+        ],
+        "breakthrough": []
+      },
+      {
+        "id": "archaludon",
+        "activeSkills": [
+          "archaludon-5",
+          "archaludon-6",
+          "archaludon-7",
+          "archaludon-8",
+          "archaludon-9"
+        ],
+        "breakthrough": []
+      }
+    ],
+    "unova": [
+      {
+        "id": "unova-kyurem",
+        "activeSkills": [
+          "unova-kyurem-4",
+          "unova-kyurem-5",
+          "unova-kyurem-6",
+          "unova-kyurem-7"
+        ],
+        "breakthrough": []
+      },
+      {
+        "id": "black-kyurem",
+        "activeSkills": [
+          "black-kyurem-2",
+          "black-kyurem-3",
+          "black-kyurem-4",
+          "black-kyurem-5",
+          "black-kyurem-10"
+        ],
+        "breakthrough": []
+      },
+      {
+        "id": "white-kyurem",
+        "activeSkills": [
+          "white-kyurem-2",
+          "white-kyurem-3",
+          "white-kyurem-4",
+          "white-kyurem-5",
+          "white-kyurem-10"
+        ],
+        "breakthrough": []
+      }
+    ],
+    "galar": [
+      {
+        "id": "zacian",
+        "activeSkills": [
+          "zacian-3",
+          "zacian-4",
+          "zacian-5",
+          "zacian-6",
+          "zacian-8"
+        ],
+        "breakthrough": []
+      },
+      {
+        "id": "zamazenta",
+        "activeSkills": [
+          "zamazenta-3",
+          "zamazenta-4",
+          "zamazenta-5",
+          "zamazenta-6",
+          "zamazenta-8"
+        ],
+        "breakthrough": []
+      },
+      {
+        "id": "eternatus",
+        "activeSkills": [
+          "eternatus-1",
+          "eternatus-2",
+          "eternatus-3",
+          "eternatus-4",
+          "eternatus-6"
+        ],
+        "breakthrough": []
+      }
+    ],
+    "arceus": [
+      {
+        "id": "arceus",
+        "activeSkills": [
+          "arceus-2",
+          "arceus-3",
+          "arceus-4",
+          "arceus-5",
+          "arceus-10"
+        ],
+        "breakthrough": []
+      },
+      {
+        "id": "source-25-24",
+        "activeSkills": [
+          "source-25-24-2",
+          "source-25-24-3",
+          "source-25-24-4",
+          "source-25-24-5",
+          "source-25-24-10"
+        ],
+        "breakthrough": []
+      },
+      {
+        "id": "source-25-15",
+        "activeSkills": [
+          "source-25-15-bt-1-2",
+          "source-25-15-3",
+          "source-25-15-bt-3-1",
+          "source-25-15-bt-4-2"
+        ],
+        "breakthrough": [
+          "Afterglow 1",
+          "Aeroblast 2",
+          "Safeguard nền",
+          "Flamethrower 1",
+          "Sacred Fire 2"
+        ]
+      }
+    ],
+    "necrozma": [
+      {
+        "id": "mega-necrozma",
+        "activeSkills": [
+          "mega-necrozma-2",
+          "mega-necrozma-3",
+          "mega-necrozma-4",
+          "mega-necrozma-5"
+        ],
+        "breakthrough": []
+      },
+      {
+        "id": "necrozma-sun",
+        "activeSkills": [
+          "necrozma-sun-2",
+          "necrozma-sun-3",
+          "necrozma-sun-4",
+          "necrozma-sun-5"
+        ],
+        "breakthrough": []
+      },
+      {
+        "id": "necrozma-moon",
+        "activeSkills": [
+          "necrozma-moon-2",
+          "necrozma-moon-3",
+          "necrozma-moon-4",
+          "necrozma-moon-5"
+        ],
+        "breakthrough": []
+      }
+    ]
+  },
+  "total": {
+    "games": 270,
+    "timeout": 0,
+    "short": 120,
+    "firstWipe": 24,
+    "representativeAnomalies": 24,
+    "aoe": {
+      "casts": 242,
+      "targets": 562,
+      "components": 692,
+      "hpLoss": 81121.98375681185,
+      "absorbed": 13309.914126259142,
+      "kos": 255,
+      "fullHpKos": 180,
+      "blocked": 0
+    },
+    "single": {
+      "casts": 984,
+      "targets": 984,
+      "components": 1274,
+      "hpLoss": 184054.74200304784,
+      "absorbed": 21008.347972961266,
+      "kos": 590,
+      "fullHpKos": 401,
+      "blocked": 0
+    }
+  },
+  "warnings": [
+    "Tỷ lệ trận ≤3 hành động vượt 5%; cần điều tra."
+  ],
+  "timeoutGroups": [],
+  "aiSideChecks": []
+}
