@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { catalogTeamPlan } from "../apps/web/app/research/catalog-teams.ts";
+import { catalogTeamPlan, readTypeBuffTargets } from "../apps/web/app/research/catalog-teams.ts";
 import { teamProblem } from "../apps/web/app/research/engine.ts";
 
 const catalog=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/2.0.json",import.meta.url)));
@@ -46,4 +46,24 @@ test("catalog team links resolve the exact Overlord forms and use skill citation
   }
   assert.ok(snapshot.teams.some(t=>["mega-necrozma","necrozma-sun","necrozma-moon"].every(id=>t.ids.includes(id))));
   assert.ok(snapshot.teams.every(t=>t.evidence.every(note=>!note.text.includes("Cháy để Crystal Critical"))));
+});
+
+test("typed buff scopes include both listed types and exclude enemies or team-wide effects",()=>{
+  assert.deepEqual(readTypeBuffTargets("mở màn pet Rồng/Siêu phe ta +30% DEF/ARM 4 lượt"),["Rồng","Siêu"]);
+  assert.deepEqual(readTypeBuffTargets("đồng minh hệ Băng và Nước +100% uy lực"),["Băng","Nước"]);
+  assert.deepEqual(readTypeBuffTargets("toàn phe miễn CC khi có Latias BC"),[]);
+  assert.deepEqual(readTypeBuffTargets("đồng minh hệ Rồng bay được"),["Rồng"]);
+  assert.deepEqual(readTypeBuffTargets("pet Rồng phe địch bị giảm DAM, đồng minh tăng thủ"),[]);
+});
+
+test("Eon Red and Eon Blue choose a new ally who receives both typed buffs",()=>{
+  const latias="source-25-42",latios="source-25-43",jirachi="source-25-39",hoOh="source-25-15";
+  const team=snapshot.teams.find(row=>row.ids.includes(latias));
+  assert.deepEqual(team.ids,[latias,latios,jirachi]);
+  assert.equal(team.borrowed.length,0);
+  assert.ok(byId.get(jirachi).types.includes("Siêu"));
+  assert.ok(!team.ids.includes(hoOh));
+  assert.deepEqual(team.evidence.filter(row=>row.kind==="typed"&&row.to===jirachi).map(row=>[row.from,row.source.line]),
+    [[latias,1536],[latios,1545]]);
+  assert.ok(snapshot.teams.find(row=>row.ids.includes(hoOh)).evidence.some(row=>row.kind==="typed"&&row.to===hoOh));
 });

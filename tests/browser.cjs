@@ -32,6 +32,12 @@ async function run() {
     await suggested.getByRole("link",{name:"Xem nguồn · dòng 1555",exact:true}).waitFor();
     await page.getByLabel("Tìm đội theo Pokémon").fill("zekrom");
     await suggested.getByRole("link",{name:"Overlord Reshiram",exact:true}).waitFor();
+    await page.getByLabel("Tìm đội theo Pokémon").fill("latios");
+    await suggested.getByRole("link",{name:"Overlord Jirachi",exact:true}).waitFor();
+    assert.equal(await suggested.getByRole("link",{name:"Ho-Oh",exact:true}).count(),0);
+    await suggested.getByText("Lý do ghép đội",{exact:true}).click();
+    await suggested.getByText("Eon Red bổ trợ đồng minh hệ Siêu.",{exact:true}).waitFor();
+    await suggested.getByText("Eon Blue bổ trợ đồng minh hệ Siêu.",{exact:true}).waitFor();
     await page.goto(origin + "/#dex/arceus-bc");
     await page.getByText(/Hồ sơ không tồn tại/).waitFor();
     await page.goto(origin + "/#dex/arceus");

@@ -10,7 +10,7 @@ function sourcePath(ref:Ref) {
   const kind=ref.document==="breakthrough"?"bt-":ref.document==="mechanics"?"pvp-":"";
   return `#mechanics/${kind}${section}/${ref.line}`;
 }
-const evidenceLabel={named:"Liên kết theo tên",conditional:"Phối hợp hiệu ứng",support:"Hỗ trợ đồng đội"};
+const evidenceLabel={named:"Liên kết theo tên",typed:"Buff đúng hệ",conditional:"Phối hợp hiệu ứng",support:"Hỗ trợ đồng đội"};
 
 export function CatalogTeamView({data}:{data:Catalog}) {
   const [plan,setPlan]=useState<CatalogTeamPlan>();
