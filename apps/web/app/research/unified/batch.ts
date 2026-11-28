@@ -1,7 +1,8 @@
-import type { Event, Profile, RunRequest, RunResult } from "../../data";
+import type { Event, Profile, RunRequest, RunResult, SimulationSummary } from "../../data";
 import { Battle } from "./battle.ts";
 import { UNIFIED_VERSION, type Policy } from "./config.ts";
 import { requireDiagnostic } from "./gate.ts";
+import { EXPERIMENTAL_VERSION, historicalProfile, mechanicProfiles, profileId, type ProfileId } from "./profiles.ts";
 import { supportedIds } from "./skills.ts";
 
 export const diagnosticNotes=[
@@ -17,7 +18,7 @@ export function diagnosticTeams(profiles:Profile[], request:RunRequest) {
     if (ids.length!==3||new Set(ids).size!==3) throw new Error("Diagnostic cần ba Pokémon khác nhau mỗi đội.");
     return ids.map(id=>{
       const profile=byId.get(id);
-      if (!profile||!supportedIds.includes(id)||profile.archiveOnly) throw new Error("Hồ sơ chưa được hỗ trợ trong diagnostic v3.6.");
+      if (!profile||!supportedIds.includes(id)||profile.archiveOnly) throw new Error("Hồ sơ chưa được hỗ trợ trong mô phỏng 3v3.");
       return profile;
     });
   };
@@ -36,20 +37,54 @@ export function runUnifiedBatch(profiles:Profile[],version:string,request:RunReq
     !Number.isInteger(request.seed)||request.seed<0||request.seed+request.count-1>0xffffffff) {
     throw new Error("Dùng 1–1000 trận và seed hợp lệ trong phạm vi 32 bit.");
   }
-  const policy:Policy=request.strategy==="focus"?"aggressive":request.strategy==="defensive"?"random":"tactical";
+  const actorKeys=new Set(teams.flatMap((team,side)=>team.map(p=>side+":"+p.id)));
+  for (const key of [...Object.keys(request.builds??{}),...Object.keys(request.variants??{})]) if (!actorKeys.has(key)) throw new Error("Đầu tư và nhánh chỉ áp dụng cho Pokémon đang chọn.");
+  const selected=profileId(request.profile??historicalProfile);
+  const compare=request.compareProfile===undefined?undefined:profileId(request.compareProfile);
+  if (compare===selected) throw new Error("Chọn hai hồ sơ khác nhau để đối chiếu.");
+  const first=runProfile(teams,version,request,selected,progress);
+  const base={...first.summary,...(request.profile?{profile:selected}:{})};
+  if (!compare) return base;
+  const second=runProfile(teams,version,request,compare,progress,request.count);
+  return {...base,comparison:{profile:compare,summary:second.summary,
+    changedWinners:second.winners.filter((winner,i)=>winner!==first.winners[i]).length}};
+}
+
+function policy(strategy:RunRequest["strategy"]):Policy {
+  return strategy==="focus"?"aggressive":strategy==="defensive"?"random":"tactical";
+}
+const modelLimits=[
+  "Phạm vi 17 hồ sơ. Cơ chế chưa đủ bằng chứng có thể làm thay đổi kết quả, kể cả khi hai hồ sơ cho cùng kết quả.",
+  "Chính xác/Né thông thường và bonus bạo kích cao chưa định lượng. Né đặc biệt vẫn được xử lý.",
+  "Phép so sánh với Legacy v3.6 còn chịu khác biệt RNG. Khoảng Wilson chỉ phản ánh mẫu mô phỏng của cấu hình đang xem.",
+];
+export const traceSources=[
+  {kind:"Công, thủ, F₀, k và làm tròn", rule:"G10.01, P2.01, GA7.01", doc:"mechanics", section:10, line:173},
+  {kind:"Uy lực, hệ và ngoại lệ", rule:"G9", doc:"mechanics", section:2, line:28},
+  {kind:"Bạo kích và Bền", rule:"G2, G8, N11", doc:"mechanics", section:2, line:21},
+  {kind:"Cộng hưởng và chặn sát thương", rule:"G8, §3", doc:"mechanics", section:2, line:27},
+  {kind:"50% Bền/Né mỗi nguồn, miễn Cộng hưởng cùng loại", rule:"Hồ sơ nền §3", doc:"base", section:3, line:90},
+  {kind:"Đột phá và nhánh skill được chọn", rule:"Hồ sơ Đột phá v1.0", doc:"breakthrough", section:14, line:435},
+] as const;
+function runProfile(teams:ReturnType<typeof diagnosticTeams>,version:string,request:RunRequest,selected:ProfileId,
+  progress:(completed:number)=>void,offset=0) {
+  const policies=[policy(request.strategy),policy(request.rightStrategy??request.strategy)] as const;
+  const winners:string[]=[];
   const counts={left:0,right:0,draw:0};
   const totals:RunResult["meanTotals"]={};
   for (const side of [0,1] as const) teams[side].forEach(profile=>{
     totals[`${side}:0:${profile.id}`]={damage:0,harvest:0,received:0,actions:0};
   });
   const format=(key:string)=>key.replace(":",":0:");
-  const example:RunResult["example"]={winner:"draw",events:[]};
+  const example:SimulationSummary["example"]={winner:"draw",events:[]};
   let actions=0;
   for (let trial=0;trial<request.count;trial++) {
-    const battle=new Battle(teams,{seed:request.seed+trial,policies:[policy,policy],trace:trial===0});
+    const battle=new Battle(teams,{profile:selected,seed:request.seed+trial,policies,trace:trial===0,
+      config:{builds:request.builds,variants:request.variants,accuracy:request.calibration?.accuracy,highCritBonus:request.calibration?.highCritBonus}});
     const outcome=battle.run();
     actions+=outcome.actions;
     counts[outcome.winner]++;
+    winners.push(outcome.winner);
     for (const u of battle.units) totals[format(u.key)].actions+=u.turn;
     for (const cast of outcome.casts) for (const t of cast.targets) for (const hit of t.components) {
       const source=totals[`${cast.side}:0:${cast.actor}`];
@@ -59,6 +94,10 @@ export function runUnifiedBatch(profiles:Profile[],version:string,request:RunReq
     }
     if (trial===0) {
       example.winner=outcome.winner;
+      if (request.profile||request.compareProfile) {
+        example.trace=outcome.events;
+        example.ledger=outcome.ledger;
+      }
       const casts=new Map(outcome.casts.map(c=>[c.action,c]));
       const names=new Map(battle.units.flatMap(u=>u.skills.map(s=>[s.id,s.name] as const)));
       for (const event of outcome.events.filter(e=>e.event==="scheduled")) {
@@ -77,9 +116,15 @@ export function runUnifiedBatch(profiles:Profile[],version:string,request:RunReq
         example.events.push(row);
       }
     }
-    progress(trial+1);
+    progress(offset+trial+1);
   }
   for (const summary of Object.values(totals)) for (const stat of Object.keys(summary)) summary[stat]/=request.count;
-  return {counts,actionsMean:actions/request.count,leftWinInterval:wilson(counts.left,request.count),
-    assumptions:diagnosticNotes,example,dataVersion:version,engineVersion:UNIFIED_VERSION,meanTotals:totals};
+  const metadata=mechanicProfiles[selected];
+  const assumptions=request.profile||request.compareProfile?
+    [metadata.label+" · "+metadata.source,metadata.assumptions,...modelLimits,
+      ...(request.calibration?["Đang dùng tham số Chính xác/Né hoặc bạo kích do người chạy nhập để đối chứng."]:[]),
+      ...(Object.values(request.variants??{}).includes("zygarde-bt-3-1")?["Revelation Dance dùng 50% Nộ hiện có, áp lên địch còn sống sau khi trúng. Đột phá v1.0, §14."]:[])]:diagnosticNotes;
+  const summary:SimulationSummary={counts,actionsMean:actions/request.count,leftWinInterval:wilson(counts.left,request.count),
+    assumptions,example,dataVersion:version,engineVersion:selected===historicalProfile?UNIFIED_VERSION:EXPERIMENTAL_VERSION,meanTotals:totals};
+  return {summary,winners};
 }

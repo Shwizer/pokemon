@@ -46,8 +46,11 @@ export class Unit {
     this.types=profile.types.map(normalizeElement);
     this.resonant=profile.resonant;
     this.key=side+":"+profile.id;
-    this.stats=new BattleStats(this.key,initialBattleStats(profile.stats,config.scale,config.breakthrough),config.scale,ledger);
-    this.skills=skillKit(profile);
+    const factor=config.builds?.[this.key]??1;
+    const breakthrough=factor===1?config.breakthrough:
+      Object.fromEntries(statKeys.map(stat=>[stat,(config.breakthrough[stat]??1)*factor]));
+    this.stats=new BattleStats(this.key,initialBattleStats(profile.stats,config.scale,breakthrough),config.scale,ledger);
+    this.skills=skillKit(profile,config.variants?.[this.key]);
     this.hp=this.maxHp;
   }
   private changeRage(value:number,reason:string,source=this.key,requested=value-this.rage) {

@@ -71,7 +71,7 @@ export function opening(team:Unit[],config:Config) {
     for (const target of team) target.statuses.set(immunity,{rule:"U1",source:form.key,expires:Infinity,protected:true});
     const partner=form===black?white:black;
     if (partner) {
-      buff(form,form,{rule:"U1",key:"overclock",values:{dam:.8,crit:.8,speed:.8,reduction:-.8,critChance:.8,critFactor:.8},duration:2,protected:true});
+      buff(form,form,{rule:"U1",key:"overclock",values:{dam:.8,crit:.8,speed:.8,reduction:-.8,critChance:config.overclockChanceMode==="points"?.8:.1*.8,critFactor:.8},duration:2,protected:true});
       buff(form,partner,{rule:"U1",key:"cross",values:{dam:.3,crit:.3,critChance:.3},scope:"partner"});
       form.gain(25,"U1:opening");
     }

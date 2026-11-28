@@ -304,7 +304,7 @@ function TeamRanking({data}:{data:Catalog}) {
   return <><Heading title="Xếp hạng đội hình" description="Các đội 3v3 đấu vòng tròn. Thắng 3 điểm, hòa 1 điểm, thua 0 điểm."/>
     <section className="panel pad spaced"><div className="split">
       <label className="field">Phiên bản benchmark<select value={edition} onChange={e=>{setEdition(e.target.value);setPairTeam("");setQuery("");}}>
-        <option value="unified">Unified Mechanics v3.6</option><option value="current">Lưu trữ roster-1.0</option><option value="historical">Lịch sử v1.7</option>
+        <option value="unified">Unified Mechanics v4.0</option><option value="current">Lưu trữ roster-1.0</option><option value="historical">Lịch sử v1.7</option>
       </select></label>
       <label className="field">Kịch bản benchmark<select disabled={!scenarios.length} value={selected}
         onChange={e=>(current?setResearchScenario:setHistoricScenario)(e.target.value)}>
@@ -313,7 +313,7 @@ function TeamRanking({data}:{data:Catalog}) {
     </div>
     {current&&compatible&&<p className="muted">{scores.length} đội · {report.profileCount} Pokémon · {report.repeatCount} lượt dùng trùng · {number(games)} trận · {report.countPerPair} trận/cặp mỗi kịch bản</p>}
     {current&&!compatible&&<p className="notice" role="status">{error || (report?"Benchmark chưa khớp phiên bản dữ liệu và engine hiện hành.":"Đang tải benchmark…")}</p>}
-    {edition==="unified"&&<p className="notice">{releaseGate.reason} Bảng xếp hạng v3.6 chưa mở.</p>}
+    {edition==="unified"&&<p className="notice">{releaseGate.reason} Bảng xếp hạng v4.0 chính thức chưa mở. <a href="#experimental-ranking">Experimental Ranking</a></p>}
     {edition==="historical"&&<p className="muted">Benchmark lịch sử v1.7 theo mục 19. <RefLink section="19"/></p>}
     </section>
     {!!scores.length&&<section className="panel pad spaced"><h2>{leaders.length===1?"Đội dẫn đầu":"Đồng hạng nhất"} · {leaders.join(", ")}</h2>

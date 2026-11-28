@@ -1,13 +1,13 @@
 import { effectiveness, sameType } from "../type-chart.ts";
-import { coefficient, type Config } from "./config.ts";
+import { damageCoefficient, resonantFactor, roundComponent, type Config } from "./config.ts";
 import type { Component } from "./skills.ts";
 import type { Unit } from "./unit.ts";
 
-function offense(a:Unit,t:Unit,c:Component) {
+function offense(config:Config,a:Unit,t:Unit,c:Component) {
   const dam=a.stats.normalized("dam");
   switch (c.formula) {
-    case "koraidon": return dam+.5*a.stats.normalized("def");
-    case "zamazenta": return dam+.25*(a.stats.normalized("def")+a.stats.normalized("arm"));
+    case "koraidon": return dam+config.koraDef*a.stats.normalized("def");
+    case "zamazenta": return dam+config.zamDefense*(a.stats.normalized("def")+a.stats.normalized("arm"));
     case "dam": return dam;
     case "mesprit": return .5*(t.stats.normalized("dam")+t.stats.normalized("crit"));
     default: return a.stats.normalized(c.attack);
@@ -32,12 +32,12 @@ export function damage(config:Config,a:Unit,t:Unit,c:Component,resonance:number,
   }
   const powerFactor=Math.max(0,1+a.stats.sum("power"));
   const power=c.power*powerFactor;
-  const attack=offense(a,t,c);
-  const k=coefficient(config.f0,config.r);
+  const attack=offense(config,a,t,c);
+  const k=damageCoefficient(config);
   const raw=c.kind==="normal"?k*power/100*attack:ratio*(c.kind==="hp-self"?a.maxHp:t.maxHp);
   const defenseStat=c.attack==="dam"?"def":"arm";
   const currentDefense=t.stats.normalized(defenseStat);
-  const defense=c.pierce?0:currentDefense;
+  const defense=c.pierce||c.kind!=="normal"&&!config.hpComponentUsesDefense?0:currentDefense;
   const defenseFactor=config.f0/(config.f0+defense);
   const effectiveTypes=t.has("dragon-type")?["Rồng"]:t.types;
   const levitating=c.element==="Đất"&&t.has("levitate")&&!bypassLevitate;
@@ -50,7 +50,7 @@ export function damage(config:Config,a:Unit,t:Unit,c:Component,resonance:number,
   if (type>1) type=1+(type-1)*typeDefense*typeOffense;
   const stab=c.element==="∞"?1:sameType(c.element,a.has("dragon-type")?["Rồng"]:a.types);
   const adaptability=stab>1&&["miraidon","koraidon","zacian"].includes(a.id)?1.2:1;
-  const resonant=t.resonant?1:1+.5*resonance;
+  const resonant=resonantFactor(resonance,t.resonant);
   const offenseBuffs=a.stats.factors("damage");
   const vulnerability=t.has("vulnerability")?1.5:1;
   const mitigation=t.stats.factors("reduction");
@@ -60,11 +60,11 @@ export function damage(config:Config,a:Unit,t:Unit,c:Component,resonance:number,
   const total=raw*defenseFactor*type*stab*adaptability*resonant*critical*multiplier*
     offenseBuffs*vulnerability*mitigation*elementalMitigation*strongest*typeBonus;
   if (!Number.isFinite(total)) throw new RangeError("Sát thương vượt phạm vi số thực.");
-  const result=Math.max(0,total);
+  const result=roundComponent(config,total);
   if (audit) audit({component:c.kind,element:c.element,offenseStat:c.attack,attack,effectiveFormula:c.formula??null,
     defenseStat,currentDefense,defense,defenseFactor,piercing:Boolean(c.pierce),f0:config.f0,k,power:c.power,powerFactor,
     effectivePower:power,raw,ratio,matchup,typeDefense,typeOffense,type,stab,adaptability,resonanceSources:resonance,
     resonant,critical,multiplier,offenseBuffs,vulnerability,mitigation,elementalMitigation,strongest,typeBonus,
-    levitating,targetTypes:effectiveTypes,attackerModifiers:damageModifiers(a,c.element),targetModifiers:damageModifiers(t,c.element),result});
+    ...(config.randomMode==="paired"?{rounding:config.rounding}:{}),levitating,targetTypes:effectiveTypes,attackerModifiers:damageModifiers(a,c.element),targetModifiers:damageModifiers(t,c.element),result});
   return result;
 }

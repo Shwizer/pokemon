@@ -9,6 +9,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { Catalog, DATA_VERSION, DocumentKind, number, Profile, sourceUrl } from "./data";
 import { loadCatalog } from "./storage";
+import { ExperimentalRankingView, GameEvidenceView } from "./experimental-views";
 import { supportedIds } from "./research/unified/skills";
 import { Audit, Builder, Compare, Dex, HistoryView, Mechanics, Ranked, ReplayView, Simulator, SettingsView } from "./views";
 
@@ -17,11 +18,11 @@ const groups: {label:string;items:[string,string,LucideIcon][]}[] = [
     ["overview","Tổng quan",LayoutDashboard],["dex","Pokédex",Database],["compare","So sánh Pokémon",GitCompareArrows],["tier","Tier List",Trophy],
   ]},
   {label:"PHÂN TÍCH PVP", items:[
-    ["team","Team Builder",Users],["team-rank","Xếp hạng đội hình",ListChecks],["counter","Counter Analysis",Target],
+    ["team","Team Builder",Users],["team-rank","Xếp hạng đội hình",ListChecks],["experimental-ranking","Experimental Ranking",FlaskConical],["counter","Counter Analysis",Target],
     ["simulation","Battle Simulator",Swords],["optimizer","Team Optimizer",FlaskConical],["replay","Battle Replay",Video],
   ]},
   {label:"DỮ LIỆU & QUẢN TRỊ", items:[
-    ["mechanics","Cơ chế chiến đấu",BookOpen],["audit","Kiểm toán dữ liệu",ShieldCheck],["history","Lịch sử cập nhật",History],
+    ["mechanics","Cơ chế chiến đấu",BookOpen],["game-evidence","Dữ liệu thực chiến",Database],["audit","Kiểm toán dữ liệu",ShieldCheck],["history","Lịch sử cập nhật",History],
     ["admin","Quản trị",PanelTop],["settings","Cài đặt",Settings],
   ]},
 ];
@@ -57,7 +58,7 @@ function Overview({data,navigate}:{data:Catalog;navigate:(path:string)=>void}) {
     {label:"Hồ sơ nguồn",value:data.profiles.length,icon:Database,detail:`${missing} hồ sơ thiếu chỉ số`,color:"mint", href:"dex"},
     {label:"Mục kỹ năng",value:skills,icon:Activity,detail:"Có vị trí trích dẫn",color:"violet", href:"dex"},
     {label:"Vấn đề đang mở",value:openIssues.length,icon:ShieldCheck,detail:`${openIssues.filter(i=>i.severity==="HIGH").length} mức cao`,color:"amber", href:"audit"},
-    {label:"Hồ sơ mô phỏng",value:supportedIds.length,icon:Swords,detail:"Combat Engine v3.6 · Diagnostic 3v3",color:"blue", href:"simulation"},
+    {label:"Hồ sơ mô phỏng",value:supportedIds.length,icon:Swords,detail:"Combat Engine v4.0 · Nghiên cứu 3v3",color:"blue", href:"simulation"},
   ];
   return <>
     <section className="hero"><div className="hero-content">
@@ -127,6 +128,8 @@ export default function Lab() {
           {(view==="compare"||view==="counter")&&<Compare key={view} data={data} counter={view==="counter"} open={open}/>}
           {(view==="team"||view==="optimizer")&&<Builder key={path} data={data} preset={id} optimizer={view==="optimizer"} open={open}/>}
           {(view==="tier"||view==="team-rank")&&<Ranked data={data} team={view==="team-rank"} open={open}/>}
+          {view==="experimental-ranking"&&<ExperimentalRankingView data={data}/>}
+          {view==="game-evidence"&&<GameEvidenceView/>}
           {view==="simulation"&&<Simulator data={data} navigate={navigate} onComplete={refresh}/>}
           {view==="replay"&&<ReplayView data={data} id={id} navigate={navigate}/>}
           {view==="mechanics"&&<Mechanics data={data} section={id} line={line}/>}

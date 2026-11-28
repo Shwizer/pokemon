@@ -77,11 +77,12 @@ async function run() {
     await page.getByRole("alert").filter({hasText:"Ceruledge và Armarouge"}).waitFor();
 
     await page.getByRole("link", { name: "Battle Simulator" }).click();
-    await page.getByText(/chỉ mở 3v3 diagnostic/).waitFor();
+    await page.getByText(/mô phỏng 3v3 nghiên cứu/).waitFor();
+    await page.getByLabel("So sánh cùng seed").selectOption("g10-source");
     await page.getByLabel("Vị trí 1").first().selectOption("mega-necrozma");
     await page.getByLabel("Số trận").fill("3");
-    await page.getByRole("button", { name: "Chạy diagnostic" }).click();
-    await page.getByText("COMPLETED · 3/3 trận").waitFor();
+    await page.getByRole("button", { name: "Chạy mô phỏng" }).click();
+    await page.getByText("COMPLETED · 6/6 trận").waitFor();
     await page.getByRole("button", { name: "Xem replay mẫu" }).click();
     await page.getByRole("heading", { name: /^Lượt 1 / }).waitFor();
     const storedJob=await page.evaluate(id=>new Promise((resolve,reject)=>{
@@ -98,6 +99,14 @@ async function run() {
     const data=JSON.parse(require("node:fs").readFileSync(require.resolve("../apps/web/public/catalog/2.0.json")));
     const direct=runUnifiedBatch(data.profiles,data.version,storedJob.request,()=>{});
     assert.deepEqual(storedJob.result,direct);
+    assert.equal(storedJob.result.comparison.profile,"g10-source");
+    await page.getByLabel("Replay theo hồ sơ").selectOption("compare");
+    await page.getByText(/Combat log và modifier ledger/).click();
+    await page.getByText(/damage-calculation/).first().waitFor();
+    await page.getByLabel("Phạm vi log").selectOption("all");
+    const download=page.waitForEvent("download");
+    await page.getByRole("button",{name:"Tải trace JSON"}).click();
+    assert.equal((await download).suggestedFilename(),"combat-trace.json");
 
     await page.reload();
     await page.getByRole("heading", { name: /^Lượt 1 / }).waitFor();
@@ -107,7 +116,7 @@ async function run() {
     await page.getByRole("link", { name: "Team Optimizer" }).click();
     await page.getByText(/chưa đạt tiêu chí coverage/).waitFor();
     await page.getByRole("link", { name: "Xếp hạng đội hình" }).click();
-    await page.getByText(/Bảng xếp hạng v3.6 chưa mở/).waitFor();
+    await page.getByText(/Bảng xếp hạng v4.0 chính thức chưa mở/).waitFor();
     assert.equal(await page.getByRole("table").count(),0);
     await page.getByLabel("Phiên bản benchmark").selectOption("current");
     await page.getByRole("heading",{name:"Đội dẫn đầu · Tam Long Paldea"}).waitFor();
@@ -124,6 +133,25 @@ async function run() {
     await page.getByLabel("Đối đầu của đội").selectOption("galar");
     await page.getByLabel("Phiên bản benchmark").selectOption("historical");
     await page.getByText("1146", { exact: true }).waitFor();
+
+    await page.goto(origin + "/#experimental-ranking");
+    await page.getByRole("heading",{name:"Experimental Ranking",exact:true}).waitFor();
+    await page.getByLabel("Hồ sơ xếp hạng").selectOption("g10-source");
+    await page.getByLabel("Đội xem matchup").selectOption("galar");
+    await page.getByRole("heading",{name:"Matchup · galar"}).waitFor();
+    assert.equal(await page.getByText("Coverage chưa đủ",{exact:true}).count(),6);
+    await page.getByText(/chưa đủ để xếp hạng sức mạnh riêng/).waitFor();
+    await page.goto(origin + "/#game-evidence");
+    const input=page.getByLabel("Tệp quan sát JSON");
+    await input.setInputFiles({name:"test.json",mimeType:"application/json",buffer:Buffer.from('{"schema":9}')});
+    await page.getByRole("alert").filter({hasText:"schema 1"}).waitFor();
+    const testRow={id:"control",source:"synthetic:test",rule:"AR6.03",type:"mark",
+      context:{gameVersion:"fixture",teams:"fixture",statsAndGear:"fixture",conditions:"fixture",skill:"Void",capture:"fixture"},
+      observed:{timing:"after-cast"}};
+    await input.setInputFiles({name:"test-valid.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({schema:1,records:[testRow]}))});
+    await page.getByRole("status").filter({hasText:"1 quan sát hợp lệ"}).waitFor();
+    await page.getByText("control · AR6.03",{exact:true}).click();
+    await page.getByText("Trùng quan sát",{exact:true}).waitFor();
 
     await page.getByRole("link",{name:"Quản trị"}).click();
     await page.evaluate(() => new Promise((resolve, reject)=>{
@@ -168,7 +196,7 @@ async function run() {
     assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
     assert.deepEqual(errors, []);
     assert.deepEqual(apiRequests, []);
-    console.log("Browser checks passed: PvP rule search and citations, Necrozma stats and skills, presets, branches, diagnostic, replay, ranking and optimizer gates, audit migration, mobile, no API.");
+    console.log("Browser checks passed: PvP rule search and citations, Necrozma stats and skills, presets, branches, paired Worker replay and trace export, Experimental Ranking, evidence import, official gates, audit migration, mobile, no API.");
   } finally {
     await browser.close();
   }

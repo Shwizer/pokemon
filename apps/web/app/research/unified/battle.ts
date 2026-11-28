@@ -1,11 +1,12 @@
 import type { Profile } from "../../data";
-import { configuration, generator, type Config, type Policy } from "./config.ts";
+import { configuration, contextualGenerator, criticalChance, generator, resonantDefenseFactor, type Config, type Policy } from "./config.ts";
 import { accuracy, avoidanceStates } from "./accuracy.ts";
 import { damage } from "./damage.ts";
 import { galarIds, guardian, necroIds, opening, teamIds } from "./opening.ts";
+import { historicalProfile, mechanicProfiles, profileConfig, type ProfileId } from "./profiles.ts";
 import { schedule } from "./scheduler.ts";
 import { special, type Component, type Skill } from "./skills.ts";
-import type { LedgerEvent } from "./stats.ts";
+import type { LedgerEvent, Modifier } from "./stats.ts";
 import { buff, Unit, type Side } from "./unit.ts";
 
 type DamageRecord = {
@@ -17,14 +18,18 @@ type TargetRecord = {
   components:DamageRecord[]; ko:boolean; blocked:boolean; fullHpKo:boolean;
 };
 export type CastRecord = {action:number; side:Side; skill:string; actor:string; aoe:boolean; offensive:boolean; targets:TargetRecord[]};
-type TraceEvent = {eventId:number; action:number; time:number; event:string; [key:string]:unknown};
+export type TraceEvent = {eventId:number; action:number; time:number; event:string; [key:string]:unknown};
 type CastResolution = {actor:Unit; skill:Skill; immediateTurn:boolean; delayedMarks:Map<Unit,Unit>};
-type Options = {config?:Partial<Config>; seed?:number; policies?:readonly [Policy,Policy]; trace?:boolean};
+type Options = {profile?:ProfileId; config?:Partial<Config>; seed?:number; policies?:readonly [Policy,Policy]; trace?:boolean; collectOpening?:boolean};
 const four={dam:.15,crit:.15,def:.15,arm:.15};
 const blackWhite=["black-kyurem","white-kyurem"];
 const disable=["stun","freeze","sleep"];
 const positiveStatuses=["snow","dawn","charge","heavy","spotlight","immortal","immortal-window","swipe-reflect"];
 const separateStates=["levitate",...avoidanceStates];
+const buffTheftEffects=new Set(["bite","crunch","surge","koraidon-outrage","volt-flame"]);
+function positiveModifier(m:Modifier) {
+  return m.stat==="reduction"||m.stat==="typeReduction"||m.stat.startsWith("element:")?m.amount<0:m.amount>0;
+}
 
 export class Battle {
   readonly units:Unit[];
@@ -36,7 +41,13 @@ export class Battle {
   readonly casts:CastRecord[]=[];
   readonly globals:DamageRecord[]=[];
   readonly random:()=>number;
+  readonly profile:ProfileId;
+  private readonly seed:number;
+  private readonly scheduleRandom:()=>number;
+  private readonly bindLayers=new Map<Unit,{source:Unit;expires:number}[]>();
   readonly trace:boolean;
+  readonly openingActors:Unit[]=[];
+  private readonly collectOpening:boolean;
   readonly queue:Unit[]=[];
   readonly focus=new Map<Unit,Map<Unit,number>>();
   readonly photon=new Map<Unit,{source:Unit; expires:number}[]>();
@@ -51,10 +62,18 @@ export class Battle {
     for (const team of profiles) {
       if (team.length!==3||new Set(team.map(p=>p.id)).size!==3||team.some(p=>p.archiveOnly)) throw new Error("Mỗi phe cần ba hồ sơ chiến đấu khác nhau.");
     }
-    this.config=configuration(options.config);
-    this.random=generator(options.seed??0);
+    this.profile=options.profile??historicalProfile;
+    this.config=configuration({...profileConfig(this.profile),...options.config});
+    this.seed=options.seed??0;
+    this.random=generator(this.seed);
+    this.scheduleRandom=this.config.randomMode==="paired"?contextualGenerator(this.seed,["schedule-tie"]):()=>this.random();
     this.policies=options.policies??["aggressive","tactical"];
     this.trace=options.trace??false;
+    this.collectOpening=options.collectOpening??false;
+    if (this.profile!==historicalProfile) {
+      const metadata=mechanicProfiles[this.profile];
+      this.log("mechanic-profile",{profile:this.profile,source:metadata.source,assumptions:metadata.assumptions,config:this.config});
+    }
     const ledger=this.trace?(event:LedgerEvent)=>this.ledger.push({...event,eventId:++this.eventId,
       actor:event.source,action:this.actions,time:this.time}):undefined;
     const observe=this.trace?(event:string,detail:Record<string,unknown>)=>this.log(event,detail):undefined;
@@ -75,7 +94,12 @@ export class Battle {
   allies(unit:Unit,alive=true) {return this.units.filter(u=>u.side===unit.side&&(!alive||u.alive));}
   enemies(unit:Unit) {return this.units.filter(u=>u.side!==unit.side&&u.alive);}
   find(unit:Unit,id:string) {return this.allies(unit,false).find(u=>u.id===id);}
-  pick<T>(items:T[]) {return items[Math.floor(this.random()*items.length)];}
+  decision(...context:(number|string)[]) {
+    return this.config.randomMode==="paired"?contextualGenerator(this.seed,context):this.random;
+  }
+  pick<T>(items:T[],...context:(number|string)[]) {
+    return items[Math.floor(this.decision(...context)()*items.length)];
+  }
   log(event:string,detail:Record<string,unknown>) {
     if (this.trace) this.events.push({eventId:++this.eventId,action:this.actions,time:this.time,event,...detail});
   }
@@ -120,8 +144,7 @@ export class Battle {
     return recipient;
   }
   dispel(target:Unit,positive:boolean) {
-    target.stats.remove(m=>!m.protected&&m.amount!==0&&(m.stat==="reduction"||m.stat==="typeReduction"||m.stat.startsWith("element:")
-      ? m.amount<0:m.amount>0)===positive);
+    target.stats.remove(m=>!m.protected&&m.amount!==0&&positiveModifier(m)===positive);
     for (const [key,value] of target.statuses) {
       if (value.protected||separateStates.includes(key)||key.endsWith("-immune")) continue;
       if (positiveStatuses.includes(key)===positive) {
@@ -131,6 +154,23 @@ export class Battle {
     }
     if (!positive) target.burns=[];
     target.stats.locked=target.has("stat-lock");
+    target.hp=Math.min(target.hp,target.maxHp);
+  }
+  private stealBuffs(source:Unit,target:Unit,skill:Skill) {
+    const active=target.stats.activeModifiers().filter(m=>!m.protected&&positiveModifier(m));
+    for (const m of active) {
+      const duration=m.expires===null?undefined:Math.max(0,m.expires-target.turn-1);
+      const acquired=source.stats.apply({...m,duration,scope:"stealing-actor",trigger:skill.id,status:"interpretation"});
+      if (acquired) target.stats.remove(entry=>entry===m);
+      this.log("buff-steal",{rule:"G7",actor:source.key,target:target.key,skill:skill.id,
+        key:m.key,stat:m.stat,acquired,duration:duration??null,origin:m.source});
+    }
+    for (const [key,value] of target.statuses) {
+      if (value.protected||!positiveStatuses.includes(key)) continue;
+      this.status(source,source,key,Math.max(0,value.expires-target.turn-1),"G7");
+      target.statuses.delete(key);
+      this.log("buff-steal",{rule:"G7",actor:source.key,target:target.key,skill:skill.id,key,acquired:true,origin:value.source});
+    }
     target.hp=Math.min(target.hp,target.maxHp);
   }
   heal(u:Unit,amount:number) {
@@ -143,8 +183,24 @@ export class Battle {
       this.log("heal",{target:u.key,before,after:u.hp,requested:amount});
     }
   }
+  private refreshBind(target:Unit) {
+    const layers=(this.bindLayers.get(target)??[]).filter(layer=>layer.expires>target.turn);
+    this.bindLayers.set(target,layers);
+    const n=layers.length;
+    const layer=layers.at(-1);
+    target.stats.remove(m=>m.key==="bind"&&(!layer||m.source!==layer.source.key));
+    if (layer) buff(target,layer.source,{rule:"Z3",key:"bind",values:{def:.3*n,arm:.3*n,damage:.3*n,critResist:.3*n},
+      duration:layer.expires-target.turn-1,scope:"friendly-target",trigger:"bind-layer-expiry",status:"assumption"});
+  }
   bind(source:Unit,target:Unit) {
     if (source.side===target.side) {
+      if (this.config.friendlyBindExpiry==="separate"&&target.id!=="zygarde-flare") {
+        target.protect(.3,5);
+        const layers=(this.bindLayers.get(target)??[]).filter(layer=>layer.expires>target.turn);
+        this.bindLayers.set(target,[...layers.slice(-4),{source,expires:target.turn+6}]);
+        this.refreshBind(target);
+        return true;
+      }
       if (!target.stats.has("bind")) target.counters.set("friendly-bind",0);
       const n=Math.min(5,target.bump("friendly-bind"));
       const duration=target.id==="zygarde-flare"?Infinity:5;
@@ -204,7 +260,7 @@ export class Battle {
   private reassignMark(owner:Unit,previous:Unit) {
     const alive=this.enemies(owner);
     if (!owner.alive||!alive.length) return;
-    const target=this.pick(alive);
+    const target=this.pick(alive,"mark-reassign",owner.key,owner.turn,previous.key);
     this.arceusMarks.set(owner,target);
     this.log("ultimate-being",{actor:owner.key,previous:previous.key,target:target.key,cause:"marked-target-ko",
       timing:this.config.voidMarkTiming??"on-ko"});
@@ -231,7 +287,10 @@ export class Battle {
     const record={component:c.kind,incoming,afterHeavy,absorbed,before,after,loss,ko:!t.alive&&!t.revive};
     this.log("damage",{source:a.key,target:t.key,skill:skill?.id,...record,shieldBefore,shieldAfter:shield?.amount??0,
       heavyArmor:t.has("heavy"),protectedShield:shield?.protected??false});
-    if (a!==t) t.gain(100*loss/(.9*t.maxHp),"G6:hp-lost",a.key);
+    if (a!==t) {
+      const gain=100*loss/(this.config.rageHpFraction*t.maxHp);
+      t.gain(this.profile===historicalProfile?gain:Math.min(100,gain),"G6:hp-lost",a.key);
+    }
     if (direct&&a!==t&&incoming>0&&wakesOnHit&&t.has("sleep")&&!skill?.keepsSleep) this.shortenSleep(t,a);
     if (direct&&a!==t&&incoming>0&&c.kind==="normal"&&["zygarde","zygarde-flare"].includes(t.id)&&this.find(t,"zygarde")) {
       const n=Math.min(10,t.bump("horde"));
@@ -255,11 +314,18 @@ export class Battle {
       const reflect=special("reflect",loss*reflected);
       this.hit(t,a,damage(this.config,t,a,reflect,0),reflect,undefined,false);
     }
+    if (this.profile!==historicalProfile&&t.id==="eternatus"&&loss>0&&t.alive&&
+        before>=.5*t.maxHp&&t.hp<.5*t.maxHp&&(t.passiveCooldowns.get("mystery")??0)<=t.turn) {
+      t.passiveCooldowns.set("mystery",t.turn+3);
+      this.status(t,t,"mystery-lifesteal",1,"GA6");
+      this.log("dynamax-mystery",{rule:"GA6",actor:t.key,trigger:"hp-crosses-50-percent",gauge:"unquantified"});
+    }
     if (direct&&loss&&a.alive&&a!==t) {
       if (a.has("dawn")) this.heal(a,.5*loss);
+      if (a.has("mystery-lifesteal")) this.heal(a,.5*loss);
       if (a.has("snow")) this.heal(a,.3*loss);
     }
-    this.thresholds();
+    if (!this.currentCast||this.config.thresholdTiming==="after-component") this.thresholds();
     return record;
   }
   private shortenSleep(target:Unit,source:Unit) {
@@ -283,7 +349,7 @@ export class Battle {
         if (had) this.log("immortality-cleared",{actor:u.key,target:foe.key,rule:"AR12"});
       }
       if (u.turn===1&&foes.length) {
-        const target=this.pick(foes);
+        const target=this.pick(foes,"opening-mark",u.key,u.turn);
         this.arceusMarks.set(u,target);
         this.log("ultimate-being",{actor:u.key,target:target.key,cause:"first-turn"});
       }
@@ -292,7 +358,7 @@ export class Battle {
       if (u.turn===1) {
         this.queue.push(u);
       }
-      if ((u.turn-1)%10===0||this.random()<.2) {
+      if ((u.turn-1)%10===0||this.decision("ash",u.key,u.turn)()<.2) {
         this.ash(u,2);
         u.revive=.3;
       }
@@ -301,7 +367,7 @@ export class Battle {
       const pool=this.units.filter(v=>v.alive);
       const count=Math.min(3,pool.length);
       for (let i=0;i<count;i++) {
-        const target=this.pick(pool);
+        const target=this.pick(pool,"flare",u.key,u.turn);
         pool.splice(pool.indexOf(target),1);
         this.bind(u,target);
       }
@@ -334,7 +400,7 @@ export class Battle {
         else buff(u,u,{rule:"U4",key:"solo-speed",values:{speed:1},trigger:"after-three-turns"});
       }
       if (foes.length) {
-        const target=this.pick(foes);
+        const target=this.pick(foes,"freeze",u.key,u.turn);
         this.debuff(u,target,"freeze",1,"U1");
       }
     }
@@ -362,11 +428,11 @@ export class Battle {
         buff(v,u,{rule:"N10",key:"neuroforce-mitigation",values:{typeReduction:-.9},duration:3,
           protected:true,scope:"dragon-allies",trigger:"start"});
       }
-      if (foes.length) this.debuff(u,this.pick(foes),"dragon-type",1,"N10",true);
+      if (foes.length) this.debuff(u,this.pick(foes,"dragon-type",u.key,u.turn),"dragon-type",1,"N10",true);
       if (u.turn%2===0) buff(u,u,{rule:"N10",key:"ultra",values:{power:1.5},duration:0,trigger:"even-turn"});
     }
     this.thresholds();
-    return disable.some(key=>u.has(key))||u.has("paralysis")&&this.random()<.5;
+    return disable.some(key=>u.has(key))||u.has("paralysis")&&this.decision("paralysis",u.key,u.turn)()<.5;
   }
   private crystal(u:Unit) {
     if (u.glut.length<3) u.glut.push(u.turn+3);
@@ -446,7 +512,12 @@ export class Battle {
     const enemies=this.enemies(u);
     if (!skills.length||!enemies.length) return;
     const policy=this.policies[u.side];
-    if (policy==="random") return {skill:this.pick(skills),target:this.pick(enemies)};
+    if (policy==="random") {
+      const skill=this.pick(skills,"ai-skill",u.key,u.turn),target=this.pick(enemies,"ai-target",u.key,u.turn);
+      if (this.trace&&this.profile!==historicalProfile) this.log("ai-decision",{actor:u.key,policy,skill:skill.id,target:target.key,
+        eligible:skills.map(move=>move.id),reason:"seeded-random"});
+      return {skill,target};
+    }
     const target=enemies.reduce((a,b)=>a.hp+(a.shield?.amount??0)<=b.hp+(b.shield?.amount??0)?a:b);
     let best=skills[0], bestScore=-Infinity;
     for (const skill of skills) {
@@ -468,6 +539,8 @@ export class Battle {
       } else if (skill.ult&&u.rage<100) score-=(this.mesprit(u)?.maxHp??0)*.15;
       if (score>bestScore) {best=skill;bestScore=score;}
     }
+    if (this.trace&&this.profile!==historicalProfile) this.log("ai-decision",{actor:u.key,policy,skill:best.id,target:target.key,
+      eligible:skills.map(move=>move.id),score:bestScore,reason:"highest-heuristic-score"});
     return {skill:best,target};
   }
   private componentContext(u:Unit,t:Unit,s:Skill,chain:number,oldPhoton:number,binds:number) {
@@ -523,7 +596,7 @@ export class Battle {
     if (s.id==="koraidon-7") t.marks.set("collision-"+u.side,1);
     if (s.effect==="wild-charge"||s.effect==="moonblast") this.debuff(u,t,"vulnerability",1,u.id==="miraidon"?"P3":"GA5");
     if (s.effect==="surge") {
-      this.dispel(t,true);
+      if (this.profile===historicalProfile) this.dispel(t,true);
       this.debuff(u,t,"rage-lock",3,"P3");
       if (t.marks.has("hit-by-"+u.side+":koraidon")) this.debuff(u,t,"bleeding",3,"P3");
     }
@@ -534,7 +607,7 @@ export class Battle {
       const weakened=this.routeDebuff(u,t,"G7");
       if (weakened) buff(weakened,u,{rule:"G7",key:s.effect,values:{damage:-.5},duration:1,trigger:"cast"});
     }
-    if (s.effect==="bite"||s.effect==="crunch"||s.effect==="koraidon-outrage") this.dispel(t,true);
+    if (this.profile===historicalProfile&&(s.effect==="bite"||s.effect==="crunch"||s.effect==="koraidon-outrage")) this.dispel(t,true);
     if (s.effect==="flamethrower") this.applyBurn(u,t,.06,5,1,"AR12");
     if (s.effect==="sacred") this.applyBurn(u,t,.01,6,2,"AR12");
     if (s.effect==="glare") {
@@ -585,7 +658,7 @@ export class Battle {
       if (target) {
         const choices=[...target.skills];
         for (let i=0;i<Math.min(2,target.skills.length);i++) {
-          const selected=this.pick(choices);
+          const selected=this.pick(choices,"perish",u.key,u.turn,t.key);
           choices.splice(choices.indexOf(selected),1);
           this.status(u,target,"skill-lock:"+selected.id,3,"AR7",true);
         }
@@ -663,7 +736,7 @@ export class Battle {
       const partner=this.partner(u);
       if (s.parts.length&&partner?.alive&&(u.passiveCooldowns.get("royale")??0)<=u.turn) {
         u.passiveCooldowns.set("royale",u.turn+4);
-        if (this.random()<.4&&!partner.has("extra-lock")) this.queue.push(partner);
+        if (this.decision("royale",u.key,u.turn,s.id)()<this.config.royaleChance&&!partner.has("extra-lock")) this.queue.push(partner);
       }
       if (s.ult) {
         const targets=partner?.alive?this.allies(u):[u];
@@ -689,13 +762,19 @@ export class Battle {
       }
       this.status(u,u,"swipe-reflect",3,"P6");
     }
-    if (effect==="flash"&&loss&&u.alive) {
-      this.sacrifice(u,loss);
+    const flashCost=effect!=="flash"||this.config.flashSelfDamage==="hp-loss"?loss:
+      record.targets.reduce((total,t)=>total+t.components.reduce((sum,c)=>sum+c.incoming,0),0);
+    if (effect==="flash"&&flashCost&&u.alive) {
+      this.sacrifice(u,flashCost);
       for (const target of this.allies(u).filter(v=>v!==u&&v.types.includes("Rồng"))) {
         buff(target,u,{rule:"P7",key:"flash",values:{damage:1},scope:"other-dragon-allies",trigger:"flash-cannon"});
       }
     } else if (s.parts.length&&u.types.includes("Rồng")) {
       for (const target of this.allies(u)) target.stats.remove(m=>m.key==="flash");
+    }
+    if (effect==="revelation-dance"&&harmed) for (const foe of this.enemies(u)) {
+      foe.gain(-.5*foe.rage,"Zygarde:revelation-dance",u.key);
+      this.debuff(u,foe,"rage-lock",3,"G6");
     }
     if (effect==="depletion") {
       u.cooldowns.clear();
@@ -791,6 +870,7 @@ export class Battle {
     try {
       const record=this.resolveCast(u,s,target);
       for (const [owner,previous] of cast.delayedMarks) this.reassignMark(owner,previous);
+      if (this.config.thresholdTiming==="after-cast") this.thresholds();
       if (cast.immediateTurn&&u.alive&&this.enemies(u).length) {
         this.queue.unshift(u);
         this.log("immediate-turn",{actor:u.key,skill:s.id,rule:"AR6"});
@@ -855,7 +935,8 @@ export class Battle {
         const alreadyCounted=record.targets.some(previous=>previous!==row&&previous.target===t.id);
         row.castsBeforeKo=t.received.length+(alreadyCounted?0:1);
         const bonus=s.effect==="volt-flame"&&this.find(u,"black-kyurem")?2:0;
-        const hit=accuracy(s,u,t,this.random,this.config.accuracy,bonus);
+        const resonancePenalty=resonantDefenseFactor(this.config,this.resonance[u.side],t.resonant);
+        const hit=accuracy(s,u,t,this.decision("accuracy",u.key,u.turn,s.id,t.key,row.phase),this.config.accuracy,bonus,resonancePenalty);
         this.log("accuracy",{actor:u.key,target:t.key,skill:s.id,...hit});
         if (!hit.hit) {
           if (!alreadyCounted) t.received.push({action:this.actions,skill:s.id,parts:0,loss:0});
@@ -872,19 +953,22 @@ export class Battle {
         if (s.guard==="clear") t.guard=0;
         if ((s.shield==="clear"||s.shield==="both")&&t.shield&&!t.shield.protected) t.shield=undefined;
         if (s.effect==="purge") this.dispel(t,true);
+        if (this.profile!==historicalProfile&&buffTheftEffects.has(s.effect??"")) this.stealBuffs(u,t,s);
         if (s.effect==="steel-beam") this.stealDefense(u,t);
         if (s.effect==="photon"||s.effect==="psycho"||s.effect==="purge") this.log("skill-factor",{skill:s.id,actor:u.key,target:t.key,multiplier});
         for (const part of parts) {
           if (!u.alive||!t.alive) break;
           const normal=part.kind==="normal";
           const linkedCrit=s.effect==="volt-flame"&&this.find(u,"white-kyurem")?2:0;
-          const chance=Math.max(0,Math.min(1,.1+(s.critChance??0)+linkedCrit+u.stats.sum("critChance")-t.stats.sum("critResist")));
-          const crit=this.config.crit==="random"&&(normal||part.kind==="hp-self"||part.kind==="hp-target")&&this.random()<chance
+          const rate=.1+(s.critChance??0)+linkedCrit+u.stats.sum("critChance")+(this.config.highCritBonus?.[s.id]??0);
+          const resist=t.stats.sum("critResist")*resonancePenalty;
+          const chance=criticalChance(this.config,rate,resist);
+          const crit=this.config.crit==="random"&&(normal||part.kind==="hp-self"||part.kind==="hp-target")&&this.decision("critical",u.key,u.turn,s.id,t.key,row.phase,row.components.length)()<chance
             ?(s.crit??2.5)*u.stats.factors("critFactor"):1;
           const ice=s.effect==="zero"&&normal&&u.glut.length>=3?2.5:1;
           const audit=this.trace?(details:Record<string,unknown>)=>this.log("damage-calculation",{
             actor:u.key,target:t.key,skill:s.id,phase:row.phase,componentIndex:row.components.length+1,
-            chance,ice,skillMultiplier:multiplier,ultimateBeing,...details}):undefined;
+            chance,...(this.config.randomMode==="paired"?{rate,resist,resonancePenalty}:{}),ice,skillMultiplier:multiplier,ultimateBeing,...details}):undefined;
           const incoming=damage(this.config,u,t,part,this.resonance[u.side],multiplier*ice,crit,audit,s.bypassLevitate);
           const firstContact=!row.components.some(component=>component.incoming>0);
           row.components.push(this.hit(u,t,incoming,part,s,true,firstContact));
@@ -915,7 +999,7 @@ export class Battle {
         for (const foe of contacted) if (foe.alive) this.debuff(u,foe,"bleeding",3,"Z7");
       }
     }
-    if (s.parts.length) this.focus.set(u,nextChains);
+    if (s.parts.length) this.focus.set(u,this.config.consecutiveFocus?nextChains:new Map([...chains,...nextChains]));
     this.casts.push(record);
     if (u.alive) this.postCast(u,s,record);
     this.last=u;
@@ -931,14 +1015,16 @@ export class Battle {
     }
     const extra=Boolean(actor);
     if (!actor) {
-      const scheduled=schedule(alive,this.random,this.config.tie);
+      const scheduled=schedule(alive,this.scheduleRandom,this.config.tie);
       if (!scheduled) return false;
       actor=scheduled.actor;
       this.time+=scheduled.elapsed;
     }
     this.actions++;
+    if (this.collectOpening&&this.openingActors.length<6) this.openingActors.push(actor);
     actor.stats.turn++;
     actor.expire();
+    if (this.bindLayers.get(actor)?.some(layer=>layer.expires<=actor.turn)) this.refreshBind(actor);
     this.log("scheduled",{actor:actor.key,extra,state:this.state(actor),gauges:alive.map(u=>[u.key,u.gauge])});
     const disabled=this.start(actor);
     for (const burn of actor.burns) {

@@ -154,10 +154,18 @@ const accuracyBySkill:Record<string,Pick<Overrides,"guaranteed"|"accuracy"|"reac
   "necrozma-moon-4":{reaches:["airborne","burrowed","shadow-force"],guaranteed:true},
   "necrozma-moon-5":{reaches:["airborne","burrowed","shadow-force"],guaranteed:true},
 };
+export const variantChoices:Readonly<Record<string,readonly string[]>>={
+  zygarde:["zygarde-bt-3-2","zygarde-bt-3-1"],
+};
 export const supportedIds = Object.keys(specs);
-export function skillKit(profile:Profile):Skill[] {
+export function skillKit(profile:Profile,variant?:string):Skill[] {
   const sourceSkills=[...profile.skills,...(profile.breakthrough?.slots.flatMap(s=>s.choices)??[])];
-  return (specs[profile.id]??[]).map(([id,options])=>{
+  const defined=specs[profile.id]??[];
+  if (variant&&!variantChoices[profile.id]?.includes(variant)) throw new Error("Nhánh kỹ năng chưa được hỗ trợ.");
+  return defined.map(([sourceId,sourceOptions])=>{
+    const alternate=sourceId==="zygarde-bt-3-2"&&variant==="zygarde-bt-3-1";
+    const id=alternate?variant:sourceId;
+    const options=alternate?marked("revelation-dance",{parts:part(110,"Thường","dam")}):sourceOptions;
     const s=sourceSkills.find(current=>current.id===id);
     if (!s) throw new Error(`Thiếu kỹ năng nguồn ${id}`);
     const attack=s.damageKind==="CRIT"||id.startsWith("source-25-24")?"crit":"dam";

@@ -1,5 +1,7 @@
 # Trạng thái v3.6.0-diagnostic
 
+Combat Engine v4.0 mở Battle Simulator theo Mechanic Profile, Experimental Ranking và nhập dữ liệu thực chiến. Ranking và Global Sweep chính thức vẫn khóa theo nghiệm thu độ chính xác game. Xem [bàn giao v4.0](reports/combat-v4.0/REPORT.md).
+
 | Phạm vi | Kết quả |
 |---|---|
 | Hồ sơ nền | 91 mục hiện hành từ nền v1.9, gồm Arceus Sáng Thế Cộng hưởng Dynamax |
