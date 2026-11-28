@@ -20,6 +20,10 @@ npm --prefix apps/web start
 
 Có thể đưa thư mục `apps/web/out/` lên hosting tĩnh. Trình duyệt đọc catalog v2.0 từ JSON đi kèm, chạy mô phỏng và tìm đội thử nghiệm trong Web Worker, lưu nhánh đã chọn, replay và ghi chú duyệt bằng IndexedDB. Dữ liệu cá nhân thuộc hồ sơ trình duyệt và địa chỉ web đang dùng.
 
+## Phân đội
+
+Mở **Phân đội** để tìm đội của cả 91 Pokémon và xem nguồn kỹ năng dùng khi ghép. **Nâng cao** chứa benchmark, so sánh, các công cụ nghiên cứu và quản trị. [Phương pháp phân đội](reports/combat-v4.1/CATALOG_TEAM_PLAN.md)
+
 ## Cập nhật dữ liệu và kiểm thử
 
 Bản JSON đã lưu trong repo để build chỉ cần Node.js. Python 3.12 dùng khi cập nhật nguồn hoặc kiểm tra bản xuất.
@@ -33,6 +37,7 @@ bash tools/check-legacy-v40.sh
 node tools/audit-combat-v41.mjs --check
 node tools/research-release-v41.mjs --check
 node tools/round-robin.mjs --check
+node tools/catalog-teams.mjs --check
 npm --prefix apps/web run typecheck
 ```
 

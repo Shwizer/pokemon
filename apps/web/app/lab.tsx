@@ -1,33 +1,43 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import {
-  Activity, ArrowDownToLine, ArrowRight, Atom, BookOpen, ChevronRight, CircleHelp, Database,
+  ArrowDownToLine, ArrowRight, Atom, BookOpen, ChevronRight, Database,
   FlaskConical, GitCompareArrows, History, LayoutDashboard, ListChecks, Menu, Moon, PanelTop,
   Search, Settings, ShieldCheck, Sun, Swords, Target, Trophy, Users, Video, X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Catalog, DATA_VERSION, DocumentKind, number, Profile, sourceUrl } from "./data";
 import { loadCatalog } from "./storage";
-import { ReleaseRankingView,TeamResearchView } from "./research-release-views";
-import { ExperimentalRankingView, GameEvidenceView } from "./experimental-views";
+import { CatalogTeamView } from "./catalog-team-view";
 import { supportedIds } from "./research/unified/skills";
-import { Audit, Builder, Compare, Dex, HistoryView, Mechanics, Ranked, ReplayView, Simulator, SettingsView } from "./views";
+import { Builder, Compare, Dex, Ranked } from "./catalog-views";
 
-const groups: {label:string;items:[string,string,LucideIcon][]}[] = [
-  {label:"KHÔNG GIAN LÀM VIỆC", items:[
-    ["overview","Tổng quan",LayoutDashboard],["dex","Pokédex",Database],["compare","So sánh Pokémon",GitCompareArrows],["tier","Xếp hạng Pokémon",Trophy],
-  ]},
-  {label:"PHÂN TÍCH PVP", items:[
-    ["team","Lập đội",Users],["team-rank","Xếp hạng đội hình",ListChecks],["experimental-ranking","Xếp hạng thử nghiệm",FlaskConical],["counter","So sánh khắc chế",Target],
-    ["simulation","Mô phỏng trận đấu",Swords],["replay","Xem lại trận đấu",Video],
-    ["team-comparison","So sánh đội hình",GitCompareArrows],["experimental-optimizer","Tối ưu đội thử nghiệm",FlaskConical],
-    ["experimental-sweep","Quét đội hình thử nghiệm",Target],["optimizer","Tối ưu đội chính thức",FlaskConical],
-  ]},
-  {label:"DỮ LIỆU & QUẢN TRỊ", items:[
-    ["mechanics","Cơ chế chiến đấu",BookOpen],["game-evidence","Dữ liệu thực chiến",Database],["audit","Kiểm toán dữ liệu",ShieldCheck],["history","Lịch sử cập nhật",History],
-    ["admin","Quản trị",PanelTop],["settings","Cài đặt",Settings],
-  ]},
+const ReleaseRankingView=dynamic(()=>import("./research-release-views").then(module=>module.ReleaseRankingView));
+const TeamResearchView=dynamic(()=>import("./research-release-views").then(module=>module.TeamResearchView));
+const ExperimentalRankingView=dynamic(()=>import("./experimental-views").then(module=>module.ExperimentalRankingView));
+const GameEvidenceView=dynamic(()=>import("./experimental-views").then(module=>module.GameEvidenceView));
+const Simulator=dynamic(()=>import("./simulation-views").then(module=>module.Simulator));
+const ReplayView=dynamic(()=>import("./simulation-views").then(module=>module.ReplayView));
+const Audit=dynamic(()=>import("./data-views").then(module=>module.Audit));
+const HistoryView=dynamic(()=>import("./data-views").then(module=>module.HistoryView));
+const Mechanics=dynamic(()=>import("./data-views").then(module=>module.Mechanics));
+const SettingsView=dynamic(()=>import("./data-views").then(module=>module.SettingsView));
+
+type NavigationItem=[string,string,LucideIcon];
+const primary:NavigationItem[]=[
+  ["overview","Tổng quan",LayoutDashboard],["roster","Phân đội",Users],["dex","Pokédex",Database],
+  ["simulation","Mô phỏng trận đấu",Swords],["replay","Xem lại trận đấu",Video],["settings","Cài đặt",Settings],
+];
+const advanced:NavigationItem[]=[
+  ["team","Lập đội",Users],["compare","So sánh Pokémon",GitCompareArrows],
+  ["experimental-ranking","Xếp hạng thử nghiệm",FlaskConical],["team-comparison","So sánh đội hình",GitCompareArrows],
+  ["experimental-optimizer","Tối ưu đội thử nghiệm",FlaskConical],["experimental-sweep","Quét đội hình thử nghiệm",Target],
+  ["team-rank","Xếp hạng đội hình",ListChecks],["tier","Xếp hạng Pokémon",Trophy],
+  ["counter","So sánh khắc chế",Target],["optimizer","Tối ưu đội chính thức",FlaskConical],
+  ["mechanics","Cơ chế chiến đấu",BookOpen],["game-evidence","Dữ liệu thực chiến",Database],
+  ["audit","Kiểm toán dữ liệu",ShieldCheck],["history","Lịch sử cập nhật",History],["admin","Quản trị",PanelTop],
 ];
 
 export function Stage({stage}:{stage:string}) {
@@ -48,46 +58,24 @@ export function ProfileTable({rows,open}:{rows:Profile[];open:(id:string)=>void}
 }
 
 function Overview({data,navigate}:{data:Catalog;navigate:(path:string)=>void}) {
-  const skills = data.profiles.reduce((sum,p)=>sum+p.skills.length,0);
-  const openIssues = data.issues.filter(i=>i.state==="OPEN");
-  const missing = data.profiles.filter(p=>p.bst===null).length;
-  const featured = [...data.profiles].sort((a,b)=>(b.bst??-1)-(a.bst??-1)).slice(0,5);
-  const stageCounts = [
-    ["Cộng hưởng",data.profiles.filter(p=>p.resonant).length,"mint"],
-    ["Bá chủ",data.profiles.filter(p=>p.stage.includes("BC")).length,"violet"],
-    ["Dạng khác",data.profiles.filter(p=>!p.resonant&&!p.stage.includes("BC")).length,"amber"]
-  ] as const;
-  const metrics = [
-    {label:"Hồ sơ nguồn",value:data.profiles.length,icon:Database,detail:`${missing} hồ sơ thiếu chỉ số`,color:"mint", href:"dex"},
-    {label:"Mục kỹ năng",value:skills,icon:Activity,detail:"Có vị trí trích dẫn",color:"violet", href:"dex"},
-    {label:"Vấn đề đang mở",value:openIssues.length,icon:ShieldCheck,detail:`${openIssues.filter(i=>i.severity==="HIGH").length} mức cao`,color:"amber", href:"audit"},
-    {label:"Hồ sơ mô phỏng",value:supportedIds.length,icon:Swords,detail:"Combat Engine v4.1 · Nghiên cứu 3v3",color:"blue", href:"simulation"},
-  ];
   return <>
     <section className="hero"><div className="hero-content">
       <span className="eyebrow"><span className="live-dot"/> PHÒNG NGHIÊN CỨU PVP</span>
       <h1>Pokeland Legends <em>Lab</em></h1>
       <p>Tra cứu dữ liệu Pokémon, khảo sát cơ chế chiến đấu<br className="desktop-break"/> và thử nghiệm các đội hình PvP.</p>
-      <div className="actions"><button className="primary" onClick={()=>navigate("dex")}><Database size={16}/> Khám phá Pokédex <ArrowRight size={16}/></button>
-        <button className="secondary" onClick={()=>navigate("simulation")}><FlaskConical size={16}/> Mô phỏng trận đấu</button></div>
+      <div className="actions"><button className="primary" onClick={()=>navigate("roster")}><Users size={16}/> Xem phân đội <ArrowRight size={16}/></button>
+        <button className="secondary" onClick={()=>navigate("dex")}><Database size={16}/> Pokédex</button></div>
     </div><div className="hero-graphic" aria-hidden="true"><div className="orbit orbit-one"/><div className="orbit orbit-two"/>
       <div className="orbit orbit-three"/><div className="orbit orbit-four"/><div className="graphic-axis"/><div className="graphic-cross"/>
       <div className="orb-center"><Atom size={47} strokeWidth={1}/></div><i className="orbit-dot dot-one"/><i className="orbit-dot dot-two"/><i className="orbit-dot dot-three"/>
       </div></section>
-    <div className="section-title"><h2>Chỉ số dữ liệu</h2><span className="muted mono">NGUỒN V{data.version}</span></div>
-    <div className="metrics">{metrics.map(({icon:Icon,...m})=><button key={m.label} className="metric panel" onClick={()=>navigate(m.href)}>
-      <span className={`metric-icon ${m.color}`}><Icon size={18}/></span><span className="metric-label">{m.label}</span><strong>{number(m.value)}</strong><small>{m.detail}</small></button>)}</div>
-    <div className="dashboard-grid">
-      <section className="panel"><div className="panel-head"><div><h2>Hồ sơ nổi bật</h2><p>Chỉ số cơ bản theo BST</p></div><button className="text-button" onClick={()=>navigate("dex")}>Pokédex <ArrowRight size={15}/></button></div>
-        <div className="table-wrap"><table className="compact"><thead><tr><th>Pokémon</th><th>Dạng</th><th>HP</th><th>Speed</th><th>BST</th></tr></thead><tbody>
-        {featured.map(p=><tr key={p.id}><td><button className="profileName" onClick={()=>navigate(`dex/${p.id}`)}>{p.name}</button></td><td><Stage stage={p.stage}/></td><td>{p.stats.hp}</td><td>{p.stats.speed}</td><td className="mono green">{p.bst}</td></tr>)}</tbody></table></div></section>
-      <section className="panel coverage"><div className="panel-head"><div><h2>Phân bố hồ sơ</h2><p>Theo cấp tiến hóa đã ghi nhận</p></div><Activity size={18} className="muted"/></div>
-        <div className="layer-body"><div className="stack" aria-label="Phân bố hồ sơ">{stageCounts.map(([name,count,color])=><div className={color} key={name} style={{flex:count}}/>)}</div>
-        {stageCounts.map(([name,count,color])=><div className="legend" key={name}><span className={`legend-dot ${color}`}/><span>{name}</span><strong>{count}</strong></div>)}
-        <div className="coverage-note"><CircleHelp size={15}/> Hồ sơ nguồn có thể cùng thuộc một dạng Pokémon.</div></div></section>
+    <div className="metrics spaced">
+      <button className="metric panel" onClick={()=>navigate("roster")}><span className="metric-icon mint"><Users size={18}/></span>
+        <span className="metric-label">Phân đội Pokémon</span><strong>{number(data.profiles.filter(p=>!p.archiveOnly).length)}</strong>
+        <small>Toàn bộ Pokédex hiện hành</small></button>
+      <button className="metric panel" onClick={()=>navigate("simulation")}><span className="metric-icon blue"><Swords size={18}/></span>
+        <span className="metric-label">Mô phỏng trận đấu</span><strong>{number(supportedIds.length)}</strong><small>Dạng đã hỗ trợ</small></button>
     </div>
-    <div className="section-title"><h2>Đội hình tham chiếu</h2><button className="text-button" onClick={()=>navigate("team")}>Lập đội <ArrowRight size={15}/></button></div>
-    <div className="team-grid">{data.teams.map(team=><button className="team-card panel" key={team.name} onClick={()=>navigate(`team/${team.id}`)}><div className="team-line"><Users size={17}/><ChevronRight size={17}/></div><strong>{team.name}</strong><p>{team.ids.map(id=>data.profiles.find(p=>p.id===id)?.name).join(" · ")}</p></button>)}</div>
   </>;
 }
 
@@ -108,15 +96,25 @@ export default function Lab() {
   useEffect(()=>{document.documentElement.dataset.theme=light?"light":"dark";},[light]);
   const toggle=()=>{setLight(!light);localStorage.setItem("pokeland-theme",light?"dark":"light");};
   const [view,id,line] = path.split("/");
-  const selected = groups.flatMap(g=>g.items).find(item=>item[0]===view)?.[1] ?? "Tổng quan";
+  const selected = [...primary,...advanced].find(item=>item[0]===view)?.[1] ?? "Tổng quan";
+  const inAdvanced=advanced.some(([key])=>key===view);
+  const navLinks=(items:NavigationItem[])=>items.map(([key,label,Icon])=>
+    <a key={key} className={view===key?"active":""} aria-current={view===key?"page":undefined} href={`#${key}`}>
+      <Icon size={17}/><span>{label}</span>
+    </a>);
   const navigate=(p:string)=>{location.hash=p;};
   const open=(key:string)=>navigate(`dex/${key}`);
   return <div className="shell">
     {mobile&&<button className="scrim" onClick={()=>setMobile(false)} aria-label="Đóng điều hướng"/>}
     <aside className={`sidebar ${mobile?"shown":""}`}>
       <a className="brand" href="#overview"><span className="brand-icon"><Atom size={25}/></span><span><strong>Pokeland Lab</strong><small>LEGENDS RESEARCH</small></span></a>
-      <nav aria-label="Điều hướng chính">{groups.map(group=><div className="nav-group" key={group.label}><small>{group.label}</small>
-        {group.items.map(([key,label,Icon])=><a key={key} className={view===key?"active":""} aria-current={view===key?"page":undefined} href={`#${key}`}><Icon size={17}/><span>{label}</span></a>)}</div>)}</nav>
+      <nav aria-label="Điều hướng chính">
+        <div className="nav-group">{navLinks(primary)}</div>
+        <details className="nav-group nav-advanced" open={inAdvanced||undefined}>
+          <summary>Nâng cao</summary>
+          {navLinks(advanced)}
+        </details>
+      </nav>
       <div className="sidebar-footer"><span className="live-dot"/><span><strong>Dữ liệu v{data?.version??DATA_VERSION}</strong><small>Cơ chế PvP v2.0</small></span></div>
     </aside>
     <div className="workspace">
@@ -127,6 +125,7 @@ export default function Lab() {
         {!data && !error && <p role="status" className="empty">Đang tải dữ liệu nguồn…</p>}
         {data && <>
           {view==="overview"&&<Overview data={data} navigate={navigate}/>}
+          {view==="roster"&&<CatalogTeamView data={data}/>}
           {view==="dex"&&<Dex data={data} id={id} open={open}/>}
           {(view==="compare"||view==="counter")&&<Compare key={view} data={data} counter={view==="counter"} open={open}/>}
           {(view==="team"||view==="optimizer")&&<Builder key={path} data={data} preset={id} optimizer={view==="optimizer"} open={open}/>}
