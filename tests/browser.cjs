@@ -19,6 +19,19 @@ async function run() {
     page.on("pageerror", error => errors.push(error.message));
     await page.goto(origin);
     await page.getByRole("heading", { name: "Pokeland Legends Lab" }).waitFor();
+    await page.getByRole("link",{name:"Phân đội",exact:true}).click();
+    await page.getByRole("heading",{name:"Phân đội Pokémon",exact:true}).waitFor();
+    await page.getByText("91 Pokémon · 31 đội · 2 lượt mượn",{exact:true}).waitFor();
+    assert.equal(await page.locator(".roster-card").count(),31);
+    assert.equal(await page.locator(".roster-loan").count(),2);
+    await page.getByLabel("Tìm đội theo Pokémon").fill("solgaleo");
+    const suggested=page.locator(".roster-card");
+    assert.equal(await suggested.count(),1);
+    await suggested.getByRole("link",{name:"Overlord Lunala",exact:true}).waitFor();
+    await suggested.getByText("Lý do ghép đội",{exact:true}).click();
+    await suggested.getByRole("link",{name:"Xem nguồn · dòng 1555",exact:true}).waitFor();
+    await page.getByLabel("Tìm đội theo Pokémon").fill("zekrom");
+    await suggested.getByRole("link",{name:"Overlord Reshiram",exact:true}).waitFor();
     await page.goto(origin + "/#dex/arceus-bc");
     await page.getByText(/Hồ sơ không tồn tại/).waitFor();
     await page.goto(origin + "/#dex/arceus");
@@ -113,6 +126,7 @@ async function run() {
     await page.getByRole("button", { name: "Tiếp" }).click();
     await page.getByRole("heading", { name: /^Lượt 2 / }).waitFor();
 
+    await page.getByText("Nâng cao",{exact:true}).click();
     await page.getByRole("link", { name: "Tối ưu đội chính thức" }).click();
     await page.getByText(/còn thiếu coverage/).waitFor();
     await page.getByRole("link", { name: "Xếp hạng đội hình" }).click();
