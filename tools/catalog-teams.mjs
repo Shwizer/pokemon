@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
+import { applyProfileConfirmation } from "../apps/web/app/profile-confirmations.ts";
 import { catalogTeamPlan } from "../apps/web/app/research/catalog-teams.ts";
 
 const {values}=parseArgs({options:{check:{type:"boolean"}}});
@@ -10,7 +11,7 @@ const content=JSON.stringify(plan)+"\n";
 if (values.check) {
   if (readFileSync(output,"utf8")!==content) throw new Error("Danh sách phân đội khác kết quả hiện tại.");
 } else writeFileSync(output,content);
-const names=new Map(catalog.profiles.map(p=>[p.id,p.name]));
+const names=new Map(catalog.profiles.map(applyProfileConfirmation).map(p=>[p.id,p.name]));
 console.log(`${plan.rosterSize} Pokémon · ${plan.teams.length} đội · ${plan.loans} lượt mượn`);
 console.table(plan.teams.map((team,i)=>({team:i+1,members:team.ids.map(id=>names.get(id)).join(" / "),
   evidence:team.evidence.length,borrowed:team.borrowed.map(x=>names.get(x.id)).join(", ")})));

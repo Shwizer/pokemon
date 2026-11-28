@@ -1,17 +1,20 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { catalogTeamPlan } from "../apps/web/app/research/catalog-teams.ts";
+import { applyProfileConfirmation, profileConfirmationSource } from "../apps/web/app/profile-confirmations.ts";
+import { catalogTeamPlan, readTypeBuffTargets } from "../apps/web/app/research/catalog-teams.ts";
 import { teamProblem } from "../apps/web/app/research/engine.ts";
 
 const catalog=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/2.0.json",import.meta.url)));
 const snapshot=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/catalog-teams-v41.json",import.meta.url)));
 const byId=new Map(catalog.profiles.map(p=>[p.id,p]));
+const home=(id)=>snapshot.teams.find(team=>team.ids.includes(id)&&!team.borrowed.some(member=>member.id===id));
 
 test("catalog assignment uses all 91 profiles, with loans confined to the final incomplete team",()=>{
   const plan=catalogTeamPlan(catalog);
   assert.deepEqual(plan,snapshot);
   assert.equal(plan.official,false);
+  assert.equal(plan.profileConfirmationVersion,profileConfirmationSource.version);
   assert.equal(plan.rosterSize,91);
   assert.equal(plan.teams.length,31);
   assert.equal(plan.loans,2);
@@ -26,6 +29,10 @@ test("catalog assignment uses all 91 profiles, with loans confined to the final 
     for(const note of team.evidence) {
       assert.ok(team.ids.includes(note.from)&&team.ids.includes(note.to));
       assert.ok(note.source.line>0&&note.text);
+      if (note.kind==="typed") {
+        assert.ok(note.types.length>0);
+        assert.ok(note.types.every(type=>plan.typing[note.to].types.includes(type)));
+      }
     }
   }
   assert.deepEqual([...assigned.keys()].sort(),catalog.profiles.filter(p=>!p.archiveOnly).map(p=>p.id).sort());
@@ -46,4 +53,92 @@ test("catalog team links resolve the exact Overlord forms and use skill citation
   }
   assert.ok(snapshot.teams.some(t=>["mega-necrozma","necrozma-sun","necrozma-moon"].every(id=>t.ids.includes(id))));
   assert.ok(snapshot.teams.every(t=>t.evidence.every(note=>!note.text.includes("Cháy để Crystal Critical"))));
+});
+
+test("typed buff scopes include both listed types and exclude enemies or team-wide effects",()=>{
+  assert.deepEqual(readTypeBuffTargets("mở màn pet Rồng/Siêu phe ta +30% DEF/ARM 4 lượt"),["Rồng","Siêu"]);
+  assert.deepEqual(readTypeBuffTargets("đồng minh hệ Băng và Nước +100% uy lực"),["Băng","Nước"]);
+  assert.deepEqual(readTypeBuffTargets("pet phe ta Nham/Đất nhận khiên"),["Đá","Đất"]);
+  assert.deepEqual(readTypeBuffTargets("toàn phe miễn CC khi có Latias BC"),[]);
+  assert.deepEqual(readTypeBuffTargets("đồng minh hệ Rồng bay được"),["Rồng"]);
+  assert.deepEqual(readTypeBuffTargets("pet Rồng phe địch bị giảm DAM, đồng minh tăng thủ"),[]);
+  assert.deepEqual(readTypeBuffTargets("skill Ác của toàn đồng minh +25% ST"),[]);
+  assert.deepEqual(readTypeBuffTargets("pet Ác phe ta chịu ST thì bản thân +8% DAM"),[]);
+});
+
+test("Eon Red and Eon Blue choose a new ally who receives both typed buffs",()=>{
+  const latias="source-25-42",latios="source-25-43",hoOh="source-25-15";
+  const team=home(latias);
+  assert.ok(team.ids.includes(latios));
+  assert.equal(team.borrowed.length,0);
+  assert.ok(!team.ids.includes(hoOh));
+  const third=team.ids.find(id=>id!==latias&&id!==latios);
+  assert.ok(snapshot.typing[third].types.some(type=>type==="Siêu"||type==="Rồng"));
+  assert.deepEqual(team.evidence.filter(row=>row.kind==="typed"&&row.to===third&&[latias,latios].includes(row.from))
+    .map(row=>[row.from,row.source.line]),
+    [[latias,1536],[latios,1545]]);
+  assert.ok(home(hoOh).evidence.some(row=>row.kind==="typed"&&row.to===hoOh));
+});
+
+test("type eligibility uses catalog overrides and traceable species references",()=>{
+  assert.equal(Object.keys(snapshot.typing).length,91);
+  assert.equal(snapshot.unknownTypes,0);
+  assert.deepEqual(snapshot.typing["source-25-64"],{types:["Hồn","Ác"],basis:"catalog"});
+  assert.deepEqual(snapshot.typing["source-25-26"],{
+    types:["Siêu","Đánh"],basis:"species",reference:"https://pokeapi.co/api/v2/pokemon/mewtwo-mega-x/",
+  });
+  for (const [id,slug,types] of [
+    ["source-25-30","mewtwo",["Siêu"]],
+    ["source-25-46","kyogre",["Nước"]],
+    ["source-25-47","dialga",["Thép","Rồng"]],
+    ["source-25-49","lugia",["Siêu","Bay"]],
+  ]) {
+    assert.deepEqual(snapshot.typing[id],{types,basis:"species",reference:`https://pokeapi.co/api/v2/pokemon/${slug}/`});
+  }
+});
+
+test("the current catalog preserves user-confirmed types, localized names and original aliases",()=>{
+  for (const [id,types,name] of [
+    ["source-25-16",["Siêu","Ác"]],
+    ["source-25-17",["Thép","Yêu"]],
+    ["source-25-20",["Nham","Độc"]],
+    ["source-25-25",["Nước","Thép"]],
+    ["source-25-33",["Băng","Nham"]],
+    ["source-25-34",["Ác","Lửa"]],
+    ["source-25-35",["Đất","Lửa"],"Quái vật lòng đất"],
+    ["source-25-45",["Ác","Độc"],"Bậc thầy ảo ảnh"],
+    ["source-25-60",["Đánh","Nước"]],
+    ["source-25-71",["Thép","Lửa"]],
+  ]) {
+    const original=byId.get(id);
+    const updated=applyProfileConfirmation(original);
+    assert.deepEqual(original.types,[]);
+    assert.deepEqual(updated.types,types);
+    assert.equal(updated.id,id);
+    assert.equal(updated.stage,original.stage);
+    assert.equal(updated.name,name??original.name);
+    if (name) assert.ok(updated.aliases.includes(original.name));
+    assert.deepEqual(updated.confirmation,{...profileConfirmationSource,previousName:original.name,previousTypes:[]});
+    assert.equal(applyProfileConfirmation(updated),updated);
+    assert.deepEqual(snapshot.typing[id],{types:types.map(type=>type==="Nham"?"Đá":type),basis:"catalog"});
+  }
+});
+
+test("scoped buffs drive multiple independent teams outside the named pairs",()=>{
+  for (const [from,to,type,line] of [
+    ["source-25-38","zygarde","Đất",1499],
+    ["source-25-41","source-25-46","Nước",1528],
+    ["source-25-66","source-25-72","Điện",1775],
+    ["source-25-52","source-25-06","Bay",1635],
+    ["source-25-65","source-25-33","Đá",1766],
+    ["source-25-68","source-25-18","Cỏ",1796],
+    ["source-25-56","source-25-45","Ác",1675],
+    ["source-25-28","source-25-20","Độc",1401],
+    ["source-25-60","source-25-25","Nước",1717],
+    ["source-25-23","source-25-71","Thép",1350],
+    ["source-25-51","source-25-17","Yêu",1623],
+  ]) {
+    assert.ok(home(from).evidence.some(note=>note.from===from&&note.to===to&&note.kind==="typed"&&
+      note.types.includes(type)&&note.source.line===line),`${from} → ${to} should receive ${type} support`);
+  }
 });

@@ -27,6 +27,7 @@ function ProfileDetail({p,data}:{p:Profile;data:Catalog}) {
     <a className="text-button back" href="#dex"><ArrowLeft size={16}/> Pokédex</a>
     <section className="panel detail-head"><div className="eyebrow"><Database size={15}/> HỒ SƠ NGUỒN</div><h1>{p.name}</h1>
       <div className="pill-row"><Stage stage={p.stage}/>{p.types.map(type=><span className="chip neutral" key={type}>{type}</span>)}{!p.types.length&&<span className="chip neutral">Hệ chưa xác định</span>}
+        {p.confirmation&&<span className="chip mint">Hệ đã xác nhận</span>}
         {p.archiveOnly&&<span className="chip amber">Hồ sơ lịch sử</span>}{p.typeSource&&<RefLink {...p.typeSource}/>}<RefLink {...p.source}/></div>
     </section>
     <div className="tabs" aria-label="Thông tin hồ sơ">{[["overview","Tổng quan"],["skills","Kỹ năng gốc"],...(p.breakthrough?[["breakthrough","Đột phá v1.0"]]:[]),["analysis","Phân tích"],["history","Nguồn & phiên bản"]].map(([key,label])=><button key={key} className={tab===key?"active":""} onClick={()=>setTab(key)}>{label}</button>)}</div>
@@ -45,7 +46,15 @@ function ProfileDetail({p,data}:{p:Profile;data:Catalog}) {
     {tab==="analysis"&&<section className="panel pad"><h2>Tín hiệu cơ chế</h2><p className="muted">Các cụm từ có trong mô tả nguồn. Cần đọc điều kiện kích hoạt để đánh giá tác dụng.</p>
       <div className="pill-row">{p.mentions.map(key=><span className="chip mint" key={key}>{tags[key]}</span>)}</div>
       <p>{coverage?`${coverage.moves.length} kỹ năng có nhánh thực thi nghiên cứu.`:"Chưa có kỹ năng được đăng ký trong mô hình."}</p><p>Xếp tier chung · <strong>Unranked</strong></p></section>}
-    {tab==="history"&&<section className="panel pad"><h2>Nguồn hồ sơ v{p.source.version}</h2><p><RefLink {...p.source}/></p><pre className="source-text">{p.description}</pre></section>}
+    {tab==="history"&&<section className="panel pad">
+      {p.confirmation&&<>
+        <h2>Xác nhận hồ sơ v{p.confirmation.version}</h2>
+        <p>Người dùng xác nhận hệ {p.types.join("/")} ngày {new Date(p.confirmation.date).toLocaleDateString("vi-VN",{timeZone:"UTC"})}.</p>
+        <p>Hệ trong hồ sơ nguồn · {p.confirmation.previousTypes.join("/")||"Chưa ghi hệ"}</p>
+        {p.confirmation.previousName!==p.name&&<p>Tên nguồn · {p.confirmation.previousName}</p>}
+      </>}
+      <h2>Nguồn hồ sơ v{p.source.version}</h2><p><RefLink {...p.source}/></p><pre className="source-text">{p.description}</pre>
+    </section>}
   </>;
 }
 

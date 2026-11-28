@@ -1,13 +1,15 @@
 import type { Catalog, Profile, Ref, Skill } from "../data";
 import { fold } from "../data.ts";
+import { applyProfileConfirmation, profileConfirmationSource } from "../profile-confirmations.ts";
+import { plannerTyping } from "./catalog-team-types.ts";
 import { teamProblem } from "./engine.ts";
 import { buildRosterModel } from "./roster-model.ts";
 import { effectiveness } from "./type-chart.ts";
 import { teamSynergies } from "./unified/team-synergy.ts";
 
 export type TeamEvidence={
-  kind:"named"|"conditional"|"support";
-  from:string; to:string; text:string; source:Ref;
+  kind:"named"|"typed"|"conditional"|"support";
+  from:string; to:string; text:string; source:Ref; types?:string[];
 };
 const byIdOrder=(a:string,b:string)=>a.localeCompare(b,"en");
 const pairKey=(a:string,b:string)=>[a,b].sort(byIdOrder).join("/");
@@ -74,15 +76,39 @@ const protectAlly=new RegExp(
 const rageAlly=new RegExp(
   `${allies}[ a-z0-9%+]{0,16}(?:nhan (?:[0-9]+% )?no|thieu no.+dung tuyet ky)|(?:cap no|tang no|hoi no)[ a-z0-9%+]{0,12}${allies}`,
 );
+const typeByName=new Map(elements.map(type=>[fold(type),type]));
+typeByName.set("nham","Đá");
+const elementalNames=[...typeByName.keys()].join("|");
+const typeSeparator=String.raw`\s*(?:[/,]|\bva\b|\bhoac\b)\s*`;
+const typeList=`((?:${elementalNames})(?:${typeSeparator}(?:${elementalNames}))*)`;
+const typedRecipients=new RegExp(
+  `(?:^|[^a-z])(?:(?:pet|pokemon) (?:he )?${typeList} (?:phe ta|dong minh|dong doi)|(?:dong minh|dong doi|pet phe ta|pokemon phe ta) (?:he )?${typeList})(?=\\W|$)`,
+  "g",
+);
+const fieldRecipients=new RegExp(`^pet (?:he )?${typeList}(?=\\W|$)`,"g");
+const benefit=/^\s*(?:khac |tru ban than )?(?:sau (?:khi )?(?:danh|\d+ lan hanh dong)(?: chac chan)? )?(?:\+\s*\d|(?:tang|mien|nhan|hoi|bay|phuc hoi|duoc|bao ve|giam st|giam sat thuong|phan debuff|hanh dong ngay|day luot|co the hanh dong)\b)/;
+
+function matchingRecipients(text:string,pattern:RegExp) {
+  return [...text.matchAll(pattern)].flatMap(match=>{
+    const effect=text.slice(match.index+match[0].length).split(/[;,]/,1)[0];
+    if (!benefit.test(effect)) return [];
+    return (match[1]??match[2]).split(new RegExp(typeSeparator)).map(word=>typeByName.get(word)!);
+  });
+}
+
+export function readTypeBuffTargets(clause:string) {
+  return [...new Set(matchingRecipients(fold(clause),typedRecipients))];
+}
+
 const targetCondition=/(?:muc tieu|ke dich|dich|doi thu)(?: [a-z0-9]+){0,3} (?:dang|da bi|bi|co hieu ung)/;
 
 function toolkit(skills:Skill[]) {
-  const gives=new Map<string,Skill>(), exploits=new Map<string,Skill>(), typeSupport=new Map<string,Skill>();
+  const gives=new Map<string,Skill>(), exploits=new Map<string,Skill>(), typeSupport=new Map<Skill,Set<string>>();
   let guard:Skill|undefined,rage:Skill|undefined;
   for (const skill of skills) {
-    const body=normalize(skill.description);
-    for (const raw of body.split(/[.;]/)) {
-      const clause=raw.replace(/\b(?:cat chay|dot pha)\b/g,"");
+    let alliedField=false;
+    for (const raw of skill.description.split(/[.;]/)) {
+      const clause=normalize(raw).replace(/\b(?:cat chay|dot pha)\b/g,"");
       for (const {name,pattern} of statuses) {
         if (!new RegExp(`(?:^| )(?:${pattern})(?= |$)`).test(clause)) continue;
         const reacts=targetCondition.test(clause)||/(?:moi lan|neu|khi) pet dich.*chiu hieu qua xau/.test(clause);
@@ -94,12 +120,17 @@ function toolkit(skills:Skill[]) {
           gives.set(name,skill);
         }
       }
-      if (!ally.test(clause)) continue;
-      const typed=elements.filter(type=>new RegExp(`(?:pet|pokemon|dong minh) (?:he )?${fold(type)}(?: |$)`).test(clause));
-      if (/(?:\+\s*\d|them|tang|bao ve|giam st|mien|khi[êe]n)/.test(clause)) {
-        for (const type of typed) if (!typeSupport.has(type)) typeSupport.set(type,skill);
+      const typed=readTypeBuffTargets(raw);
+      // A field can declare its allied scope before listing the eligible pet types.
+      if (alliedField&&!typed.length) {
+        typed.push(...matchingRecipients(fold(raw).trim(),fieldRecipients));
       }
-      if (typed.length) continue;
+      if (fold(skill.metadata).includes("hoan canh")&&ally.test(clause)&&!clause.includes("phe dich")) alliedField=true;
+      if (typed.length) {
+        typeSupport.set(skill,new Set([...(typeSupport.get(skill)??[]),...typed]));
+        continue;
+      }
+      if (!ally.test(clause)) continue;
       if (!guard&&protectAlly.test(clause)) guard=skill;
       if (!rage&&rageAlly.test(clause)) rage=skill;
     }
@@ -107,12 +138,13 @@ function toolkit(skills:Skill[]) {
   return {gives,exploits,typeSupport,guard,rage,usesRage:skills.some(skill=>skill.category==="rage")};
 }
 
-function linkEvidence(a:Profile,b:Profile,source:ReturnType<typeof toolkit>,target:ReturnType<typeof toolkit>):TeamEvidence[] {
+function linkEvidence(from:string,to:string,types:string[],source:ReturnType<typeof toolkit>,target:ReturnType<typeof toolkit>):TeamEvidence[] {
   const result:TeamEvidence[]=[];
-  const add=(kind:TeamEvidence["kind"],text:string,skill:Skill)=>result.push({kind,from:a.id,to:b.id,text,source:skill.source});
-  for (const type of b.types) {
-    const buff=source.typeSupport.get(type);
-    if (buff) add("support",`${buff.name} bổ trợ đồng minh hệ ${type}.`,buff);
+  const add=(kind:TeamEvidence["kind"],text:string,skill:Skill)=>result.push({kind,from,to,text,source:skill.source});
+  for (const [buff,eligible] of source.typeSupport) {
+    const matches=types.filter(type=>eligible.has(type));
+    if (matches.length) result.push({kind:"typed",from,to,text:`${buff.name} bổ trợ đồng minh hệ ${matches.join("/")}.`,
+      source:buff.source,types:matches});
   }
   for (const [status,skill] of source.gives) {
     const follow=target.exploits.get(status);
@@ -123,8 +155,8 @@ function linkEvidence(a:Profile,b:Profile,source:ReturnType<typeof toolkit>,targ
   return result;
 }
 
-type Team={ids:string[]; borrowed:{id:string;from:number}[]; evidence:TeamEvidence[]; roleBased:boolean};
-type Selection={ids:string[];evidence:TeamEvidence[]};
+type Team={ids:string[]; borrowed:{id:string;from:number}[]; evidence:TeamEvidence[]; sharedTypes:string[]};
+type Lineup={ids:string[];note?:TeamEvidence};
 type Score=readonly number[];
 function outranks(candidate:Score,previous:Score) {
   const i=candidate.findIndex((value,index)=>value!==previous[index]);
@@ -132,8 +164,9 @@ function outranks(candidate:Score,previous:Score) {
 }
 
 export function catalogTeamPlan(data:Catalog) {
-  const profiles=data.profiles.filter(p=>!p.archiveOnly).sort((a,b)=>byIdOrder(a.id,b.id));
+  const profiles=data.profiles.filter(p=>!p.archiveOnly).map(applyProfileConfirmation).sort((a,b)=>byIdOrder(a.id,b.id));
   const byId=new Map(profiles.map(p=>[p.id,p]));
+  const typing=new Map(profiles.map(p=>[p.id,plannerTyping(p)]));
   const skills=new Map(profiles.map(p=>[p.id,selectedSkills(p)]));
   const kits=new Map(profiles.map(p=>[p.id,toolkit(skills.get(p.id)!)]));
   const {model}=buildRosterModel(profiles);
@@ -143,13 +176,13 @@ export function catalogTeamPlan(data:Catalog) {
   const combat=new Map(profiles.map(p=>{
     const attacks=model.attacks.get(p.id)??[];
     const kit=kits.get(p.id)!;
-    return [p.id,{attacks,weaknesses:elements.filter(type=>effectiveness(type,p.types)>1),
+    return [p.id,{attacks,weaknesses:elements.filter(type=>effectiveness(type,typing.get(p.id)!.types)>1),
       frontline:durability(p)>=frontlineThreshold,utility:Boolean(kit.guard||kit.rage||kit.gives.size||kit.typeSupport.size)}] as const;
   }));
   const allIds=profiles.map(p=>p.id);
   const available=new Set(allIds);
   const evidence=new Map<string,TeamEvidence[]>();
-  const options=new Map<string,{named:number;condition:number;support:number;cover:number}>();
+  const options=new Map<string,{named:number;recipients:string[];shared:number;condition:number;support:number;cover:number}>();
   const names=namedReferences(profiles,skills);
   for (const record of names) {
     const key=pairKey(record.from,record.to);
@@ -158,33 +191,39 @@ export function catalogTeamPlan(data:Catalog) {
   for (let i=0;i<profiles.length;i++) for (const b of profiles.slice(i+1)) {
     const a=profiles[i],key=pairKey(a.id,b.id);
     const paired=evidence.get(key)??[];
-    const effects=[...linkEvidence(a,b,kits.get(a.id)!,kits.get(b.id)!),...linkEvidence(b,a,kits.get(b.id)!,kits.get(a.id)!)];
+    const aTypes=typing.get(a.id)!.types,bTypes=typing.get(b.id)!.types;
+    const effects=[...linkEvidence(a.id,b.id,bTypes,kits.get(a.id)!,kits.get(b.id)!),
+      ...linkEvidence(b.id,a.id,aTypes,kits.get(b.id)!,kits.get(a.id)!)];
     const combined=[...paired,...effects];
     evidence.set(key,combined);
     const ax=combat.get(a.id)!,bx=combat.get(b.id)!;
-    const cover=ax.weaknesses.filter(type=>b.types.length&&effectiveness(type,b.types)<1).length+
-      bx.weaknesses.filter(type=>a.types.length&&effectiveness(type,a.types)<1).length-
+    const cover=ax.weaknesses.filter(type=>effectiveness(type,bTypes)<1).length+
+      bx.weaknesses.filter(type=>effectiveness(type,aTypes)<1).length-
       ax.weaknesses.filter(type=>bx.weaknesses.includes(type)).length;
-    options.set(key,{named:paired.length,condition:effects.filter(e=>e.kind==="conditional").length,
+    const recipients=[...new Set(effects.filter(e=>e.kind==="typed").map(e=>e.to))];
+    options.set(key,{named:paired.length,recipients,shared:Number(aTypes.some(type=>bTypes.includes(type))),
+      condition:effects.filter(e=>e.kind==="conditional").length,
       support:effects.filter(e=>e.kind==="support").length,cover});
   }
-  const teams:Team[]=[];
-  const homes=new Map<string,number>();
-  function add({ids,evidence:notes}:Selection) {
-    if (ids.length!==3||teamProblem(ids.map(id=>byId.get(id)!))) throw new Error("Tổ hợp đội 3v3 không hợp lệ.");
-    const order=teams.length+1;
-    const borrowed=ids.flatMap(id=>homes.has(id)?[{id,from:homes.get(id)!}]:[]);
-    teams.push({ids,borrowed,evidence:notes,roleBased:notes.length===0});
-    for (const id of ids) if (available.delete(id)) homes.set(id,order);
+  const lineups:Lineup[]=[];
+  const locked=new Set<string>();
+  const legal=(ids:string[])=>!teamProblem(ids.map(id=>byId.get(id)!));
+  function add(ids:string[],note?:TeamEvidence) {
+    if (ids.length!==3||!legal(ids)) throw new Error("Tổ hợp đội 3v3 không hợp lệ.");
+    lineups.push({ids,note});
+    ids.forEach(id=>available.delete(id));
   }
 
   const cores=new Map<string,{ids:readonly string[];text:string;source:Ref}>();
   for (const preset of data.teams) for (const rule of teamSynergies(preset.ids).filter(rule=>rule.kind==="core")) {
     cores.set([...rule.ids].sort().join("/"),{ids:rule.ids,text:rule.effect,source:preset.source});
   }
-  function scores(ids:string[],priority=ids) {
-    const edges=ids.flatMap((id,i)=>ids.slice(i+1).filter(other=>priority.includes(id)||priority.includes(other)).map(other=>options.get(pairKey(id,other))!));
-    const rates=(key:keyof (typeof edges)[number])=>edges.reduce((sum,edge)=>sum+edge[key],0);
+  function scores(ids:string[],priority=ids,includeCore=false) {
+    const edges=ids.flatMap((id,i)=>ids.slice(i+1)
+      .filter(other=>includeCore||priority.includes(id)||priority.includes(other)).map(other=>options.get(pairKey(id,other))!));
+    const rates=(key:Exclude<keyof (typeof edges)[number],"recipients">)=>edges.reduce((sum,edge)=>sum+edge[key],0);
+    const recipients=edges.flatMap(edge=>edge.recipients);
+    const reached=new Set(recipients);
     const members=ids.map(id=>combat.get(id)!);
     const attacks=members.flatMap(member=>member.attacks);
     const differentRoles=Number(members.some((member,i)=>member.frontline&&members.some((other,j)=>i!==j&&other.utility)))+
@@ -192,10 +231,12 @@ export function catalogTeamPlan(data:Catalog) {
     const variety=Number(attacks.some(move=>move.target==="all"))+Number(attacks.some(move=>move.target==="single"))+
       new Set(attacks.flatMap(move=>move.kinds)).size;
     const strength=ids.reduce((sum,id)=>sum+(byId.get(id)!.bst??0),0);
-    return [rates("named"),rates("condition"),rates("support"),rates("cover"),differentRoles,variety,strength];
-  }
-  function notes(ids:string[], extra:TeamEvidence[]=[]) {
-    return [...extra,...ids.flatMap((id,i)=>ids.slice(i+1).flatMap(other=>evidence.get(pairKey(id,other))??[]))];
+    // Preserve the named core. A filler or unmatched Pokémon should receive
+    // the scoped buff before any benefit it offers the other members counts.
+    const received=priority.length<3?recipients.filter(id=>priority.includes(id)).length:0;
+    const documented=[...reached].filter(id=>typing.get(id)!.basis==="catalog").length;
+    return [rates("named"),received,reached.size,Number(reached.size>0),recipients.length,documented,rates("condition"),rates("shared"),
+      rates("support"),rates("cover"),differentRoles,variety,strength];
   }
 
   const pending:{ids:string[];note?:TeamEvidence}[]=[];
@@ -204,7 +245,8 @@ export function catalogTeamPlan(data:Catalog) {
     if (!core.ids.every(id=>available.has(id)&&!reserved.has(id))) continue;
     const ids=[...core.ids];
     const note:TeamEvidence={kind:"named",from:ids[0],to:ids[1],text:core.text,source:core.source};
-    if (ids.length===3) add({ids,evidence:notes(ids,[note])});
+    ids.forEach(id=>locked.add(id));
+    if (ids.length===3) add(ids,note);
     else {
       ids.forEach(id=>reserved.add(id));
       pending.push({ids,note});
@@ -218,6 +260,7 @@ export function catalogTeamPlan(data:Catalog) {
     const ids=key.split("/");
     if ((pending.length+1)*3>available.size||!ids.every(id=>available.has(id)&&!reserved.has(id))) continue;
     ids.forEach(id=>reserved.add(id));
+    ids.forEach(id=>locked.add(id));
     pending.push({ids});
   }
   while (pending.length) {
@@ -225,21 +268,21 @@ export function catalogTeamPlan(data:Catalog) {
     for (const [index,{ids}] of pending.entries()) for (const id of available) {
       if (reserved.has(id)) continue;
       const lineup=[...ids,id];
-      if (teamProblem(lineup.map(key=>byId.get(key)!))) continue;
+      if (!legal(lineup)) continue;
       const score=scores(lineup,[id]);
       if (!best||outranks(score,best.score)) best={index,ids:lineup,score};
     }
     if (!best) throw new Error("Không tìm được chỗ trống hợp lệ khi giữ các cặp đã xác nhận.");
     const [pair]=pending.splice(best.index,1);
     pair.ids.forEach(id=>reserved.delete(id));
-    add({ids:best.ids,evidence:notes(best.ids,pair.note?[pair.note]:[])});
+    add(best.ids,pair.note);
   }
 
   function bestTeam(fixed:string[],pool:string[]) {
     let best:{ids:string[];score:Score}|undefined;
     function choose(ids:string[],start:number) {
       if (ids.length===3) {
-        if (teamProblem(ids.map(id=>byId.get(id)!))) return;
+        if (!legal(ids)) return;
         const score=scores(ids,fixed.length?fixed:ids);
         if (!best||outranks(score,best.score)) best={ids,score};
         return;
@@ -251,18 +294,49 @@ export function catalogTeamPlan(data:Catalog) {
     return best.ids;
   }
   while (available.size>=3) {
-    const ids=bestTeam([], [...available]);
-    add({ids,evidence:notes(ids)});
+    add(bestTeam([], [...available]));
   }
+
+  // Repair the greedy assignment across complete teams while preserving the
+  // named cores. Each accepted swap improves the score across both teams.
+  const lineupScore=(ids:string[])=>scores(ids,ids.filter(id=>!locked.has(id)),true);
+  const quality:Score[]=lineups.map(row=>lineupScore(row.ids));
+  for (;;) {
+    let best:{a:number;b:number;first:string[];second:string[];firstScore:Score;secondScore:Score;gain:Score}|undefined;
+    for (let a=0;a<lineups.length;a++) for (let b=a+1;b<lineups.length;b++) {
+      const left=lineups[a].ids,right=lineups[b].ids;
+      for (const from of left.filter(id=>!locked.has(id))) for (const to of right.filter(id=>!locked.has(id))) {
+        const first=left.map(id=>id===from?to:id),second=right.map(id=>id===to?from:id);
+        if (!legal(first)||!legal(second)) continue;
+        const firstScore=lineupScore(first),secondScore=lineupScore(second);
+        const gain=firstScore.map((value,i)=>value+secondScore[i]-quality[a][i]-quality[b][i]);
+        if (outranks(gain,best?.gain??gain.map(()=>0))) best={a,b,first,second,firstScore,secondScore,gain};
+      }
+    }
+    if (!best) break;
+    lineups[best.a].ids=best.first;
+    lineups[best.b].ids=best.second;
+    quality[best.a]=best.firstScore;
+    quality[best.b]=best.secondScore;
+  }
+
   if (available.size) {
-    const ids=bestTeam([...available],allIds.filter(id=>!available.has(id)));
-    add({ids,evidence:notes(ids)});
+    add(bestTeam([...available],allIds.filter(id=>!available.has(id))));
   }
+  const homes=new Map<string,number>();
+  const teams:Team[]=lineups.map(({ids,note},index)=>{
+    const borrowed=ids.flatMap(id=>homes.has(id)?[{id,from:homes.get(id)!}]:[]);
+    for (const id of ids) if (!homes.has(id)) homes.set(id,index+1);
+    const sharedTypes=elements.filter(type=>ids.filter(id=>typing.get(id)!.types.includes(type)).length>=2);
+    const links=ids.flatMap((id,i)=>ids.slice(i+1).flatMap(other=>evidence.get(pairKey(id,other))??[]));
+    return {ids,borrowed,evidence:note?[note,...links]:links,sharedTypes};
+  });
   const loans=teams.reduce((sum,team)=>sum+team.borrowed.length,0);
   if (homes.size!==profiles.length||loans!==Math.ceil(profiles.length/3)*3-profiles.length) {
     throw new Error("Không bảo đảm mỗi Pokémon có một đội chính với ít lượt mượn nhất.");
   }
-  return {schema:1,official:false as const,catalogVersion:data.version,catalogSha256:data.sha256,rosterSize:profiles.length,
-    unknownTypes:profiles.filter(p=>!p.types.length).length,loans,teams};
+  return {schema:2,official:false as const,catalogVersion:data.version,catalogSha256:data.sha256,
+    profileConfirmationVersion:profileConfirmationSource.version,rosterSize:profiles.length,
+    typing:Object.fromEntries(typing),unknownTypes:[...typing.values()].filter(value=>value.basis==="unknown").length,loans,teams};
 }
 export type CatalogTeamPlan=ReturnType<typeof catalogTeamPlan>;
