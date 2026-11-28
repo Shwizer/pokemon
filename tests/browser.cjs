@@ -107,7 +107,7 @@ async function run() {
     await page.getByRole("link", { name: "Team Optimizer" }).click();
     await page.getByText(/chưa đạt tiêu chí coverage/).waitFor();
     await page.getByRole("link", { name: "Xếp hạng đội hình" }).click();
-    await page.getByText(/Bảng xếp hạng v3.5 chưa mở/).waitFor();
+    await page.getByText(/Bảng xếp hạng v3.6 chưa mở/).waitFor();
     assert.equal(await page.getByRole("table").count(),0);
     await page.getByLabel("Phiên bản benchmark").selectOption("current");
     await page.getByRole("heading",{name:"Đội dẫn đầu · Tam Long Paldea"}).waitFor();

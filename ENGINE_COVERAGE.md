@@ -1,7 +1,7 @@
 # Độ bao phủ engine v0.3.0
 
 
-Unified Mechanics v3.5 phục vụ diagnostic cho 17 hồ sơ. Xem [đối chiếu 68 mã và các hiệu ứng còn thiếu](reports/combat-v3.5/COVERAGE.md), [giả định](ASSUMPTIONS.md) và [kết quả nghiệm thu](reports/combat-v3.5/REPORT.md).
+Unified Mechanics v3.6 phục vụ diagnostic cho 17 hồ sơ. Xem [đối chiếu 68 mã và các hiệu ứng còn thiếu](reports/combat-v3.6/COVERAGE.md), [giả định](ASSUMPTIONS.md) và [kết quả nghiệm thu](reports/combat-v3.6/REPORT.md).
 
 Các phần sau ghi phạm vi của engine và báo cáo lưu trữ trước v3.4.
 

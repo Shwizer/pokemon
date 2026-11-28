@@ -1,7 +1,7 @@
 # Kiểm thử v0.3.0
 
 
-Kết quả thực thi và lệnh tái lập Unified Mechanics tại [hồi quy v3.5](reports/combat-v3.5/REGRESSION.md). Phần dưới đây lưu thông tin về các lần kiểm thử trước v3.4.
+Kết quả thực thi và lệnh tái lập Unified Mechanics tại [hồi quy v3.6](reports/combat-v3.6/REGRESSION.md). Phần dưới đây lưu thông tin về các lần kiểm thử trước v3.4.
 
 | Kiểm tra | Kết quả |
 |---|---|

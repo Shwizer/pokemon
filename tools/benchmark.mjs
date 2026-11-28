@@ -18,7 +18,7 @@ const {values} = parseArgs({options:{
   write:{type:"boolean"},
   check:{type:"boolean"},
 }});
-if (!values.legacy) throw new Error("Báo cáo roster-1.0 lưu trữ yêu cầu --legacy. Engine v3.5 chỉ mở tools/unified-diagnostic.mjs --diagnostic.");
+if (!values.legacy) throw new Error("Báo cáo roster-1.0 lưu trữ yêu cầu --legacy. Engine v3.6 chỉ mở tools/unified-diagnostic.mjs --diagnostic.");
 const count = Number(values.count);
 const seed = Number(values.seed);
 const scales = values.scales.split(",").map(Number);

@@ -429,7 +429,7 @@ test("Release gate · explicit diagnostic only, seeded replay reproducible and w
   const first=runUnifiedBatch(catalog.profiles,catalog.version,input,i=>progress.push(i));
   assert.deepEqual(progress,[1,2]);
   assert.deepEqual(first,runUnifiedBatch(catalog.profiles,catalog.version,input,()=>{}));
-  assert.match(first.engineVersion,/3\.5.*diagnostic/);
+  assert.match(first.engineVersion,/3\.6.*diagnostic/);
   assert.equal(Object.values(first.counts).reduce((sum,n)=>sum+n,0),2);
   assert.ok(first.example.events.every(e=>/^[01]:0:/.test(e.actor)));
   assert.throws(()=>runUnifiedBatch(catalog.profiles,catalog.version,{...input,mode:"research"},()=>{}),/coverage/);
@@ -777,4 +777,180 @@ test("v3.5 HP invariant · unrelated buff does not heal or round a survivor up t
   m.stats.turn=2;
   m.expire();
   close(m.hp,maxBefore);
+});
+
+test("v3.6 preparations · source power and stat buffs are applied before the first damage",()=>{
+  const b=battle("paldea","galar",{crit:"off"});
+  const m=unit(b,"miraidon"), z=unit(b,"zacian",1), k=unit(b,"koraidon");
+  z.protect(100,3,true);
+  k.protect(100,3,true);
+  b.cast(m,skill(m,"miraidon-4"),z);
+  const wild=b.events.find(e=>e.event==="damage-calculation"&&e.skill==="miraidon-4");
+  close(m.stats.sum("typeBonus"),1);
+  assert.equal(wild.attackerModifiers.filter(x=>x.stat==="typeBonus").length,2);
+  b.cast(m,skill(m,"miraidon-4"),z);
+  close(m.stats.sum("typeBonus"),1.5);
+  b.cast(z,skill(z,"zacian-4"),k);
+  close(z.stats.sum("typeBonus"),1);
+
+  const beforeM=m.stats.normalized("crit");
+  m.rage=z.rage=100;
+  b.cast(m,skill(m,"miraidon-6"),z);
+  const beforeZ=z.stats.normalized("dam");
+  b.cast(z,skill(z,"zacian-6"),k);
+  const drift=b.events.find(e=>e.event==="damage-calculation"&&e.skill==="miraidon-6");
+  const impact=b.events.find(e=>e.event==="damage-calculation"&&e.skill==="zacian-6");
+  close(drift.attack,beforeM+.3*m.stats.initial.crit);
+  close(impact.attack,beforeZ+.3*z.stats.initial.dam);
+  assert.ok(!b.queue.includes(m));
+});
+
+test("v3.6 AR6 · one immediate next turn; dying Necrozma does not own Ultimate Being",()=>{
+  for (const voidMarkTiming of ["on-ko","after-cast"]) {
+    const b=battle("arceus","galar",{crit:"off",voidMarkTiming});
+    const a=unit(b,"arceus"), foes=b.enemies(a);
+    b.random=()=>0;
+    personal(b,a,1);
+    foes[0].hp=1;
+    foes[1].hp=1;
+    foes[2].protect(100,4,true);
+    a.rage=100;
+    b.queue.push(foes[2]);
+    b.cast(a,skill(a,"arceus-5"),foes[0]);
+    assert.deepEqual(b.queue,[a,foes[2]]);
+    assert.equal(b.events.filter(e=>e.event==="immediate-turn").length,1);
+    const damage=b.events.filter(e=>e.event==="damage-calculation"&&e.skill==="arceus-5");
+    assert.equal(damage[0].ultimateBeing,true);
+    assert.equal(damage[1].ultimateBeing,voidMarkTiming==="on-ko");
+    assert.ok(!b.events.some(e=>e.event==="ultimate-being"&&!String(e.actor).endsWith("arceus")));
+  }
+});
+
+test("v3.6 resource transaction · availability checks lock and payer, fee precedes Void",()=>{
+  const b=battle("arceus","necrozma",{crit:"off"});
+  const a=unit(b,"arceus"), m=unit(b,"source-25-24"), t=unit(b,"mega-necrozma",1);
+  const move=skill(a,"arceus-5");
+  b.status(t,a,"ult-lock",1,"N5");
+  assert.ok(!b.available(a).includes(move));
+  assert.throws(()=>b.cast(a,move,t),/phong ấn/);
+  close(m.hp,478);
+  assert.equal(a.rage,0);
+  a.statuses.delete("ult-lock");
+  assert.ok(b.available(a).includes(move));
+  for (const enemy of b.enemies(a)) enemy.protect(100,4,true);
+  b.cast(a,move,t);
+  close(m.hp,95.6);
+  const fee=b.events.find(e=>e.event==="rage-substitution");
+  close(fee.amount,382.4);
+  const damage=b.events.find(e=>e.event==="damage"&&e.target===m.key);
+  const cast=b.events.find(e=>e.event==="cast"&&e.skill===move.id);
+  assert.ok(fee.eventId<damage.eventId&&damage.eventId<cast.eventId);
+  a.rage=100;
+  b.cast(a,move,t);
+  close(m.hp,95.6);
+  assert.equal(b.events.filter(e=>e.event==="rage-substitution").length,1);
+});
+
+test("v3.6 passive cooldown · KO reset cannot rearm Dusk or Dawn in the same round",()=>{
+  const b=battle("necrozma","arceus",{crit:"off"});
+  const mega=unit(b,"mega-necrozma"), s=unit(b,"necrozma-sun"), m=unit(b,"necrozma-moon");
+  const foe=unit(b,"source-25-24",1);
+  s.hp=.1*s.maxHp;
+  m.hp=.1*m.maxHp;
+  b.start(mega);
+  assert.equal(b.queue.filter(u=>u===mega).length,1);
+  const dusk=mega.passiveCooldowns.get("dusk");
+  const dawn=mega.passiveCooldowns.get("dawn");
+  mega.cooldowns.set("mega-necrozma-2",9);
+  foe.revive=0;
+  b.hit(mega,foe,2*foe.hp,basePart);
+  assert.equal(mega.cooldowns.size,0);
+  assert.equal(mega.passiveCooldowns.get("dusk"),dusk);
+  assert.equal(mega.passiveCooldowns.get("dawn"),dawn);
+  assert.equal(b.queue.filter(u=>u===mega).length,1);
+});
+
+test("v3.6 seal · surviving enemies receive one seal when the direct target is KO",()=>{
+  const b=battle("galar","arceus",{crit:"off"});
+  const e=unit(b,"eternatus"), enemy=unit(b,"arceus",1), m=unit(b,"source-25-24",1);
+  enemy.hp=1;
+  enemy.immortal=0;
+  b.cast(e,skill(e,"eternatus-1"),enemy);
+  assert.equal(enemy.hp,0);
+  const seals=b.events.filter(ev=>ev.event==="status"&&ev.key==="ult-lock");
+  assert.equal(seals.length,2);
+  assert.ok(m.has("ult-lock"));
+});
+
+test("v3.6 N5/N14 · expired damage stacks and prior cross-form hits have separate lifetimes",()=>{
+  const b=battle("necrozma","paldea",{crit:"off"});
+  const sun=unit(b,"necrozma-sun"), moon=unit(b,"necrozma-moon"), m=unit(b,"miraidon",1);
+  m.protect(100,10,true);
+  const probe=(u,id)=>{const s=skill(u,id);return {...s,aoe:false,parts:s.parts.map(p=>({...p,power:1}))};};
+  b.cast(sun,probe(sun,"necrozma-sun-2"),m);
+  m.stats.turn=5;
+  m.expire();
+  b.cast(moon,probe(moon,"necrozma-moon-2"),m);
+  assert.equal(b.events.filter(e=>e.event==="skill-factor").at(-1).multiplier,1);
+  assert.ok(m.has("ult-lock"));
+});
+
+test("v3.6 G7 · normal purge removes dispellable positive effects, preserving protected abilities",()=>{
+  const b=battle("paldea","galar");
+  const m=unit(b,"miraidon"), z=unit(b,"zacian",1);
+  b.status(z,z,"heavy",2,"P5");
+  b.status(z,z,"stun",2,"G5");
+  b.status(z,z,"immortal-window",2,"AR12",true);
+  b.status(z,z,"airborne",2,"G9");
+  b.dispel(z,true);
+  assert.ok(!z.has("heavy"));
+  assert.ok(z.has("stun")&&z.has("immortal-window")&&z.has("airborne"));
+  b.dispel(z,false);
+  assert.ok(!z.has("stun")&&z.has("immortal-window")&&z.has("airborne"));
+  assert.equal(m.hp,m.maxHp);
+});
+
+test("v3.6 boundaries · invalid arithmetic and repeated KO cannot mutate a battle",()=>{
+  const b=battle("arceus","galar",{crit:"off"});
+  const a=unit(b,"arceus"), t=unit(b,"zacian",1);
+  assert.throws(()=>b.hit(a,t,NaN,basePart),/không hợp lệ/);
+  assert.throws(()=>b.hit(a,t,-1,basePart),/không hợp lệ/);
+  assert.throws(()=>b.heal(t,Infinity),/không hợp lệ/);
+  assert.throws(()=>t.gain(NaN),/không hợp lệ/);
+  assert.throws(()=>buff(t,t,{rule:"G10",key:"bad",values:{speed:Infinity}}),/không hợp lệ/);
+  t.protect(1,1,true);
+  assert.throws(()=>t.protect(-1,1),/không hợp lệ/);
+  assert.equal(t.shield.amount,t.maxHp);
+  t.shield=undefined;
+  b.hit(a,t,t.hp,basePart);
+  const rage=a.rage;
+  b.hit(a,t,500,basePart);
+  assert.equal(a.rage,rage);
+  assert.equal(b.events.filter(e=>e.event==="ko"&&e.target===t.key).length,1);
+
+  const stalled=battle("galar","galar",{crit:"off"});
+  for (const u of stalled.units) buff(u,u,{rule:"G3",key:"no-speed",values:{speed:-10}});
+  const result=stalled.run();
+  assert.equal(result.endReason,"no-eligible-actor");
+  assert.equal(result.actions,0);
+  const limited=battle("arceus","galar",{maxActions:1});
+  assert.equal(limited.run().endReason,"action-limit");
+});
+
+
+test("v3.6 independent Void damage · piercing, both Prism sources and three Resonants",()=>{
+  const b=battle("arceus","necrozma",{crit:"off"});
+  const a=unit(b,"arceus"), mega=unit(b,"mega-necrozma",1), move=skill(a,"arceus-5");
+  const atk=267*(1+.3+.5);
+  const twoPrismSuperEffective=1+(2-1)*.75*.75;
+  const twoPrismReduction=.85*.85;
+  const unmarked=(7/15)*atk*twoPrismSuperEffective*twoPrismReduction*2.5;
+  close(unmarked,632.977734375);
+  close(damage(b.config,a,mega,move.parts[0],3),unmarked);
+  b.random=()=>0;
+  personal(b,a,1);
+  const cast=b.cast(a,move,mega);
+  close(cast.targets[0].components[0].incoming,2*unmarked);
+  assert.equal(cast.targets[0].components.length,1);
+  assert.equal(cast.targets[0].components[0].loss,170);
 });

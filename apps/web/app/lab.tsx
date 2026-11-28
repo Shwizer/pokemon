@@ -57,7 +57,7 @@ function Overview({data,navigate}:{data:Catalog;navigate:(path:string)=>void}) {
     {label:"Hồ sơ nguồn",value:data.profiles.length,icon:Database,detail:`${missing} hồ sơ thiếu chỉ số`,color:"mint", href:"dex"},
     {label:"Mục kỹ năng",value:skills,icon:Activity,detail:"Có vị trí trích dẫn",color:"violet", href:"dex"},
     {label:"Vấn đề đang mở",value:openIssues.length,icon:ShieldCheck,detail:`${openIssues.filter(i=>i.severity==="HIGH").length} mức cao`,color:"amber", href:"audit"},
-    {label:"Hồ sơ mô phỏng",value:supportedIds.length,icon:Swords,detail:"Combat Engine v3.5 · Diagnostic 3v3",color:"blue", href:"simulation"},
+    {label:"Hồ sơ mô phỏng",value:supportedIds.length,icon:Swords,detail:"Combat Engine v3.6 · Diagnostic 3v3",color:"blue", href:"simulation"},
   ];
   return <>
     <section className="hero"><div className="hero-content">

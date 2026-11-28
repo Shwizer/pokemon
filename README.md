@@ -28,15 +28,17 @@ Bản JSON đã lưu trong repo để build chỉ cần Node.js. Python 3.12 dù
 python -m tools.export_web
 python -m unittest discover -s tests -v
 node --test tests/engine.mjs tests/unified.mjs
-node tools/unified-coverage-v35.mjs --check
+node tools/unified-coverage-v36.mjs --check
 node tools/unified-diagnostic.mjs --diagnostic
+# Hồi quy 27.000 trận, seed 0–99
+node tools/unified-diagnostic.mjs --diagnostic --regression --n 100
 npm --prefix apps/web run typecheck
 ```
 
-Mở tab **Đột phá v1.0** trong Pokédex để xem và lưu nhánh. Battle Simulator dùng bộ kỹ năng diagnostic đã ghi trong [báo cáo v3.5](reports/combat-v3.5/REPORT.md) cho 17 hồ sơ từ sáu đội. Có thể chạy cùng seed và xem replay cục bộ.
+Mở tab **Đột phá v1.0** trong Pokédex để xem và lưu nhánh. Battle Simulator dùng bộ kỹ năng diagnostic đã ghi trong [báo cáo v3.6](reports/combat-v3.6/REPORT.md) cho 17 hồ sơ từ sáu đội. Có thể chạy cùng seed và xem replay cục bộ.
 
 Vào **Cài đặt → Replay từ bản v1.8** để nhập replay hoàn tất từ bản sao lưu JSON cũ với trường `dataVersion: "1.8"` và mảng `jobs`. Nhập lại tệp giữ nguyên các replay đã có. Ghi chú cũ vẫn nằm trong tệp sao lưu.
 
-**Xếp hạng đội hình** mở trang trạng thái v3.5. Mục **Lưu trữ roster-1.0** xem lại báo cáo 31 đội, gồm 9 kịch bản có cùng seed đảo bên. Dùng `node tools/benchmark.mjs --legacy --check` để tái lập báo cáo lưu trữ. Mục **Lịch sử v1.7** dẫn tới benchmark trong tài liệu cũ.
+**Xếp hạng đội hình** mở trang trạng thái v3.6. Mục **Lưu trữ roster-1.0** xem lại báo cáo 31 đội, gồm 9 kịch bản có cùng seed đảo bên. Dùng `node tools/benchmark.mjs --legacy --check` để tái lập báo cáo lưu trữ. Mục **Lịch sử v1.7** dẫn tới benchmark trong tài liệu cũ.
 
 [Kiến trúc](ARCHITECTURE.md) · [Triển khai](DEPLOYMENT.md) · [Trạng thái](PROJECT_STATUS.md) · [Kiểm thử](TEST_REPORT.md)

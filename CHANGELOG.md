@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.6.0-diagnostic
+
+- Sửa buff trước đòn bị đặt nhầm nhánh, xử lý một lượt kế tiếp của Void, tách hồi chiêu nội tại và kỹ năng chủ động, sửa phong ấn/Photon/thanh tẩy.
+- Kiểm thử chi phí Nộ, trường hợp HP và kết thúc trận. Tái lập đầy đủ v3.4/v3.5, truy vết 24 wipe và chạy hồi quy 270/27.000 ở v3.6.
+- Giữ Ranking và Global Sweep khóa khi còn dữ liệu chưa xác minh. [Changelog chi tiết](reports/combat-v3.6/CHANGELOG.md)
+
 ## 3.5.0-diagnostic
 
 - Tiếp tục engine v3.4 trong Battle Simulator, thêm Chính xác/Né đối chứng, trạng thái né theo nguồn và ưu tiên sân mới nhất cho thừa số chồng lấn.

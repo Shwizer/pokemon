@@ -28,7 +28,7 @@ jobs:
       - run: npm ci
       - run: node --test ../../tests/engine.mjs ../../tests/unified.mjs
       - run: node ../../tools/benchmark.mjs --legacy --check
-      - run: node ../../tools/unified-coverage-v35.mjs --check
+      - run: node ../../tools/unified-coverage-v36.mjs --check
       - run: node ../../tools/unified-diagnostic.mjs --diagnostic --out "$RUNNER_TEMP/unified-smoke"
       - run: npm run typecheck
       - run: npm run build

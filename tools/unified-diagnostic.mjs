@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { gzipSync } from "node:zlib";
 import { parseArgs } from "node:util";
 import { Battle } from "../apps/web/app/research/unified/battle.ts";
 import { wilson } from "../apps/web/app/research/unified/batch.ts";
@@ -9,13 +10,15 @@ import { requireDiagnostic } from "../apps/web/app/research/unified/gate.ts";
 import { teamIds } from "../apps/web/app/research/unified/opening.ts";
 import { skillKit } from "../apps/web/app/research/unified/skills.ts";
 
-const { values }=parseArgs({options:{diagnostic:{type:"boolean"},n:{type:"string",default:"1"},
-  out:{type:"string",default:"reports/combat-v3.5/smoke"}}});
+const { values }=parseArgs({options:{diagnostic:{type:"boolean"},regression:{type:"boolean"},n:{type:"string",default:"1"},
+  out:{type:"string"}}});
 requireDiagnostic(Boolean(values.diagnostic));
 const n=Number(values.n);
 if (n!==1&&n!==100) throw new Error("Dùng --n 1 hoặc --n 100.");
-if (n===100) requireDiagnostic(false);
-const output=resolve(values.out);
+if (Boolean(values.regression)!==(n===100)) {
+  throw new Error("Dùng --diagnostic --regression --n 100 riêng cho hồi quy 27.000 trận.");
+}
+const output=resolve(values.out??`reports/combat-v3.6/${values.regression?"regression":"smoke"}`);
 mkdirSync(output,{recursive:true});
 const catalogBytes=readFileSync(new URL("../apps/web/public/catalog/2.0.json",import.meta.url));
 const catalog=JSON.parse(catalogBytes);
@@ -74,11 +77,11 @@ function game(left,right,ai0,ai1,seed) {
   const battle=new Battle([teams[left],teams[right]],{seed,policies:[ai0,ai1]});
   const result=battle.run();
   const row={left,right,ai0,ai1,seed,winner:result.winner,actions:result.actions,timeout:Number(result.timeout),
-    short:Number(result.actions<=3),firstWipe:Number(result.firstWipe),castCount:result.casts.length,incidentalHpLoss:0,
+    short:Number(result.actions<=3),firstWipe:Number(result.firstWipe),endReason:result.endReason,castCount:result.casts.length,incidentalHpLoss:0,
     aoe:metrics(),single:metrics()};
   row.incidentalHpLoss=result.incidental.reduce((sum,c)=>sum+c.loss,0);
   for (const record of result.casts.filter(c=>c.offensive)) castMetrics(record,record.targets,row);
-  if (row.short) {
+  if (row.short&&!values.regression) {
     const last=result.casts.filter(c=>c.targets.some(t=>t.ko)).at(-1);
     const signature=[row.firstWipe?"first-wipe":"short",left,right,last?.skill??"no-finishing-skill"].join("_");
     if (!anomalous.has(signature)) anomalous.set(signature,{left,right,ai0,ai1,seed});
@@ -126,9 +129,9 @@ for (const left of names) for (const right of names.filter(name=>name!==left)) f
   const [ciLow,ciHigh]=pairedInterval(positive,negative,n);
   policyComparison.push({left,right,opponent,n,positive,negative,gap:(positive-negative)/n,ciLow,ciHigh});
 }
-const coverageBytes=readFileSync(new URL("../reports/combat-v3.5/coverage.json",import.meta.url));
+const coverageBytes=readFileSync(new URL("../reports/combat-v3.6/coverage.json",import.meta.url));
 const metadata={
-  mode:"diagnostic",version:UNIFIED_VERSION,config:defaults,k:coefficient(defaults.f0,defaults.r),
+  mode:values.regression?"diagnostic-regression":"diagnostic-smoke",version:UNIFIED_VERSION,config:defaults,k:coefficient(defaults.f0,defaults.r),
   firstSeed:0,lastSeed:n-1,samplesPerPairPolicySide:n,
   catalog:{version:catalog.version,sha256:hash(catalogBytes),sources:catalog.documents},engineSources,
   coverageSha256:hash(coverageBytes),coverage:JSON.parse(coverageBytes).summary,
@@ -139,6 +142,7 @@ const metadata={
   total:{games:games.length,timeout:games.reduce((n,g)=>n+g.timeout,0),short:games.reduce((n,g)=>n+g.short,0),
     firstWipe:games.reduce((n,g)=>n+g.firstWipe,0),representativeAnomalies:anomalous.size,
     aoe:metrics(),single:metrics()},
+  endReasons:Object.fromEntries([...new Set(games.map(row=>row.endReason))].sort().map(reason=>[reason,games.filter(row=>row.endReason===reason).length])),
   warnings:[],
 };
 for (const row of games) for (const scope of ["aoe","single"]) for (const k of Object.keys(row[scope])) metadata.total[scope][k]+=row[scope][k];
@@ -178,11 +182,13 @@ function trace(input,openingOnly=false) {
 }
 const openings=["arceus","paldea"].map(right=>trace({left:"galar",right,seed:0,ai0:"aggressive",ai1:"aggressive"},true));
 writeFileSync(resolve(output,"summary.json"),JSON.stringify(metadata,null,2)+"\n");
-writeFileSync(resolve(output,"games.csv"),csv(games.map(flatten)));
+const gameRows=csv(games.map(flatten));
+if (values.regression) writeFileSync(resolve(output,"games.csv.gz"),gzipSync(gameRows,{level:9}));
+else writeFileSync(resolve(output,"games.csv"),gameRows);
 writeFileSync(resolve(output,"paired.csv"),csv(paired));
 writeFileSync(resolve(output,"policy-comparison.csv"),csv(policyComparison));
 writeFileSync(resolve(output,"skill-metrics.csv"),csv([...skillMetrics.values()]));
 writeFileSync(resolve(output,"hit-to-kill.csv"),csv(meanHits));
 writeFileSync(resolve(output,"opening-trace.json"),JSON.stringify(openings,null,2)+"\n");
-writeFileSync(resolve(output,"short-traces.ndjson"),[...anomalous.values()].map(input=>JSON.stringify(trace(input))).join("\n")+(anomalous.size?"\n":""));
+if (!values.regression) writeFileSync(resolve(output,"short-traces.ndjson"),[...anomalous.values()].map(input=>JSON.stringify(trace(input))).join("\n")+(anomalous.size?"\n":""));
 console.log(JSON.stringify(metadata.total));

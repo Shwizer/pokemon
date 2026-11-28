@@ -77,6 +77,9 @@ export class BattleStats {
   }
   apply(draft:Draft) {
     const {duration,once,...fields}=draft;
+    if (!Number.isFinite(fields.amount)||duration!==undefined&&!(duration>=0)) {
+      throw new RangeError("Modifier không hợp lệ.");
+    }
     const key=`${fields.source}:${fields.key}:${fields.stat}`;
     const previous=this.entries.get(key);
     const expires=duration!==undefined&&Number.isFinite(duration)?this.turn+duration+1:null;

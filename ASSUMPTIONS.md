@@ -1,5 +1,11 @@
 # Giả định của Combat Engine
 
+## Cập nhật v3.6 diagnostic
+
+- Hồ sơ xác nhận Void cho lượt kế tiếp khi kết liễu mục tiêu có dấu. v3.6 xếp đúng một lượt kế tiếp cho cast và giữ mô hình chuyển dấu lúc KO. Công cụ kiểm toán so với phương án chuyển dấu sau cast vì dữ liệu game chưa phân biệt hai thời điểm.
+- G10, P2, GA7 được ghi là mô hình trong ma trận. Không có công thức game để thay các hệ số đang dùng. Quy tắc làm tròn, thời điểm ưu tiên một số phản ứng đồng thời, và cách cộng dồn Chính xác/Né/Bền của Resonant tiếp tục cần dữ kiện.
+- Hồi quy 27.000 dùng các cấu hình 3v3 đã định nghĩa với seed 0–99. Cổng ranking và global sweep vẫn khóa. [Báo cáo v3.6](reports/combat-v3.6/REPORT.md)
+
 ## Cập nhật v3.5 diagnostic
 
 - Giữ F₀=150, r=25%, k=7/15. Battle Stats giữ đơn vị riêng với từng K_scale. Các khoản vĩnh viễn từ snapshot Current vẫn cộng phẳng đúng một lần. Ledger v3.5 ghi cả giá trị mốc và tỷ lệ.

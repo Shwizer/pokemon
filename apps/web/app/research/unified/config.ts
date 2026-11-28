@@ -1,5 +1,5 @@
 import type { Factors } from "./stats";
-export const UNIFIED_VERSION="3.5.0-diagnostic";
+export const UNIFIED_VERSION="3.6.0-diagnostic";
 export type Policy = "aggressive"|"tactical"|"random";
 export type AccuracyProfile = {
   baseAccuracy:number; baseEvasion:number;
@@ -10,6 +10,7 @@ export type Config = {
   tie:"seeded"|"fixed"; crit:"random"|"off";
   conversion:"anchored"|"retroactive"|"initial";
   accuracy?:AccuracyProfile;
+  voidMarkTiming?:"on-ko"|"after-cast";
   copySmashing:boolean; openingSmashingSpeed:boolean; paldeaRoyale:boolean; cosmicBuffTurns:number;
 };
 export const defaults:Readonly<Config>=Object.freeze({
@@ -20,6 +21,9 @@ export function configuration(patch:Partial<Config>={}) {
   const config:Config={...defaults,...patch};
   if (!Number.isFinite(config.f0)||config.f0<=0||!Number.isFinite(config.r)||config.r<=0||config.r>1||
     !Number.isInteger(config.maxActions)||config.maxActions<1||config.maxActions>10000||!Number.isInteger(config.cosmicBuffTurns)||config.cosmicBuffTurns<0) throw new Error("Cấu hình diagnostic không hợp lệ.");
+  if (config.voidMarkTiming!==undefined&&!["on-ko","after-cast"].includes(config.voidMarkTiming)) {
+    throw new Error("Thời điểm chuyển dấu đối chứng không hợp lệ.");
+  }
   if (config.accuracy) {
     const {baseAccuracy,baseEvasion,bySkill,byTarget}=config.accuracy;
     const values=[baseAccuracy,baseEvasion,...Object.values(bySkill??{}),...Object.values(byTarget??{})];

@@ -29,6 +29,7 @@ export class Unit {
   statuses=new Map<string,Status>();
   counters=new Map<string,number>();
   cooldowns=new Map<string,number>();
+  passiveCooldowns=new Map<string,number>();
   marks=new Map<string,number>();
   burns:{source:Unit; ratio:number; expires:number}[]=[];
   glut:number[]=[];
@@ -50,6 +51,7 @@ export class Unit {
     this.hp=this.maxHp;
   }
   private changeRage(value:number,reason:string,source=this.key,requested=value-this.rage) {
+    if (!Number.isFinite(value)||!Number.isFinite(requested)) throw new RangeError("Nộ không hợp lệ.");
     const before=this.rageValue;
     this.rageValue=Math.max(0,Math.min(100,value));
     this.observe?.("rage",{target:this.key,source,reason,before,after:this.rageValue,requested});
@@ -63,6 +65,7 @@ export class Unit {
   bump(key:string) {const n=this.count(key)+1;this.counters.set(key,n);return n;}
   has(key:string) {return this.statuses.has(key);}
   protect(ratio:number,duration:number,protectedShield=false) {
+    if (!Number.isFinite(ratio)||ratio<0||!Number.isFinite(ratio*this.maxHp)||!(duration>=0)) throw new RangeError("Khiên không hợp lệ.");
     if (this.shield?.protected&&this.shield.amount>0&&!protectedShield) return;
     const before=this.shield?.amount??0;
     this.shield={amount:ratio*this.maxHp,expires:this.turn+duration+1,protected:protectedShield};

@@ -17,7 +17,7 @@ export function diagnosticTeams(profiles:Profile[], request:RunRequest) {
     if (ids.length!==3||new Set(ids).size!==3) throw new Error("Diagnostic cần ba Pokémon khác nhau mỗi đội.");
     return ids.map(id=>{
       const profile=byId.get(id);
-      if (!profile||!supportedIds.includes(id)||profile.archiveOnly) throw new Error("Hồ sơ chưa được hỗ trợ trong diagnostic v3.5.");
+      if (!profile||!supportedIds.includes(id)||profile.archiveOnly) throw new Error("Hồ sơ chưa được hỗ trợ trong diagnostic v3.6.");
       return profile;
     });
   };
