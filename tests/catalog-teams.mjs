@@ -80,12 +80,20 @@ test("Eon Red and Eon Blue choose a new ally who receives both typed buffs",()=>
 
 test("type eligibility uses catalog overrides, traceable species references, and no guess for a custom form",()=>{
   assert.equal(Object.keys(snapshot.typing).length,91);
-  assert.equal(snapshot.unknownTypes,14);
+  assert.equal(snapshot.unknownTypes,10);
   assert.deepEqual(snapshot.typing["source-25-64"],{types:["Hồn","Ác"],basis:"catalog"});
   assert.deepEqual(snapshot.typing["source-25-26"],{
     types:["Siêu","Đánh"],basis:"species",reference:"https://pokeapi.co/api/v2/pokemon/mewtwo-mega-x/",
   });
-  for (const id of ["source-25-34","source-25-35","source-25-71"]) {
+  for (const [id,slug,types] of [
+    ["source-25-30","mewtwo",["Siêu"]],
+    ["source-25-46","kyogre",["Nước"]],
+    ["source-25-47","dialga",["Thép","Rồng"]],
+    ["source-25-49","lugia",["Siêu","Bay"]],
+  ]) {
+    assert.deepEqual(snapshot.typing[id],{types,basis:"species",reference:`https://pokeapi.co/api/v2/pokemon/${slug}/`});
+  }
+  for (const id of ["source-25-16","source-25-34","source-25-35","source-25-60","source-25-71"]) {
     assert.deepEqual(snapshot.typing[id],{types:[],basis:"unknown"});
     assert.equal(home(id).evidence.some(note=>note.kind==="typed"&&note.to===id),false);
   }

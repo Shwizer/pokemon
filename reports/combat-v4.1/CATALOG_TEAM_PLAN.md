@@ -14,7 +14,11 @@ Danh sách kiểm tra các ràng buộc 3v3 trong dự án, gồm loại hồ s�
 
 ## Hệ cơ thể dùng để ghép đội
 
-33 dạng dùng hệ đã có trong catalog, bao gồm ngoại lệ Dark Mewtwo X (Hồn/Ác). 44 dạng có thể đối chiếu rõ loài hoặc dạng gốc dùng hệ tham chiếu theo hồ sơ v1.9 và PvP G9. 14 dạng tùy biến hoặc chưa rõ dạng giữ hệ chưa xác nhận. Giao diện đánh dấu **Hệ gốc** và liên kết đến bản ghi tham chiếu. Bảng hệ chỉ dùng trong phân đội. [Hồ sơ v1.9](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L460) · [PvP G9](../../data/source/Pokeland_Legends_Co_che_PvP_v2.0.md#L28) · [Dữ liệu dạng PokéAPI](https://github.com/PokeAPI/pokeapi/blob/de6760be38b60a3024f1d9054330ff265f0dc619/data/v2/csv/pokemon.csv) · [Dữ liệu hệ PokéAPI](https://github.com/PokeAPI/pokeapi/blob/de6760be38b60a3024f1d9054330ff265f0dc619/data/v2/csv/pokemon_types.csv)
+33 dạng dùng hệ đã có trong catalog, bao gồm ngoại lệ Dark Mewtwo X (Hồn/Ác). 48 dạng dùng hệ gốc tham chiếu. Giao diện đánh dấu **Hệ gốc** và liên kết đến bản ghi tham chiếu. Bảng hệ chỉ dùng trong phân đội. [Hồ sơ v1.9](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L460) · [PvP G9](../../data/source/Pokeland_Legends_Co_che_PvP_v2.0.md#L28) · [Dữ liệu dạng PokéAPI](https://github.com/PokeAPI/pokeapi/blob/de6760be38b60a3024f1d9054330ff265f0dc619/data/v2/csv/pokemon.csv) · [Dữ liệu hệ PokéAPI](https://github.com/PokeAPI/pokeapi/blob/de6760be38b60a3024f1d9054330ff265f0dc619/data/v2/csv/pokemon_types.csv)
+
+Armor Mewtwo, Primal Dialga và Shadow Lugia lấy theo loài gốc. Ocean Devil hệ Nước vì hồ sơ PvP xác nhận nó mô phỏng Kyogre, cả Kyogre thường và Nguyên Thủy đều hệ Nước. Earth Devil chờ xác nhận vì Groudon thường hệ Đất còn Groudon Nguyên Thủy hệ Đất/Lửa. [Nguồn Earth Devil và Ocean Devil](../../data/source/Pokeland_Legends_Co_che_PvP_v2.0.md#L200)
+
+10 dạng chờ hệ trong game gồm Hoopa BC, Pummel Urshifu BC Dynamax, Overlord Earth Devil, Overlord Crystal Onix, Overlord Dark Ho-Oh, Lusamine Nihilego, Overlord Master of Illusions, Hồn Tâm, MetalGarurumon X và WarGreymon X.
 
 Cơ chế nhận buff kiểm tra hệ cơ thể của đồng minh. Tăng sát thương đòn theo hệ, tác động địch và phần buff toàn phe được phân biệt với buff theo hệ cơ thể. Ví dụ Desolate Land liệt kê buff Đất/Lửa sau phần mô tả sân phe ta. [Nguồn Groudon](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1499)
 
@@ -22,9 +26,9 @@ Cơ chế nhận buff kiểm tra hệ cơ thể của đồng minh. Tăng sát t
 
 | Đội hình | Phối hợp | Nguồn |
 |---|---|---|
-| Overlord Latias · Overlord Latios · Victini | Eon Red và Eon Blue buff Victini qua hệ Siêu. | [Latias](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1536) · [Latios](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1545) |
-| Entei · Heatran · Ho-Oh | Dung Nham Nóng Chảy buff đồng minh Lửa. | [Entei](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1222) |
-| Overlord Lunala · Overlord Solgaleo · Tapu Lele | Giữ cặp BC và thêm Psychic Terrain hỗ trợ cả hai thành viên hệ Siêu. | [Lunala](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1555) · [Solgaleo](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1612) · [Tapu Lele](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1784) |
+| Overlord Latias · Overlord Latios · Overlord Primal Dialga | Eon Red và Eon Blue buff Primal Dialga qua hệ Rồng. | [Latias](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1536) · [Latios](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1545) |
+| Entei · Blacephalon · Ho-Oh | Dung Nham Nóng Chảy buff đồng minh Lửa. | [Entei](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1222) |
+| Suicune · Pummel Urshifu · Overlord Ocean Devil | Mirror water stop hỗ trợ Suicune và Ocean Devil qua hệ Nước. | [Pummel Urshifu](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1717) |
 | Overlord Reshiram · Overlord Zekrom · Overlord Charizard X | Giữ cặp BC. Charizard X nhận phần buff hệ Lửa của Turboblaze. | [Reshiram](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1593) · [Zekrom](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1663) |
 | Tapu Koko · Raikou · Xurkitree | Electric Terrain buff đồng minh Điện. | [Tapu Koko](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1775) |
 

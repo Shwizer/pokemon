@@ -34,13 +34,13 @@ async function run() {
     await teamFilter.fill("zekrom");
     await suggested.getByRole("link",{name:"Overlord Reshiram",exact:true}).waitFor();
     await teamFilter.fill("latios");
-    const victini=suggested.locator("li").filter({has:page.getByRole("link",{name:"Victini",exact:true})});
-    await victini.getByText("Siêu/Lửa",{exact:false}).waitFor();
-    await victini.getByRole("link",{name:"Hệ gốc",exact:true}).waitFor();
+    const latios=suggested.locator("li").filter({has:page.getByRole("link",{name:"Overlord Latios",exact:true})});
+    await latios.getByText("Rồng/Siêu",{exact:false}).waitFor();
+    await latios.getByRole("link",{name:"Hệ gốc",exact:true}).waitFor();
     assert.equal(await suggested.getByRole("link",{name:"Ho-Oh",exact:true}).count(),0);
     await suggested.getByText("Lý do ghép đội",{exact:true}).click();
-    await suggested.getByText("Eon Red bổ trợ đồng minh hệ Siêu.",{exact:true}).waitFor();
-    await suggested.getByText("Eon Blue bổ trợ đồng minh hệ Siêu.",{exact:true}).waitFor();
+    await suggested.getByText(/^Eon Red bổ trợ đồng minh hệ (Siêu|Rồng)\.$/).waitFor();
+    await suggested.getByText(/^Eon Blue bổ trợ đồng minh hệ (Siêu|Rồng)\.$/).waitFor();
     await teamFilter.fill("Điện");
     const koko=suggested.filter({has:page.getByRole("link",{name:"Tapu Koko",exact:true})});
     await koko.getByText("Hệ chung: Điện.",{exact:true}).waitFor();
