@@ -60,16 +60,20 @@ export async function loadCatalog(): Promise<Catalog> {
   }
   const lookup = new Map(reviews.map(r=>[r.id,r]));
   return {...doc, engine:{version:ENGINE_VERSION, assumptions, profiles:engineProfiles},
-    issues:doc.issues.map(issue=>({...issue, note:null, revision:0, ...lookup.get(`${doc.version}:${issue.id}`), id:issue.id})),
+    issues:doc.issues.map(issue=>{
+      const saved = lookup.get(`${doc.documents.base.version}:${issue.id}`);
+      return {...issue, note:saved?.note??null, revision:saved?.revision??0,
+        state:issue.state==="RESOLVED" ? issue.state : saved?.state??issue.state};
+    }),
     battles:jobs.filter(j=>j.status==="COMPLETED").reduce((acc, j)=>acc+j.completed,0)};
 }
 
-export function reviewIssue(version: string, issue: Issue, state: Review["state"], note: string) {
+export function reviewIssue(version: string, baseVersion:string, issue: Issue, state: Review["state"], note: string) {
   const reviewNote = note.trim();
   if (!reviewNote || reviewNote.length > 1000 || issue.state === "RESOLVED") {
     return Promise.reject(new Error("Chỉ lưu vấn đề đang mở hoặc đã duyệt và lý do từ 1–1.000 ký tự."));
   }
-  const id = `${version}:${issue.id}`;
+  const id = `${baseVersion}:${issue.id}`;
   return write<Review>(["reviews","history"], (tx, done, fail) => {
     const reviews = tx.objectStore("reviews");
     const lookup = reviews.get(id);

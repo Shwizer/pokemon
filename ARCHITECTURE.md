@@ -1,11 +1,11 @@
 # Kiến trúc
 
-Next.js xuất tĩnh bằng `output: "export"`. Ứng dụng đọc JSON v1.9 và hai tài liệu Markdown từ cùng máy chủ tĩnh.
+Next.js xuất tĩnh bằng `output: "export"`. Ứng dụng đọc JSON v2.0 và ba tài liệu Markdown từ cùng máy chủ tĩnh.
 
 | Vị trí | Trách nhiệm |
 |---|---|
-| `data/source/` | Ba tài liệu nguyên byte, gồm bản nền lịch sử v1.8 |
-| `tools/` | Đọc bảng nền và bảng đột phá, nhập xác nhận, xuất dữ liệu tĩnh |
+| `data/source/` | Bốn tài liệu nguyên byte, gồm bản nền lịch sử v1.8 |
+| `tools/` | Đọc bảng nền, bảng đột phá và phụ lục PvP, xuất dữ liệu tĩnh |
 | `apps/web/public/catalog/` | Bản xuất sử dụng trên hosting tĩnh |
 | `apps/web/app/storage.ts` | IndexedDB, tải catalog, lưu nhánh, audit và replay |
 | `apps/web/app/research/` | Engine TypeScript và Web Worker |

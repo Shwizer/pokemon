@@ -1,13 +1,19 @@
 import type { Event, Optimization, Profile, RunRequest, RunResult } from "../data";
 import registry from "./moves.json" with { type: "json" };
 
-export const ENGINE_VERSION = "0.2.0";
+export const ENGINE_VERSION = "0.3.0";
 export const MAX_ACTIONS = 240;
 export const assumptions = [
   ...registry.assumptions,
   "Dữ liệu đột phá phục vụ tra cứu và chọn nhánh. Các biến thể chưa được thực thi trong mô hình.",
 ];
-type Move = typeof registry.moves.miraidon[number];
+export type Move = typeof registry.moves.miraidon[number] & {element?:string; critFactor?:number; skillId?:string; neutralAgainst?:string[]; fixedEffect?:number; defenseWeight?:number; specialDefenseWeight?:number};
+export type BattleModel = {
+  attacks:ReadonlyMap<string, Move[]>;
+  random:(seed:number)=>()=>number;
+  damage:(move:Move, source:Profile, destination:Profile, attack:number, defense:number, scale:number, roll:number)=>number;
+  rageOnDamage:(lost:number, maxHp:number)=>number;
+};
 const moves: Record<string, Move[]> = registry.moves;
 export const engineProfiles = Object.fromEntries(Object.entries(moves).map(([id, set]) => [
   id, {source: registry.sections[id as keyof typeof registry.sections], moves: set.map(m => m.name)},
@@ -34,7 +40,7 @@ export function validateTeams(left: Profile[], right: Profile[], mode: RunReques
   }
 }
 type Unit = {
-  id: string; profile: Profile; side: number; maxHp: number; hp: number;
+  id: string; profile: Profile; stats:Profile["stats"]; attacks:Move[]; side: number; maxHp: number; hp: number;
   clock: number; interval: number; tiebreak: number;
   rage: number; armor: number; stunned: number; guard: boolean;
   shield: number; lockedShield: boolean; cooldowns: Map<string, number>;
@@ -57,15 +63,23 @@ export function damageComponent(amount: number, hp: number, kind: string, resona
   if (armor && kind !== "true") amount = Math.min(amount, .25 * hp);
   return Math.max(0, amount);
 }
-function hit(move: Move, actor: Unit, target: Unit, resonance: number, scale: number) {
+function attackStat(move:Move, actor:Unit, kind:string) {
+  const usePhysical=move.special_uses_dam || kind==="dam";
+  return actor.stats[usePhysical?"dam":"crit"]!
+    + (kind==="dam" ? (move.defenseWeight??0)*actor.stats.def!+(move.specialDefenseWeight??0)*actor.stats.arm! : 0);
+}
+function hit(move: Move, actor: Unit, target: Unit, resonance: number, scale: number, model?:BattleModel, rng?:()=>number) {
   if (move.dispel_shield && !target.lockedShield) target.shield = 0;
   const guarded = target.guard && !move.ignore_guard;
   if (guarded || move.dispel_guard) target.guard = false;
   if (guarded) return [{kind:"guard", hpDamage:0, absorbed:0}];
+  const criticalRoll = model ? rng!() : 1;
   const parts = move.kinds.map((kind): [string, number] => {
-    const attack = actor.profile.stats[move.special_uses_dam || kind === "dam" ? "dam" : "crit"]!;
-    const defense = target.profile.stats[kind === "crit" ? "arm" : "def"]!;
-    return ["normal", scale * move.power * attack / (move.pierce_defense ? 180 : defense + 80)];
+    const attack = attackStat(move,actor,kind);
+    const defense = target.stats[kind === "crit" ? "arm" : "def"]!;
+    const base = model ? model.damage(move,actor.profile,target.profile,attack,defense,scale,criticalRoll)
+      : scale * move.power * attack / (move.pierce_defense ? 180 : defense + 80);
+    return ["normal", base];
   });
   if (move.harvest) parts.push(["harvest", move.harvest * target.maxHp]);
   const events = parts.map(([kind, value]) => {
@@ -74,22 +88,38 @@ function hit(move: Move, actor: Unit, target: Unit, resonance: number, scale: nu
     target.shield -= absorbed;
     const dealt = Math.min(target.hp, amount - absorbed);
     target.hp -= dealt;
+    if (model) target.rage = Math.min(100, target.rage + model.rageOnDamage(dealt,target.maxHp));
     return {kind, hpDamage: round(dealt), absorbed: round(absorbed)};
   });
   if (move.stun && target.hp > 0) target.stunned = 1;
   return events;
 }
-function choose(actor: Unit, enemies: Unit[], allies: Unit[], strategy: RunRequest["strategy"]) {
-  const possible = moves[actor.profile.id].filter(m => !actor.cooldowns.get(m.name) && (!m.rage || actor.rage === 100));
+function choose(actor: Unit, enemies: Unit[], allies: Unit[], strategy: RunRequest["strategy"], model?:BattleModel) {
+  const possible = actor.attacks.filter(m => !actor.cooldowns.get(m.name) && (!m.rage || actor.rage === 100));
   if (strategy === "defensive" && !allies.some(a => a.armor)) {
     const support = possible.find(m => m.armor);
     if (support) return {move: support, targets: allies};
   }
-  const score = (m: Move) => (m.power * m.kinds.length + 100 * m.harvest) * (m.target === "all" ? enemies.length : 1);
-  const move = possible.filter(m => m.kinds.length).sort((a, b) => score(b) - score(a))[0];
-  if (!move) return {move, targets: []};
-  const priority = (u: Unit) => strategy === "focus" ? u.hp : u.hp / u.maxHp;
-  return {move, targets: move.target === "all" ? enemies : [[...enemies].sort((a, b) => priority(a) - priority(b))[0]]};
+  const priority = (u: Unit) => {
+    if (strategy === "focus") return u.hp;
+    if (model && strategy === "defensive") return -Math.max(u.stats.dam!,u.stats.crit!);
+    return u.hp / u.maxHp;
+  };
+  const focus = enemies.reduce((a,b) => priority(b)<priority(a) ? b : a);
+  let move:Move|undefined;
+  let best=-1;
+  for (const candidate of possible) {
+    if (!candidate.kinds.length) continue;
+    const targets = candidate.target === "all" ? enemies : [focus];
+    const score = model ? targets.reduce((sum,target)=>sum+candidate.kinds.reduce((damage,kind)=>{
+      const attack=attackStat(candidate,actor,kind);
+      const defense=target.stats[kind==="crit"?"arm":"def"]!;
+      return damage+model.damage(candidate,actor.profile,target.profile,attack,defense,1,1);
+    },0),0)
+      : (candidate.power*candidate.kinds.length+100*candidate.harvest)*targets.length;
+    if (score > best) {move=candidate;best=score;}
+  }
+  return {move, targets: !move ? [] : move.target === "all" ? enemies : [focus]};
 }
 
 type Winner = "left" | "right" | "draw";
@@ -97,14 +127,23 @@ const blankTotals = () => ({damage:0, harvest:0, received:0, absorbed:0, actions
 type Totals = ReturnType<typeof blankTotals>;
 const totalKeys = ["damage", "harvest", "received", "absorbed", "actions"] as const;
 
-export function simulate(left: Profile[], right: Profile[], request: RunRequest, seed: number, trace: boolean) {
-  const rng = random(seed);
+export function openingStats(profile:Profile) {
+  const stats = {...profile.stats};
+  if (profile.id === "miraidon" && stats.crit !== null && stats.dam !== null) stats.crit += .36 * stats.dam;
+  if (profile.id === "koraidon" && stats.hp !== null && stats.crit !== null) stats.hp += .50 * stats.crit;
+  return stats;
+}
+
+export function simulate(left: Profile[], right: Profile[], request: Pick<RunRequest,"scale"|"strategy">, seed: number, trace: boolean, model?:BattleModel) {
+  const rng = model ? model.random(seed) : random(seed);
   const units: Unit[] = [left, right].flatMap((team, side) => team.map((profile, i) => {
-    const maxHp = profile.stats.hp!;
-    const interval = 1000 / profile.stats.speed!;
-    return {id:`${side}:${i}:${profile.id}`, profile, side, maxHp, hp:maxHp, interval, clock:interval,
+    const stats = openingStats(profile);
+    const maxHp = stats.hp!;
+    const interval = 1000 / stats.speed!;
+    return {stats, attacks:model?.attacks.get(profile.id)??moves[profile.id], id:`${side}:${i}:${profile.id}`, profile, side, maxHp, hp:maxHp, interval, clock:interval,
       tiebreak:rng(), rage:0, armor:0, stunned:0, guard:false, shield:0, lockedShield:false, cooldowns:new Map()};
   }));
+  const resonanceBySide = [left, right].map(team => team.filter(p => p.resonant).length);
   const totals: Record<string, Totals> = Object.fromEntries(units.map(unit => [unit.id, blankTotals()]));
   const events: Event[] = [];
   let winner: Winner = "draw";
@@ -125,15 +164,15 @@ export function simulate(left: Profile[], right: Profile[], request: RunRequest,
       actor.armor = 0;
       event.state = "stunned";
     } else {
-      const {move, targets} = choose(actor, enemies, allies, request.strategy);
+      const {move, targets} = choose(actor, enemies, allies, request.strategy,model);
       if (move) {
         event.move = move.name;
         actor.cooldowns.set(move.name, move.cooldown);
         actor.rage = move.rage ? 0 : Math.min(100, actor.rage + (move.kinds.length ? 30 : 0));
-        const resonance = allies.filter(u => u.profile.resonant).length;
+        const resonance = resonanceBySide[actor.side];
         for (const target of targets) {
           if (move.armor && target.profile.types.includes("Rồng")) target.armor = 1;
-          const parts = move.kinds.length ? hit(move, actor, target, resonance, request.scale) : [];
+          const parts = move.kinds.length ? hit(move,actor,target,resonance,request.scale,model,rng) : [];
           for (const part of parts) {
             totals[actor.id].damage += part.hpDamage;
             totals[target.id].received += part.hpDamage;

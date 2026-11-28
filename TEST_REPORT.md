@@ -1,3 +1,18 @@
+# Kiểm thử v0.3.0
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Dữ liệu | 8/8 đạt. 68 mã PvP, nguồn nguyên byte, chỉ số Necrozma, nhóm đội tham chiếu và dữ liệu Đột phá |
+| Engine | 9/9 đạt. Bao gồm đủ 91 hồ sơ, 31 đội hợp lệ, 465 cặp mỗi kịch bản, xếp hạng và đồng hạng, P1 và nguồn Resonant Power còn hiệu lực sau khi đồng đội gục theo G8 |
+| TypeScript và production build | Đạt. Tệp tĩnh `catalog/2.0.json` phục vụ đúng nội dung đã xuất |
+| Chromium trên bản tĩnh | Đạt. Tra mã và mở đúng dòng nguồn; chỉ số cũ/mới và Photon Geyser; đội tham chiếu; lưu nhánh, mô phỏng và replay; giữ ghi chú kiểm toán v1.9; không gọi API |
+
+Benchmark toàn danh sách dùng mô hình `roster-1.0`. Giữ nhóm tham chiếu nếu cả ba thành viên còn trống, sau đó ưu tiên cặp hiệp đồng có nguồn và chọn thành viên bổ sung theo độ đa dạng đòn đánh, điểm yếu hệ đã biết và độ cân bằng chỉ số. Chỉ dùng lại Archaludon và Necrozma Nhật thực để hoàn tất đội cuối.
+
+Đã chạy 167.400 trận: 465 cặp × 40 trận × 9 kịch bản. Mỗi seed từ 1000 đến 1019 được dùng cho cả hai phía của mỗi cặp. Tam Long Paldea, Arceus Sáng Thế và Tam Vương Galar dẫn đầu tổng hợp với 10.635, 10.139 và 9.498 trận thắng trên 10.800 trận mỗi đội. Kết quả sử dụng dữ liệu mô hình và đội hình đã chọn; mô phỏng còn giới hạn về kỹ năng hỗ trợ, nội tại và hệ chưa xác minh.
+
+`node tools/benchmark.mjs --check` đã tái lập đúng bản kết quả. Chromium đã kiểm tra bảng tổng hợp, kịch bản riêng, lọc đối đầu, tìm Pokémon, mở đội cuối trong Team Builder và chuyển về benchmark v1.7.
+
 # Kiểm thử v0.2.0
 
 | Kiểm tra | Kết quả |

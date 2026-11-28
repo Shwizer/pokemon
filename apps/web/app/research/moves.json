@@ -501,10 +501,10 @@
     "Mô hình nghiên cứu; sát thương cơ sở theo xấp xỉ mục 19.2, không dùng công thức máy chủ.",
     "Đồng hồ 1000 / Speed; giới hạn 240 hành động tính hòa; seed phân thứ tự khi đồng tốc.",
     "Tất cả tương tác hệ trung tính; chưa áp dụng STAB, né, bạo kích, nội tại riêng, Pro hay trang bị.",
-    "Dùng sáu chỉ số gốc; Nộ thử nghiệm chỉ tăng 30 khi tấn công và 50 khi kết liễu.",
+    "Dùng chỉ số nền hiện hành và áp dụng chuyển đổi vào trận P1 cho Miraidon/Koraidon; Nộ chỉ tăng 30 khi tấn công và 50 khi kết liễu. Nội suy G6 để tham chiếu.",
     "Sát thương hỗn hợp dùng từng cặp công/thủ; riêng mẫu Collision Course dùng DAM cho đòn đặc biệt.",
     "Mỗi chiêu chỉ thực thi phần được ghi trong danh mục độ bao phủ. Thiếu lựa chọn hợp lệ thì chờ.",
     "Hồi chiêu và thời hạn tính theo lượt người sở hữu; Giáp Nặng áp trước hấp thụ khiên.",
-    "Resonant Power chỉ đếm chủ sở hữu còn trụ; tương tác khi gục chưa xác minh."
+    "G8: Resonant Power đếm nguồn từ đội hình vào trận. Pokémon Cộng hưởng và Harvest giữ miễn nhiễm theo quy tắc."
   ]
 }

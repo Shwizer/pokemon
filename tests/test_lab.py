@@ -4,29 +4,32 @@ import unittest
 from tools.breakthrough import SOURCE_PATH, integrate
 from tools.catalog import SOURCE, load
 from tools.export_web import ROOT
+from tools.mechanics import PVP_SOURCE, integrate_pvp
 
 
 class CatalogTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.data = integrate(load())
+        cls.data = integrate_pvp(integrate(load()))
         cls.profiles = {p["id"]: p for p in cls.data["profiles"]}
 
     def test_static_snapshot_matches_source(self):
         static = ROOT / "apps/web/public/catalog"
-        self.assertEqual(json.loads((static / "1.9.json").read_text()), self.data)
+        self.assertEqual(json.loads((static / "2.0.json").read_text()), self.data)
         self.assertEqual((static / "base.md").read_bytes(), SOURCE.read_bytes())
         self.assertEqual((static / "breakthrough.md").read_bytes(), SOURCE_PATH.read_bytes())
+        self.assertEqual((static / "mechanics.md").read_bytes(), PVP_SOURCE.read_bytes())
 
     def test_profiles_and_bst(self):
         self.assertEqual(len(self.data["sections"]), 30)
         self.assertEqual(len(self.data["breakthroughSections"]), 22)
-        self.assertEqual(len(self.profiles), 92)
+        self.assertEqual(len(self.profiles), 91)
         self.assertEqual({p["source"]["section"] for p in self.profiles.values() if p["id"].startswith("source-")},
                          {f"25.{n}" for n in range(1, 75)})
         for profile in self.profiles.values():
             self.assertEqual(profile["bst"], profile["calculatedBst"], profile["name"])
-        self.assertIsNone(self.profiles["arceus-bc"]["bst"])
+        self.assertNotIn("arceus-bc", self.profiles)
+        self.assertFalse(any(i.get("profile") == "arceus-bc" for i in self.data["issues"]))
 
     def test_scope_and_precedence(self):
         p = self.profiles["source-25-64"]
@@ -39,7 +42,6 @@ class CatalogTests(unittest.TestCase):
         self.assertNotIn("breakthrough", self.profiles["source-25-47"])
         self.assertNotIn("breakthrough", self.profiles["source-25-34"])
         self.assertFalse(self.profiles["arceus"]["archiveOnly"])
-        self.assertTrue(self.profiles["arceus-bc"]["archiveOnly"])
 
     def test_branches_and_fallbacks(self):
         upgraded = [p for p in self.profiles.values() if "breakthrough" in p]
@@ -71,6 +73,29 @@ class CatalogTests(unittest.TestCase):
         self.assertIn("762%", branch("source-25-54", 2, 1)["resolutions"][0]["description"])
         self.assertTrue(any(issue.get("resolution", {}).get("description", "").startswith("C4:")
                             for issue in self.data["issues"]))
+
+    def test_pvp_rulings_and_priority(self):
+        rules = {r["code"]: r for r in self.data["rules"] if "code" in r}
+        self.assertEqual(len(rules), 68)
+        self.assertEqual(rules["G4"]["source"]["status"], "PARTIAL_MODEL")
+        self.assertEqual(rules["G10"]["source"]["status"], "MODEL")
+        self.assertEqual(rules["Z7"]["source"]["status"], "INFERRED")
+        self.assertEqual(rules["G8"]["source"]["status"], "USER_CONFIRMED")
+        for code, rule in rules.items():
+            self.assertTrue(PVP_SOURCE.read_text().splitlines()[rule["source"]["line"]-1].startswith(f"| {code} |"))
+
+    def test_necrozma_revision_and_presets(self):
+        moon = self.profiles["necrozma-moon"]
+        self.assertEqual(moon["stage"], "Thường")
+        self.assertEqual(moon["previousStats"]["bst"], 799)
+        self.assertEqual(moon["bst"], 958)
+        self.assertEqual(self.profiles["mega-necrozma"]["bst"], 1109)
+        photon = next(s for s in moon["skills"] if s["name"] == "Photon Geyser")
+        self.assertEqual(photon["damageKind"], "CRIT")
+        self.assertEqual(photon["resolutions"][2]["code"], "N6")
+        self.assertEqual([t["bst"] for t in self.data["teams"]], [3954, 3491, 3940, 3025, 3893, 3864])
+        self.assertEqual(self.data["teams"][-1]["ids"], ["arceus", "source-25-24", "source-25-15"])
+        self.assertEqual(self.profiles["source-25-35"]["types"], [])
 
     def test_source_coordinates(self):
         raw = {key: (ROOT/"data/source"/doc["filename"]).read_text().splitlines()

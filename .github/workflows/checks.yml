@@ -27,5 +27,6 @@ jobs:
           cache-dependency-path: apps/web/package-lock.json
       - run: npm ci
       - run: node --test ../../tests/engine.mjs
+      - run: node ../../tools/benchmark.mjs --check
       - run: npm run typecheck
       - run: npm run build

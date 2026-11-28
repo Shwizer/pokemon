@@ -7,7 +7,7 @@ import {
   Search, Settings, ShieldCheck, Sun, Swords, Target, Trophy, Users, Video, X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { Catalog, DocumentKind, number, Profile, sourceUrl, teams } from "./data";
+import { Catalog, DATA_VERSION, DocumentKind, number, Profile, sourceUrl } from "./data";
 import { loadCatalog } from "./storage";
 import { Audit, Builder, Compare, Dex, HistoryView, Mechanics, Ranked, ReplayView, Simulator, SettingsView } from "./views";
 
@@ -30,7 +30,9 @@ export function Stage({stage}:{stage:string}) {
   return <span className={`chip ${cls}`}>{stage}</span>;
 }
 export function RefLink({section,line,document="base"}:{section:string;line?:number;document?:DocumentKind}) {
-  return <a className="ref" href={`#mechanics/${document==="breakthrough"?"bt-":""}${section.split(".")[0]}${line?`/${line}`:""}`}>{document==="breakthrough"?"Đột phá":"§"} {section}{line ? ` · dòng ${line}` : ""}</a>;
+  const route = {base:"", breakthrough:"bt-", mechanics:"pvp-"}[document];
+  const label = {base:"§", breakthrough:"Đột phá", mechanics:"PvP"}[document];
+  return <a className="ref" href={`#mechanics/${route}${section.split(".")[0]}${line?`/${line}`:""}`}>{label} {section}{line ? ` · dòng ${line}` : ""}</a>;
 }
 export function ProfileTable({rows,open}:{rows:Profile[];open:(id:string)=>void}) {
   return <div className="table-wrap"><table><thead><tr><th>Pokémon</th><th>Dạng</th><th>HP</th><th>DAM</th><th>CRIT</th><th>DEF</th><th>ARM</th><th>Speed</th><th>BST</th><th><span className="sr-only">Chi tiết</span></th></tr></thead><tbody>
@@ -80,7 +82,7 @@ function Overview({data,navigate}:{data:Catalog;navigate:(path:string)=>void}) {
         <div className="coverage-note"><CircleHelp size={15}/> Hồ sơ nguồn có thể cùng thuộc một dạng Pokémon.</div></div></section>
     </div>
     <div className="section-title"><h2>Đội hình tham chiếu</h2><button className="text-button" onClick={()=>navigate("team")}>Team Builder <ArrowRight size={15}/></button></div>
-    <div className="team-grid">{teams.map((team,i)=><button className="team-card panel" key={team.name} onClick={()=>navigate(`team/${i}`)}><div className="team-line"><Users size={17}/><ChevronRight size={17}/></div><strong>{team.name}</strong><p>{team.ids.map(id=>data.profiles.find(p=>p.id===id)?.name).join(" · ")}</p></button>)}</div>
+    <div className="team-grid">{data.teams.map(team=><button className="team-card panel" key={team.name} onClick={()=>navigate(`team/${team.id}`)}><div className="team-line"><Users size={17}/><ChevronRight size={17}/></div><strong>{team.name}</strong><p>{team.ids.map(id=>data.profiles.find(p=>p.id===id)?.name).join(" · ")}</p></button>)}</div>
   </>;
 }
 
@@ -110,7 +112,7 @@ export default function Lab() {
       <a className="brand" href="#overview"><span className="brand-icon"><Atom size={25}/></span><span><strong>Pokeland Lab</strong><small>LEGENDS RESEARCH</small></span></a>
       <nav aria-label="Điều hướng chính">{groups.map(group=><div className="nav-group" key={group.label}><small>{group.label}</small>
         {group.items.map(([key,label,Icon])=><a key={key} className={view===key?"active":""} aria-current={view===key?"page":undefined} href={`#${key}`}><Icon size={17}/><span>{label}</span></a>)}</div>)}</nav>
-      <div className="sidebar-footer"><span className="live-dot"/><span><strong>Dữ liệu v{data?.version??"1.9"}</strong><small>Đột phá v1.0</small></span></div>
+      <div className="sidebar-footer"><span className="live-dot"/><span><strong>Dữ liệu v{data?.version??DATA_VERSION}</strong><small>Cơ chế PvP v2.0</small></span></div>
     </aside>
     <div className="workspace">
       <header className="topbar"><div className="breadcrumb"><button className="icon-button mobile-menu" onClick={()=>setMobile(true)} aria-label="Mở điều hướng"><Menu size={20}/></button><span>Không gian làm việc</span><ChevronRight size={14}/><strong>{selected}</strong></div>

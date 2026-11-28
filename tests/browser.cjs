@@ -19,6 +19,10 @@ async function run() {
     page.on("pageerror", error => errors.push(error.message));
     await page.goto(origin);
     await page.getByRole("heading", { name: "Pokeland Legends Lab" }).waitFor();
+    await page.goto(origin + "/#dex/arceus-bc");
+    await page.getByText(/Hồ sơ không tồn tại/).waitFor();
+    await page.goto(origin + "/#dex/arceus");
+    await page.getByRole("heading",{name:"Arceus Sáng Thế",exact:true}).waitFor();
     await page.getByRole("button", { name: "Tìm Pokémon" }).click();
     await page.getByRole("textbox", { name: "Tên hoặc alias Pokémon" }).fill("cuicune");
     await page.getByRole("button", { name: /Suicune/ }).click();
@@ -42,6 +46,28 @@ async function run() {
     await rage.getByRole("link",{name:/Đột phá 22/}).click();
     await page.getByRole("heading",{name:/22. Xác nhận cuối/}).waitFor();
     await page.getByText(/Dòng \d+/, {exact:false}).first().waitFor();
+
+    await page.goto(origin + "/#mechanics");
+    await page.getByLabel("Tìm trong quy tắc").fill("G8");
+    const resonance = page.getByRole("article").filter({hasText:"G8 ·"});
+    await resonance.getByText(/tiếp tục tồn tại khi chủ sở hữu tử trận/).waitFor();
+    await resonance.getByRole("link",{name:/PvP 2 · dòng/}).click();
+    await page.getByRole("heading",{name:/2. Cơ chế chung/}).waitFor();
+
+    await page.goto(origin + "/#dex/necrozma-moon");
+    await page.getByText("958",{exact:true}).waitFor();
+    await page.getByText("Chỉ số hồ sơ nền v1.9").click();
+    await page.getByText(/BST 799/).waitFor();
+    await page.getByRole("button",{name:"Kỹ năng gốc",exact:true}).click();
+    await page.getByText("Photon Geyser",{exact:true}).click();
+    await page.getByText("Không thuộc tính · AOE · CRIT · Uy lực 50",{exact:true}).waitFor();
+    await page.getByText(/khóa Tuyệt Kỹ 3 hiệp/).waitFor();
+
+    await page.goto(origin + "/#team/3");
+    await page.getByRole("heading",{name:"Tam Thần Necrozma",exact:true}).waitFor();
+    await page.getByText("BST đội 3.025",{exact:true}).waitFor();
+    await page.getByRole("button",{name:"Song Thần Zygarde",exact:true}).click();
+    await page.getByRole("heading",{name:"Song Thần Zygarde",exact:true}).waitFor();
 
     await page.getByRole("link", { name: "Team Builder" }).click();
     await page.getByLabel("Vị trí 1").selectOption("arceus");
@@ -72,17 +98,45 @@ async function run() {
     await page.getByRole("button", { name: "Khảo sát tổ hợp" }).click();
     await page.getByText(/8 tổ hợp · 3 trận/).waitFor();
     await page.getByRole("link", { name: "Xếp hạng đội hình" }).click();
+    await page.getByRole("heading",{name:"Đội dẫn đầu · Tam Long Paldea"}).waitFor();
+    await page.getByText(/31 đội · 91 Pokémon · 2 lượt dùng trùng/).waitFor();
+    await page.getByText("31905",{exact:true}).waitFor();
+    await page.getByLabel("Tìm đội hoặc Pokémon").fill("Greninja");
+    await page.getByRole("link",{name:/Overlord Greninja/}).click();
+    await page.getByRole("heading",{name:/Overlord Greninja/}).waitFor();
+    await page.getByText(/Thành viên bổ sung đã có đội/).waitFor();
+    await page.getByRole("link",{name:"Xem xếp hạng benchmark"}).click();
+    await page.getByLabel("Kịch bản benchmark").selectOption("0.8:defensive");
+    await page.getByText(/18[.]600 trận/).waitFor();
+    await page.getByLabel("Đối đầu của đội").selectOption("galar");
+    await page.getByLabel("Phiên bản benchmark").selectOption("historical");
     await page.getByText("1146", { exact: true }).waitFor();
 
     await page.getByRole("link",{name:"Quản trị"}).click();
-    await page.getByLabel("Tìm vấn đề").fill("Thiếu chỉ số");
-    await page.getByText("Thiếu chỉ số",{exact:true}).click();
+    await page.evaluate(() => new Promise((resolve, reject)=>{
+      const request = indexedDB.open("pokeland-legends-lab", 1);
+      request.onerror = ()=>reject(request.error);
+      request.onsuccess = ()=>{
+        const db = request.result;
+        const tx = db.transaction("reviews", "readwrite");
+        tx.objectStore("reviews").put({id:"1.9:review-07", state:"REVIEWED", note:"Ghi chú từ v1.9", revision:1});
+        tx.oncomplete = ()=>{db.close();resolve();};
+        tx.onabort = ()=>{db.close();reject(tx.error);};
+      };
+    }));
+    await page.reload();
+    await page.getByLabel("Tìm vấn đề").fill("Loại DAM");
+    await page.getByText(/Loại DAM của Photon Geyser/).click();
+    await page.getByText("HIGH · RESOLVED",{exact:true}).waitFor();
+    await page.getByText(/Ghi chú từ v1.9/).waitFor();
+    await page.getByLabel("Tìm vấn đề").fill("Thời hạn Tụ Quang");
+    await page.getByText(/Thời hạn Tụ Quang/).click();
     await page.getByRole("button",{name:"Ghi kết quả duyệt"}).click();
     await page.getByLabel("Lý do").fill("Ghi chú thử trên trình duyệt test.");
     await page.getByRole("button",{name:"Đánh dấu đã duyệt"}).click();
     await page.getByRole("status").filter({hasText:"Đã lưu ghi chú"}).waitFor();
     await page.getByRole("link",{name:"Lịch sử cập nhật"}).click();
-    await page.getByText("Kiểm toán · stats-arceus-bc").waitFor();
+    await page.getByText("Kiểm toán · review-02").waitFor();
 
     if (process.env.LEGACY_REPLAYS) {
       await page.getByRole("link",{name:"Cài đặt"}).click();
@@ -101,7 +155,7 @@ async function run() {
     assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
     assert.deepEqual(errors, []);
     assert.deepEqual(apiRequests, []);
-    console.log("Browser checks passed: static data, priority, branches, team rules, Strict, batch, replay, optimizer, audit history, mobile, no API.");
+    console.log("Browser checks passed: PvP rule search and citations, Necrozma stats and skills, presets, branches, batch, replay, optimizer, audit migration, mobile, no API.");
   } finally {
     await browser.close();
   }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Tích hợp phụ lục PvP v2.0 với 68 mã tra cứu có dẫn nguồn, ba dạng Necrozma cập nhật và sáu đội tham chiếu.
+- Thực thi P1 và G8 trong Research, giữ ghi chú kiểm toán v1.9.
+- Bỏ Arceus Sáng Thế Bá Chủ Dynamax khỏi danh sách và thêm xếp hạng 31 đội theo benchmark Research toàn danh sách.
+
 ## 0.2.0
 
 - Cập nhật hồ sơ nền v1.9 và Đột phá v1.0. Thêm 109 nhánh cùng xác nhận ưu tiên và truy xuất nguồn.

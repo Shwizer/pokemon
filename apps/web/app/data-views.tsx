@@ -2,29 +2,35 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { ArrowDownToLine, BookOpen, ShieldCheck, Sun } from "lucide-react";
-import { Catalog, catalogUrl, fold, sourceUrl } from "./data";
+import { Catalog, catalogUrl, fold, ruleStatus, sourceUrl } from "./data";
 import { Change, exportCsv, history, importLegacyReplays, reviewIssue } from "./storage";
 import { Heading } from "./catalog-views";
 import { RefLink } from "./lab";
 
 export function Mechanics({data,section,line}:{data:Catalog;section?:string;line?:string}) {
   const [query,setQuery]=useState("");
-  const [document,setDocument]=useState("breakthrough");
-  const isBreakthrough=section?.startsWith("bt-");
-  const source = (isBreakthrough?data.breakthroughSections:data.sections).find(row=>row.id===(isBreakthrough?section?.slice(3):section));
+  const [document,setDocument]=useState("mechanics");
+  const collection = section?.startsWith("pvp-") ? data.mechanicsSections
+    : section?.startsWith("bt-") ? data.breakthroughSections : data.sections;
+  const source = collection.find(row=>row.id===section?.replace(/^(pvp-|bt-)/,""));
+  const matching = data.rules.filter(r=>(!document||document===r.source.document)
+    && fold([r.code,r.description].filter(Boolean).join(" ")).includes(fold(query.trim())));
   const precise = source && line ? source.body.split("\n")[Number(line)-source.source.line] : null;
-  return <><Heading title="Cơ chế chiến đấu" description="Quy tắc hiện hành ưu tiên xác nhận trong hồ sơ Đột phá v1.0. Các mô tả lịch sử được giữ để đối chiếu."/>
-    <div className="actions"><a className="secondary" href="#mechanics"><BookOpen size={16}/> Quy tắc</a><a className="secondary" href={sourceUrl("base")} download><ArrowDownToLine size={16}/> Nền v1.9</a>
+  return <><Heading title="Cơ chế chiến đấu" description="Đối chiếu xác nhận PvP v2.0, hồ sơ Đột phá v1.0 và dữ liệu nền v1.9."/>
+    <div className="actions"><a className="secondary" href="#mechanics"><BookOpen size={16}/> Quy tắc</a><a className="secondary" href={sourceUrl("mechanics")} download><ArrowDownToLine size={16}/> PvP v2.0</a><a className="secondary" href={sourceUrl("base")} download><ArrowDownToLine size={16}/> Nền v1.9</a>
     <a className="secondary" href={sourceUrl("breakthrough")} download><ArrowDownToLine size={16}/> Đột phá v1.0</a></div>
     {section?<section className="panel pad spaced">{source?<><h2>{source.title}</h2>{precise&&<blockquote><strong>Dòng {line}</strong><br/>{precise}</blockquote>}<pre className="source-text">{source.body}</pre></>:<p role="alert">Không tìm thấy mục nguồn.</p>}</section>:<>
+    <section className="panel pad spaced"><h2>Cơ chế PvP v2.0</h2>
+      <div className="pill-row spaced">{data.mechanicsSections.map(row=><RefLink {...row.source} key={row.id}/>)}</div>
+    </section>
     <section className="panel pad spaced"><h2>Tra cứu mục nguồn</h2>
       <div className="pill-row">{data.sections.map(row=><RefLink section={row.id} key={row.id}/>)}</div></section>
     <section className="panel pad spaced"><h2>Hồ sơ và xác nhận Đột phá v1.0</h2><div className="pill-row spaced">{data.breakthroughSections.map(row=><RefLink section={row.id} document="breakthrough" key={row.id}/>)}</div></section>
     <section className="panel pad spaced"><h2>Độ bao phủ mô hình</h2><ul className="readable">{data.engine.assumptions.map(a=><li key={a}>{a}</li>)}</ul>
       <div className="list">{Object.entries(data.engine.profiles).map(([id,p])=><details className="record" key={id}><summary><strong>{data.profiles.find(row=>row.id===id)?.name}</strong><span>{p.moves.length} kỹ năng một phần</span></summary>
         <div className="record-body"><p>{p.moves.join(" · ")}</p><RefLink section={p.source}/></div></details>)}</div></section>
-    <section className="panel pad spaced"><h2>Trích dẫn quy tắc</h2><label className="field">Tìm trong quy tắc<input value={query} onChange={e=>setQuery(e.target.value)}/></label><label className="field spaced">Nguồn quy tắc<select value={document} onChange={e=>setDocument(e.target.value)}><option value="breakthrough">Đột phá v1.0 · hiện hành</option><option value="base">Hồ sơ nền · có mục lịch sử</option><option value="">Tất cả</option></select></label>
-      <div className="list">{data.rules.filter(r=>(!document||document===r.source.document)&&fold(r.description).includes(fold(query))).map(r=><article key={r.id} className="record pad">{r.resolution&&<p className="notice"><strong>Áp dụng</strong> · {r.resolution.description} <RefLink {...r.resolution.source}/></p>}<p>{r.description}</p><div className="pill-row"><span className="chip neutral">{r.source.status}</span><RefLink {...r.source}/></div></article>)}</div></section>
+    <section className="panel pad spaced"><h2>Trích dẫn quy tắc</h2><label className="field">Tìm trong quy tắc<input value={query} onChange={e=>setQuery(e.target.value)}/></label><label className="field spaced">Nguồn quy tắc<select value={document} onChange={e=>setDocument(e.target.value)}><option value="mechanics">Cơ chế PvP v2.0</option><option value="breakthrough">Đột phá v1.0</option><option value="base">Hồ sơ nền · có mục lịch sử</option><option value="">Tất cả</option></select></label>
+      <div className="list">{matching.map(r=><article key={r.id} className="record pad">{r.resolution&&<p className="notice"><strong>Áp dụng</strong> · {r.resolution.description} <RefLink {...r.resolution.source}/></p>}<p>{r.code&&<strong>{r.code} · </strong>}{r.description}</p><div className="pill-row"><span className="chip neutral">{ruleStatus[r.source.status]??r.source.status}</span><RefLink {...r.source}/></div></article>)}</div></section>
     </>}
   </>;
 }
@@ -37,12 +43,12 @@ export function Audit({data,admin,refresh}:{data:Catalog;admin:boolean;refresh:(
     e.preventDefault();setFeedback("");
     const issue=data.issues.find(row=>row.id===id);
     if (!issue || issue.revision!==revision) {setFeedback("Vấn đề đã thay đổi. Tải lại dữ liệu.");return;}
-    try {await reviewIssue(data.version,issue,nextState==="OPEN"?"OPEN":"REVIEWED",note);
+    try {await reviewIssue(data.version,data.documents.base.version,issue,nextState==="OPEN"?"OPEN":"REVIEWED",note);
       setActive("");setNote("");setFeedback("Đã lưu ghi chú và lịch sử trên trình duyệt.");refresh();}
     catch(e){setFeedback((e as Error).message);}
   }
-  return <><Heading title={admin?"Quản trị":"Kiểm toán dữ liệu"} description={admin?"Duyệt vấn đề và lưu lịch sử trên trình duyệt này.":"Những khoảng trống, mâu thuẫn và giá trị cần đối chiếu trong hồ sơ nền v1.9 và hồ sơ Đột phá v1.0."}/>
-    <div className="panel pad"><div className="pill-row"><a className="secondary" href={sourceUrl("base")} download><ArrowDownToLine size={16}/> Nền v1.9</a><a className="secondary" href={sourceUrl("breakthrough")} download><ArrowDownToLine size={16}/> Đột phá v1.0</a>
+  return <><Heading title={admin?"Quản trị":"Kiểm toán dữ liệu"} description={admin?"Duyệt vấn đề và lưu lịch sử trên trình duyệt này.":"Những khoảng trống, mâu thuẫn và giá trị cần đối chiếu trong hồ sơ nền, hồ sơ Đột phá và phụ lục PvP v2.0."}/>
+    <div className="panel pad"><div className="pill-row"><a className="secondary" href={sourceUrl("mechanics")} download><ArrowDownToLine size={16}/> PvP v2.0</a><a className="secondary" href={sourceUrl("base")} download><ArrowDownToLine size={16}/> Nền v1.9</a><a className="secondary" href={sourceUrl("breakthrough")} download><ArrowDownToLine size={16}/> Đột phá v1.0</a>
       <button className="secondary" onClick={()=>exportCsv(data)}><ArrowDownToLine size={16}/> CSV</button><a className="secondary" href={catalogUrl} download={`pokeland-v${data.version}.json`}><ArrowDownToLine size={16}/> JSON</a></div>
       <div className="split three spaced"><label className="field">Tìm vấn đề<input value={query} onChange={e=>setQuery(e.target.value)}/></label>
       <label className="field">Mức độ<select value={severity} onChange={e=>setSeverity(e.target.value)}><option value="">Tất cả</option>{["CRITICAL","HIGH","MEDIUM","LOW","INFORMATIONAL"].map(v=><option key={v}>{v}</option>)}</select></label>
@@ -65,7 +71,8 @@ export function HistoryView({data}:{data:Catalog}) {
   return <><Heading title="Lịch sử cập nhật" description="Phiên bản nguồn và các lần duyệt vấn đề trên thiết bị này."/>
     <div className="panel pad"><h2>Tài liệu ngày 28/11/2026</h2>
     <p><a href={sourceUrl("base")} download>{data.documents.base.filename}</a></p>
-    <p><a href={sourceUrl("breakthrough")} download>{data.documents.breakthrough.filename}</a></p></div>
+    <p><a href={sourceUrl("breakthrough")} download>{data.documents.breakthrough.filename}</a></p>
+    <p><a href={sourceUrl("mechanics")} download>{data.documents.mechanics.filename}</a></p></div>
     {error&&<p className="notice" role="alert">{error}</p>}{!rows&&!error&&<p role="status">Đang tải…</p>}
     {rows?.length===0&&<p className="empty">Thiết bị này chưa có thay đổi kiểm toán.</p>}
     {rows?.map(row=><details className="panel record spaced" key={row.id}><summary><strong>Kiểm toán · {row.entity_id}</strong>

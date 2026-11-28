@@ -1,46 +1,79 @@
+import {createHash} from "node:crypto";
+import {readFileSync, writeFileSync} from "node:fs";
 import {parseArgs} from "node:util";
-import data from "../apps/web/public/catalog/1.9.json" with {type:"json"};
-import {assumptions, ENGINE_VERSION, simulate, validateTeams} from "../apps/web/app/research/engine.ts";
+import {ENGINE_VERSION, simulate, teamProblem} from "../apps/web/app/research/engine.ts";
+import {buildRosterModel, ROSTER_MODEL_VERSION, rosterAssumptions} from "../apps/web/app/research/roster-model.ts";
+import {createLineups} from "./roster.mjs";
 
+const catalog = new URL("../apps/web/public/catalog/2.0.json", import.meta.url);
+const output = new URL("../apps/web/public/catalog/team-benchmark.json", import.meta.url);
+const snapshot = readFileSync(catalog);
+const data = JSON.parse(snapshot);
 const {values} = parseArgs({options:{
-  count:{type:"string",default:"100"}, seed:{type:"string",default:"1000"},
-  scales:{type:"string",default:".4,.6,.9"},
-  strategies:{type:"string",default:"balanced"},
+  count:{type:"string", default:"40"},
+  seed:{type:"string", default:"1000"},
+  scales:{type:"string", default:".4,.6,.8"},
+  strategies:{type:"string", default:"balanced,focus,defensive"},
+  write:{type:"boolean"},
+  check:{type:"boolean"},
 }});
-const count=Number(values.count), seed=Number(values.seed);
-const scales=values.scales.split(",").map(Number), strategies=values.strategies.split(",");
-if (!Number.isInteger(count) || count<1 || count>10000 || !Number.isInteger(seed) || seed<0 || seed>2**32-1 ||
-    scales.some(s=>![.2,.4,.6,.9].includes(s)) || strategies.some(s=>!["balanced","focus","defensive"].includes(s))) {
-  throw new Error("Dùng --count 1–10000, --seed 0–4294967295, --scales .4,.6,.9 và --strategies balanced,focus,defensive.");
+const count = Number(values.count);
+const seed = Number(values.seed);
+const scales = values.scales.split(",").map(Number);
+const strategies = values.strategies.split(",");
+if (!Number.isInteger(count) || count < 2 || count > 10000 || count % 2 !== 0 ||
+    !Number.isInteger(seed) || seed < 0 || seed + count / 2 - 1 > 2**32-1 ||
+    scales.some(s => ![.2,.4,.6,.8,.9].includes(s)) ||
+    strategies.some(s => !["balanced","focus","defensive"].includes(s)) ||
+    new Set(scales).size !== scales.length || new Set(strategies).size !== strategies.length ||
+    (values.write && values.check)) {
+  throw new Error("Dùng --count số chẵn từ 2 đến 10000, --seed hợp lệ, --scales .4,.6,.8 và --strategies balanced,focus,defensive.");
 }
-const presets={
-  Paldea:["miraidon","koraidon","archaludon"],
-  Unova:["black-kyurem","white-kyurem","unova-kyurem"],
-  Necrozma:["mega-necrozma","necrozma-sun","necrozma-moon"],
-};
-const byId=new Map(data.profiles.map(p=>[p.id,p]));
-const teams=Object.entries(presets).map(([name,ids])=>[name,ids.map(id=>byId.get(id))]);
-const started=performance.now();
-const scenarios=scales.flatMap(scale=>strategies.map(strategy=>{
-  const matches=[];
-  for (let i=0;i<teams.length-1;i++) {
-    for (let j=i+1;j<teams.length;j++) {
-      const [a, teamA]=teams[i], [b, teamB]=teams[j];
-      validateTeams(teamA,teamB,"research");
-      const match={a,b,aWins:0,bWins:0,draws:0,meanActions:0};
-      for (let offset=0;offset<count;offset++) {
-        const reverse=offset%2===1;
-        const [left,right]=reverse?[teamB,teamA]:[teamA,teamB];
-        const result=simulate(left,right,{scale,strategy},seed+offset,false);
-        match.meanActions+=result.actions/count;
-        if (result.winner==="draw") match.draws++;
-        else if ((result.winner==="right")===reverse) match.aWins++;
+const profiles = new Map(data.profiles.map(p=>[p.id,p]));
+const {model, builds} = buildRosterModel(data.profiles);
+const lineups = createLineups(data.profiles,data.teams,model.attacks);
+const teams = lineups.map(team=>({...team,members:team.ids.map(id=>profiles.get(id))}));
+for (const team of teams) {
+  if (team.members.length!==3 || teamProblem(team.members)) throw new Error(`Đội không hợp lệ: ${team.name}`);
+}
+
+const started = performance.now();
+const scenarios = scales.flatMap(scale => strategies.map(strategy => {
+  const matches = [];
+  for (let i = 0; i < teams.length - 1; i++) {
+    for (let j = i + 1; j < teams.length; j++) {
+      const a = teams[i], b = teams[j];
+      const match = {a:a.id, b:b.id, aWins:0, bWins:0, draws:0, meanActions:0};
+      let actions = 0;
+      for (let offset = 0; offset < count; offset++) {
+        const reverse = offset % 2 === 1;
+        const [left,right] = reverse ? [b.members,a.members] : [a.members,b.members];
+        const result = simulate(left,right,{scale,strategy},seed+Math.floor(offset/2),false,model);
+        actions += result.actions;
+        if (result.winner === "draw") match.draws++;
+        else if (result.winner === (reverse ? "right" : "left")) match.aWins++;
         else match.bWins++;
       }
+      match.meanActions = actions/count;
       matches.push(match);
     }
   }
-  return {scale,strategy,matches};
+  return {id:`${scale}:${strategy}`, scale, strategy, matches};
 }));
-console.log(JSON.stringify({teams:presets,engineVersion:ENGINE_VERSION,seed,countPerPair:count,assumptions,scenarios,
-  sourceVersion:data.version,sourceSha256:data.sha256,seconds:(performance.now()-started)/1000},null,2));
+const report = {
+  lineups, builds, modelVersion:ROSTER_MODEL_VERSION,
+  engineVersion:ENGINE_VERSION, seed, countPerPair:count, assumptions:rosterAssumptions, scenarios,
+  profileCount:profiles.size, repeatCount:lineups.reduce((count,team)=>count+team.reused.length,0),
+  sourceVersion:data.version, sourceSha256:data.sha256, mechanicsSha256:data.documents.mechanics.sha256,
+  catalogSha256:createHash("sha256").update(snapshot).digest("hex"),
+};
+const serialized = JSON.stringify(report,null,2)+"\n";
+if (values.write) {
+  writeFileSync(output,serialized);
+  console.log(`${teams.length} đội · ${scenarios.length} kịch bản · ${scenarios.reduce((sum,s)=>sum+s.matches.length*count,0)} trận`);
+} else if (values.check) {
+  if (readFileSync(output,"utf8") !== serialized) throw new Error("Benchmark đã đổi. Chạy node tools/benchmark.mjs --write.");
+  console.log("Benchmark khớp với danh sách, dữ liệu và engine hiện hành.");
+} else {
+  console.log(JSON.stringify({...report,seconds:(performance.now()-started)/1000},null,2));
+}
