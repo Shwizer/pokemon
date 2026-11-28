@@ -5,7 +5,7 @@ import { Heading, Picker } from "./catalog-views";
 import { number, type Catalog } from "./data";
 import { researchTeamsInBrowser } from "./research/client";
 import type { ReleaseStudy } from "./research/unified/release-study";
-import type { RoundRobin } from "./research/unified/round-robin";
+import { assignRankedTeams, type RoundRobin } from "./research/unified/round-robin";
 import { mechanicProfiles, releaseProfiles, type ReleaseProfile } from "./research/unified/profiles";
 import { teamIds } from "./research/unified/opening";
 import { anchorIds, MAX_SWEEP_GAMES, planTeamSearch, researchPolicies, supportedRoster, teamKey, type Anchor, type SearchRequest,
@@ -179,6 +179,7 @@ function RoundRobinView({data}:{data:Catalog}) {
   const [league,setLeague]=useState<RoundRobin>();
   const [error,setError]=useState("");
   const [query,setQuery]=useState(""),[page,setPage]=useState(0);
+  const [showAll,setShowAll]=useState(false);
   useEffect(()=>{
     const controller=new AbortController();
     fetch(`${prefix}/catalog/round-robin-v41.json`,{signal:controller.signal})
@@ -193,27 +194,43 @@ function RoundRobinView({data}:{data:Catalog}) {
   },[]);
   if (error) return <p className="notice" role="alert">{error}</p>;
   if (!league) return <p role="status">Đang tải bảng vòng tròn…</p>;
+  const assigned=assignRankedTeams(league.standings);
+  const rosterCount=new Set(assigned.flatMap(row=>row.team.ids)).size;
+  const borrowedCount=assigned.reduce((count,row)=>count+row.borrowed.length,0);
+  const entries=showAll?league.standings.map(team=>({team,order:team.rank,borrowed:[]})):assigned;
   const term=query.trim().toLocaleLowerCase("vi");
-  const results=league.standings.filter(row=>namesFor(row.ids,names).toLocaleLowerCase("vi").includes(term));
+  const results=entries.filter(row=>namesFor(row.team.ids,names).toLocaleLowerCase("vi").includes(term));
   const limit=24;
   return <section className="panel pad spaced">
-    <h2>Vòng tròn {number(league.standings.length)} đội</h2>
-    <p>{number(league.pairs)} cặp · {number(league.games)} trận · {number(league.gamesPerTeam)} trận mỗi đội. Mỗi cặp đấu hai trận, đổi bên ở trận thứ hai.</p>
-    <p>Thắng {league.scoring.win} điểm · Hòa {league.scoring.draw} điểm · Thua {league.scoring.loss} điểm. Đội bằng điểm đồng hạng.</p>
+    <div className="actions">
+      <button className={!showAll?"primary":"secondary"} aria-pressed={!showAll} onClick={()=>{setShowAll(false);setPage(0);}}>Phân đội theo điểm</button>
+      <button className={showAll?"primary":"secondary"} aria-pressed={showAll} onClick={()=>{setShowAll(true);setPage(0);}}>Toàn bộ tổ hợp</button>
+    </div>
+    <h2>{showAll?`Vòng tròn ${number(league.standings.length)} đội`:`Phân đội ${number(rosterCount)} Pokémon`}</h2>
+    {showAll?<>
+      <p>{number(league.pairs)} cặp · {number(league.games)} trận · {number(league.gamesPerTeam)} trận mỗi đội. Mỗi cặp đấu hai trận, đổi bên ở trận thứ hai.</p>
+      <p>Thắng {league.scoring.win} điểm · Hòa {league.scoring.draw} điểm · Thua {league.scoring.loss} điểm. Đội bằng điểm đồng hạng.</p>
+    </>:<>
+      <p>{number(assigned.length)} đội · {number(rosterCount)} Pokémon · {number(borrowedCount)} lượt mượn thành viên.</p>
+      <p>Ưu tiên đội có ba Pokémon chưa được xếp, theo điểm vòng tròn từ cao xuống. Khi thiếu người để đủ 3v3, mượn từ đội đã xếp.</p>
+    </>}
     <p className="muted">{mechanicProfiles[league.profile].label} · AI {policyName[league.policy]} ở cả hai bên · Seed {league.seed}.
       {league.timeouts>0&&` ${number(league.timeouts)} trận chạm giới hạn hành động được tính hòa.`}</p>
     <label className="field">Lọc theo Pokémon<input value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}}/></label>
-    <div className="table-wrap"><table><thead><tr><th>Hạng</th><th>Đội</th><th>Trận</th><th>Thắng</th><th>Hòa</th><th>Thua</th><th>Điểm</th></tr></thead>
-      <tbody>{results.slice(page*limit,page*limit+limit).map(row=><tr key={teamKey(row.ids)}>
-        <td>{row.rank}</td><td>{namesFor(row.ids,names)}</td><td>{number(row.games)}</td><td>{number(row.wins)}</td>
-        <td>{number(row.draws)}</td><td>{number(row.losses)}</td><td><strong>{number(row.points)}</strong></td>
+    <div className="table-wrap"><table><thead><tr><th>{showAll?"Hạng":"Đội"}</th><th>Thành viên</th><th>Trận</th><th>Thắng</th><th>Hòa</th><th>Thua</th><th>Điểm</th></tr></thead>
+      <tbody>{results.slice(page*limit,page*limit+limit).map(({team,order,borrowed})=><tr key={teamKey(team.ids)}>
+        <td>{order}</td><td>{namesFor(team.ids,names)}
+          {borrowed.map(({id,from})=><div key={id} className="muted">Mượn {names.get(id)} từ đội {from}</div>)}</td>
+        <td>{number(team.games)}</td><td>{number(team.wins)}</td>
+        <td>{number(team.draws)}</td><td>{number(team.losses)}</td><td><strong>{number(team.points)}</strong></td>
       </tr>)}</tbody></table></div>
-    <div className="actions">
+    {!results.length&&<p>Không có đội khớp bộ lọc.</p>}
+    {showAll&&<div className="actions">
       <button className="secondary" disabled={page===0} onClick={()=>setPage(p=>p-1)}>Trang trước</button>
       <span>{results.length?number(page*limit+1):0} – {number(Math.min((page+1)*limit,results.length))}/{number(results.length)} đội</span>
       <button className="secondary" disabled={(page+1)*limit>=results.length} onClick={()=>setPage(p=>p+1)}>Trang sau</button>
       <a className="text-button" href={`${prefix}/catalog/round-robin-v41.json`} download>Tải bảng điểm JSON</a>
-    </div>
+    </div>}
   </section>;
 }
 

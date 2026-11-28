@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { Battle } from "../apps/web/app/research/unified/battle.ts";
-import { defaultLeague, playRoundRobin, standings } from "../apps/web/app/research/unified/round-robin.ts";
+import { assignRankedTeams, defaultLeague, playRoundRobin, standings } from "../apps/web/app/research/unified/round-robin.ts";
 import { teamIds } from "../apps/web/app/research/unified/opening.ts";
 import { lineup, researchTeams, supportedRoster, teamKey } from "../apps/web/app/research/unified/team-search.ts";
 
@@ -69,4 +69,33 @@ test("published league covers every supported lineup and all match and score tot
   assert.equal(wins+draws/2,artifact.games);
   assert.ok(artifact.timeouts<=draws/2);
   assert.deepEqual(artifact.standings,standings(artifact.standings));
+});
+
+test("team assignment skips reused Pokémon while a fresh team exists",()=>{
+  const rows=[
+    {ids:["a","b","c"],points:12},
+    {ids:["a","d","e"],points:11},
+    {ids:["d","e","f"],points:10},
+    {ids:["c","g","h"],points:9},
+    {ids:["a","g","f"],points:8},
+  ];
+  const selected=assignRankedTeams(rows);
+  assert.deepEqual(selected.map(x=>x.team),[rows[0],rows[2],rows[3]]);
+  assert.deepEqual(selected.map(x=>x.borrowed),[[],[],[{id:"c",from:1}]]);
+});
+
+test("published standings allocate 17 Pokémon across six teams with just one borrowed slot",()=>{
+  const artifact=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/round-robin-v41.json",import.meta.url)));
+  const selected=assignRankedTeams(artifact.standings);
+  assert.equal(selected.length,6);
+  assert.equal(new Set(selected.flatMap(row=>row.team.ids)).size,17);
+  assert.deepEqual(selected.map(row=>row.borrowed),[[],[],[],[],[],[{id:"arceus",from:2}]]);
+  assert.equal(selected[0].team,artifact.standings[0]);
+  const used=new Set();
+  for (const row of selected) {
+    const newMembers=row.team.ids.filter(id=>!used.has(id));
+    const firstEligible=artifact.standings.find(team=>team.ids.filter(id=>!used.has(id)).length===newMembers.length);
+    assert.equal(row.team,firstEligible);
+    newMembers.forEach(id=>used.add(id));
+  }
 });

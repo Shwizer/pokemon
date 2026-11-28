@@ -136,6 +136,11 @@ async function run() {
 
     await page.goto(origin + "/#experimental-ranking");
     await page.getByRole("heading",{name:"Xếp hạng thử nghiệm",exact:true}).waitFor();
+    await page.getByRole("heading",{name:"Phân đội 17 Pokémon",exact:true}).waitFor();
+    await page.getByText("6 đội · 17 Pokémon · 1 lượt mượn thành viên.",{exact:true}).waitFor();
+    assert.equal(await page.locator("table tbody tr").count(),6);
+    await page.getByText("Mượn Arceus Sáng Thế từ đội 2",{exact:true}).waitFor();
+    await page.getByRole("button",{name:"Toàn bộ tổ hợp"}).click();
     await page.getByRole("heading",{name:"Vòng tròn 680 đội",exact:true}).waitFor();
     await page.getByText(/461.720 trận · 1.358 trận mỗi đội/).waitFor();
     const league=page.getByRole("table").filter({has:page.getByRole("columnheader",{name:"Điểm",exact:true})});
