@@ -62,6 +62,33 @@ async function run() {
     await page.goto(origin + "/#dex/source-25-33");
     await page.getByRole("heading",{name:"Overlord Crystal Onix",exact:true}).waitFor();
     await bodyTypes.getByText("Nham",{exact:true}).waitFor();
+
+    await page.getByRole("link",{name:"Xếp hạng đội hình",exact:true}).click();
+    const standings=page.getByRole("table",{name:"Bảng điểm vòng tròn",exact:true});
+    await standings.waitFor();
+    assert.equal(await standings.locator("tbody tr").count(),31);
+    await standings.locator("tbody tr").first().getByRole("link",{name:"Miraidon",exact:true}).waitFor();
+    const points=await standings.locator("tbody tr td:nth-child(3)").allTextContents();
+    const numbers=points.map(value=>Number(value.replace(/\D/g,"")));
+    assert.deepEqual(numbers,[...numbers].sort((a,b)=>b-a));
+    const catalogRequest="**/catalog/2.0.json";
+    await page.route(catalogRequest,async route=>{
+      const response=await route.fetch();
+      const catalog=await response.json();
+      const sample=catalog.profiles.find(profile=>profile.id==="source-25-11");
+      catalog.profiles.push({...sample,id:"browser-new-profile",name:"Pokémon kiểm thử mới",aliases:[],types:["Lửa"]});
+      await route.fulfill({response,json:catalog});
+    });
+    await page.getByRole("button",{name:"Chạy lại benchmark",exact:true}).click();
+    await page.getByRole("progressbar",{name:"Tiến độ benchmark"}).waitFor();
+    await page.getByRole("status").filter({hasText:"Đã cập nhật bảng xếp hạng."}).waitFor();
+    await standings.getByRole("link",{name:"Pokémon kiểm thử mới",exact:true}).waitFor();
+    await page.reload();
+    await standings.getByRole("link",{name:"Pokémon kiểm thử mới",exact:true}).waitFor();
+    await page.getByRole("link",{name:"Xem lý do ghép đội",exact:true}).click();
+    await page.getByText("92 Pokémon · 31 đội · 1 lượt mượn",{exact:true}).waitFor();
+    await page.unroute(catalogRequest);
+    await page.reload();
     await page.goto(origin + "/#dex/arceus-bc");
     await page.getByText(/Hồ sơ không tồn tại/).waitFor();
     await page.goto(origin + "/#dex/arceus");
@@ -159,7 +186,7 @@ async function run() {
     await page.getByText("Nâng cao",{exact:true}).click();
     await page.getByRole("link", { name: "Tối ưu đội chính thức" }).click();
     await page.getByText(/còn thiếu coverage/).waitFor();
-    await page.getByRole("link", { name: "Xếp hạng đội hình" }).click();
+    await page.getByRole("link", { name: "Benchmark lưu trữ",exact:true }).click();
     await page.getByText(/Bảng xếp hạng v4.1 chính thức chưa mở/).waitFor();
     assert.equal(await page.getByRole("table").count(),0);
     await page.getByLabel("Phiên bản benchmark").selectOption("current");
@@ -299,6 +326,9 @@ async function run() {
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.goto(origin + "/#experimental-sweep");
     await page.getByRole("heading",{name:"Quét đội hình thử nghiệm",exact:true}).waitFor();
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.goto(origin + "/#team-rank");
+    await standings.waitFor();
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.getByRole("button", { name: "Đổi giao diện" }).click();
     assert.equal(await page.locator("html").getAttribute("data-theme"), "light");

@@ -1,7 +1,8 @@
-import type { Catalog, Profile, Ref, Skill } from "../data";
+import type { Profile, Ref, Skill } from "../data";
 import { fold } from "../data.ts";
 import { applyProfileConfirmation, profileConfirmationSource } from "../profile-confirmations.ts";
 import { plannerTyping } from "./catalog-team-types.ts";
+import { catalogRosterKey, type CatalogRoster } from "./catalog-league-config.ts";
 import { teamProblem } from "./engine.ts";
 import { buildRosterModel } from "./roster-model.ts";
 import { effectiveness } from "./type-chart.ts";
@@ -163,7 +164,7 @@ function outranks(candidate:Score,previous:Score) {
   return i>=0&&candidate[i]>previous[i];
 }
 
-export function catalogTeamPlan(data:Catalog) {
+export function catalogTeamPlan(data:CatalogRoster) {
   const profiles=data.profiles.filter(p=>!p.archiveOnly).map(applyProfileConfirmation).sort((a,b)=>byIdOrder(a.id,b.id));
   const byId=new Map(profiles.map(p=>[p.id,p]));
   const typing=new Map(profiles.map(p=>[p.id,plannerTyping(p)]));
@@ -336,7 +337,7 @@ export function catalogTeamPlan(data:Catalog) {
     throw new Error("Không bảo đảm mỗi Pokémon có một đội chính với ít lượt mượn nhất.");
   }
   return {schema:2,official:false as const,catalogVersion:data.version,catalogSha256:data.sha256,
-    profileConfirmationVersion:profileConfirmationSource.version,rosterSize:profiles.length,
+    profileConfirmationVersion:profileConfirmationSource.version,rosterKey:catalogRosterKey(data),rosterSize:profiles.length,
     typing:Object.fromEntries(typing),unknownTypes:[...typing.values()].filter(value=>value.basis==="unknown").length,loans,teams};
 }
 export type CatalogTeamPlan=ReturnType<typeof catalogTeamPlan>;

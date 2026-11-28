@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { fold, type Catalog, type Ref } from "./data";
 import { profileConfirmationSource } from "./profile-confirmations";
+import { catalogRosterKey } from "./research/catalog-league-config";
+import { planCatalogInBrowser } from "./research/client";
 import type { CatalogTeamPlan } from "./research/catalog-teams";
 
 const prefix=process.env.NEXT_PUBLIC_BASE_PATH??"";
@@ -18,21 +20,34 @@ export function CatalogTeamView({data}:{data:Catalog}) {
   const [error,setError]=useState("");
   const [query,setQuery]=useState("");
   const profiles=useMemo(()=>new Map(data.profiles.map(profile=>[profile.id,profile])),[data.profiles]);
+  const rosterKey=useMemo(()=>catalogRosterKey(data),[data]);
   useEffect(()=>{
     const request=new AbortController();
+    let cancel: (()=>void)|undefined;
+    setPlan(undefined);setError("");
     fetch(`${prefix}/catalog/catalog-teams-v41.json?confirmations=${profileConfirmationSource.version}`,{signal:request.signal})
       .then(response=>{
         if (!response.ok) throw new Error("Không tải được danh sách phân đội.");
         return response.json() as Promise<CatalogTeamPlan>;
       }).then(result=>{
-        if (result.schema!==2||result.official!==false||result.catalogSha256!==data.sha256||
+        if (result.schema!==2||result.official!==false||result.rosterKey!==rosterKey||
             result.profileConfirmationVersion!==profileConfirmationSource.version||!result.typing||!Array.isArray(result.teams)) {
           throw new Error("Danh sách phân đội chưa khớp bản dữ liệu đang mở.");
         }
-        setPlan(result);
-      }).catch((problem:Error)=>{if (problem.name!=="AbortError") setError(problem.message);});
-    return ()=>request.abort();
-  },[data.sha256]);
+        if (!request.signal.aborted) setPlan(result);
+      }).catch(async ()=>{
+        if (request.signal.aborted) return;
+        try {
+          const job=planCatalogInBrowser(data);
+          cancel=job.cancel;
+          const result=await job.result;
+          if (!request.signal.aborted) setPlan(result);
+        } catch (problem) {
+          if (!request.signal.aborted) setError(problem instanceof Error?problem.message:"Không ghép được đội.");
+        }
+      });
+    return ()=>{request.abort();cancel?.();};
+  },[rosterKey]);
 
   const term=fold(query).trim();
   const filtered=plan?.teams.map((team,index)=>({team,number:index+1})).filter(({team})=>
@@ -42,7 +57,8 @@ export function CatalogTeamView({data}:{data:Catalog}) {
     }));
   return <>
     <header className="page-heading"><h1>Phân đội Pokémon</h1>
-      <p>Giữ các cặp có kỹ năng liên kết, ưu tiên đồng đội nhận buff đúng hệ và Pokémon chưa có đội.</p></header>
+      <p>Giữ các cặp có kỹ năng liên kết, ưu tiên đồng đội nhận buff đúng hệ và Pokémon chưa có đội.</p>
+      <a className="text-button" href="#team-rank">Xem bảng điểm vòng tròn</a></header>
     {error&&<p className="notice" role="alert">{error}</p>}
     {!plan&&!error&&<p role="status">Đang tải danh sách phân đội…</p>}
     {plan&&<>

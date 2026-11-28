@@ -47,6 +47,8 @@ Vào **Cài đặt → Replay từ bản v1.8** để nhập replay hoàn tất 
 
 Trong **Xếp hạng thử nghiệm**, bảng mặc định phân đội theo kỹ năng bổ trợ, mỗi Pokémon có một đội chính. Có thể đổi sang cách chia chỉ theo điểm. Mục **Toàn bộ tổ hợp** có kết quả 680 đội đấu vòng tròn, hai lượt đổi bên và tính điểm thắng 3, hòa 1, thua 0. [Phương pháp vòng tròn](reports/combat-v4.1/ROUND_ROBIN.md)
 
-**Xếp hạng đội hình chính thức** đang khóa theo nghiệm thu độ chính xác game. Mục **Lưu trữ roster-1.0** xem lại báo cáo 31 đội, gồm 9 kịch bản có cùng seed đảo bên. Dùng `node tools/benchmark.mjs --legacy --check` để tái lập báo cáo lưu trữ. Mục **Lịch sử v1.7** dẫn tới benchmark trong tài liệu cũ.
+**Xếp hạng đội hình** trong menu chính hiển thị bảng điểm thử nghiệm cho toàn Pokédex. Sau khi cập nhật dữ liệu Pokémon, bấm **Chạy lại benchmark** để ghép lại đội, chạy vòng tròn có đảo phe và xếp theo điểm. Thắng được 3 điểm, hòa 1 điểm, thua 0 điểm. Dùng `node tools/catalog-league.mjs` để tạo bảng điểm mặc định khi phát hành web. [Quy trình và dữ liệu benchmark](reports/combat-v4.1/CATALOG_TEAM_PLAN.md)
+
+**Xếp hạng đội hình chính thức** đang khóa theo nghiệm thu độ chính xác game. Trong **Benchmark lưu trữ**, mục **Lưu trữ roster-1.0** hiển thị báo cáo 31 đội qua 9 kịch bản. Dùng `node tools/benchmark.mjs --legacy --check` để tái lập báo cáo đó. Mục **Lịch sử v1.7** dẫn tới benchmark trong tài liệu cũ.
 
 [Kiến trúc](ARCHITECTURE.md) · [Triển khai](DEPLOYMENT.md) · [Trạng thái](PROJECT_STATUS.md) · [Kiểm thử](TEST_REPORT.md)

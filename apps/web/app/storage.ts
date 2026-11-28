@@ -47,12 +47,16 @@ async function write<T>(stores: string[], perform: (tx:IDBTransaction, done:(val
 }
 
 let basePromise: Promise<Omit<Catalog,"battles"|"engine">> | undefined;
-export async function loadCatalog(): Promise<Catalog> {
-  basePromise ??= fetch(catalogUrl).then(async response => {
-    if (!response.ok) throw new Error(`Không thể tải dữ liệu hồ sơ (${response.status}).`);
-    const snapshot:Omit<Catalog,"battles"|"engine">=await response.json();
-    return {...snapshot,profiles:snapshot.profiles.map(applyProfileConfirmation)};
-  }).catch(error => {basePromise=undefined;throw error;});
+export async function loadCatalog(fresh=false): Promise<Catalog> {
+  if (!basePromise||fresh) {
+    const pending=fetch(catalogUrl,{cache:fresh?"no-cache":"default"}).then(async response => {
+      if (!response.ok) throw new Error(`Không thể tải dữ liệu hồ sơ (${response.status}).`);
+      const snapshot:Omit<Catalog,"battles"|"engine">=await response.json();
+      return {...snapshot,profiles:snapshot.profiles.map(applyProfileConfirmation)};
+    });
+    basePromise=pending;
+    void pending.catch(()=>{if (basePromise===pending) basePromise=undefined;});
+  }
   const doc = await basePromise;
   let reviews: Review[] = [], jobs: Job[] = [];
   try {
