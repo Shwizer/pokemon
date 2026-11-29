@@ -17,7 +17,7 @@ const report=allTeamLeague(JSON.parse(catalog).profiles,settings,(games,total)=>
     last=percent;
   }
 });
-const output=values.out??new URL("../apps/web/public/catalog/round-robin-v41.json",import.meta.url);
+const output=values.out??new URL("../reports/archive/catalog/round-robin-v41.json",import.meta.url);
 const text=JSON.stringify({...report,catalogSha256:createHash("sha256").update(catalog).digest("hex")})+"\n";
 if (values.check) {
   if (readFileSync(output,"utf8")!==text) throw new Error("Kết quả vòng tròn khác snapshot.");

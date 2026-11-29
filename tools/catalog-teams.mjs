@@ -6,7 +6,7 @@ import { catalogTeamPlan } from "../apps/web/app/research/catalog-teams.ts";
 const {values}=parseArgs({options:{check:{type:"boolean"}}});
 const catalog=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/2.0.json",import.meta.url)));
 const plan=catalogTeamPlan(catalog);
-const output=new URL("../apps/web/public/catalog/catalog-teams-v41.json",import.meta.url);
+const output=new URL("../reports/archive/catalog/catalog-teams-v41.json",import.meta.url);
 const content=JSON.stringify(plan)+"\n";
 if (values.check) {
   if (readFileSync(output,"utf8")!==content) throw new Error("Danh sách phân đội khác kết quả hiện tại.");

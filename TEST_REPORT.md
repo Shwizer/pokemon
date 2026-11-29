@@ -1,4 +1,8 @@
-# Kiểm thử v0.3.0
+# Kiểm thử
+
+Xem [kết quả kiểm thử, vòng tròn và profiling Unified Live Phase 2](reports/combat-phase2/REPORT.md#kiểm-thử-và-tốc-độ). Mốc trước nằm tại [báo cáo Live Combat Benchmark](reports/combat-live/REPORT.md#kiểm-thử-và-vận-hành).
+
+## Kiểm thử v0.3.0
 
 
 Xem [kiểm thử v4.1](reports/combat-v4.1/REGRESSION.md) và [nghiệm thu nghiên cứu](reports/combat-v4.1/RELEASE.md). Xem thêm [hồi quy v4.0](reports/combat-v4.0/REGRESSION.md). Checkpoint trước đó lưu tại [hồi quy v3.6](reports/combat-v3.6/REGRESSION.md). Phần dưới đây lưu thông tin về các lần kiểm thử trước v3.4.

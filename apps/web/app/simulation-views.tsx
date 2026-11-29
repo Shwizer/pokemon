@@ -2,46 +2,40 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Play, X } from "lucide-react";
-import { Catalog, Job, number, RunRequest, SimulationSummary } from "./data";
+import { Catalog, equipmentSourceUrl, Job, number, RunRequest, SimulationSummary } from "./data";
 import { getJob, listJobs, saveJob } from "./storage";
 import { ENGINE_VERSION, prepareRun, simulateInBrowser } from "./research/client";
 import { Heading, Picker } from "./catalog-views";
 import { traceSources } from "./research/unified/batch";
-import { mechanicProfiles, profileId, referenceProfile, type ProfileId } from "./research/unified/profiles";
+import { mechanicProfiles, referenceProfile } from "./research/unified/profiles";
 import { teamIds } from "./research/unified/opening";
-import { supportedIds, variantChoices } from "./research/unified/skills";
+import { variantChoices } from "./research/unified/skills";
+import { GearFields } from "./gear-fields";
+import { artifactTechniques, type ArtifactTechnique, type GearBySlot } from "./research/unified/equipment";
 
-const choices=Object.entries(mechanicProfiles);
-const strategies=[["balanced","Chiến thuật"],["focus","Tấn công"],["contextual","Theo trạng thái trận"],["defensive","Ngẫu nhiên"]];
-const notice = "Tỷ lệ thắng mô phỏng không phải tỷ lệ thắng thực chiến trên máy chủ Pokeland Legends.";
+import { eligibleProfiles, LIVE_LIMITS, LIVE_PROFILE } from "./research/unified/live-model";
 
 export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(path:string)=>void;onComplete:()=>void}) {
   const [left,setLeft]=useState(["miraidon","koraidon","archaludon"]),
     [right,setRight]=useState(["black-kyurem","white-kyurem","unova-kyurem"]);
-  const [seed,setSeed]=useState(1000),[count,setCount]=useState(1),
-    [strategy,setStrategy]=useState<RunRequest["strategy"]>("balanced"),
-    [rightStrategy,setRightStrategy]=useState<RunRequest["strategy"]>("balanced"),
-    [profile,setProfile]=useState<ProfileId>("reference-v41"),[compareProfile,setCompareProfile]=useState<ProfileId|"">(""),
-    [builds,setBuilds]=useState<Record<string,number>>({}),[variants,setVariants]=useState<Record<string,string>>({}),
-    [accuracy,setAccuracy]=useState(""),[evasion,setEvasion]=useState("");
+  const [seed,setSeed]=useState(1000),[openingSide,setOpeningSide]=useState<0|1>(0);
+  const [variants,setVariants]=useState<Record<string,string>>({});
+  const [gear,setGear]=useState<GearBySlot>({});
   const [job,setJob]=useState<Job>(),[error,setError]=useState(""),[sending,setSending]=useState(false);
   const execution=useRef<{cancel:()=>void}|null>(null);
   const running=job?.status==="RUNNING";
-  const eligible=data.profiles.filter(p=>supportedIds.includes(p.id)&&!p.archiveOnly);
+  const eligible=eligibleProfiles(data.profiles);
   useEffect(()=>()=>{execution.current?.cancel();},[]);
   async function start(e:FormEvent){
     e.preventDefault();setError("");setJob(undefined);setSending(true);
     let current:Job|undefined;
     let completed=0;
     try {
-      const selectedBuilds=Object.fromEntries([left,right].flatMap((team,side)=>
-        team.map(id=>`${side}:${id}`).filter(key=>builds[key]!==undefined).map(key=>[key,builds[key]])));
-      const selectedVariants=Object.fromEntries([left,right].flatMap((team,side)=>
-        team.map(id=>`${side}:${id}`).filter(key=>variants[key]!==undefined).map(key=>[key,variants[key]])));
-      if (Boolean(accuracy)!==Boolean(evasion)) throw new Error("Nhập cả Chính xác và Né hoặc để trống cả hai.");
-      const calibration=accuracy?{accuracy:{baseAccuracy:Number(accuracy)/100,baseEvasion:Number(evasion)/100}}:undefined;
-      const request:RunRequest={left,right,count,seed,scale:7/15,strategy,rightStrategy,profile,variants:selectedVariants,calibration,
-        ...(compareProfile?{compareProfile}:{}),builds:selectedBuilds,mode:"diagnostic"};
+      const actorKeys=[left,right].flatMap((team,side)=>team.map(id=>`${side}:${id}`));
+      const selectedVariants=Object.fromEntries(actorKeys.filter(key=>variants[key]!==undefined).map(key=>[key,variants[key]]));
+      const selectedGear=Object.fromEntries(actorKeys.filter(key=>gear[key]!==undefined).map(key=>[key,gear[key]]));
+      const request:RunRequest={left,right,count:1,seed,scale:7/15,strategy:"balanced",profile:LIVE_PROFILE,
+        variants:selectedVariants,gear:selectedGear,openingSide,mode:"diagnostic"};
       const task=prepareRun(data,request);
       const bytes=crypto.getRandomValues(new Uint32Array(4));
       current={id:Array.from(bytes,n=>n.toString(16).padStart(8,"0")).join(""),status:"RUNNING",completed:0,created_at:new Date().toISOString(),request:{...request,engineVersion:ENGINE_VERSION}};
@@ -50,7 +44,7 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
       const runner=simulateInBrowser(task,n=>{completed=n;setJob({...base,completed:n});});
       execution.current=runner;
       const result=await runner.result;
-      current={...base,status:"COMPLETED",completed:count*(compareProfile?2:1),result};
+      current={...base,status:"COMPLETED",completed:1,result};
       await saveJob(current);
       setJob(current);
       onComplete();
@@ -69,52 +63,40 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
   const submitted=job?.request;
   const work=submitted?submitted.count*(submitted.compareProfile?2:1):0;
   return <><Heading title="Mô phỏng trận đấu" description="Mô hình nghiên cứu có seed, tính toán trên trình duyệt và lưu replay tại thiết bị này."/>
-    <div className="notice">{notice}</div>
     <form className="panel pad spaced" onSubmit={start}>
-      <p className="notice">Engine v{ENGINE_VERSION} · mô phỏng 3v3 nghiên cứu. Ranking chính thức vẫn khóa.</p>
-      <div className="split">
-        <label className="field">Hồ sơ cơ chế<select value={profile} onChange={e=>{
-          const id=profileId(e.target.value);
-          setProfile(id);
-          if (id===compareProfile) setCompareProfile("");
-        }}>{choices.map(([id,meta])=><option key={id} value={id}>{meta.label}</option>)}</select></label>
-        <label className="field">So sánh cùng seed<select value={compareProfile} onChange={e=>setCompareProfile(e.target.value?profileId(e.target.value):"")}>
-          <option value="">Tắt so sánh</option>{choices.filter(([id])=>id!==profile).map(([id,meta])=><option key={id} value={id}>{meta.label}</option>)}
-        </select></label>
-      </div>
-      <p className="muted">{mechanicProfiles[profile].assumptions} · {mechanicProfiles[profile].source}</p>
-      {compareProfile&&<p className="muted">{mechanicProfiles[compareProfile].assumptions} · {mechanicProfiles[compareProfile].source}</p>}
+      <p>Unified {ENGINE_VERSION} · AI Chiến thuật cho cả hai đội · Nhật ký chi tiết</p>
+      <details><summary>Giới hạn của mô phỏng</summary><ul className="readable">{LIVE_LIMITS.map(note=><li key={note}>{note}</li>)}</ul></details>
       <div className="split spaced">{[left,right].map((ids,side)=>{
         const setter=side===0?setLeft:setRight;
-        const setterAI=side===0?setStrategy:setRightStrategy;
         const title=side===0?"Đội A":"Đội B";
         return <div className="team-side" key={side}><h3>{title}</h3>
           <label className="field">Đội mẫu {title}<select value="" onChange={e=>{
             const roster=teamIds[e.target.value as keyof typeof teamIds];
             if (roster) setter([...roster]);
           }}><option value="">Chọn đội mẫu</option>{Object.keys(teamIds).map(team=><option key={team}>{team}</option>)}</select></label>
-          <label className="field">Chiến thuật {title}<select value={side===0?strategy:rightStrategy} onChange={e=>setterAI(e.target.value as RunRequest["strategy"])}>
-            {strategies.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
           {ids.map((id,i)=><div key={i} className="split">
             <Picker label={`Vị trí ${i+1}`} profiles={eligible} value={id} exclude={ids} onChange={value=>setter(ids.map((v,j)=>i===j?value:v))}/>
-            <label className="field">Đầu tư vị trí {i+1}<input type="number" min=".1" max="10" step="any" required
-              value={builds[`${side}:${id}`]??1} onChange={e=>setBuilds({...builds,[`${side}:${id}`]:Number(e.target.value)})}/></label>
+            <GearFields profile={id} build={gear[`${side}:${id}`]} disabled={running} onChange={build=>setGear(previous=>{
+              const next={...previous};
+              const key=`${side}:${id}`;
+              if (build) next[key]=build;
+              else delete next[key];
+              return next;
+            })}/>
             {variantChoices[id]&&<label className="field">Nhánh Skill 3 vị trí {i+1}<select value={variants[`${side}:${id}`]??variantChoices[id][0]}
               onChange={e=>setVariants({...variants,[`${side}:${id}`]:e.target.value})}>
               {variantChoices[id].map(branch=><option key={branch} value={branch}>{branch.endsWith("-1")?"Revelation Dance":"Glare"}</option>)}
             </select></label>}
           </div>)}</div>;
       })}</div>
-      <p className="muted">Đầu tư là hệ số mô hình áp vào sáu chỉ số khởi tạo. Bộ kỹ năng dùng nhánh đã được hỗ trợ trong engine.</p>
-      <div className="split spaced"><label className="field">Số trận<input type="number" min="1" max="1000" required value={count} onChange={e=>setCount(Number(e.target.value))}/></label>
-      <label className="field">Seed đầu<input type="number" min="0" max={2**32-1} required value={seed} onChange={e=>setSeed(Number(e.target.value))}/></label>
+      <div className="split spaced">
+        <label className="field">Seed<input type="number" min="0" max={2**32-1} required value={seed} onChange={e=>setSeed(Number(e.target.value))}/></label>
+        <label className="field">Ưu tiên khi hòa Speed mở màn<select value={openingSide} onChange={e=>setOpeningSide(e.target.value==="1"?1:0)}>
+          <option value="0">Đội A</option><option value="1">Đội B</option>
+        </select></label>
       </div>
-      <details className="record spaced"><summary>Chính xác và Né do người chạy cung cấp</summary>
-        <div className="split"><label className="field">Chính xác cơ sở (%)<input type="number" min="0" max="100" step="any" value={accuracy} onChange={e=>setAccuracy(e.target.value)}/></label>
-        <label className="field">Né cơ sở (%)<input type="number" min="0" max="100" step="any" value={evasion} onChange={e=>setEvasion(e.target.value)}/></label></div>
-        <p>Để trống nếu chưa có số đo. Khi nhập, hai hồ sơ dùng chung các giá trị này.</p>
-      </details>
       <div className="actions"><button type="submit" className="primary" disabled={sending||running}><Play size={16}/>{sending?"Đang tính…":"Chạy mô phỏng"}</button>
+      <a href="#replay">Replay đã lưu</a>
       {running&&<button type="button" className="secondary" onClick={()=>execution.current?.cancel()}><X size={16}/> Hủy lần chạy</button>}</div>
     </form>
     {error&&<p className="notice spaced" role="alert">{error}</p>}
@@ -126,9 +108,6 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
         <p className="muted">Khoảng Wilson 95% cho tần suất A thắng · {job.result.leftWinInterval.map(v=>`${number(100*v)}%`).join(" – ")}. Seed {job.request.seed}.</p>
         <div className="table-wrap"><table><thead><tr><th>Thành viên</th><th>Sát thương TB</th><th>Harvest TB</th><th>Nhận TB</th><th>Hành động TB</th></tr></thead>
           <tbody>{Object.entries(job.result.meanTotals).map(([id,s])=><tr key={id}><td>{labelFor(data,id)}</td>{[s.damage,s.harvest,s.received,s.actions].map((value,i)=><td key={i}>{number(value)}</td>)}</tr>)}</tbody></table></div>
-        {job.result.comparison&&<div className="record pad"><h3>{mechanicProfiles[job.result.comparison.profile].label}</h3>
-          <p>A thắng {job.result.comparison.summary.counts.left} · B thắng {job.result.comparison.summary.counts.right} · Hòa {job.result.comparison.summary.counts.draw}</p>
-          <p>{job.result.comparison.changedWinners}/{job.request.count} cặp cùng seed đổi kết quả. Hành động TB {number(job.result.comparison.summary.actionsMean)}.</p></div>}
         <ul className="readable">{job.result.assumptions.map(a=><li key={a}>{a}</li>)}</ul>
         <button className="text-button" onClick={()=>navigate(`replay/${job.id}`)}>Xem replay mẫu <ArrowRight size={16}/></button></>}
     </section>}
@@ -159,12 +138,15 @@ function FullTrace({data,example,step}:{data:Catalog;example:SimulationSummary["
       const actor=String(payload.actor??payload.source??"").split(":").at(-1);
       const profile=data.profiles.find(p=>p.id===actor);
       const skill=[...(profile?.skills??[]),...(profile?.breakthrough?.slots.flatMap(slot=>slot.choices)??[])].find(move=>move.id===payload.skill);
+      const artifact=typeof payload.skill==="string"&&Object.hasOwn(artifactTechniques,payload.skill)
+        ?artifactTechniques[payload.skill as ArtifactTechnique]:undefined;
       const ref=skill?.source;
       const prefix=ref?.document==="mechanics"?"pvp-":ref?.document==="breakthrough"?"bt-":"";
       return <details className="record" key={event.eventId}><summary>#{event.eventId} · {event.event}
-        {skill?` · ${skill.name}`:typeof payload.skill==="string"?` · ${payload.skill}`:""}
+        {skill?` · ${skill.name}`:artifact?` · ${artifact.name}`:typeof payload.skill==="string"?` · ${payload.skill}`:""}
         {typeof payload.rule==="string"?` · ${payload.rule}`:""}</summary>
         {ref&&<a href={`#mechanics/${prefix}${ref.section.split(".")[0]}/${ref.line}`}>Nguồn kỹ năng · dòng {ref.line}</a>}
+        {artifact&&<a href={equipmentSourceUrl}>Nguồn đạo cụ · dòng {artifact.line}</a>}
         <pre>{JSON.stringify(event,null,2)}</pre></details>;
     })}</div>
   </details>;

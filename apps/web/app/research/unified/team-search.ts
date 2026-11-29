@@ -1,5 +1,5 @@
 import type { Profile } from "../../data";
-import { teamProblem } from "../engine.ts";
+import { teamProblem } from "../team-constraints.ts";
 import { Battle } from "./battle.ts";
 import { generator, type Policy } from "./config.ts";
 import { teamIds } from "./opening.ts";

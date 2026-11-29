@@ -1,6 +1,7 @@
 import type { Profile, Stat } from "../../data";
 import { normalizeElement } from "../type-chart.ts";
 import type { Config } from "./config.ts";
+import { artifactSkill, validateGear, type GearBuild } from "./equipment.ts";
 import { skillKit } from "./skills.ts";
 import { BattleStats, initialBattleStats, statKeys, type LedgerEvent, type Modifier } from "./stats.ts";
 
@@ -15,6 +16,7 @@ export class Unit {
   readonly key:string;
   readonly stats:BattleStats;
   readonly skills:ReturnType<typeof skillKit>;
+  readonly gear?:GearBuild;
   hp:number;
   private rageValue=0;
   private observe?: (event:string,detail:Record<string,unknown>)=>void;
@@ -46,11 +48,15 @@ export class Unit {
     this.types=profile.types.map(normalizeElement);
     this.resonant=profile.resonant;
     this.key=side+":"+profile.id;
+    const equipped=config.gear?.[this.key];
+    if (equipped) this.gear=validateGear(this.id,equipped);
     const factor=config.builds?.[this.key]??1;
     const breakthrough=factor===1?config.breakthrough:
       Object.fromEntries(statKeys.map(stat=>[stat,(config.breakthrough[stat]??1)*factor]));
     this.stats=new BattleStats(this.key,initialBattleStats(profile.stats,config.scale,breakthrough),config.scale,ledger);
-    this.skills=skillKit(profile,config.variants?.[this.key],config.sourceCorrections);
+    this.skills=skillKit(profile,config.variants?.[this.key],config.sourceCorrections,config.phase2);
+    const unlocked=artifactSkill(this.gear);
+    if (unlocked) this.skills.push(unlocked);
     this.hp=this.maxHp;
   }
   private changeRage(value:number,reason:string,source=this.key,requested=value-this.rage) {

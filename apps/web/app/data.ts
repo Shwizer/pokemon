@@ -2,6 +2,7 @@ import type { Config } from "./research/unified/config";
 import type { TraceEvent } from "./research/unified/battle";
 import type { ProfileId } from "./research/unified/profiles";
 import type { LedgerEvent } from "./research/unified/stats";
+import type { GearBySlot } from "./research/unified/equipment";
 
 export type DocumentKind = "base" | "breakthrough" | "mechanics";
 export type Ref = {document: DocumentKind; section: string; line: number; version: string; status: string};
@@ -21,6 +22,7 @@ export type Issue = {id: string; title: string; severity: string; source: Ref; o
 export type Rule = {id: string; code?:string; description: string; source: Ref; resolution?:Rule};
 export type Section = {id:string; title:string; body:string; source:Ref};
 export type Catalog = {version: string; file: string; sha256: string; profiles: Profile[]; issues: Issue[]; rules: Rule[]; battles: number;
+  equipmentSha256?:string;
   documents: Record<DocumentKind,{filename:string;version:string;sha256:string}>; sections: Section[]; breakthroughSections: Section[]; mechanicsSections: Section[]; teams:TeamPreset[];
   engine: {version: string; assumptions: string[]; profiles: Record<string, {source: string; moves: string[]}>}};
 export type Event = {turn: number; actor: string; move: string | null; rage: number; state: string | null;
@@ -28,7 +30,8 @@ export type Event = {turn: number; actor: string; move: string | null; rage: num
 export type RunRequest = {left: string[]; right: string[]; count: number; seed: number; scale: number;
   strategy: "balanced"|"defensive"|"focus"|"contextual"; rightStrategy?: RunRequest["strategy"];
   profile?:ProfileId; compareProfile?:ProfileId; builds?:Record<string,number>; variants?:Record<string,string>;
-  calibration?:Pick<Config,"accuracy"|"highCritBonus">;
+  gear?:GearBySlot;
+  calibration?:Pick<Config,"accuracy"|"highCritBonus">; openingSide?:0|1;
   mode:"research"|"strict"|"diagnostic"};
 export type SimulationSummary = {counts: Record<"left" | "right" | "draw", number>; actionsMean: number; leftWinInterval: number[];
   assumptions: string[]; example: {winner: string; events: Event[]; trace?:TraceEvent[]; ledger?:(LedgerEvent & {eventId:number;action:number;time:number})[]}; dataVersion: string; engineVersion: string;
@@ -53,6 +56,7 @@ export const fold = (s:string) => s.toLowerCase().normalize("NFD").replace(/\p{M
 export const number = (n:number) => Intl.NumberFormat("vi-VN", {maximumFractionDigits:2}).format(n);
 export const DATA_VERSION = "2.0";
 const prefix = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-export const teamBenchmarkUrl = `${prefix}/catalog/team-benchmark.json`;
 export const catalogUrl = `${prefix}/catalog/${DATA_VERSION}.json`;
+export const equipmentSourceUrl = `${prefix}/catalog/equipment.md`;
+export const equipmentHashUrl = `${prefix}/catalog/equipment.sha256`;
 export const sourceUrl = (kind:DocumentKind) => `${prefix}/catalog/${kind}.md`;

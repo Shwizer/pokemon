@@ -3,42 +3,29 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import {
-  ArrowDownToLine, ArrowRight, Atom, BookOpen, ChevronRight, Database,
-  FlaskConical, GitCompareArrows, History, LayoutDashboard, ListChecks, Menu, Moon, PanelTop,
-  Search, Settings, ShieldCheck, Sun, Swords, Target, Trophy, Users, Video, X,
+  ArrowDownToLine, ArrowRight, Atom, BookOpen, ChevronRight, Database, ListChecks, Menu,
+  Moon, Search, Settings, Sun, Swords, Users, Video, X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Catalog, DATA_VERSION, DocumentKind, number, Profile, sourceUrl } from "./data";
 import { loadCatalog } from "./storage";
-import { CatalogTeamView } from "./catalog-team-view";
-import { supportedIds } from "./research/unified/skills";
-import { Builder, Compare, Dex, Ranked } from "./catalog-views";
+import { eligibleProfiles } from "./research/unified/live-model";
+import { Dex } from "./catalog-views";
 
-const ReleaseRankingView=dynamic(()=>import("./research-release-views").then(module=>module.ReleaseRankingView));
-const CatalogRankingView=dynamic(()=>import("./catalog-ranking-view").then(module=>module.CatalogRankingView));
-const TeamResearchView=dynamic(()=>import("./research-release-views").then(module=>module.TeamResearchView));
-const ExperimentalRankingView=dynamic(()=>import("./experimental-views").then(module=>module.ExperimentalRankingView));
-const GameEvidenceView=dynamic(()=>import("./experimental-views").then(module=>module.GameEvidenceView));
+const LiveTeamView=dynamic(()=>import("./live-team-view").then(module=>module.LiveTeamView));
+const LiveBenchmarkView=dynamic(()=>import("./live-benchmark-view").then(module=>module.LiveBenchmarkView));
 const Simulator=dynamic(()=>import("./simulation-views").then(module=>module.Simulator));
 const ReplayView=dynamic(()=>import("./simulation-views").then(module=>module.ReplayView));
-const Audit=dynamic(()=>import("./data-views").then(module=>module.Audit));
-const HistoryView=dynamic(()=>import("./data-views").then(module=>module.HistoryView));
 const Mechanics=dynamic(()=>import("./data-views").then(module=>module.Mechanics));
 const SettingsView=dynamic(()=>import("./data-views").then(module=>module.SettingsView));
 
 type NavigationItem=[string,string,LucideIcon];
 const primary:NavigationItem[]=[
-  ["overview","Tổng quan",LayoutDashboard],["roster","Phân đội",Users],["team-rank","Xếp hạng đội hình",ListChecks],["dex","Pokédex",Database],
-  ["simulation","Mô phỏng trận đấu",Swords],["replay","Xem lại trận đấu",Video],["settings","Cài đặt",Settings],
+  ["dex","Pokédex",Database],["team","Quản lý đội hình",Users],
+  ["simulation","Mô phỏng trận đấu",Swords],["team-rank","Benchmark & Ranking",ListChecks],
 ];
 const advanced:NavigationItem[]=[
-  ["team","Lập đội",Users],["compare","So sánh Pokémon",GitCompareArrows],
-  ["experimental-ranking","Xếp hạng thử nghiệm",FlaskConical],["team-comparison","So sánh đội hình",GitCompareArrows],
-  ["experimental-optimizer","Tối ưu đội thử nghiệm",FlaskConical],["experimental-sweep","Quét đội hình thử nghiệm",Target],
-  ["team-rank-archive","Benchmark lưu trữ",ListChecks],["tier","Xếp hạng Pokémon",Trophy],
-  ["counter","So sánh khắc chế",Target],["optimizer","Tối ưu đội chính thức",FlaskConical],
-  ["mechanics","Cơ chế chiến đấu",BookOpen],["game-evidence","Dữ liệu thực chiến",Database],
-  ["audit","Kiểm toán dữ liệu",ShieldCheck],["history","Lịch sử cập nhật",History],["admin","Quản trị",PanelTop],
+  ["mechanics","Cơ chế chiến đấu",BookOpen],["replay","Xem lại trận đấu",Video],["settings","Cài đặt",Settings],
 ];
 
 export function Stage({stage}:{stage:string}) {
@@ -64,18 +51,18 @@ function Overview({data,navigate}:{data:Catalog;navigate:(path:string)=>void}) {
       <span className="eyebrow"><span className="live-dot"/> PHÒNG NGHIÊN CỨU PVP</span>
       <h1>Pokeland Legends <em>Lab</em></h1>
       <p>Tra cứu dữ liệu Pokémon, khảo sát cơ chế chiến đấu<br className="desktop-break"/> và thử nghiệm các đội hình PvP.</p>
-      <div className="actions"><button className="primary" onClick={()=>navigate("roster")}><Users size={16}/> Xem phân đội <ArrowRight size={16}/></button>
+      <div className="actions"><button className="primary" onClick={()=>navigate("team")}><Users size={16}/> Quản lý đội hình <ArrowRight size={16}/></button>
         <button className="secondary" onClick={()=>navigate("dex")}><Database size={16}/> Pokédex</button></div>
     </div><div className="hero-graphic" aria-hidden="true"><div className="orbit orbit-one"/><div className="orbit orbit-two"/>
       <div className="orbit orbit-three"/><div className="orbit orbit-four"/><div className="graphic-axis"/><div className="graphic-cross"/>
       <div className="orb-center"><Atom size={47} strokeWidth={1}/></div><i className="orbit-dot dot-one"/><i className="orbit-dot dot-two"/><i className="orbit-dot dot-three"/>
       </div></section>
     <div className="metrics spaced">
-      <button className="metric panel" onClick={()=>navigate("roster")}><span className="metric-icon mint"><Users size={18}/></span>
+      <button className="metric panel" onClick={()=>navigate("team")}><span className="metric-icon mint"><Users size={18}/></span>
         <span className="metric-label">Phân đội Pokémon</span><strong>{number(data.profiles.filter(p=>!p.archiveOnly).length)}</strong>
         <small>Toàn bộ Pokédex hiện hành</small></button>
       <button className="metric panel" onClick={()=>navigate("simulation")}><span className="metric-icon blue"><Swords size={18}/></span>
-        <span className="metric-label">Mô phỏng trận đấu</span><strong>{number(supportedIds.length)}</strong><small>Dạng đã hỗ trợ</small></button>
+        <span className="metric-label">Mô phỏng trận đấu</span><strong>{number(eligibleProfiles(data.profiles).length)}</strong><small>Dạng đã hỗ trợ</small></button>
     </div>
   </>;
 }
@@ -112,7 +99,7 @@ export default function Lab() {
       <nav aria-label="Điều hướng chính">
         <div className="nav-group">{navLinks(primary)}</div>
         <details className="nav-group nav-advanced" open={inAdvanced||undefined}>
-          <summary>Nâng cao</summary>
+          <summary>Tài liệu và replay</summary>
           {navLinks(advanced)}
         </details>
       </nav>
@@ -126,22 +113,12 @@ export default function Lab() {
         {!data && !error && <p role="status" className="empty">Đang tải dữ liệu nguồn…</p>}
         {data && <>
           {view==="overview"&&<Overview data={data} navigate={navigate}/>}
-          {view==="roster"&&<CatalogTeamView data={data}/>}
+          {(view==="team"||view==="roster")&&<LiveTeamView data={data} onCatalog={setData}/>}
           {view==="dex"&&<Dex data={data} id={id} open={open}/>}
-          {(view==="compare"||view==="counter")&&<Compare key={view} data={data} counter={view==="counter"} open={open}/>}
-          {(view==="team"||view==="optimizer")&&<Builder key={path} data={data} preset={id} optimizer={view==="optimizer"} open={open}/>}
-          {view==="team-rank"&&<CatalogRankingView data={data} onCatalog={setData}/>}
-          {(view==="tier"||view==="team-rank-archive")&&<Ranked data={data} team={view==="team-rank-archive"} open={open}/>}
-          {view==="experimental-ranking"&&<ReleaseRankingView data={data}/>}
-          {view==="experimental-v40"&&<ExperimentalRankingView data={data}/>}
-          {(view==="experimental-optimizer"||view==="experimental-sweep"||view==="team-comparison")&&
-            <TeamResearchView key={view} data={data} mode={view==="experimental-optimizer"?"optimize":view==="experimental-sweep"?"sweep":"compare"}/>}
-          {view==="game-evidence"&&<GameEvidenceView/>}
+          {view==="team-rank"&&<LiveBenchmarkView data={data} onCatalog={setData}/>}
           {view==="simulation"&&<Simulator data={data} navigate={navigate} onComplete={refresh}/>}
           {view==="replay"&&<ReplayView data={data} id={id} navigate={navigate}/>}
           {view==="mechanics"&&<Mechanics data={data} section={id} line={line}/>}
-          {(view==="audit"||view==="admin")&&<Audit data={data} admin={view==="admin"} refresh={refresh}/>}
-          {view==="history"&&<HistoryView data={data}/>}
           {view==="settings"&&<SettingsView light={light} toggle={toggle} refresh={refresh}/>}
           <footer><span>Pokeland Legends Lab</span><span><a href={sourceUrl("base")}><ArrowDownToLine size={13}/> Nguồn Markdown</a> · v{data.version}</span></footer>
         </>}

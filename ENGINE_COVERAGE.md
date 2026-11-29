@@ -1,5 +1,8 @@
-# Độ bao phủ engine v0.3.0
+# Độ bao phủ engine
 
+Unified Live Phase 2 dùng 18/91 dạng có bộ kỹ năng chạy được theo tiêu chí mô hình tham chiếu. [Bảng từng hồ sơ](reports/combat-phase2/ROSTER.md) ghi nguồn của các kỹ năng và Pro. [Bảng cơ chế](reports/combat-phase2/MECHANICS.md) ghi hiệu ứng đạo cụ, Bền, Kháng bạo, Né bạo và từng phần còn thiếu dữ liệu.
+
+## Các mốc lịch sử
 
 Unified Mechanics v3.6 phục vụ diagnostic cho 17 hồ sơ. Xem [đối chiếu 68 mã và các hiệu ứng còn thiếu](reports/combat-v3.6/COVERAGE.md), [giả định](ASSUMPTIONS.md) và [kết quả nghiệm thu](reports/combat-v3.6/REPORT.md).
 

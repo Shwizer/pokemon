@@ -1,4 +1,5 @@
 import type { Factors } from "./stats";
+import type { GearBySlot } from "./equipment.ts";
 export const UNIFIED_VERSION="3.6.0-diagnostic";
 export type Policy = "aggressive"|"tactical"|"random"|"contextual";
 export type AccuracyProfile = {
@@ -20,6 +21,8 @@ export type Config = {
   voidMarkTiming?:"on-ko"|"after-cast";
   sourceCorrections?:boolean; smashingRefresh?:"owner"|"zacian";
   copySmashing:boolean; openingSmashingSpeed:boolean; paldeaRoyale:boolean; cosmicBuffTurns:number;
+  gear?:GearBySlot;
+  phase2?:boolean;
 };
 export const defaults:Readonly<Config>=Object.freeze({
   f0:150,r:.25,maxActions:300,scale:Object.freeze({}),breakthrough:Object.freeze({}),

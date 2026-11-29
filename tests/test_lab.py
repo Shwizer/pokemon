@@ -1,3 +1,4 @@
+import hashlib
 import json
 import unittest
 
@@ -19,6 +20,9 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual((static / "base.md").read_bytes(), SOURCE.read_bytes())
         self.assertEqual((static / "breakthrough.md").read_bytes(), SOURCE_PATH.read_bytes())
         self.assertEqual((static / "mechanics.md").read_bytes(), PVP_SOURCE.read_bytes())
+        equipment = (ROOT / "data/source/Pokeland_Legends_Trang_bi_va_Dao_cu_v1.0.md").read_bytes()
+        self.assertEqual((static / "equipment.md").read_bytes(), equipment)
+        self.assertEqual((static / "equipment.sha256").read_text().strip(), hashlib.sha256(equipment).hexdigest())
 
     def test_profiles_and_bst(self):
         self.assertEqual(len(self.data["sections"]), 30)

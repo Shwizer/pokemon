@@ -1,4 +1,5 @@
 import type { Avoidance } from "./accuracy.ts";
+import type { ArtifactTechnique } from "./equipment.ts";
 import type { Profile } from "../../data";
 import { normalizeElement } from "../type-chart.ts";
 
@@ -8,7 +9,7 @@ export type Component = {
   ratio?:number; bonusType?:string; weaknessBonus?:number; formula?:"koraidon"|"zamazenta"|"dam"|"mesprit"; fixedType?:number; neutralIf?:string; minimumIf?:string;
 };
 type Overrides = {parts?:Component[]; ult?:boolean; aoe?:boolean; guard?:"pass"|"clear"; shield?:"pass"|"clear"|"both"; cd?:number; effect?:string; crit?:number; critChance?:number; keepsSleep?:boolean; guaranteed?:boolean; accuracy?:number; reaches?:readonly Avoidance[]; bypassLevitate?:boolean};
-export type Skill = Omit<Overrides,"parts"> & {id:string; name:string; parts:Component[]};
+export type Skill = Omit<Overrides,"parts"> & {id:string; name:string; parts:Component[]; artifact?:ArtifactTechnique};
 const normal=(power:number, element:string, attack:Component["attack"]="dam", extra:Partial<Component>={}):Component =>
   ({kind:"normal",power,element,attack,...extra});
 export const special=(kind:Component["kind"],ratio:number,element="",extra:Partial<Component>={}):Component =>
@@ -158,9 +159,13 @@ export const variantChoices:Readonly<Record<string,readonly string[]>>={
   zygarde:["zygarde-bt-3-2","zygarde-bt-3-1"],
 };
 export const supportedIds = Object.keys(specs);
-export function skillKit(profile:Profile,variant?:string,sourceCorrections=false):Skill[] {
+const phase2Specs:Record<string,[string,Overrides][]>={
+  "source-25-08":[["source-25-08-2",{}],["source-25-08-3",marked("calm-mind")],
+    ["source-25-08-4",{}],["source-25-08-giga-impact",{}]],
+};
+export function skillKit(profile:Profile,variant?:string,sourceCorrections=false,phase2=false):Skill[] {
   const sourceSkills=[...profile.skills,...(profile.breakthrough?.slots.flatMap(s=>s.choices)??[])];
-  const defined=specs[profile.id]??[];
+  const defined=specs[profile.id]??(phase2?phase2Specs[profile.id]:undefined)??[];
   if (variant&&!variantChoices[profile.id]?.includes(variant)) throw new Error("Nhánh kỹ năng chưa được hỗ trợ.");
   return defined.map(([sourceId,sourceOptions])=>{
     const alternate=sourceId==="zygarde-bt-3-2"&&variant==="zygarde-bt-3-1";

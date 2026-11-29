@@ -1,4 +1,5 @@
 import { teamIds } from "./opening.ts";
+import type { Profile } from "../../data";
 
 const links = [
   {ids:teamIds.paldea,kind:"core",rules:"P4–P5",effect:"Dragon Royale của Miraidon và Koraidon; Archaludon tăng HP và CRIT cho đồng minh Rồng, Alloy mạnh hơn khi đủ bộ ba."},
@@ -22,6 +23,19 @@ type Outcome<T extends Row>={choice:Choice<T>;cores:number;supports:number;point
 export function teamSynergies(ids:readonly string[]) {
   return links.filter(link=>link.ids.every(id=>ids.includes(id))&&
     !("unless" in link&&link.unless.every(id=>ids.includes(id))));
+}
+
+export function typedAssists(profiles:readonly Pick<Profile,"id"|"name"|"types">[]) {
+  const assists=[];
+  for (const [source,rule,effect] of [
+    ["archaludon","P5","Firm và Alloy hỗ trợ đồng minh hệ Rồng"],
+    ["mega-necrozma","N10","Neuroforce hỗ trợ đồng minh hệ Rồng"],
+  ] as const) {
+    if (!profiles.some(profile=>profile.id===source)) continue;
+    const recipients=profiles.filter(profile=>profile.id!==source&&profile.types.includes("Rồng"));
+    if (recipients.length) assists.push({rule,effect:`${effect}: ${recipients.map(p=>p.name).join(", ")}.`,count:recipients.length});
+  }
+  return assists;
 }
 
 /**

@@ -17,4 +17,4 @@ Khoảng mẫu 95% dùng trung bình và sai số chuẩn theo 32 khối seed. N
 
 Tất cả đội và matchup thiếu xác minh game. Kết quả Necrozma gần 0% trong bộ này là tín hiệu để kiểm tra mô hình, nhất là ranh giới Dusk/Dawn, Bền, khóa stat và phản thao tác. Roster cố định chỉ cho thống kê sử dụng/sống sót, chưa đủ tách hiệu ứng từng Pokémon. Chưa công bố hạng cá thể.
 
-[JSON theo từng hồ sơ](../../apps/web/public/catalog/experimental-ranking-v4.json) · [Độ nhạy và matchup](SENSITIVITY_ANALYSIS.md) · [Nghiệm thu](ACCEPTANCE.md)
+[JSON theo từng hồ sơ](../../reports/archive/catalog/experimental-ranking-v4.json) · [Độ nhạy và matchup](SENSITIVITY_ANALYSIS.md) · [Nghiệm thu](ACCEPTANCE.md)

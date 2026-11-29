@@ -38,4 +38,4 @@ Với Legacy v3.6, CSV trận (kể cả gzip), bảng đảo bên/AI, bảng k�
 
 Chạy static server trỏ vào apps/web/out. Dùng LAB_URL và CHROMIUM_PATH cho node tests/browser.cjs, cùng LEGACY_REPLAYS nếu kiểm tra thêm tệp replay v1.8.
 
-Bản nghiên cứu dùng Node 24, seed 0–31, catalog 2.0. Tạo lại JSON và trace bằng node tools/experimental-v40.mjs. Khi lấy trace, giải nén opening-comparison.ndjson.gz rồi đọc mỗi dòng JSON theo profile/cặp đối thủ. [JSON](../../apps/web/public/catalog/experimental-ranking-v4.json) · [Trace](opening-comparison.ndjson.gz)
+Bản nghiên cứu dùng Node 24, seed 0–31, catalog 2.0. Tạo lại JSON và trace bằng node tools/experimental-v40.mjs. Khi lấy trace, giải nén opening-comparison.ndjson.gz rồi đọc mỗi dòng JSON theo profile/cặp đối thủ. [JSON](../../reports/archive/catalog/experimental-ranking-v4.json) · [Trace](opening-comparison.ndjson.gz)

@@ -6,7 +6,7 @@ export const statKeys: readonly Stat[] = ["hp","dam","crit","def","arm","speed"]
 
 export type Modifier = {
   rule:string; source:string; target:string; key:string;
-  stat:Stat|"damage"|"reduction"|"typeReduction"|"typeDamage"|"typeBonus"|"critChance"|"critFactor"|"critResist"|"power"|"accuracy"|"evasion"|`element:${string}`;
+  stat:Stat|"damage"|"reduction"|"typeReduction"|"typeDamage"|"typeBonus"|"critChance"|"critFactor"|"critResist"|"tenacity"|"critEvasion"|"healing"|"power"|"accuracy"|"evasion"|`element:${string}`;
   operation:"initialFraction"|"add"|"factor"; amount:number;
   scope:string; trigger:string; basis:"initial"|"current"|"none";
   group?:"field-offense"|"field-defense"; order?:number;
@@ -39,6 +39,9 @@ export class BattleStats {
   turn=0;
   locked=false;
   immuneDecrease=false;
+  holyBody=false;
+  immuneCritDecrease=false;
+  immuneDamDecrease=false;
 
   readonly target:string;
   private record?: (event:LedgerEvent)=>void;
@@ -86,7 +89,11 @@ export class BattleStats {
     const m:Modifier={...fields,order:fields.group?this.order++:undefined,target:this.target,duration:expires===null?null:duration!,expires};
     const before=this.record?this.measure(m.stat):0;
     if (once&&this.used.has(key)) {this.log(m,"duplicate",key,before);return false;}
-    if (this.immuneDecrease&&statKeys.includes(fields.stat as Stat)&&fields.amount<0) {this.log(m,"blocked",key,before);return false;}
+    const immuneAttribute=(this.immuneDecrease||this.holyBody&&fields.stat!=="hp")&&statKeys.includes(fields.stat as Stat);
+    if (fields.amount<0&&(immuneAttribute||
+        this.immuneCritDecrease&&fields.stat==="crit"||this.immuneDamDecrease&&fields.stat==="dam")) {
+      this.log(m,"blocked",key,before);return false;
+    }
     if (this.locked&&["dam","crit","def","arm"].includes(fields.stat)&&fields.amount>Math.max(0,previous?.amount??0)) {
       this.log(m,"blocked",key,before);return false;
     }

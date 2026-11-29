@@ -1,9 +1,9 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
-import { ArrowDownToLine, BookOpen, ShieldCheck, Sun } from "lucide-react";
-import { Catalog, catalogUrl, fold, ruleStatus, sourceUrl } from "./data";
-import { Change, exportCsv, history, importLegacyReplays, reviewIssue } from "./storage";
+import { useState } from "react";
+import { ArrowDownToLine, BookOpen, Sun } from "lucide-react";
+import { Catalog, equipmentSourceUrl, fold, ruleStatus, sourceUrl } from "./data";
+import { importLegacyReplays } from "./storage";
 import { Heading } from "./catalog-views";
 import { RefLink } from "./lab";
 
@@ -18,7 +18,8 @@ export function Mechanics({data,section,line}:{data:Catalog;section?:string;line
   const precise = source && line ? source.body.split("\n")[Number(line)-source.source.line] : null;
   return <><Heading title="Cơ chế chiến đấu" description="Đối chiếu xác nhận PvP v2.0, hồ sơ Đột phá v1.0 và dữ liệu nền v1.9."/>
     <div className="actions"><a className="secondary" href="#mechanics"><BookOpen size={16}/> Quy tắc</a><a className="secondary" href={sourceUrl("mechanics")} download><ArrowDownToLine size={16}/> PvP v2.0</a><a className="secondary" href={sourceUrl("base")} download><ArrowDownToLine size={16}/> Nền v1.9</a>
-    <a className="secondary" href={sourceUrl("breakthrough")} download><ArrowDownToLine size={16}/> Đột phá v1.0</a></div>
+    <a className="secondary" href={sourceUrl("breakthrough")} download><ArrowDownToLine size={16}/> Đột phá v1.0</a>
+    <a className="secondary" href={equipmentSourceUrl} download><ArrowDownToLine size={16}/> Trang bị và đạo cụ</a></div>
     {section?<section className="panel pad spaced">{source?<><h2>{source.title}</h2>{precise&&<blockquote><strong>Dòng {line}</strong><br/>{precise}</blockquote>}<pre className="source-text">{source.body}</pre></>:<p role="alert">Không tìm thấy mục nguồn.</p>}</section>:<>
     <section className="panel pad spaced"><h2>Cơ chế PvP v2.0</h2>
       <div className="pill-row spaced">{data.mechanicsSections.map(row=><RefLink {...row.source} key={row.id}/>)}</div>
@@ -35,50 +36,6 @@ export function Mechanics({data,section,line}:{data:Catalog;section?:string;line
   </>;
 }
 
-export function Audit({data,admin,refresh}:{data:Catalog;admin:boolean;refresh:()=>void}) {
-  const [severity,setSeverity]=useState(""),[query,setQuery]=useState(""),[state,setState]=useState(""),
-    [active,setActive]=useState(""),[note,setNote]=useState(""),[feedback,setFeedback]=useState("");
-  const rows=data.issues.filter(i=>(!severity||i.severity===severity)&&(!state||i.state===state)&&fold(i.title).includes(fold(query)));
-  async function save(e:FormEvent,id:string,revision:number,nextState:string){
-    e.preventDefault();setFeedback("");
-    const issue=data.issues.find(row=>row.id===id);
-    if (!issue || issue.revision!==revision) {setFeedback("Vấn đề đã thay đổi. Tải lại dữ liệu.");return;}
-    try {await reviewIssue(data.version,data.documents.base.version,issue,nextState==="OPEN"?"OPEN":"REVIEWED",note);
-      setActive("");setNote("");setFeedback("Đã lưu ghi chú và lịch sử trên trình duyệt.");refresh();}
-    catch(e){setFeedback((e as Error).message);}
-  }
-  return <><Heading title={admin?"Quản trị":"Kiểm toán dữ liệu"} description={admin?"Duyệt vấn đề và lưu lịch sử trên trình duyệt này.":"Những khoảng trống, mâu thuẫn và giá trị cần đối chiếu trong hồ sơ nền, hồ sơ Đột phá và phụ lục PvP v2.0."}/>
-    <div className="panel pad"><div className="pill-row"><a className="secondary" href={sourceUrl("mechanics")} download><ArrowDownToLine size={16}/> PvP v2.0</a><a className="secondary" href={sourceUrl("base")} download><ArrowDownToLine size={16}/> Nền v1.9</a><a className="secondary" href={sourceUrl("breakthrough")} download><ArrowDownToLine size={16}/> Đột phá v1.0</a>
-      <button className="secondary" onClick={()=>exportCsv(data)}><ArrowDownToLine size={16}/> CSV</button><a className="secondary" href={catalogUrl} download={`pokeland-v${data.version}.json`}><ArrowDownToLine size={16}/> JSON</a></div>
-      <div className="split three spaced"><label className="field">Tìm vấn đề<input value={query} onChange={e=>setQuery(e.target.value)}/></label>
-      <label className="field">Mức độ<select value={severity} onChange={e=>setSeverity(e.target.value)}><option value="">Tất cả</option>{["CRITICAL","HIGH","MEDIUM","LOW","INFORMATIONAL"].map(v=><option key={v}>{v}</option>)}</select></label>
-      <label className="field">Trạng thái<select value={state} onChange={e=>setState(e.target.value)}><option value="">Tất cả</option><option value="OPEN">Đang mở</option><option value="REVIEWED">Đã duyệt</option><option value="RESOLVED">Đã giải đáp</option></select></label></div>
-    </div>
-    {feedback&&<p role="status" className="notice spaced">{feedback}</p>}
-    <div className="section-title"><p className="muted">{rows.length} vấn đề</p></div>
-    <div className="list">{rows.map(i=><details className="panel record" key={i.id}><summary><strong>{i.title}</strong><span className={`chip ${i.severity==="HIGH"?"amber":"neutral"}`}>{i.severity} · {i.state}</span></summary>
-      <div className="record-body"><p className="mono">{i.id} · <RefLink {...i.source}/></p><blockquote>{i.original}</blockquote><p>Phân tích · {i.analysisImpact}</p><p>Mô phỏng · {i.simulationImpact}</p><p>Đề xuất · {i.proposal}</p>
-      {i.resolution&&<p className="notice">Áp dụng · {i.resolution.description} <RefLink {...i.resolution.source}/></p>}{i.note&&<p>Ghi chú · {i.note}</p>}{admin&&i.state!=="RESOLVED"&&(active===i.id?<form onSubmit={e=>save(e,i.id,i.revision,i.state==="OPEN"?"REVIEWED":"OPEN")}><label className="field">Lý do<textarea required maxLength={1000} value={note} onChange={e=>setNote(e.target.value)}/></label>
-        <button className="primary spaced">{i.state==="OPEN"?"Đánh dấu đã duyệt":"Mở lại"}</button></form>:
-        <button className="secondary" onClick={()=>{setActive(i.id);setNote("");}}><ShieldCheck size={16}/> Ghi kết quả duyệt</button>)}</div>
-    </details>)}</div>{!rows.length&&<p className="empty">Không có vấn đề phù hợp.</p>}
-  </>;
-}
-
-export function HistoryView({data}:{data:Catalog}) {
-  const [rows,setRows]=useState<Change[]>(),[error,setError]=useState("");
-  useEffect(()=>{history().then(setRows).catch(()=>setError("Không thể đọc lịch sử trên trình duyệt này."));},[]);
-  return <><Heading title="Lịch sử cập nhật" description="Phiên bản nguồn và các lần duyệt vấn đề trên thiết bị này."/>
-    <div className="panel pad"><h2>Tài liệu ngày 28/11/2026</h2>
-    <p><a href={sourceUrl("base")} download>{data.documents.base.filename}</a></p>
-    <p><a href={sourceUrl("breakthrough")} download>{data.documents.breakthrough.filename}</a></p>
-    <p><a href={sourceUrl("mechanics")} download>{data.documents.mechanics.filename}</a></p></div>
-    {error&&<p className="notice" role="alert">{error}</p>}{!rows&&!error&&<p role="status">Đang tải…</p>}
-    {rows?.length===0&&<p className="empty">Thiết bị này chưa có thay đổi kiểm toán.</p>}
-    {rows?.map(row=><details className="panel record spaced" key={row.id}><summary><strong>Kiểm toán · {row.entity_id}</strong>
-      <span>{new Date(row.created_at).toLocaleString("vi-VN",{timeZone:"Asia/Bangkok"})} · v{row.version}</span></summary><pre className="source-text">{JSON.stringify(row.current,null,2)}</pre></details>)}
-  </>;
-}
 export function SettingsView({light,toggle,refresh}:{light:boolean;toggle:()=>void;refresh:()=>void}) {
   const [feedback,setFeedback]=useState("");
   return <><Heading title="Cài đặt" description="Tùy chỉnh không gian làm việc trên thiết bị này."/>

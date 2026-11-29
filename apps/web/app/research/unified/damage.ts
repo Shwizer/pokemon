@@ -1,6 +1,7 @@
 import { effectiveness, sameType } from "../type-chart.ts";
 import { damageCoefficient, resonantFactor, roundComponent, type Config } from "./config.ts";
 import type { Component } from "./skills.ts";
+import { equipmentPower } from "./equipment-effects.ts";
 import type { Unit } from "./unit.ts";
 
 function offense(config:Config,a:Unit,t:Unit,c:Component) {
@@ -30,7 +31,8 @@ export function damage(config:Config,a:Unit,t:Unit,c:Component,resonance:number,
       targetModifiers:damageModifiers(t,c.element)});
     return total;
   }
-  const powerFactor=Math.max(0,1+a.stats.sum("power"));
+  const item=a.gear?equipmentPower(a,c):undefined;
+  const powerFactor=Math.max(0,1+a.stats.sum("power")+(item?.power??0));
   const power=c.power*powerFactor;
   const attack=offense(config,a,t,c);
   const k=damageCoefficient(config);
@@ -45,7 +47,8 @@ export function damage(config:Config,a:Unit,t:Unit,c:Component,resonance:number,
   if (c.minimumIf&&effectiveTypes.includes(c.minimumIf)) type=Math.max(1,type);
   if (type>1&&c.fixedType===undefined&&t.has("snow")) type=1;
   const matchup=type;
-  const typeOffense=a.stats.factors("typeDamage")*(1+a.stats.sum("typeBonus"))*(c.weaknessBonus??1);
+  const gearWeakness=item&&"weakness" in item?item.weakness:1;
+  const typeOffense=a.stats.factors("typeDamage")*(1+a.stats.sum("typeBonus"))*(c.weaknessBonus??1)*gearWeakness;
   const typeDefense=t.stats.factors("typeReduction");
   if (type>1) type=1+(type-1)*typeDefense*typeOffense;
   const stab=c.element==="∞"?1:sameType(c.element,a.has("dragon-type")?["Rồng"]:a.types);

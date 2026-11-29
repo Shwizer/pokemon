@@ -219,28 +219,7 @@ blockquote{margin:10px 0;padding:5px 10px;border-left:2px solid var(--line-high)
   overflow-wrap: anywhere;
 }
 
-.research-fields {
-  min-width: 0;
-  border: 1px solid var(--line);
-  border-radius: .65rem;
-  margin: .75rem 0;
-  padding: .75rem;
-}
-.research-fields legend { padding: 0 .4rem; font-weight: 600; }
-.research-options { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1.1rem; }
-.research-options label { min-width: 0; }
-
 .nav-advanced summary { cursor: pointer; color: var(--muted); padding: .5rem .65rem; font-size: .82rem; }
 .nav-advanced[open] summary { margin-bottom: .35rem; }
-.roster-intro { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
-.roster-intro p { margin: .35rem 0 0; }
-.roster-intro .field { min-width: min(16rem, 100%); }
 .roster-results { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(17rem,100%),1fr)); gap: .8rem; }
-.roster-card h2 { font-size: 1rem; margin: 0 0 .5rem; }
-.roster-card ul { list-style: none; padding: 0; margin: 0 0 .7rem; }
-.roster-card li { display: flex; flex-wrap: wrap; gap: .3rem .6rem; align-items: baseline; padding: .45rem 0; border-bottom: 1px solid var(--line); }
-.roster-card li a { font-weight: 650; }
-.roster-card summary { color: var(--mint); cursor: pointer; font-size: .85rem; }
 .roster-loan { color: var(--amber); }
-.roster-card .roster-evidence li { display: block; font-size: .82rem; overflow-wrap: anywhere; }
-.roster-evidence p { margin: .2rem 0; }

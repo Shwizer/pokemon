@@ -22,6 +22,16 @@ export function opening(team:Unit[],config:Config) {
   const [zac,zam,eter]=teamIds.galar.map(find);
   const [arceus,mesprit,hooh]=teamIds.arceus.map(find);
   const [mega,sun,moon]=teamIds.necrozma.map(find);
+  const deoxys=config.phase2&&find("source-25-08");
+  if (deoxys) {
+    buff(deoxys,deoxys,{rule:"Base §25.8",key:"pressure",values:{crit:.03,def:.03,arm:.03,speed:.03}});
+    buff(deoxys,deoxys,{rule:"Base §25.8",key:"moonblast-iii",values:{crit:.15}});
+    buff(deoxys,deoxys,{rule:"Base §25.8",key:"wonder-room",values:{damage:.3,"element:Ác":-.35}});
+    deoxys.stats.holyBody=true;
+    for (const key of ["holy-body","levitate"]) {
+      deoxys.statuses.set(key,{rule:"Base §25.8",source:deoxys.key,expires:Infinity,protected:true});
+    }
+  }
   if (arch) {
     buff(arch,arch,{rule:"P5",key:"firm",values:{hp:.1,def:.3,arm:.3,"element:Điện":-1}});
     for (const target of team.filter(u=>u.types.includes("Rồng"))) {
@@ -155,7 +165,8 @@ export function opening(team:Unit[],config:Config) {
     }
     if (sun) {
       target.statuses.set("mirror",{rule:"N11",source:sun.key,expires:Infinity,protected:true});
-      buff(target,sun,{rule:"N11",key:"mirror",values:{critResist:.5},protected:true,scope:"necrozma-forms"});
+      const defense=config.phase2?{tenacity:.5}:{critResist:.5};
+      buff(target,sun,{rule:"N11",key:"mirror",values:defense,protected:true,scope:"necrozma-forms"});
     }
     if (target===sun) buff(target,sun,{rule:"N2",key:"prism-self",values:{dam:.05}});
     if (target===moon) buff(target,moon,{rule:"N2",key:"prism-self",values:{crit:.05}});

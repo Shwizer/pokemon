@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import benchmark from "../apps/web/public/catalog/team-benchmark.json" with { type: "json" };
+import benchmark from "../reports/archive/catalog/team-benchmark.json" with { type: "json" };
 import {aggregateMatches, rankTeams} from "../apps/web/app/team-ranking.ts";
 import {effectiveness,sameType} from "../apps/web/app/research/type-chart.ts";
 import {buildRosterModel} from "../apps/web/app/research/roster-model.ts";
