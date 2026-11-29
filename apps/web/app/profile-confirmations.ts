@@ -1,7 +1,7 @@
 import type { Profile } from "./data";
 
 export const profileConfirmationSource = {
-  version:"1.0", date:"2026-11-29", status:"USER_CONFIRMED",
+  version:"1.1", date:"2026-11-29", status:"USER_CONFIRMED",
 } as const;
 
 // User-confirmed body types and display names, keyed by the original profile.
@@ -17,13 +17,24 @@ const confirmations:Record<string,{types:readonly string[];name?:string}> = {
   "source-25-45":{types:["Ác","Độc"],name:"Bậc thầy ảo ảnh"},
   "source-25-60":{types:["Đánh","Nước"]},
   "source-25-71":{types:["Thép","Lửa"]},
+  "source-25-26":{types:["Siêu","Đánh"]},
+  "source-25-27":{types:["Siêu"]},
+  "source-25-30":{types:["Siêu","Thép"]},
+  "source-25-31":{types:["Lửa","Rồng"]},
+  "source-25-38":{types:["Đất","Lửa"]},
+  "source-25-41":{types:["Nước"]},
+  "source-25-46":{types:["Nước","Băng"],name:"Quái vật biển cả"},
+  "source-25-47":{types:["Rồng","Ác"]},
+  "source-25-49":{types:["Ác","Bay"]},
+  "source-25-56":{types:["Ác"]},
+  "unown":{types:["Lửa","Hồn"],name:"Vua Tháp Pha Lê"},
 };
 
 export function applyProfileConfirmation(profile:Profile):Profile {
   const confirmation=confirmations[profile.id];
   if (!confirmation||profile.confirmation?.version===profileConfirmationSource.version) return profile;
   const name=confirmation.name??profile.name;
-  const aliases=name===profile.name ? profile.aliases : [...new Set([profile.name,...profile.aliases])];
+  const aliases=profile.id==="unown" ? [...new Set([profile.name,...profile.aliases])].filter(alias=>alias!=="Entei"&&alias!==name) : name===profile.name ? profile.aliases : [...new Set([profile.name,...profile.aliases])];
   return {...profile,name,aliases,types:[...confirmation.types],
-    confirmation:{...profileConfirmationSource,previousName:profile.name,previousTypes:profile.types}};
+    confirmation:{...profileConfirmationSource,previousName:profile.confirmation?.previousName??profile.name,previousTypes:profile.confirmation?.previousTypes??profile.types}};
 }
