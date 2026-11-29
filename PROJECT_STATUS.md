@@ -1,6 +1,6 @@
 # Trạng thái Live Combat Benchmark
 
-Web dùng Unified 4.1.0-live.2 cho mô phỏng, tối ưu và vòng tròn. Bảng điểm và ma trận được tính trên thiết bị sau khi hoàn thành benchmark. Xem [báo cáo Phase 2](reports/combat-phase2/REPORT.md).
+Web dùng Unified 4.1.0-live.3 cho mô phỏng, tối ưu và vòng tròn. Bảng điểm và ma trận được tính trên thiết bị sau khi hoàn thành benchmark. Xem [báo cáo Phase 3](reports/combat-phase3/REPORT.md).
 
 | Phạm vi | Kết quả |
 |---|---|
@@ -9,8 +9,8 @@ Web dùng Unified 4.1.0-live.2 cho mô phỏng, tối ưu và vòng tròn. Bản
 | PvP v2.0 | Tra cứu 68 mã theo nguồn. Cập nhật ba dạng Necrozma và sáu đội tham chiếu |
 | Web | Tĩnh, nguồn JSON và Markdown, bộ tính chạy trên trình duyệt |
 | Lưu trữ | Nhánh, duyệt và replay theo thiết bị. Có nhập replay tương thích v1.8 |
-| Mô phỏng | 3v3 tham chiếu với 18 dạng đủ điều kiện kỹ thuật, gồm Deoxys CH. 73 dạng chưa có bộ kỹ năng sẵn sàng cho Live |
-| Xếp hạng | Live Benchmark theo các đội đã chốt, mặc định 1.000 trận/cặp. Pool và IndexedDB hỗ trợ khôi phục. Chưa nghiệm thu độ chính xác game |
+| Mô phỏng | 3v3 đối chứng tương thích 18 dạng Phase 2. 26 dạng Level 1 và 65 dạng Level 0 |
+| Xếp hạng | Live Benchmark theo các đội đã chốt, mặc định 1.000 trận/cặp. Pool và IndexedDB hỗ trợ khôi phục. Benchmark chính chờ hồ sơ Level 2 |
 | Tối ưu | Sàng lọc 4 seed và đối chứng 32 seed có đảo phe, khóa thành viên và khóa đội, toàn roster đủ điều kiện hoặc giải tùy chỉnh |
 | Build | Đạo cụ và khuếch đại tùy chọn. ACT-01/03 mở đúng chủ sở hữu. Cơ chế còn thiếu định lượng được ghi theo mã |
 | Lịch sử | Benchmark cũ nằm ngoài static export. Công cụ kiểm thử và tệp đối chứng vẫn có trong repo |

@@ -59,6 +59,18 @@ const uncertaintyByProfile={
   "source-25-67":"Extrasensory ghi 90 pet và thiếu uy lực.",
   "source-25-65":"Rock Blast yêu cầu 50 tầng dù trần trong hồ sơ 5.",
 };
+
+// Per-form blockers reviewed against the original text or its historical PvP audit.
+const ruledBlockers={
+  arceus:[["TRIGGER-WINDOW","pvp",106,"AR6 chưa phân biệt cách chuyển dấu lúc KO hoặc sau cả cast Void."]],
+  "unova-kyurem":[["TRIGGER-WINDOW","pvp",77,"Chưa xác minh nhịp và cách cộng hiệu ứng băng và Nộ của U6/U7 khi có nhiều thành phần."]],
+  eternatus:[["TRIGGER-WINDOW","pvp",91,"GA6 còn thiếu mức cộng và phạm vi kế thừa Dynamax Origin."]],
+  archaludon:[["DAMAGE-COEFFICIENT","pvp",48,"P5 còn thiếu trị số Kháng bạo của Heavy Armor và quy tắc sát thương thay thế." ]],
+  zygarde:[["TRIGGER-WINDOW","pvp",59,"Z3 chưa rõ hết hạn từng tầng hay cùng mốc; cần cả ngoại lệ Flare."]],
+  "mega-necrozma":[["DAMAGE-COEFFICIENT","pvp",136,"Nhánh hỗn hợp Sunsteel Strike dùng uy lực CRIT mô hình. Chưa có số xác nhận."]],
+  darkrai:[["TRIGGER-WINDOW","base",850,"Nightmare khi mục tiêu kháng/miễn CC; thiếu cooldown và vị trí Nộ."]],
+  unown:[["DAMAGE-COEFFICIENT","base",888,"Chưa có cơ sở tính phần 25% ST chuẩn trước hay sau các hệ số và tương tác Hồn Hộ Vệ."]],
+};
 const candidates=new Map();
 const evidence=(owner,entry)=>({...(owner?{owner}:{}),id:entry.id,source:entry.source});
 function mark(code,value,owner,entry,quote) {
@@ -112,7 +124,13 @@ const profiles=catalog.profiles.filter(p=>!p.archiveOnly).map(applyLiveProfile).
       loose.push({id:entry.id,name:entry.name,category:entry.category,source:entry.source,effects:classify(p.id,entry)});
     }
   }
-  return {id:p.id,name:p.name,types:p.types,referenceKit:executed.size,source:p.source,entries:[...entries,...loose],
+  const rulingRows=(ruledBlockers[p.id]??[]).map(([code,document,line,note])=>{
+    const source={document,line,section:p.source.section,version:document==="pvp"?"2.0":"1.9"};
+    const entry={id:p.id+":ruling:"+line,name:"Điểm chặn đã rà",category:"source-review",source};
+    const status=groups.get(code)[1];
+    return {...entry,effects:[mark(code,status,p.id,entry,note+" "+docs[document][line-1].trim())]};
+  });
+  return {id:p.id,name:p.name,types:p.types,referenceKit:executed.size,source:p.source,entries:[...entries,...loose,...rulingRows],
     gear:Object.keys(equipment).filter(id=>"holder" in equipment[id]&&itemFits(id,p.id)),
     ...(uncertaintyByProfile[p.id]?{review:uncertaintyByProfile[p.id]}:{})};
 });

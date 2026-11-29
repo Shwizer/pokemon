@@ -17,7 +17,9 @@ const near=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-8,`${actual
 test("partial declarations execute only in an explicit audit, and Level 1 stays outside the main roster",()=>{
   const roster=[...byId.values()];
   assert.equal(roster.length,91);
-  assert.equal(roster.filter(p=>coverageLevel(p)===1).length,91);
+  assert.equal(roster.filter(p=>coverageLevel(p)===1).length,26);
+  assert.equal(roster.filter(p=>coverageLevel(p)===0).length,65);
+  assert.equal(roster.filter(p=>combatKit(p.id)).length,91);
   assert.equal(benchmarkRoster(roster).length,0);
   assert.equal(eligibleProfiles(roster).length,18);
   assert.deepEqual(skillKit(profile("31"),undefined,true,true),[]);

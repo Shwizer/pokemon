@@ -1,5 +1,7 @@
 # Kiểm thử
 
+Xem [Phase 3, parity, audit Necrozma và hiệu năng](reports/combat-phase3/REPORT.md).
+
 Xem [kết quả kiểm thử, vòng tròn và profiling Unified Live Phase 2](reports/combat-phase2/REPORT.md#kiểm-thử-và-tốc-độ). Mốc trước nằm tại [báo cáo Live Combat Benchmark](reports/combat-live/REPORT.md#kiểm-thử-và-vận-hành).
 
 ## Kiểm thử v0.3.0

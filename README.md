@@ -25,7 +25,7 @@ Có thể đưa `apps/web/out/` lên Vercel hoặc hosting tĩnh. Trình duyệt
 - **Pokédex** có 91 hồ sơ hiện hành, gồm dữ liệu đột phá và liên kết tới tài liệu cơ chế.
 - **Quản lý đội hình** có chế độ toàn Pokédex đủ điều kiện và giải tùy chỉnh. Chọn đạo cụ, khóa thành viên hoặc đội, rồi chốt thủ công hoặc tối ưu trước sáu đội đối chứng.
 - **Mô phỏng trận đấu** chạy 3v3 với build tùy chọn và lưu nhật ký chi tiết cùng nguồn kỹ năng.
-- **Benchmark & Ranking** mặc định chạy 1.000 trận mỗi cặp, có đảo phe, tạm dừng và tiếp tục. Giải hoàn tất trên thiết bị tạo bảng điểm và ma trận. Unified Live Phase 2 hỗ trợ 18/91 dạng trong mô hình tham chiếu. [Phạm vi và hiệu năng](reports/combat-phase2/REPORT.md)
+- **Benchmark & Ranking** mặc định chạy 1.000 trận mỗi cặp, có đảo phe, tạm dừng và tiếp tục. Giải hoàn tất trên thiết bị tạo bảng điểm và ma trận. Unified Live Phase 3 giữ giải đối chứng 18 dạng của Phase 2. Benchmark chính chỉ mở khi đủ hồ sơ Level 2. [Phạm vi và hiệu năng](reports/combat-phase3/REPORT.md)
 
 Vào **Cài đặt → Replay từ bản v1.8** để nhập replay hoàn tất từ bản sao lưu JSON cũ có trường `dataVersion: "1.8"` và mảng `jobs`.
 
@@ -37,7 +37,8 @@ Python 3.12 dùng để tái xuất dữ liệu khi nguồn thay đổi. Các b�
 python -m tools.export_web
 python -m unittest discover -s tests -v
 node --test tests/live-benchmark.mjs tests/unified.mjs tests/equipment.mjs
-node tools/phase2-coverage.mjs --check
+node tools/phase3-parity.mjs
+node tools/phase3-coverage.mjs --check
 npm --prefix apps/web run typecheck
 npm --prefix apps/web run build
 ```

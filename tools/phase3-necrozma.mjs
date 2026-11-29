@@ -116,7 +116,7 @@ const report={startingCommit,seed:setup.options.seed,engine:setup.engine,profile
   totals,pairs:evidence};
 for (const [file,value,space] of [["necrozma-audit.json",report,2],["necrozma-samples.json",samples,undefined]]) {
   const url=new URL(file,reportDir);
-  if (process.argv.includes("--check")) assert.deepEqual(value,JSON.parse(readFileSync(url,"utf8")));
+  if (process.argv.includes("--check")) assert.deepEqual(JSON.parse(JSON.stringify(value)),JSON.parse(readFileSync(url,"utf8")));
   else writeFileSync(url,JSON.stringify(value,null,space)+"\n");
 }
 console.log(JSON.stringify(totals));

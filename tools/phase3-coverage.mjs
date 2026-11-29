@@ -37,6 +37,7 @@ const profiles=audit.profiles.map(profile=>{
 const counts=Object.fromEntries(labels.map((label,level)=>[label,profiles.filter(p=>p.level===level).length]));
 const metrics={profiles:profiles.length,counts,reference:profiles.filter(p=>p.reference).length,
   partialNew:profiles.filter(p=>!p.reference&&p.level===1).length,
+  stagedNew:profiles.filter(p=>!p.reference&&combatKit(p.id)).length,
   sourceSlots:profiles.reduce((sum,p)=>sum+p.moves.length,0),
   newActiveSlots:profiles.filter(p=>!p.reference).reduce((sum,p)=>sum+p.moves.length,0),
   newActiveHolders:profiles.filter(p=>!p.reference&&p.moves.length).length,
@@ -60,12 +61,30 @@ const defaultDetails=["Đọc đúng phạm vi và thời điểm theo dòng ngu
   "Chạy hai lần cùng seed và đổi riêng một điều kiện trong trích dẫn.","Vừa"];
 const esc=s=>String(s).replaceAll("|","\\|").replaceAll("\n"," ");
 const citation=s=>sourceNames[s.document]?`[${s.document} dòng ${s.line}](../../data/source/${sourceNames[s.document]}#L${s.line})`:`dòng ${s.line}`;
+const gearQuestions=[
+  ["GEAR-TENACITY",41,["mega-necrozma","necrozma-sun","necrozma-moon"],"Công thức Bền và thứ tự áp so với lớp bạo kích.",
+    "So một đòn bạo với cùng DEF/ARM có và thiếu Hàm Quang."],
+  ["GEAR-PAIR-DAMAGE",835,["miraidon","koraidon","zacian","zamazenta"],"ACT-02 và ACT-04 thiếu hệ số DAM/DEF, trần và cách cộng debuff.",
+    "Cùng người dùng, đổi riêng DEF để đo phần tăng của Dragon Flame hoặc Behemoth Bash."],
+  ["GEAR-CLAW-WINDOW",843,[],"Quick Claw 50% là mô hình. +30% Speed thiếu cửa sổ xét và thời hạn.",
+    "Ghi gauge và Speed từng lượt qua vài lần trang bị Quick Claw."],
+  ["GEAR-THUNDER-HIT",856,[],"Sấm Sét thiếu target, kênh ST và số cơ hội từ một cast có AOE.",
+    "Dùng chiêu hai thành phần lên ba mục tiêu. Ghi từng lần xét và đòn phụ."],
+  ["GEAR-SHIELD-TURN",847,["source-25-68","source-25-28"],"Che Chở–T kích một lần. Chưa biết thời hạn và thứ tự với cứu tử.",
+    "Đẩy Tapu Bulu từ trên xuống dưới nửa HP rồi đo điểm vỡ khiên."],
+  ["GEAR-DISTINCT-FORM",823,["source-25-74"],"Xác minh Echo Zeraora và dạng CH có cùng danh tính trước khi gắn Round Flash.",
+    "Xem đạo cụ và chỉnh riêng hai hệ số của chiêu có khắc hệ."],
+];
 const backlog=audit.clusters.filter(row=>row.states.some(status=>status!=="mapped")).map(row=>{
   const [interpretations,example,priority]=notes[row.code]??defaultDetails;
   return {...row,interpretations,example,priority,affected:row.profiles.length};
-});
+}).concat(gearQuestions.map(([code,line,profiles,question,example])=>({
+  code,profiles,question,example,priority:"Cao",affected:profiles.length,states:["missing-parameter"],
+  interpretations:"Đo biến đổi trên cùng chỉ số thực chiến, ghi build và thứ tự sự kiện.",
+  sources:[{id:code,source:{document:"gear",line,version:"1.0"},quote:question}],
+})));
 const readable=
-  "# Combat coverage Phase 3\n\nCác bộ Level 1 dưới đây có cơ chế thực thi từng phần. Cột ô chiến đấu chỉ đếm khai báo hoạt động; fixture 18 dạng tham chiếu giữ bộ hành vi Phase 2. Ô chưa triển khai, chiêu suy luận và các phần gộp chung trong một dòng có trích dẫn trong [kiểm toán nguồn](data-audit.json). Các mã để tra cứu ở [backlog](BACKLOG.md).\n\n"+
+  "# Combat coverage Phase 3\n\nLevel 0 gồm các dạng có thể đã có PRO hoặc đặc tính riêng nhưng chưa có ô chủ động đã biên dịch. Các bộ Level 1 có ô thực thi và còn thiếu phạm vi kit. Cột ô chiến đấu chỉ đếm khai báo hoạt động; fixture 18 dạng tham chiếu giữ bộ hành vi Phase 2. Ô chưa triển khai, chiêu suy luận và các phần gộp chung trong một dòng có trích dẫn trong [kiểm toán nguồn](data-audit.json). Các mã để tra cứu ở [backlog](BACKLOG.md).\n\n"+
   "| Dạng | Level | Ô thực thi | PRO mẫu | Thiếu hoặc đang chờ |\n|---|---:|---:|---:|---|\n"+
   profiles.map(p=>{
     const pending=p.pending.filter(row=>baseProblems.includes(row.state));

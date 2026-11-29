@@ -1,6 +1,6 @@
 # Độ bao phủ engine
 
-Unified Live Phase 2 dùng 18/91 dạng có bộ kỹ năng chạy được theo tiêu chí mô hình tham chiếu. [Bảng từng hồ sơ](reports/combat-phase2/ROSTER.md) ghi nguồn của các kỹ năng và Pro. [Bảng cơ chế](reports/combat-phase2/MECHANICS.md) ghi hiệu ứng đạo cụ, Bền, Kháng bạo, Né bạo và từng phần còn thiếu dữ liệu.
+Unified Live Phase 3 chuyển 18 bộ Phase 2 sang schema và thử thêm 12 ô chủ động của 8 dạng. Phân cấp hiện có 65 Level 0, 26 Level 1 và chưa có Level 2. [Coverage từng hồ sơ](reports/combat-phase3/COVERAGE.md) · [Backlog cơ chế](reports/combat-phase3/BACKLOG.md) · [Phạm vi đạo cụ](reports/combat-phase2/MECHANICS.md)
 
 ## Các mốc lịch sử
 

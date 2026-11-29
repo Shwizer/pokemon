@@ -37,7 +37,7 @@ export function researchEligibility(profile:Profile) {
 }
 
 export function coverageLevel(profile:Profile):CoverageLevel {
-  if (profile.archiveOnly||!combatKit(profile.id)) return 0;
+  if (profile.archiveOnly||!combatKit(profile.id)?.moves.length) return 0;
   return researchEligibility(profile)?1:2;
 }
 
