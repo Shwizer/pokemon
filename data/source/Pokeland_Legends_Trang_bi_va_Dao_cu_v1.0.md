@@ -754,7 +754,7 @@ Các PRO đã có mô tả tóm tắt trong hồ sơ nền v1.9 (chưa phải m�
 | Yveltal CH (mục 25.73) | ITEM-32 — Kén Hủy Diệt 2 sao | Machamp III (PRO từ Kiên Định II) | Berserk III |
 
 - Yveltal còn nhận Speed Boost III từ Kiên Định II, không trùng hai PRO đang ghi. Đề xuất thay ô Machamp III bằng PRO khác do người dùng chọn; chưa thực hiện thay đổi.
-- 14 Pokémon/dạng còn lại chưa phát hiện PRO trùng trong các PRO đã ghi nhận. Một số hồ sơ thiếu ô PRO; kết quả không khẳng định mọi cấu hình có thể chọn đều không trùng. Hai PRO chưa có mô tả Floral Healing III và Flame III vẫn đối chiếu tên, chưa suy diễn hiệu ứng.
+- 14 Pokémon/dạng còn lại không phát hiện PRO trùng trong cấu hình hồ sơ đã cung cấp. USER_CONFIRMED: mọi pet đều có PRO 1/2; PRO 3/4 thường gắn với Dynamax, một số pet khác cũng có. Người dùng cho biết đã gửi đầy đủ dữ liệu, do đó không mặc định hồ sơ có dưới 4 PRO là thiếu dữ liệu và không tự thêm PRO 3/4. Dùng đúng bộ PRO được ghi cho từng pet/dạng; kiểm tra trùng lại nếu người dùng đổi PRO hoặc bổ sung đạo cụ mới. Hai PRO chưa có mô tả Floral Healing III và Flame III vẫn đối chiếu tên, chưa suy diễn hiệu ứng.
 - Không đổi hồ sơ nguồn, catalog hay Combat Engine trong lần cập nhật này.
 
 ## 4. Những điểm chưa xác nhận để tích hợp mô phỏng
@@ -825,3 +825,5 @@ Các PRO đã có mô tả tóm tắt trong hồ sơ nền v1.9 (chưa phải m�
 - v1.0 (ghi chú Moxie III): trong PvP 3v3 chỉ có tối đa 3 đối thủ ban đầu; không nhầm không giới hạn tầng với khả năng tích tầng vô hạn trong một trận. Mỗi nguồn tăng 15% DAM/CRIT mỗi lần kết liễu hợp lệ; chưa xác nhận tính thêm khi đối thủ hồi sinh. Không thay đổi cơ chế đã xác nhận.
 
 - v1.0 (sửa PRO19): PRO cùng tên từ đạo cụ và ô PRO thường không cộng dồn, thay thế xác nhận cộng dồn trước đây. Đối chiếu 15 Pokémon/dạng có PRO từ đạo cụ: phát hiện Yveltal CH trùng Machamp III; chưa thay PRO trong hồ sơ nền/catalog. Danh mục 39 đạo cụ, còn 2 món người dùng chưa gửi.
+
+- v1.0 (làm rõ số ô PRO): mọi pet có PRO 1/2; PRO 3/4 thường do Dynamax, một số pet khác cũng có. Không suy ra thiếu dữ liệu chỉ vì hồ sơ có ít hơn 4 PRO; dùng bộ đã cung cấp. Kết quả đối chiếu hiện tại vẫn là Yveltal CH trùng Machamp III.
