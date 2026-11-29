@@ -264,7 +264,7 @@ Nguồn: `image(20261129-060411).png`.
 - Nhóm chỉ số: A; 2 sao tối đa, Truyền Cấp 30.
 - Hiệu ứng: Đeo xong có lúc SPEED tăng 30%, miễn nhiễm trong 6 vòng BUFF khống chế.
 - Kỹ năng –T hiển thị trong ảnh: TSK-05 — Thần Tốc–T.
-- Ghi chú: Giữ nguyên cách diễn đạt “có lúc” và “6 vòng” trong ảnh. USER_CONFIRMED (D02): SPEED +30% có xác suất kích hoạt. Chưa biết trị số xác suất, điều kiện, thời hạn hoặc thời điểm bắt đầu miễn nhiễm.
+- Ghi chú: Giữ nguyên cách diễn đạt “có lúc” và “6 vòng” trong ảnh. USER_CONFIRMED (D02): SPEED +30% có xác suất kích hoạt. MODEL (D02): dùng 50% mỗi lần xét kích hoạt hợp lệ để nghiên cứu cân bằng, không phải tỷ lệ chính thức. Chưa xác nhận điều kiện/thời điểm xét, thời hạn hoặc thời điểm bắt đầu miễn nhiễm. Không thay xác suất 40% của Thần Tốc-T.
 
 #### ITEM-09 — Kính Vạn Hoa 2 Sao–Cộng Hưởng
 
@@ -706,7 +706,7 @@ Nguồn: mô tả văn bản do người dùng cung cấp khi trả lời P03/P0
 - Bỏ qua và xóa Hồn Hộ Vệ, bỏ qua phòng thủ của đối phương, gây ra sát thương hệ Rồng CRIT, sau khi tiêu diệt sức hành động của bản thân tăng mạnh (Sau khi tăng sức hành động sẽ nhanh chóng hành động ở lượt tiếp theo).
 - Đối với pet bị kỹ năng Dragon Flame của Koraidon đánh trúng gây thêm 100% sát thương.
 - Kỹ năng này có thể đánh trúng pet đang bay, lặn, khoan đất và ở trạng thái Shadow Force.
-- Tăng mạnh lực hành động theo quy ước PvP G4 đã chốt (ước lượng mô hình 40%, không phải số chính thức); CD 3 hiệp theo xác nhận P27. USER_CONFIRMED (P36): Dragon Blast là tên dịch khác của Dragon Explosion. Chưa rõ dấu hiệp đồng tồn tại bao lâu và được tiêu hao hay không.
+- Tăng mạnh lực hành động theo quy ước PvP G4 đã chốt (ước lượng mô hình 40%, không phải số chính thức); CD 3 hiệp theo xác nhận P27. USER_CONFIRMED (P36): Dragon Blast là tên dịch khác của Dragon Explosion. USER_CONFIRMED (P28–P29): lần dùng Dragon Explosion tiếp theo vẫn nhận +100% ST trên mục tiêu từng trúng Dragon Flame, không cần đánh dấu lại; không tiêu hao khi kích hoạt. Mô hình lưu cờ từng trúng theo mục tiêu suốt trận; chưa kiểm chứng ngoại lệ hồi sinh/xóa cờ.
 
 #### ACT-02 — Dragon Flame (Koraidon)
 
@@ -715,7 +715,7 @@ Nguồn: mô tả văn bản do người dùng cung cấp khi trả lời P03/P0
 - Bỏ qua và xóa Hồn Hộ Vệ, bỏ qua phòng thủ của kẻ địch, căn cứ theo phòng thủ và tấn công DAM của bản thân gây ra sát thương hệ Rồng DAM, khiến cho bền của mục tiêu giảm 20%, sát thương phải chịu tăng 30%.
 - Đối với pet bị kỹ năng Dragon Explosion của Miraidon đánh trúng thì gây thêm 100% sát thương.
 - Kỹ năng này có thể đánh trúng pet đang bay, lặn, khoan đất và ở trạng thái Shadow Force.
-- USER_CONFIRMED (P30): hai debuff kéo dài 3 hiệp và có cộng dồn; chưa rõ công thức cộng dồn, trần, cách làm mới/xóa và thời hạn dấu hiệp đồng. Công thức dựa DAM/DEF chưa có số chính thức; có thể tham chiếu mô hình P2 của PvP v2.0 (không phải công thức game), không tự xác nhận áp dụng đồng nhất. Không suy ra xuyên/xóa khiên thông thường từ Hồn Hộ Vệ.
+- USER_CONFIRMED (P30): hai debuff kéo dài 3 hiệp và có cộng dồn; chưa rõ công thức cộng dồn, trần, cách làm mới/xóa debuff. P28–P29: điều kiện từng trúng kỹ năng đối tác không tiêu hao khi kích hoạt; áp dụng đối xứng theo cơ chế cặp Paldea. Công thức dựa DAM/DEF chưa có số chính thức; có thể tham chiếu mô hình P2 của PvP v2.0 (không phải công thức game), không tự xác nhận áp dụng đồng nhất. Không suy ra xuyên/xóa khiên thông thường từ Hồn Hộ Vệ.
 
 ### 3.16. Từ điển PRO chung — đợt xác nhận 1
 
@@ -806,7 +806,7 @@ Dùng lại định nghĩa CSK-02 và CSK-01, không tạo kỹ năng phụ mớ
 - Bỏ qua và xóa hồn hộ vệ, bỏ qua DEF phe địch, dựa vào DEF và DAM bản thân, tạo lên toàn thể phe địch ST DAM hệ Thép, khiến Bền của mục tiêu giảm 20%, ST phải chịu tăng 30%.
 - Tạo thêm 100% ST lên mục tiêu từng bị Behemoth Blade của Vua Kiếm tấn công.
 - Skill này CD 3 hiệp. Skill này có thể đánh trúng pet đang bay, khoan đất và trong trạng thái Shadow Force.
-- Ghi chú kiểm toán: USER_CONFIRMED (P30, P37): hai debuff kéo dài 3 hiệp và có cộng dồn như Dragon Flame; chưa có hệ số DAM/DEF, công thức/trần cộng dồn và thời hạn/tiêu hao dấu hiệp đồng. Không tự áp công thức Koraidon đã mô hình hóa cho Zamazenta, không suy ra dựa cả ARM, không tự thêm khả năng đánh trúng pet đang lặn.
+- Ghi chú kiểm toán: USER_CONFIRMED (P30, P37): hai debuff kéo dài 3 hiệp và có cộng dồn như Dragon Flame; chưa có hệ số DAM/DEF và công thức/trần cộng dồn debuff. Áp dụng quy tắc hiệp đồng không tiêu hao P28–P29 cho cặp Galar theo P37. Không tự áp công thức Koraidon đã mô hình hóa cho Zamazenta, không suy ra dựa cả ARM, không tự thêm khả năng đánh trúng pet đang lặn.
 
 Cả hai là kỹ năng cấp thêm từ đạo cụ theo nguồn. USER_CONFIRMED (P31): ô kỹ năng bổ sung riêng. USER_CONFIRMED (P36): Beast Slash/Beast Blast là tên dịch khác của Behemoth Blade/Behemoth Bash. Không suy ra bỏ qua/xóa khiên thường chỉ từ bỏ qua/xóa Hồn Hộ Vệ. USER_CONFIRMED (P38): Eternatus không nhận kỹ năng thêm từ đạo cụ hai Vua hoặc hiệu ứng chuyển hệ buff của hai Vua qua Dynamax Origin; không ảnh hưởng đạo cụ riêng của Eternatus.
 
@@ -831,15 +831,16 @@ Bản ghi USER_CONFIRMED có hiệu lực ưu tiên hơn ghi chú chưa xác nh�
 | P25 | Dialga / ITEM-30 | Primal Dialga cũng dùng được Adamant Orb. |
 | P26 | Rayquaza / ITEM-22 | CH Dynamax hưởng cả hai kỹ năng đạo cụ. |
 | P32 | Pummel Urshifu / ITEM-37 | Hồ sơ đã gửi là Gigantamax, giống Melmetal; không tạo thêm biến thể hoặc tăng chỉ số lần nữa. |
+| P28–P29 | Hiệp đồng ACT-01–04 | USER_CONFIRMED: Dragon Explosion lần thứ hai vẫn +100% ST lên mục tiêu từng trúng Dragon Flame dù Koraidon chưa dùng lại; không tiêu hao điều kiện. Dùng cờ từng trúng theo mục tiêu đến hết trận trong mô hình, áp dụng đối xứng và cho cặp Galar theo P33/P37. Chưa xác nhận ngoại lệ hồi sinh/xóa cờ. Không phải buff hiển thị hoặc debuff 3 hiệp. |
 | P30 | Dragon Flame | Debuff Bền −20%, ST nhận +30% kéo dài 3 hiệp và cộng dồn; công thức/trần chưa chốt. |
 | P31 | ACT-01–04 | Kỹ năng cấp bởi đạo cụ là ô kỹ năng bổ sung, không thay thế kỹ năng sẵn có. |
 | P33 | Behemoth Blade | Hiệp đồng tương tự Paldea, đối tác là Behemoth Bash của Zamazenta; tên Blade của Vua Khiên trong nguồn là lỗi tên. |
 | P34–P35 | Khiên mục / ITEM-41 | DEF và CRIT +36% (không phải ARM); giảm ST nhận toàn đội 20%. |
 | P36 | Tên kỹ năng | Beast Slash = Behemoth Blade; Beast Blast = Behemoth Bash; Dragon Blast = Dragon Explosion. Khác bản dịch, không phải kỹ năng mới. |
-| P37 | Behemoth Blade/Bash | Cùng cơ chế hiệp đồng và debuff với cặp Dragon; Bash debuff 3 hiệp, có cộng dồn. Chưa xác nhận thời hạn dấu/tiêu hao, công thức/trần cộng dồn. |
+| P37 | Behemoth Blade/Bash | Cùng cơ chế hiệp đồng và debuff với cặp Dragon; Bash debuff 3 hiệp, có cộng dồn. Áp dụng P28–P29 cho điều kiện hiệp đồng; còn thiếu công thức/trần cộng dồn debuff. |
 | P38 | Eternatus / Dynamax Origin | Không kế thừa kỹ năng thêm từ đạo cụ của Vua Kiếm/Vua Khiên, không chuyển hệ buff của hai Vua; đạo cụ riêng Energy Storage Core và PRO Powered Core II vẫn có hiệu lực. |
 | D01 | Đồ Ăn Thừa / ITEM-01 | Tăng 20% hiệu quả trị liệu. |
-| D02 | Quick Claw / ITEM-08 | SPEED +30% có xác suất kích hoạt; chưa có trị số xác suất và thời hạn. |
+| D02 | Quick Claw / ITEM-08 | SPEED +30% có xác suất kích hoạt. MODEL (người dùng yêu cầu chọn tỷ lệ hợp lý): 50% mỗi lần xét kích hoạt hợp lệ; xác suất game thực tế UNKNOWN, điều kiện/thời điểm xét và thời hạn chưa xác nhận. |
 | D03–D04 | Muscle Band / Kính Vạn Hoa | +2% uy lực mỗi lần thi triển không giới hạn cộng dồn. |
 | D05 | Nhóm đạo cụ tăng ST khắc chế 100% | Nhân đôi phần thưởng ST do khắc hệ, không nhân đôi toàn bộ đòn. Ví dụ hệ số khắc hệ ×2 thành ×3 nếu chỉ xét riêng hiệu ứng này. |
 | D06 | Nam Châm | Không có bản Cộng Hưởng theo người dùng. |
@@ -858,7 +859,7 @@ Bản ghi USER_CONFIRMED có hiệu lực ưu tiên hơn ghi chú chưa xác nh�
 | G06 | Né bạo | Né hoàn toàn đòn bạo kích, không chuyển thành đòn thường. |
 | G07 | DAM + CRIT | Các thành phần xét bạo kích độc lập. |
 
-Chưa giải đáp: P28–P29 (khái niệm mục tiêu đã từng trúng chiêu đối tác; không tự tạo buff hiển thị), công thức/trần cộng dồn debuff P30 (đã chốt có cộng dồn). Floral Healing III không tìm thấy trong bất kỳ hồ sơ pet nào theo người dùng; giữ UNKNOWN, không tự thêm hiệu ứng.
+Các câu hỏi chính đã được giải đáp; P28–P29 không tiêu hao điều kiện khi kích hoạt. Còn thiếu các chi tiết kỹ thuật trong mục 4, gồm công thức/trần cộng dồn debuff P30 (đã chốt có cộng dồn). Floral Healing III không tìm thấy trong bất kỳ hồ sơ pet nào theo người dùng; giữ UNKNOWN, không tự thêm hiệu ứng.
 
 ## 4. Những điểm chưa xác nhận để tích hợp mô phỏng
 
@@ -874,7 +875,7 @@ Chưa giải đáp: P28–P29 (khái niệm mục tiêu đã từng trúng chiê
 | EQ8 | Toàn bộ | Cách đếm hiệp (lượt pet hay hiệp toàn trận), các trần tỉ lệ bạo kích/trúng/né, cộng dồn với buff khác, khả năng xóa hiệu ứng và ngoại lệ Harvest/ST chuẩn. |
 | IT1 | Chỉ số đạo cụ | Công thức chuyển chỉ số thực tế “kèm Truyền” vào mô hình chỉ số Pokémon, cơ sở áp dụng % của set và khuếch đại. |
 | IT2 | Đồ Ăn Thừa | Đã chốt +20% hiệu quả trị liệu; còn thiếu thứ tự xử lý hồi HP và hiệu ứng cuối hiệp. |
-| IT3 | Kính Wide / Quick Claw | Quick Claw +30% SPEED có xác suất kích hoạt; còn thiếu trị số xác suất, điều kiện, thời hạn, cơ sở tỉ lệ khống chế và mốc miễn CC. |
+| IT3 | Kính Wide / Quick Claw | Quick Claw +30% SPEED có xác suất kích hoạt; MODEL 50% mỗi lần xét hợp lệ, tỷ lệ game UNKNOWN. Còn thiếu điều kiện/thời điểm xét, thời hạn, cơ sở tỉ lệ khống chế và mốc miễn CC. |
 | IT4 | Đạo cụ tăng uy lực hệ | Đã chốt nhân đôi phần thưởng ST do khắc hệ, còn thiếu phạm vi hệ và tương tác ngoại lệ. |
 | IT5 | Muscle Band / Kính Vạn Hoa | Đã chốt +2% không giới hạn; còn thiếu phạm vi skill và thời hạn. |
 | IT6 | Kỹ năng –T | –T/C cố định, Khát Máu-T không hút từ Harvest; Bảo Vệ-T/C xét từng đòn và buff cộng dồn. Còn thiếu trần buff, cách đếm thành phần DAM/CRIT cùng đòn và tương tác khiên/chống hồi. |
@@ -897,10 +898,10 @@ Chưa giải đáp: P28–P29 (khái niệm mục tiêu đã từng trúng chiê
 
 | IT23 | Eternatus — Energy Storage Core | Đã chốt mở rộng Eternamax cho mọi hệ đồng minh, +44% uy lực chỉ bản thân. Dynamax Origin không kế thừa kỹ năng từ đạo cụ hai Vua và không chuyển hệ buff; Powered Core II của Eternatus vẫn có hiệu lực. |
 
-| IT24 | Dragon Flame / Dragon Explosion | CD cả hai 3 hiệp, debuff Flame 3 hiệp và cộng dồn, ô bổ sung riêng; Dragon Blast = Dragon Explosion. Còn thiếu thời hạn/tiêu hao dấu hiệp đồng, công thức/trần cộng dồn. |
+| IT24 | Dragon Flame / Dragon Explosion | CD cả hai 3 hiệp, debuff Flame 3 hiệp và cộng dồn, ô bổ sung riêng; Dragon Blast = Dragon Explosion. P28–P29 không tiêu hao điều kiện hiệp đồng; mô hình lưu cờ tới hết trận. Còn thiếu ngoại lệ hồi sinh/xóa cờ và công thức/trần cộng dồn debuff. |
 
 | IT25 | Kiếm mục / Khiên mục | Đã chốt Khiên mục DEF/CRIT +36%, giảm ST nhận toàn đội 20%; Beast Slash/Blast là tên dịch khác của Behemoth Blade/Bash. |
-| IT26 | Behemoth Blade / Bash | Đã chốt Blade hiệp đồng Bash, debuff Bash 3 hiệp và cộng dồn, ô bổ sung riêng. Còn thiếu dấu/tiêu hao, công thức/trần cộng dồn debuff và công thức DAM/DEF. |
+| IT26 | Behemoth Blade / Bash | Đã chốt Blade hiệp đồng Bash, debuff Bash 3 hiệp và cộng dồn, ô bổ sung riêng. Áp dụng P28–P29 không tiêu hao điều kiện hiệp đồng theo P37. Còn thiếu công thức/trần cộng dồn debuff và công thức DAM/DEF. |
 
 ## 5. Nhật ký
 
@@ -945,3 +946,5 @@ Chưa giải đáp: P28–P29 (khái niệm mục tiêu đã từng trúng chiê
 - v1.0 (xác nhận tiếp P12/P14/P15, D01/D02, S06, T01/T02): Zygarde không trần uy lực; Zeraora +44% cả uy lực/ST khắc chế; Yveltal CD độc riêng mục tiêu, giảm trị liệu suốt trận; Đồ Ăn Thừa +20% trị liệu; Quick Claw tăng SPEED theo xác suất; sét không tự kích hoạt tiếp; Che Chở-T một lần/trận; Bảo Vệ-T/C xét từng đòn và cộng dồn. P30 vẫn chờ giải thích về debuff. Không sửa engine/catalog.
 
 - v1.0 (P30/P36/P38): xác nhận debuff Dragon Flame/Behemoth Bash cộng dồn trong 3 hiệp; chuẩn hóa ba tên dịch cũ; Dynamax Origin không nhận kỹ năng thêm từ đạo cụ hai Vua và không chuyển hệ buff, không vô hiệu đạo cụ riêng của Eternatus. Giữ nguyên hồ sơ nguồn, chưa tích hợp catalog/engine.
+
+- v1.0 (P28–P29, D02): xác nhận điều kiện hiệp đồng không tiêu hao sau lần hưởng +100% ST; mô hình lưu cờ từng trúng chiêu đối tác đến hết trận, áp dụng hai cặp theo P37, ngoại lệ chưa kiểm chứng. Người dùng yêu cầu đề xuất xác suất Quick Claw; đặt MODEL 50% mỗi lần xét +30% SPEED, giữ UNKNOWN tỷ lệ thật và thời điểm/thời hạn; không thay đổi Thần Tốc-T 40%. Chưa tích hợp catalog/engine.
