@@ -751,11 +751,12 @@ Các PRO đã có mô tả tóm tắt trong hồ sơ nền v1.9 (chưa phải m�
 
 | Pokémon | Đạo cụ | PRO trùng | PRO khác trong hồ sơ nền |
 |---|---|---|---|
-| Yveltal CH (mục 25.73) | ITEM-32 — Kén Hủy Diệt 2 sao | Machamp III (PRO từ Kiên Định II) | Berserk III |
+| Yveltal CH (mục 25.73) | ITEM-32 — Kén Hủy Diệt 2 sao | Machamp III (PRO từ Kiên Định II) — đã xử lý bằng xác nhận YV-PRO-01 | Berserk III |
 
-- Yveltal còn nhận Speed Boost III từ Kiên Định II, không trùng hai PRO đang ghi. Đề xuất thay ô Machamp III bằng PRO khác do người dùng chọn; chưa thực hiện thay đổi.
+- USER_CONFIRMED — YV-PRO-01 (v1.0, 29/11/2026): thay Machamp III trong ô PRO thường của Yveltal CH (ID `source-25-73`, hồ sơ nền v1.9 mục 25.73) bằng Double Hit III (Liên Kích III); giữ Berserk III. PRO từ Kén Hủy Diệt vẫn là Speed Boost III và Machamp III, không đổi. Đây là bản ghi hiệu chỉnh có hiệu lực cho cấu hình mới, ưu tiên hơn lựa chọn lịch sử trong hồ sơ nền. Giữ nguyên byte nguồn nền.
+- Cấu hình sau sửa: PRO thường = Double Hit III, Berserk III; khi đeo Kén Hủy Diệt nhận thêm Speed Boost III, Machamp III. Bốn PRO khác nhau, không còn trùng theo PRO19. Trong 15 Pokémon/dạng đã đối chiếu, không còn trường hợp trùng ở cấu hình hiện hành.
 - 14 Pokémon/dạng còn lại không phát hiện PRO trùng trong cấu hình hồ sơ đã cung cấp. USER_CONFIRMED: mọi pet đều có PRO 1/2; PRO 3/4 thường gắn với Dynamax, một số pet khác cũng có. Người dùng cho biết đã gửi đầy đủ dữ liệu, do đó không mặc định hồ sơ có dưới 4 PRO là thiếu dữ liệu và không tự thêm PRO 3/4. Dùng đúng bộ PRO được ghi cho từng pet/dạng; kiểm tra trùng lại nếu người dùng đổi PRO hoặc bổ sung đạo cụ mới. Hai PRO chưa có mô tả Floral Healing III và Flame III vẫn đối chiếu tên, chưa suy diễn hiệu ứng.
-- Không đổi hồ sơ nguồn, catalog hay Combat Engine trong lần cập nhật này.
+- Hiệu chỉnh lựa chọn PRO đã được lưu tại đây; chưa áp dụng vào catalog hiển thị hoặc Combat Engine. Hồ sơ nguồn giữ nguyên.
 
 ## 4. Những điểm chưa xác nhận để tích hợp mô phỏng
 
@@ -827,3 +828,5 @@ Các PRO đã có mô tả tóm tắt trong hồ sơ nền v1.9 (chưa phải m�
 - v1.0 (sửa PRO19): PRO cùng tên từ đạo cụ và ô PRO thường không cộng dồn, thay thế xác nhận cộng dồn trước đây. Đối chiếu 15 Pokémon/dạng có PRO từ đạo cụ: phát hiện Yveltal CH trùng Machamp III; chưa thay PRO trong hồ sơ nền/catalog. Danh mục 39 đạo cụ, còn 2 món người dùng chưa gửi.
 
 - v1.0 (làm rõ số ô PRO): mọi pet có PRO 1/2; PRO 3/4 thường do Dynamax, một số pet khác cũng có. Không suy ra thiếu dữ liệu chỉ vì hồ sơ có ít hơn 4 PRO; dùng bộ đã cung cấp. Kết quả đối chiếu hiện tại vẫn là Yveltal CH trùng Machamp III.
+
+- v1.0 (YV-PRO-01): người dùng chọn Double Hit III thay Machamp III trong ô PRO thường của Yveltal CH. Giữ Berserk III và PRO từ Kén Hủy Diệt (Speed Boost III, Machamp III). Kết quả đối chiếu 15 Pokémon/dạng: 0 trường hợp trùng sau sửa. Hiệu chỉnh lưu riêng, chưa tích hợp catalog/engine.
