@@ -6,6 +6,7 @@ import { Catalog, categories, fold, Profile, Rule, ruleStatus, Stat, stats, tags
 import { getLoadout, selectBranch } from "./storage";
 import { eligibility } from "./research/unified/live-model";
 import { ProfileTable, RefLink, Stage } from "./lab";
+import { compareDexProfiles, defaultDexDirection, nextDexSort, type DexSortKey, type DexSortState } from "./dex-sort";
 
 export function Heading({title,description}:{title:string;description:string}) {
   return <div className="page-heading"><h1>{title}</h1><p>{description}</p></div>;
@@ -96,14 +97,13 @@ function Breakthrough({profile}:{profile:Profile}) {
 
 export function Dex({data,id,open,quick=false}:{data:Catalog;id?:string;open:(id:string)=>void;quick?:boolean}) {
   const [query,setQuery]=useState(""),[stage,setStage]=useState(""),[type,setType]=useState(""),[dynamax,setDynamax]=useState(""),
-    [status,setStatus]=useState(""),[mechanic,setMechanic]=useState(""),[sort,setSort]=useState<Stat|"bst"|"name">("name"),
+    [status,setStatus]=useState(""),[mechanic,setMechanic]=useState(""),[sort,setSort]=useState<DexSortState>({key:"name",direction:"asc"}),
     [min,setMin]=useState(""),[grid,setGrid]=useState(false),[upgraded,setUpgraded]=useState(false);
   const result=useMemo(()=>data.profiles.filter(p=>
     fold([displayPokemonName(p.name),p.name,...p.aliases].join(" ")).includes(fold(query.trim()))&&(!stage||p.stage===stage)&&
     (!type||p.types.includes(type))&&(!dynamax||p.dynamax===(dynamax==="yes"))&&(!status||p.identity===status)&&
     (!upgraded||!!p.breakthrough)&&(!mechanic||p.mentions.includes(mechanic))&&(!min||(p.bst??-1)>=Number(min))
-  ).sort((a,b)=>sort==="name"?displayPokemonName(a.name).localeCompare(displayPokemonName(b.name),"vi"):
-    sort==="bst"?(b.bst??-1)-(a.bst??-1):(b.stats[sort]??-1)-(a.stats[sort]??-1)),
+  ).sort((a,b)=>compareDexProfiles(a,b,sort)),
   [data,query,stage,type,dynamax,status,mechanic,min,sort,upgraded]);
   if(id) {
     const p=data.profiles.find(p=>p.id===id);
@@ -120,13 +120,13 @@ export function Dex({data,id,open,quick=false}:{data:Catalog;id?:string;open:(id
       <label className="field">Xác minh<select value={status} onChange={e=>setStatus(e.target.value)}><option value="">Tất cả</option>{["USER_CONFIRMED","DOCUMENTED","INFERRED","UNKNOWN"].map(s=><option key={s}>{s}</option>)}</select></label>
       <label className="field">BST tối thiểu<input type="number" min="0" placeholder="—" value={min} onChange={e=>setMin(e.target.value)}/></label>
       <label className="field">Đột phá<select value={upgraded?"yes":""} onChange={e=>setUpgraded(e.target.value==="yes")}><option value="">Tất cả</option><option value="yes">Có hồ sơ đột phá</option></select></label>
-      <label className="field">Sắp xếp<select value={sort} onChange={e=>setSort(e.target.value as typeof sort)}><option value="name">Tên</option><option value="bst">BST</option>{stats.map(([key,label])=><option value={key} key={key}>{label}</option>)}</select></label></>}
+      <label className="field">Sắp xếp<select value={sort.key} onChange={e=>{const key=e.target.value as DexSortKey;setSort(current=>current.key===key?current:{key,direction:defaultDexDirection(key)});}}><option value="name">Tên</option><option value="bst">BST</option>{stats.map(([key,label])=><option value={key} key={key}>{label}</option>)}</select></label></>}
     </div>
     {quick?<div className="quick-results">{result.slice(0,12).map(p=><button key={p.id} onClick={()=>open(p.id)}>{displayPokemonName(p.name)}<Stage stage={p.stage}/><ArrowRight size={15}/></button>)}{!result.length&&<p className="empty">Không có kết quả.</p>}</div>:
     <><div className="section-title"><span className="muted">{result.length} kết quả</span><div className="segmented">
       <button className={!grid?"active":""} onClick={()=>setGrid(false)} aria-label="Dạng bảng"><List size={17}/></button>
       <button className={grid?"active":""} onClick={()=>setGrid(true)} aria-label="Dạng lưới"><Grid2X2 size={16}/></button></div></div>
     {grid?<div className="team-grid">{result.map(p=><button className="team-card panel" onClick={()=>open(p.id)} key={p.id}><Stage stage={p.stage}/><strong>{displayPokemonName(p.name)}</strong><p>{p.types.join(" / ")||"Hệ chưa xác định"} · BST {p.bst??"—"}</p></button>)}{!result.length&&<p className="empty">Không có kết quả.</p>}</div>:
-      <div className="panel"><ProfileTable rows={result} open={open}/></div>}</>}
+      <div className="panel"><ProfileTable rows={result} open={open} sort={sort} onSort={key=>setSort(current=>nextDexSort(current,key))}/></div>}</>}
   </>;
 }

@@ -29,7 +29,7 @@ jobs:
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
       - run: npm ci
-      - run: node --test ../../tests/engine.mjs ../../tests/unified.mjs ../../tests/experimental.mjs ../../tests/research-release.mjs ../../tests/round-robin.mjs ../../tests/catalog-teams.mjs ../../tests/live-benchmark.mjs ../../tests/equipment.mjs ../../tests/combat-schema.mjs ../../tests/combat-expansion.mjs ../../tests/display-terms.mjs
+      - run: node --test ../../tests/engine.mjs ../../tests/unified.mjs ../../tests/experimental.mjs ../../tests/research-release.mjs ../../tests/round-robin.mjs ../../tests/catalog-teams.mjs ../../tests/live-benchmark.mjs ../../tests/equipment.mjs ../../tests/combat-schema.mjs ../../tests/combat-expansion.mjs ../../tests/display-terms.mjs ../../tests/dex-sort.mjs
       - run: node ../../tools/phase2-coverage.mjs --check
       - run: node ../../tools/phase3-lint.mjs --self-test
       - run: node ../../tools/phase3-parity.mjs

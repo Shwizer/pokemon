@@ -1,6 +1,8 @@
 "use client";
 
 import { displayPokemonName } from "./display-terms";
+import type { DexSortKey, DexSortState } from "./dex-sort";
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import {
@@ -38,8 +40,17 @@ export function RefLink({section,line,document="base"}:{section:string;line?:num
   const label = {base:"§", breakthrough:"Đột phá", mechanics:"PvP"}[document];
   return <a className="ref" href={`#mechanics/${route}${section.split(".")[0]}${line?`/${line}`:""}`}>{label} {section}{line ? ` · dòng ${line}` : ""}</a>;
 }
-export function ProfileTable({rows,open}:{rows:Profile[];open:(id:string)=>void}) {
-  return <div className="table-wrap"><table><thead><tr><th>Pokémon</th><th>Dạng</th><th>HP</th><th>DAM</th><th>CRIT</th><th>DEF</th><th>ARM</th><th>Speed</th><th>BST</th><th><span className="sr-only">Chi tiết</span></th></tr></thead><tbody>
+const dexColumns:readonly [DexSortKey,string][]=[["hp","HP"],["dam","DAM"],["crit","CRIT"],["def","DEF"],["arm","ARM"],["speed","Speed"],["bst","BST"]];
+export function ProfileTable({rows,open,sort,onSort}:{rows:Profile[];open:(id:string)=>void;sort:DexSortState;onSort:(key:DexSortKey)=>void}) {
+  function header(key:DexSortKey,label:string) {
+    const active=sort.key===key;
+    const Icon=active?(sort.direction==="asc"?ArrowUp:ArrowDown):ArrowUpDown;
+    return <th key={key} scope="col" aria-sort={active?(sort.direction==="asc"?"ascending":"descending"):undefined}>
+      <button type="button" className={`dex-sort-header${active?" active":""}`} onClick={()=>onSort(key)} aria-label={`Sắp xếp theo ${label}`} title={active?(sort.direction==="asc"?"Đảo sang giảm dần":"Đảo sang tăng dần"):"Sắp xếp theo "+label}>
+        {label}<Icon size={13} aria-hidden="true"/>
+      </button></th>;
+  }
+  return <div className="table-wrap"><table><thead><tr>{header("name","Pokémon")}<th scope="col">Dạng</th>{dexColumns.map(([key,label])=>header(key,label))}<th><span className="sr-only">Chi tiết</span></th></tr></thead><tbody>
     {rows.map(p=><tr key={p.id}><td><button className="profileName" onClick={()=>open(p.id)}>{displayPokemonName(p.name)}</button></td><td><Stage stage={p.stage}/></td>
       {Object.entries(p.stats).length > 0 && (["hp","dam","crit","def","arm","speed"] as const).map(stat=><td key={stat}>{p.stats[stat] ?? "—"}</td>)}
       <td className="mono green">{p.bst ?? "—"}</td><td><button className="icon-button" onClick={()=>open(p.id)} aria-label={`Xem ${displayPokemonName(p.name)}`}><ChevronRight size={16}/></button></td></tr>)}
