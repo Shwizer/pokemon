@@ -702,11 +702,11 @@ Nguồn: mô tả văn bản do người dùng cung cấp khi trả lời P03/P0
 #### ACT-01 — Dragon Explosion (Miraidon)
 
 - Đạo cụ mở khóa: ITEM-17 — Power-Storage Dragon Claw.
-- Lv.1 | Hệ Rồng | Phạm vi Quần thể | Uy lực 120 | CRIT | CD không ghi.
+- Lv.1 | Hệ Rồng | Phạm vi Quần thể | Uy lực 120 | CRIT | CD 3 hiệp (USER_CONFIRMED, P27).
 - Bỏ qua và xóa Hồn Hộ Vệ, bỏ qua phòng thủ của đối phương, gây ra sát thương hệ Rồng CRIT, sau khi tiêu diệt sức hành động của bản thân tăng mạnh (Sau khi tăng sức hành động sẽ nhanh chóng hành động ở lượt tiếp theo).
 - Đối với pet bị kỹ năng Dragon Flame của Koraidon đánh trúng gây thêm 100% sát thương.
 - Kỹ năng này có thể đánh trúng pet đang bay, lặn, khoan đất và ở trạng thái Shadow Force.
-- Tăng mạnh lực hành động theo quy ước PvP G4 đã chốt (ước lượng mô hình 40%, không phải số chính thức); không tự đặt CD. Chưa rõ dấu hiệp đồng tồn tại bao lâu, được tiêu hao hay không, và Dragon Explosion có phải Dragon Blast trong hồ sơ nền.
+- Tăng mạnh lực hành động theo quy ước PvP G4 đã chốt (ước lượng mô hình 40%, không phải số chính thức); CD 3 hiệp theo xác nhận P27. Chưa rõ dấu hiệp đồng tồn tại bao lâu, được tiêu hao hay không, và Dragon Explosion có phải Dragon Blast trong hồ sơ nền.
 
 #### ACT-02 — Dragon Flame (Koraidon)
 
@@ -846,7 +846,7 @@ Cả hai là kỹ năng cấp thêm từ đạo cụ theo nguồn. Chưa xác nh
 
 | IT23 | Eternatus — Energy Storage Core | Đã chốt mở rộng Eternamax cho mọi hệ đồng minh, bỏ qua cụm không Dynamax, +44% uy lực chỉ bản thân. Còn thiếu tương tác Powered Core II với Dynamax Origin. |
 
-| IT24 | Dragon Flame / Dragon Explosion | CD Explosion chưa ghi, thời hạn và tiêu hao dấu hiệp đồng +100% ST, thời hạn và cộng dồn debuff Bền −20%/ST nhận +30% của Flame, ô kỹ năng cấp thêm. |
+| IT24 | Dragon Flame / Dragon Explosion | CD Explosion đã xác nhận 3 hiệp; còn thiếu thời hạn và tiêu hao dấu hiệp đồng +100% ST, thời hạn và cộng dồn debuff Bền −20%/ST nhận +30% của Flame, ô kỹ năng cấp thêm. |
 
 | IT25 | Kiếm mục / Khiên mục | Giữ DEF & CRIT +36% theo nguồn Khiên mục; xác nhận nghĩa giảm ST toàn đội 20% và phạm vi dạng. Đối chiếu tên Rusted Sword/Shield và Beast Slash/Blast với Behemoth Blade/Bash. |
 | IT26 | Behemoth Blade / Bash | Blade gọi tên chiêu Vua Khiên là Blade, cần xác nhận Bash; thời hạn, tiêu hao dấu hiệp đồng; thời hạn, cộng dồn debuff Bash; công thức DAM/DEF và ô kỹ năng cấp thêm. |
@@ -886,3 +886,5 @@ Cả hai là kỹ năng cấp thêm từ đạo cụ theo nguồn. Chưa xác nh
 - v1.0 (YV-PRO-01): người dùng chọn Double Hit III thay Machamp III trong ô PRO thường của Yveltal CH. Giữ Berserk III và PRO từ Kén Hủy Diệt (Speed Boost III, Machamp III). Kết quả đối chiếu 15 Pokémon/dạng: 0 trường hợp trùng sau sửa. Hiệu chỉnh lưu riêng, chưa tích hợp catalog/engine.
 
 - v1.0 (bổ sung 2 đạo cụ còn thiếu): ITEM-40 Kiếm mục, ITEM-41 Khiên mục, ACT-03 Behemoth Blade, ACT-04 Behemoth Bash. Tổng 41 đạo cụ (11 phổ thông, 30 dành riêng), 27 định nghĩa kỹ năng phụ, 4 kỹ năng chủ động từ đạo cụ, 7 set, 5 bộ khuếch đại. Nhóm A 14, B 27. Không phát sinh PRO chung mới, kết quả kiểm toán trùng PRO vẫn 0/15 trong cấu hình đã đối chiếu. Giữ nguyên mô tả nguồn; chưa tích hợp catalog/engine.
+
+- v1.0 (P27): người dùng xác nhận Dragon Explosion của Miraidon có CD 3 hiệp, giống Dragon Flame và hai kỹ năng Behemoth. Giữ nguyên hiệu ứng khác; chưa tích hợp Combat Engine.
