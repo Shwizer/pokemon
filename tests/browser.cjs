@@ -68,6 +68,8 @@ async function run() {
     await standings.waitFor();
     assert.equal(await standings.locator("tbody tr").count(),31);
     await standings.locator("tbody tr").first().getByRole("link",{name:"Miraidon",exact:true}).waitFor();
+    await standings.getByRole("link",{name:"Quái vật biển cả",exact:true}).waitFor();
+    await standings.getByRole("link",{name:"Vua Tháp Pha Lê",exact:true}).waitFor();
     const points=await standings.locator("tbody tr td:nth-child(3)").allTextContents();
     const numbers=points.map(value=>Number(value.replace(/\D/g,"")));
     assert.deepEqual(numbers,[...numbers].sort((a,b)=>b-a));
