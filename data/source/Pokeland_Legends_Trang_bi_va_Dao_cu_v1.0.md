@@ -719,7 +719,7 @@ Nguồn: mô tả văn bản do người dùng cung cấp khi trả lời P03/P0
 
 ### 3.16. Từ điển PRO chung — đợt xác nhận 1
 
-Nguồn: mô tả Lv.1 do người dùng cung cấp trong cuộc trò chuyện. Giữ tên gốc và nội dung, chỉ chuẩn hóa định danh khi người dùng xác nhận. Các PRO do đạo cụ cấp là tham chiếu đến định nghĩa này; USER_CONFIRMED (PRO19): PRO do đạo cụ cấp được cộng dồn với PRO cùng tên trong bốn ô PRO thông thường. Không loại bỏ nguồn trùng tên; chưa xác nhận công thức cộng giữa hai nguồn, bộ đếm tầng riêng/chung hoặc cách tính trần khi có hai bản sao.
+Nguồn: mô tả Lv.1 do người dùng cung cấp trong cuộc trò chuyện. Giữ tên gốc và nội dung, chỉ chuẩn hóa định danh khi người dùng xác nhận. Các PRO do đạo cụ cấp là tham chiếu đến định nghĩa này; USER_CONFIRMED (PRO19, sửa xác nhận): PRO do đạo cụ cấp KHÔNG cộng dồn với PRO cùng tên trong bốn ô PRO thông thường. Chuẩn hóa alias Việt/Anh trước khi so trùng; nếu trùng, chỉ áp dụng một hiệu ứng PRO, không tạo thêm tầng/buff từ bản sao. Giữ thông tin nguồn để kiểm toán. Không tự đổi PRO đang trang bị nếu người dùng chưa chọn PRO thay thế.
 
 | ID | PRO | Cấp | Nội dung | Pokémon nhận từ đạo cụ | Trạng thái |
 |---|---|---|---|---|---|
@@ -743,7 +743,19 @@ Nguồn: mô tả Lv.1 do người dùng cung cấp trong cuộc trò chuyện. 
 | Quá Tự Tin III | Moxie III | Zygarde Flare | USER_CONFIRMED |
 | Trí Tuệ III | Smart III | Lugia | USER_CONFIRMED |
 
-Các PRO đã có mô tả tóm tắt trong hồ sơ nền v1.9 (chưa phải mô tả đầy đủ mới gửi): Berserk III (HP dưới 50%: +40% ST skill), Stamina III (chịu ST: +6% DEF/ARM, không ghi trần), Levitate (miễn ST skill Đất), Speed Boost III (đầu lượt +12% Speed, 3 lượt tối đa 3 tầng), Machamp III (+16% DAM, miễn giảm DAM). Các alias đã xác nhận dùng cùng định nghĩa PRO, không tạo hiệu ứng khác chỉ vì tên Việt/Anh khác nhau. Tuy nhiên các nguồn cấp PRO riêng vẫn được giữ để áp dụng quy tắc cộng dồn PRO19.
+Các PRO đã có mô tả tóm tắt trong hồ sơ nền v1.9 (chưa phải mô tả đầy đủ mới gửi): Berserk III (HP dưới 50%: +40% ST skill), Stamina III (chịu ST: +6% DEF/ARM, không ghi trần), Levitate (miễn ST skill Đất), Speed Boost III (đầu lượt +12% Speed, 3 lượt tối đa 3 tầng), Machamp III (+16% DAM, miễn giảm DAM). Các alias đã xác nhận dùng cùng định nghĩa PRO, không tạo hiệu ứng khác chỉ vì tên Việt/Anh khác nhau. Các nguồn cấp PRO riêng vẫn được ghi nhận, nhưng áp dụng quy tắc không cộng dồn PRO19 khi trùng tên chuẩn hóa.
+
+### 3.17. Kiểm tra trùng PRO đạo cụ và hồ sơ nền
+
+Đối chiếu 15 Pokémon/dạng có PRO cấp thêm từ đạo cụ trong danh mục hiện tại với hồ sơ v1.9 (mục 5, 6, 10, 22, 23 và 25), kiểm tra chéo các hồ sơ bổ sung v1.8. Áp dụng 5 alias đã xác nhận; không đối chiếu nhầm các dạng khác nhau (ví dụ Lugia CH và Shadow Lugia). Chỉ tính PRO có tên xuất hiện trong bộ bị động ghi nhận, không tính tên xuất hiện trong mô tả kỹ năng tấn công hoặc hiệu ứng tương tự.
+
+| Pokémon | Đạo cụ | PRO trùng | PRO khác trong hồ sơ nền |
+|---|---|---|---|
+| Yveltal CH (mục 25.73) | ITEM-32 — Kén Hủy Diệt 2 sao | Machamp III (PRO từ Kiên Định II) | Berserk III |
+
+- Yveltal còn nhận Speed Boost III từ Kiên Định II, không trùng hai PRO đang ghi. Đề xuất thay ô Machamp III bằng PRO khác do người dùng chọn; chưa thực hiện thay đổi.
+- 14 Pokémon/dạng còn lại chưa phát hiện PRO trùng trong các PRO đã ghi nhận. Một số hồ sơ thiếu ô PRO; kết quả không khẳng định mọi cấu hình có thể chọn đều không trùng. Hai PRO chưa có mô tả Floral Healing III và Flame III vẫn đối chiếu tên, chưa suy diễn hiệu ứng.
+- Không đổi hồ sơ nguồn, catalog hay Combat Engine trong lần cập nhật này.
 
 ## 4. Những điểm chưa xác nhận để tích hợp mô phỏng
 
@@ -767,7 +779,7 @@ Các PRO đã có mô tả tóm tắt trong hồ sơ nền v1.9 (chưa phải m�
 | IT8 | Bộ khuếch đại 2 sao | Đã xác nhận nghĩa Kháng bạo, Né bạo, đơn vị 15% và kỹ năng –T thuộc đạo cụ. Còn thiếu công thức xác suất, thứ tự xử lý Kháng bạo/Né bạo/Bền/Né thường và kiểm tra chỉ số kèm Truyền đã bao gồm khuếch đại hay chưa. |
 | IT9 | Đạo cụ dành riêng | Đối chiếu dạng đủ điều kiện với nhãn và mô tả nguồn; đặc biệt Armarouge/Ceruledge và cụm Bá Chủ Cộng Hưởng của Koraidon/Miraidon. |
 | IT10 | Kyurem | Cơ sở hồi 40% HP, thời điểm kích hoạt chu kỳ 3 hiệp, Đổi Chế Độ và tương tác với nội tại gốc. |
-| IT11 | Kỹ năng/PRO bổ sung | Đã nhận Dragon Flame/Explosion và 6 mô tả PRO Lv.1; đã xác nhận cả 5 alias Việt/Anh, Draco Limit III duy trì 5 hiệp, Moxie III vĩnh viễn không giới hạn tầng, PRO từ đạo cụ cộng dồn với PRO cùng tên trong ô thường. Floral Healing III và Flame III chưa tìm thấy; còn thiếu cách tính/trần cộng dồn giữa nguồn PRO, quan hệ Dragon Explosion/Dragon Blast và cách dùng kỹ năng cấp thêm. |
+| IT11 | Kỹ năng/PRO bổ sung | Đã nhận Dragon Flame/Explosion và 6 mô tả PRO Lv.1; đã xác nhận cả 5 alias Việt/Anh, Draco Limit III duy trì 5 hiệp, Moxie III vĩnh viễn không giới hạn tầng, PRO từ đạo cụ không cộng dồn với PRO cùng tên trong ô thường (xác nhận mới thay thế xác nhận cũ). Floral Healing III và Flame III chưa tìm thấy; còn thiếu quan hệ Dragon Explosion/Dragon Blast và cách dùng kỹ năng cấp thêm. |
 | IT12 | Hỗ trợ đội | Đã chốt Fierce Dragon Scale giảm 20% ST nhận toàn đội; Grassy Seed và Độc Tố Thần Kinh còn cần xác nhận người đeo tự hưởng, thời hạn và cộng dồn. |
 | IT13 | Che Chở-T | Số lần kích hoạt, thời hạn, CD, làm mới/cộng dồn hộ thuẫn khi HP dưới 50%. |
 | IT14 | Lõi Lửa / Bảng Đá Huyền Thoại | Đã chốt Flare +100%, Zygarde +50%, giữ buff sau Zygarde chết; Arceus thứ hai cùng/khác phe, gấp đôi 6 chỉ số, 2 hành động mỗi hiệp trong 3 hiệp đầu. Còn thiếu xử lý nhiều Arceus, bộ đếm hiệp phụ, HP hiện tại và thứ tự nhân chỉ số. |
@@ -808,6 +820,8 @@ Các PRO đã có mô tả tóm tắt trong hồ sơ nền v1.9 (chưa phải m�
 
 - v1.0 (PRO chung đợt 1): thêm 6 định nghĩa Lv.1, xác nhận Holy Body = Bánh Thánh; ghi Floral Healing III và Flame III chưa tìm thấy; chưa hợp nhất 4 alias còn lại. Không sửa danh mục 39 đạo cụ hoặc Combat Engine.
 
-- v1.0 (xác nhận A02–A05, PRO17–PRO19): chuẩn hóa Liên Kích III = Double Hit III, Long Ngữ III = Draco Limit III, Quá Tự Tin III = Moxie III, Trí Tuệ III = Smart III; Draco Limit III duy trì 5 hiệp, Moxie III vĩnh viễn không giới hạn tầng, PRO đạo cụ cộng dồn PRO cùng tên ở ô thường. Người dùng báo còn thiếu 2 đạo cụ đeo chưa gửi; danh mục vẫn có 39 đạo cụ. Chưa tích hợp Combat Engine.
+- v1.0 (xác nhận A02–A05, PRO17–PRO19): chuẩn hóa Liên Kích III = Double Hit III, Long Ngữ III = Draco Limit III, Quá Tự Tin III = Moxie III, Trí Tuệ III = Smart III; Draco Limit III duy trì 5 hiệp, Moxie III vĩnh viễn không giới hạn tầng, PRO đạo cụ cộng dồn PRO cùng tên ở ô thường (xác nhận lịch sử, đã bị thay thế bởi quy tắc không cộng dồn ở lần sửa PRO19 sau đó). Người dùng báo còn thiếu 2 đạo cụ đeo chưa gửi; danh mục vẫn có 39 đạo cụ. Chưa tích hợp Combat Engine.
 
 - v1.0 (ghi chú Moxie III): trong PvP 3v3 chỉ có tối đa 3 đối thủ ban đầu; không nhầm không giới hạn tầng với khả năng tích tầng vô hạn trong một trận. Mỗi nguồn tăng 15% DAM/CRIT mỗi lần kết liễu hợp lệ; chưa xác nhận tính thêm khi đối thủ hồi sinh. Không thay đổi cơ chế đã xác nhận.
+
+- v1.0 (sửa PRO19): PRO cùng tên từ đạo cụ và ô PRO thường không cộng dồn, thay thế xác nhận cộng dồn trước đây. Đối chiếu 15 Pokémon/dạng có PRO từ đạo cụ: phát hiện Yveltal CH trùng Machamp III; chưa thay PRO trong hồ sơ nền/catalog. Danh mục 39 đạo cụ, còn 2 món người dùng chưa gửi.
