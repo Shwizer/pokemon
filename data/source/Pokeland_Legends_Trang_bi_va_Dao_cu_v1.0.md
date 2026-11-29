@@ -12,7 +12,7 @@ Nguồn: 7 ảnh giao diện thưởng đủ bộ và kỹ năng của bộ do n
 - DAM = công vật lý; CRIT = đặc công; DEF = thủ vật lý; ARM = thủ đặc biệt; SPEED = tốc độ; HP = sinh lực. CRIT khác tỉ lệ bạo kích và sát thương bạo kích.
 - Giữ nguyên các số liệu, ngưỡng HP nghiêm ngặt (dưới 50%, dưới 30%), xác suất, thời hạn và tên hiệu ứng. “Vĩnh viễn” được ghi theo mô tả chiến đấu, không suy ra hiệu lực ngoài trận.
 - Nộ ghi theo % như trong game, không tự đổi thành số điểm hoặc đặt trần.
-- Mức độ bằng chứng: mô tả từng set = DOCUMENTED (ảnh); quy ước full set = USER_CONFIRMED; cơ chế không ghi trong ảnh = UNKNOWN.
+- Mức độ bằng chứng: mô tả từng set = DOCUMENTED (ảnh); quy ước full set và các giải nghĩa xác nhận ngày 29/11/2026 = USER_CONFIRMED; cơ chế không ghi trong ảnh = UNKNOWN.
 - Chưa tích hợp trang bị hay đạo cụ vào Combat Engine, chưa tính lại xếp hạng.
 
 ## 2. Set trang bị
@@ -38,7 +38,7 @@ Nguồn: `Screenshot 2026-11-29 125158.png`.
 Thưởng đủ bộ: +24% DEF, +24% ARM, +18% SPEED, +18% HP.
 
 **Vĩnh Hằng**
-- Bền +10%.
+- Bền +10% (USER_CONFIRMED: Bền là giảm sát thương bạo kích phải nhận; chưa xác nhận công thức áp dụng cụ thể).
 - Sát thương phải chịu ở 50 hiệp đầu −3%.
 
 **Bất Diệt**
@@ -93,11 +93,11 @@ Thưởng đủ bộ: +24% DEF, +24% ARM, +18% SPEED, +18% HP.
 **Nguyên Thủy**
 - Tỉ lệ trúng +10%.
 - Sát thương phải chịu −10%.
-- Mỗi lần chịu sát thương đều có tỉ lệ phát động hiệu quả giảm thương 50%, kéo dài 1 hiệp. Ảnh không ghi xác suất phát động.
+- Mỗi lần chịu sát thương đều có tỉ lệ phát động hiệu quả giảm thương 50%, kéo dài 1 hiệp. Ảnh không ghi xác suất phát động; người dùng xác nhận hiện chưa biết xác suất (UNKNOWN).
 - Khi bắt đầu mỗi hiệp đầu, Trúng +5% (tối đa cộng 50%). Giữ cách ghi “mỗi hiệp đầu” trong ảnh.
 
 **Hỗn Độn**
-- Khi chiến đấu, mỗi lần chịu sát thương đều có tỉ lệ phát động hiệu quả Né 50%, kéo dài 1 hiệp. Ảnh không ghi xác suất phát động.
+- Khi chiến đấu, mỗi lần chịu sát thương đều có tỉ lệ phát động hiệu quả Né 50%, kéo dài 1 hiệp. Ảnh không ghi xác suất phát động; người dùng xác nhận hiện chưa biết xác suất (UNKNOWN).
 
 **Thái Sơ**
 - Tăng hiệu quả của Ban Sơ.
@@ -122,6 +122,7 @@ Thưởng đủ bộ: +24% DEF, +24% ARM, +18% SPEED, +18% HP.
 **Triều Thánh**
 - Tăng hiệu quả của Thành Kính.
 - DEF, ARM của cả đội +30%.
+- USER_CONFIRMED: hiệu ứng tăng DEF/ARM toàn đội từ nhiều pet cùng mặc bộ Trụ Thần được cộng dồn. Chưa xác nhận phép cộng tuyến tính hay phép nhân và trần cộng dồn.
 
 ### 2.7. SET-06 — Bộ Sen Đỏ Ho-Oh
 
@@ -132,6 +133,7 @@ Thưởng đủ bộ: +18% DAM, +18% CRIT, +18% SPEED, +18% HP.
 **Ho-Oh**
 - Tỉ lệ bạo kích +10%.
 - Khi chiến đấu, pet có thể ngăn 1 lần sát thương chí mạng, hồi đầy máu (mỗi trận chỉ phát động 1 lần).
+- USER_CONFIRMED: “sát thương chí mạng” ở đây là đòn gây tử trận, không phải đòn bạo kích thông thường.
 - Lần đầu HP của pet còn dưới 30%, sát thương tạo ra vĩnh viễn +50%.
 
 **Cầu Vồng**
@@ -155,6 +157,8 @@ Thưởng đủ bộ: +18% DAM, +18% CRIT, +18% SPEED, +18% HP.
 - Tăng hiệu quả của Thần Phạt.
 - Mỗi lần đánh trúng, có 40% tỉ lệ tạo ((DAM+CRIT)*100%) sát thương lên 1 kẻ địch.
 
+USER_CONFIRMED: xác suất phát động đòn phụ của Sấm Sét (50%) và Thiên Kiếp (40%) được xét theo từng hit đánh trúng, không phải mỗi lần sử dụng kỹ năng. Chưa xác nhận cách đếm hit đa mục tiêu và đòn phụ có tự kích hoạt tiếp hay không.
+
 Ảnh chỉ hiển thị 2 kỹ năng của bộ Sấm Sét; không tự thêm kỹ năng thứ ba.
 
 ## 3. Đạo cụ đeo
@@ -166,14 +170,16 @@ Chưa nhận được dữ liệu đạo cụ đeo trong đợt ảnh này. Khô
 | Mã | Phạm vi | Điểm cần làm rõ |
 |---|---|---|
 | EQ1 | Toàn bộ | Cơ sở tính thưởng % chỉ số đủ bộ; thứ tự so với tăng chỉ số, đầu tư và nội tại; giới hạn trang bị trùng giữa các pet. |
-| EQ2 | Vĩnh Hằng | Bền +10% có ý nghĩa gì; hộ thuẫn Bá Thể làm mới hay cộng dồn, phát động trước/sau đòn và cách đếm CD. |
-| EQ3 | Nguyên Thủy | Xác suất phát động của giảm thương 50% và Né 50% chưa ghi; 50% là cường độ hiệu ứng, không phải xác suất kích hoạt. Cách đếm “mỗi hiệp đầu”. |
-| EQ4 | Trụ Thần | Phạm vi hiệu quả Quang Diệu, cách cộng dồn nhiều hiệu quả ánh sáng; Triều Thánh có cộng dồn khi nhiều pet mặc set hay không. |
-| EQ5 | Ho-Oh | “Sát thương chí mạng” có phải đòn gây tử trận; thứ tự ngăn đòn/hồi máu và kích hoạt các mốc HP dưới 50%, dưới 30% khi cùng một đòn vượt ngưỡng. |
-| EQ6 | Sấm Sét | Đếm mỗi lần đánh trúng theo hành động, từng mục tiêu hay từng thành phần sát thương; loại sát thương của đòn phụ, cách chọn 1 kẻ địch, khả năng kích hoạt đồng thời và tự kích hoạt lại; phạm vi cộng dồn SPEED. |
+| EQ2 | Vĩnh Hằng | Công thức áp dụng Bền +10% lên sát thương bạo kích; hộ thuẫn Bá Thể làm mới hay cộng dồn, phát động trước/sau đòn và cách đếm CD. |
+| EQ3 | Nguyên Thủy | Xác suất phát động của giảm thương 50% và Né 50% chưa ghi và người dùng chưa biết; 50% là cường độ hiệu ứng, không phải xác suất kích hoạt. Cách đếm “mỗi hiệp đầu”. |
+| EQ4 | Trụ Thần | Phạm vi hiệu quả Quang Diệu, cách cộng dồn nhiều hiệu quả ánh sáng; Triều Thánh đã xác nhận cộng dồn giữa các pet; còn thiếu công thức và trần cộng dồn. |
+| EQ5 | Ho-Oh | Đã xác nhận “sát thương chí mạng” là đòn gây tử trận; còn thiếu thứ tự ngăn đòn/hồi máu và kích hoạt các mốc HP dưới 50%, dưới 30% khi cùng một đòn vượt ngưỡng. |
+| EQ6 | Sấm Sét | Đã xác nhận phát động theo từng hit; còn thiếu cách đếm hit đa mục tiêu hoặc nhiều thành phần sát thương; loại sát thương của đòn phụ, cách chọn 1 kẻ địch, khả năng kích hoạt đồng thời và tự kích hoạt lại; phạm vi cộng dồn SPEED. |
 | EQ7 | Toàn bộ | Quan hệ với các hiệu ứng gốc Hộ Thể, Chiến Ý, Thịnh Nộ, Ban Sơ, Thành Kính, Dục Hỏa, Thần Phạt; không tự bổ sung hiệu ứng gốc ngoài ảnh. |
 | EQ8 | Toàn bộ | Cách đếm hiệp (lượt pet hay hiệp toàn trận), các trần tỉ lệ bạo kích/trúng/né, cộng dồn với buff khác, khả năng xóa hiệu ứng và ngoại lệ Harvest/ST chuẩn. |
 
 ## 5. Nhật ký
 
 - v1.0: ghi nhận 7 set Sen Đỏ, 20 kỹ năng hiển thị, quy ước full set 3/3; chưa có đạo cụ đeo.
+
+- v1.0 (bổ sung xác nhận ngày 29/11/2026): Bền giảm sát thương bạo kích phải nhận; Triều Thánh cộng dồn giữa các pet; Ho-Oh ngăn đòn gây tử trận; Sấm Sét và Thiên Kiếp xét kích hoạt theo từng hit. Xác suất phát động của Nguyên Thủy/Hỗn Độn vẫn UNKNOWN.
