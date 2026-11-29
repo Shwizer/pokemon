@@ -1,6 +1,6 @@
-import type { Branch, Profile, Skill } from "../data";
+import type { Branch, Profile, Skill } from "../../../apps/web/app/data";
 import type { BattleModel, Move } from "./engine";
-import { effectiveness, normalizeElement, sameType } from "./type-chart.ts";
+import { effectiveness, normalizeElement, sameType } from "../../../apps/web/app/research/type-chart.ts";
 
 export const ROSTER_MODEL_VERSION = "roster-1.0";
 export const rosterAssumptions = [

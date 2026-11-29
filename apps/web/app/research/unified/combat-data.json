@@ -2363,7 +2363,7 @@
               },
               {
                 "kind": "normal",
-                "power": 60,
+                "power": "sunsteelSpecialPower",
                 "element": "Thép",
                 "attack": "crit",
                 "pierce": false

@@ -1,4 +1,4 @@
-import {teamProblem} from "../apps/web/app/research/engine.ts";
+import {teamProblem} from "./archive/roster-v1/engine.ts";
 import {effectiveness} from "../apps/web/app/research/type-chart.ts";
 
 const synergyPairs = [

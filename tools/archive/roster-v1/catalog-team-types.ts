@@ -1,5 +1,5 @@
-import type { Profile } from "../data";
-import { normalizeElement } from "./type-chart.ts";
+import type { Profile } from "../../../apps/web/app/data";
+import { normalizeElement } from "../../../apps/web/app/research/type-chart.ts";
 
 // Body types for identifiable species/forms under v1.9 §14.1 and PvP G9.
 // Verified against the PokéAPI data snapshot cited in CATALOG_TEAM_PLAN.md.

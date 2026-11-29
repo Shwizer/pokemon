@@ -1,8 +1,8 @@
 import {createHash} from "node:crypto";
 import {readFileSync, writeFileSync} from "node:fs";
 import {parseArgs} from "node:util";
-import {ENGINE_VERSION, simulate, teamProblem} from "../apps/web/app/research/engine.ts";
-import {buildRosterModel, ROSTER_MODEL_VERSION, rosterAssumptions} from "../apps/web/app/research/roster-model.ts";
+import {ENGINE_VERSION, simulate, teamProblem} from "./archive/roster-v1/engine.ts";
+import {buildRosterModel, ROSTER_MODEL_VERSION, rosterAssumptions} from "./archive/roster-v1/roster-model.ts";
 import {createLineups} from "./roster.mjs";
 
 const catalog = new URL("../apps/web/public/catalog/2.0.json", import.meta.url);

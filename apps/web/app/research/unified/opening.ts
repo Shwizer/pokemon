@@ -1,3 +1,4 @@
+import { researchParameters } from "./research-model.ts";
 import { applyEffects, type MechanicBattle } from "./mechanic-registry.ts";
 import type { Config } from "./config.ts";
 import { buff, convert, Unit } from "./unit.ts";
@@ -73,7 +74,7 @@ export function opening(team:Unit[],config:Config,battle?:MechanicBattle) {
     for (const target of team) target.statuses.set(immunity,{rule:"U1",source:form.key,expires:Infinity,protected:true});
     const partner=form===black?white:black;
     if (partner) {
-      buff(form,form,{rule:"U1",key:"overclock",values:{dam:.8,crit:.8,speed:.8,reduction:-.8,critChance:config.overclockChanceMode==="points"?.8:.1*.8,critFactor:.8},duration:2,protected:true});
+      buff(form,form,{rule:"U1",key:"overclock",values:{dam:.8,crit:.8,speed:.8,reduction:-.8,critChance:config.overclockChanceMode==="points"?.8:researchParameters.baseCritChance*.8,critFactor:.8},duration:2,protected:true});
       buff(form,partner,{rule:"U1",key:"cross",values:{dam:.3,crit:.3,critChance:.3},scope:"partner"});
       form.gain(25,"U1:opening");
     }
@@ -107,8 +108,8 @@ export function opening(team:Unit[],config:Config,battle?:MechanicBattle) {
     const amount=zam ? .5 : .1;
     buff(target,zac,{rule:"GA2",key:"smashing",values:{damage:amount,speed:config.openingSmashingSpeed?amount:0},
       scope:zam?"team":"self",duration:1,protected:true});
-    if (eter&&zam&&config.copySmashing) buff(target,eter,{rule:"GA2",key:"smashing-copy",values:{damage:.5,speed:.5},
-      scope:"team",duration:1,protected:true,status:"assumption"});
+    if (eter&&zam&&config.copySmashing) buff(target,eter,{rule:"GA2",key:"smashing-copy",values:{damage:researchParameters.inheritedSmashing.damage,speed:researchParameters.inheritedSmashing.speed},
+      scope:"team",duration:researchParameters.inheritedSmashing.duration,protected:true,status:"assumption"});
   }
   if (zam) zam.reflect=.6;
   if (eter) {

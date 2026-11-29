@@ -1,3 +1,4 @@
+import { researchParameters } from "./research-model.ts";
 import type { Profile } from "../../data";
 import { configuration, contextualGenerator, criticalChance, generator, resonantDefenseFactor, type Config, type Policy } from "./config.ts";
 import { accuracy, avoidanceStates } from "./accuracy.ts";
@@ -383,9 +384,9 @@ export class Battle {
       if (u.turn===1) {
         this.queue.push(u);
       }
-      if ((u.turn-1)%10===0||this.decision("ash",u.key,u.turn)()<.2) {
+      if ((u.turn-1)%researchParameters.afterglow.period===0||this.decision("ash",u.key,u.turn)()<researchParameters.afterglow.chance) {
         this.ash(u,2);
-        u.revive=.3;
+        u.revive=researchParameters.afterglow.revive;
       }
     }
     if (id==="zygarde-flare") {
@@ -399,7 +400,7 @@ export class Battle {
     }
     if (u.types.includes("Rồng")) for (const arch of allies.filter(v=>v.traits?.includes("firm-growth")&&v!==u)) {
       const n=arch.bump("firm-growth");
-      buff(arch,arch,{rule:"P5",key:"firm-growth",values:{crit:.1*n,speed:.1*n},
+      buff(arch,arch,{rule:"P5",key:"firm-growth",values:{crit:researchParameters.archaludonDragonGrowth.crit*n,speed:researchParameters.archaludonDragonGrowth.speed*n},
         trigger:"allied-dragon-turn",status:"assumption"});
     }
     if (u.turn===1&&u.types.includes("Rồng")) for (const unova of this.units.filter(v=>v.alive&&v.traits?.includes("ice-field-origin"))) {
@@ -527,7 +528,7 @@ export class Battle {
   available(u:Unit) {
     return u.skills.filter(s=>(u.cooldowns.get(s.id)??0)<=u.turn&&!this.skillLocked(u,s)&&
       (!s.ult||u.rage>=100||this.mesprit(u))&&
-      (s.effect!=="cosmic"||u.count("cosmic")>=3));
+      (s.effect!=="cosmic"||u.count("cosmic")>=researchParameters.cosmicUnlockAttacks));
   }
   targetList(u:Unit,s:Skill,target:Unit) {
     const rageRoar=s.effect==="roar"&&this.last?.side===u.side&&blackWhite.includes(this.last.id)&&this.last!==u;
@@ -912,7 +913,7 @@ export class Battle {
       this.status(u,v,"immortal-window",1,"AR12",true);
     }
     if (effect==="sacred") this.ash(u,50);
-    if (effect==="aeroblast"&&u.alive) this.sacrifice(u,.22*u.hp);
+    if (effect==="aeroblast"&&u.alive) this.sacrifice(u,researchParameters.aeroblastHpCost*u.hp);
     if (effect==="close") for (const target of this.allies(u)) {
       buff(target,u,{rule:"GA7",key:"close-speed",values:{speed:.5},duration:1,scope:"team",trigger:"cast"});
     }
@@ -936,13 +937,13 @@ export class Battle {
     if (s.ult&&u.id==="zacian"&&this.config.copySmashing&&this.config.smashingRefresh==="zacian") {
       const copy=this.find(u,"eternatus"), zam=this.find(u,"zamazenta");
       if (copy?.alive&&zam) for (const target of this.allies(u)) buff(target,copy,{rule:"GA2",key:"smashing-copy",
-        values:{speed:.5,damage:.5},duration:1,scope:"team",protected:true,trigger:"zacian-ultimate",status:"assumption"});
+        values:{speed:researchParameters.inheritedSmashing.speed,damage:researchParameters.inheritedSmashing.damage},duration:researchParameters.inheritedSmashing.duration,scope:"team",protected:true,trigger:"zacian-ultimate",status:"assumption"});
     }
     if (harmed&&u.id==="archaludon") this.staticCollector(u);
     if (harmed) {
       const arch=this.units.find(v=>v.side!==u.side&&v.id==="archaludon"&&v.alive);
       if (arch) for (const fellow of this.allies(arch)) buff(fellow,arch,{rule:"P5",key:"firm-defense",
-        values:{def:.1,arm:.1},duration:1,scope:"team",trigger:"enemy-attack",status:"assumption"});
+        values:{def:researchParameters.chargeRetaliation.def,arm:researchParameters.chargeRetaliation.arm},duration:researchParameters.chargeRetaliation.duration,scope:"team",trigger:"enemy-attack",status:"assumption"});
     }
   }
   private staticCollector(arch:Unit) {
@@ -1061,7 +1062,7 @@ export class Battle {
           if (!u.alive||!t.alive) break;
           const normal=part.kind==="normal";
           const linkedCrit=s.effect==="volt-flame"&&this.find(u,"white-kyurem")?2:0;
-          const rate=.1+(s.critChance??0)+linkedCrit+u.stats.sum("critChance")+(this.config.highCritBonus?.[s.id]??0);
+          const rate=researchParameters.baseCritChance+(s.critChance??0)+linkedCrit+u.stats.sum("critChance")+(this.config.highCritBonus?.[s.id]??0);
           const resist=t.stats.sum("critResist")*resonancePenalty;
           const chance=criticalChance(this.config,rate,resist);
           const rolledCrit=this.config.crit==="random"&&(normal||part.kind==="hp-self"||part.kind==="hp-target")&&
@@ -1072,7 +1073,7 @@ export class Battle {
             row.components.push({component:part.kind,incoming:0,afterHeavy:0,absorbed:0,before:t.hp,after:t.hp,loss:0,ko:false});
             continue;
           }
-          const crit=rolledCrit?(s.crit??2.5)*u.stats.factors("critFactor"):1;
+          const crit=rolledCrit?(s.crit??researchParameters.baseCriticalMultiplier)*u.stats.factors("critFactor"):1;
           const ice=s.effect==="zero"&&normal&&u.glut.length>=3?2.5:1;
           const audit=this.trace?(details:Record<string,unknown>)=>this.log("damage-calculation",{
             actor:u.key,target:t.key,skill:s.id,phase:row.phase,componentIndex:row.components.length+1,
