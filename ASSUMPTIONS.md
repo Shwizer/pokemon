@@ -1,5 +1,9 @@
 # Giả định của Combat Engine
 
+## Unified Live Phase 2
+
+Benchmark giữ F₀ = 150, r = 25%, k = 7/15 và tính từ chỉ số thực chiến. Build mặc định trống. Build đạo cụ ghi theo thành viên, đạo cụ và khuếch đại. Hiệu ứng trang bị theo lượt dùng đồng hồ cá nhân Unified. Chỉ số phẳng kèm Truyền chờ công thức quy đổi. Hàm Quang dùng trường Bền riêng và còn thiếu công thức giảm sát thương bạo. Các tham số và giả định theo từng mã nằm trong [bảng cơ chế Phase 2](reports/combat-phase2/MECHANICS.md).
+
 ## Cập nhật v3.6 diagnostic
 
 - Hồ sơ xác nhận Void cho lượt kế tiếp khi kết liễu mục tiêu có dấu. v3.6 xếp đúng một lượt kế tiếp cho cast và giữ mô hình chuyển dấu lúc KO. Công cụ kiểm toán so với phương án chuyển dấu sau cast vì dữ liệu game chưa phân biệt hai thời điểm.

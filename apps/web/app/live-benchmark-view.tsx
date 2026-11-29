@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { number, type Catalog } from "./data";
 import { useLiveSetup } from "./live-setup";
+import { amplifiers, equipment } from "./research/unified/equipment";
 import { checkpointMatches, leagueResults, makeCheckpoint, MAX_PAIR_GAMES, type LiveCheckpoint } from "./research/unified/live-bench";
 import { DEFAULT_PAIR_GAMES, DEFAULT_SEED, LIVE_ENGINE, LIVE_LIMITS, liveDataHash, lineupKey, prepareLineups } from "./research/unified/live-model";
 import { MAX_WORKERS, startLeaguePool, suggestedWorkers } from "./research/unified/live-pool";
@@ -41,8 +42,9 @@ export function LiveBenchmarkView({data,onCatalog}:{data:Catalog;onCatalog:(data
   },[clock]);
 
   const teams=setup?.saved?.teams??setup?.initial;
+  const mode=setup?.saved?.mode??"dex";
   const staleTeams=Boolean(setup?.saved&&(setup.saved.dataHash!==setup.hash||setup.saved.engine!==LIVE_ENGINE));
-  const valid=setup&&teams&&!staleTeams&&checkpoint&&checkpointMatches(checkpoint,setup.hash,teams)?checkpoint:undefined;
+  const valid=setup&&teams&&!staleTeams&&checkpoint&&checkpointMatches(checkpoint,setup.hash,teams,mode)?checkpoint:undefined;
   const results=valid?leagueResults(valid):undefined;
   const teamCount=teams?.length??0;
   const pairs=teamCount*(teamCount-1)/2;
@@ -63,16 +65,16 @@ export function LiveBenchmarkView({data,onCatalog}:{data:Catalog;onCatalog:(data
       if (currentHash!==setup.hash) {onCatalog(fresh);throw new Error("Pokédex đã thay đổi. Kiểm tra lại đội hình trước khi chạy.");}
       const latest=await readLiveTeams();
       if (active.current!==job) return;
-      if (latest&&(latest.dataHash!==currentHash||latest.engine!==LIVE_ENGINE)||
+      if (latest&&(latest.dataHash!==currentHash||latest.engine!==LIVE_ENGINE)||(latest?.mode??"dex")!==mode||
           lineupKey(latest?.teams??setup.initial)!==lineupKey(teams)) {
         replaceSaved(latest);
         throw new Error("Đội hình đã thay đổi. Kiểm tra các đội trước khi chạy.");
       }
-      prepareLineups(teams,roster);
+      prepareLineups(teams,roster,mode);
       const saved=resume?await readLiveCheckpoint():undefined;
       if (active.current!==job) return;
-      if (resume&&(!saved||!checkpointMatches(saved,currentHash,teams))) throw new Error("Checkpoint đã hết hiệu lực. Hãy chạy mới.");
-      const next=saved??makeCheckpoint(crypto.randomUUID(),currentHash,teams,{gamesPerPair,seed});
+      if (resume&&(!saved||!checkpointMatches(saved,currentHash,teams,mode))) throw new Error("Checkpoint đã hết hiệu lực. Hãy chạy mới.");
+      const next=saved??makeCheckpoint(crypto.randomUUID(),currentHash,teams,{gamesPerPair,seed,mode});
       if (!saved) await saveLiveCheckpoint(next);
       if (active.current!==job) return;
       setCheckpoint(next);setElapsed(next.activeMs);setClock({base:next.activeMs,when:performance.now()});
@@ -111,6 +113,7 @@ export function LiveBenchmarkView({data,onCatalog}:{data:Catalog;onCatalog:(data
       <p>Đấu vòng tròn giữa các đội đã chốt. Thắng 3 điểm, hòa 1 điểm, thua 0 điểm.</p></header>
     <section className="panel pad">
       <p><strong>Unified {LIVE_ENGINE}</strong> · {roster.length} Pokémon đủ điều kiện · {teamCount} đội · {number(pairs)} cặp</p>
+      <p>{mode==="custom"?"Giải đấu tùy chỉnh":"Toàn Pokédex đủ điều kiện"} · AI Chiến thuật</p>
       <p className="muted">Kết quả mô phỏng tham chiếu. Độ chính xác game còn chờ nghiệm thu.</p>
       <p className="muted">{data.profiles.filter(p=>!p.archiveOnly).length-roster.length} dạng chưa có triển khai combat dùng được. <a href="#team">Xem coverage và đội hình</a></p>
       <details><summary>Giới hạn của mô phỏng</summary><ul className="readable">{LIVE_LIMITS.map(note=><li key={note}>{note}</li>)}</ul></details>
@@ -161,6 +164,11 @@ function LeagueTables({data,checkpoint,results,selected,select}:{
   const detail=selected?matches.get(JSON.stringify(selected)):undefined;
   return <>
     <section className="panel pad spaced"><h2>Bảng điểm</h2>
+      <details><summary>Cấu hình build đã chốt</summary><ul className="readable">{teams.map(team=><li key={team.id}>
+        {team.name} · {Object.entries(team.gear??{}).map(([id,build])=>
+          `${profiles.get(id)}: ${equipment[build.item].name}${build.amplifier?" / "+amplifiers[build.amplifier]:""}`
+        ).join(" · ")||"Không dùng đạo cụ/khuếch đại"}
+      </li>)}</ul></details>
       <div className="table-wrap"><table aria-label="Bảng điểm vòng tròn"><thead><tr>
         {["Hạng","Đội","Ba Pokémon","Trận","Thắng","Hòa","Thua","Tỷ lệ thắng","Điểm"].map(label=><th scope="col" key={label}>{label}</th>)}
       </tr></thead><tbody>{results.standings.map(row=>{

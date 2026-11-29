@@ -30,6 +30,26 @@ const confirmations:Record<string,{types:readonly string[];name?:string}> = {
   "unown":{types:["Lửa","Hồn"],name:"Vua Tháp Pha Lê"},
 };
 
+// The experimental overlay is separate from the archived catalog and replay inputs.
+export function applyLiveProfile(raw:Profile):Profile {
+  const profile=applyProfileConfirmation(raw);
+  if (profile.id==="source-25-73") {
+    return {...profile,skills:profile.skills.map(skill=>skill.id!=="source-25-73-6"?skill:{...skill,
+      name:"Double Hit III, Berserk III",description:"YV-PRO-01 thay Machamp III trong ô thường; giữ Berserk III."})};
+  }
+  if (profile.id==="source-25-08") {
+    const source={document:"base",section:"25.8",line:1187,version:"1.9",status:"INFERRED"} as const;
+    const giga=profile.skills.find(skill=>skill.id==="source-25-08-giga-impact");
+    return {...profile,types:profile.types.length?profile.types:["Siêu"],
+      skills:giga?profile.skills:[...profile.skills,{
+        id:"source-25-08-giga-impact",name:"Giga Impact",category:"rage",metadata:"Thường, đơn, 250, CRIT",
+        description:"Nộ dự kiến theo hồ sơ v1.9 §25.8.",type:"Thường",target:"Đơn thể",power:250,
+        damageKind:"CRIT",cooldown:null,mentions:[],source,
+      }]};
+  }
+  return profile;
+}
+
 export function applyProfileConfirmation(profile:Profile):Profile {
   const confirmation=confirmations[profile.id];
   if (!confirmation||profile.confirmation?.version===profileConfirmationSource.version) return profile;

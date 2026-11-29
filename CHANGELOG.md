@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.1.0-live.2
+
+- Thêm Deoxys CH vào Unified Live và công bố bảng coverage theo từng hồ sơ. Thêm build đạo cụ, khuếch đại và hai ô kỹ năng ACT đã đủ dữ liệu cơ sở. Tách Bền, Kháng bạo và Né bạo.
+- AI xét khả năng trúng, kết liễu, Nộ, khóa chiêu, hồi phục và hiệp đồng đã thực thi. Tối ưu dùng sàng lọc 4 seed và đối chứng 32 seed trước sáu đội cố định, có đảo phe.
+- Thêm chế độ giải tùy chỉnh. Checkpoint gắn với build, chính sách, phiên bản dữ liệu và chế độ. [Phạm vi, kiểm thử và benchmark](reports/combat-phase2/REPORT.md)
+
 ## 4.1.0-live.1
 
 - Hợp nhất mô phỏng chi tiết, tối ưu và benchmark vào Unified. Thêm điều kiện theo Speed thực chiến để cân bằng quyền hòa Speed mở màn.

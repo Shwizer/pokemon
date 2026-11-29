@@ -1,14 +1,12 @@
 import type { Catalog, RunRequest, RunResult } from "../data";
 import { diagnosticTeams } from "./unified/batch";
-import { eligibility } from "./unified/live-model";
 import type { ResearchTask } from "./worker";
 
 type Signal = {kind:"done";value:RunResult}|{kind:"error";message:string}|{kind:"progress";completed:number};
 
 export function prepareRun(data:Catalog, request:RunRequest) {
-  const teams=diagnosticTeams(data.profiles,request);
+  const teams=diagnosticTeams(data.profiles,request,true);
   const profiles=teams.flat();
-  if (profiles.some(profile=>eligibility(profile))) throw new Error("Có Pokémon chưa đủ điều kiện mô phỏng.");
   return {request,version:data.version,profiles} satisfies ResearchTask;
 }
 

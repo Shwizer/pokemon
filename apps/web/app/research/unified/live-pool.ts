@@ -1,7 +1,7 @@
 import type { Profile } from "../../data";
 import { commitLiveBatch } from "../../storage";
 import { scheduleLeague, type LiveCheckpoint } from "./live-bench";
-import type { LiveTeam } from "./live-model";
+import type { LiveTeam, TournamentMode } from "./live-model";
 import type { LiveWorkerInput, LiveWorkerOutput } from "./live-worker";
 
 export const MAX_WORKERS=8;
@@ -12,7 +12,7 @@ function startWorker() {return new Worker(new URL("./live-worker.ts",import.meta
 function send(worker:Worker,input:LiveWorkerInput) {worker.postMessage(input);}
 class WorkerUnavailable extends Error {}
 
-export function optimizeInWorker(teams:LiveTeam[],roster:Profile[]) {
+export function optimizeInWorker(teams:LiveTeam[],roster:Profile[],mode:TournamentMode="dex") {
   const worker=startWorker();
   let stop=()=>{};
   const result=new Promise<Extract<LiveWorkerOutput,{kind:"optimized"}>["result"]>((resolve,reject)=>{
@@ -23,7 +23,7 @@ export function optimizeInWorker(teams:LiveTeam[],roster:Profile[]) {
       if (data.kind==="error") fail(new Error(data.message));
       else if (data.kind==="optimized") {worker.terminate();resolve(data.result);}
     };
-    send(worker,{kind:"optimize",teams,roster});
+    send(worker,{kind:"optimize",teams,roster,mode});
   });
   return {result,stop};
 }

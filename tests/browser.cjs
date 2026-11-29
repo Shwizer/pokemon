@@ -47,7 +47,7 @@ async function run() {
     const teams=page.locator(".roster-results section");
     await teams.first().waitFor();
     assert.equal(await teams.count(),6);
-    assert.equal(await page.locator(".roster-loan").count(),1);
+    assert.equal(await page.locator(".roster-loan").count(),0);
     await page.getByText("Các dạng chưa đủ coverage",{exact:true}).click();
     await page.getByRole("link",{name:"Quái vật biển cả",exact:true}).waitFor();
     await page.getByRole("button",{name:"Tạo đội",exact:true}).click();
@@ -58,7 +58,7 @@ async function run() {
     await first.getByRole("checkbox",{name:"Khóa đội khi tối ưu",exact:true}).check();
     const prior=await first.locator("select").evaluateAll(nodes=>nodes.map(node=>node.value));
     await page.getByRole("button",{name:"Tối ưu đội hình",exact:true}).click();
-    await page.getByRole("status").filter({hasText:/Đã thử \d+ trận đối chứng/}).waitFor();
+    await page.getByRole("status").filter({hasText:/sàng lọc \d+ phương án, đối chứng \d+/}).waitFor({timeout:60000});
     assert.deepEqual(await first.locator("select").evaluateAll(nodes=>nodes.map(node=>node.value)),prior);
 
     await page.getByRole("link",{name:"Benchmark & Ranking",exact:true}).click();
@@ -126,7 +126,26 @@ async function run() {
     await page.getByRole("status").filter({hasText:"Đã hủy benchmark."}).waitFor();
     assert.equal(await checkpoint(page),undefined);
 
+    await page.getByRole("link",{name:"Quản lý đội hình",exact:true}).click();
+    await page.getByLabel("Chế độ giải").selectOption("custom");
+    await teams.first().waitFor();
+    while (await teams.count()>2) await teams.last().getByRole("button",{name:"Xóa đội",exact:true}).click();
+    await first.getByText("Đạo cụ và khuếch đại",{exact:true}).first().click();
+    await first.getByLabel("Đạo cụ",{exact:true}).first().selectOption("ITEM-01");
+    await first.getByLabel("Khuếch đại",{exact:true}).first().selectOption("AMP-09");
+    await page.getByRole("button",{name:"Chốt đội hình",exact:true}).click();
+    await page.getByRole("status").filter({hasText:"Đã chốt đội hình."}).waitFor();
+    await page.getByRole("link",{name:"Benchmark & Ranking",exact:true}).click();
+    await page.getByText(/Giải đấu tùy chỉnh · AI Chiến thuật/).waitFor();
+    await page.getByLabel("Số trận mỗi cặp").fill("20");
+    await start.click();
+    await complete.waitFor();
+    assert.equal((await checkpoint(page)).completed,20);
+    assert.equal(await standings.locator("tbody tr").count(),2);
+
     await page.getByRole("link",{name:"Mô phỏng trận đấu",exact:true}).click();
+    await page.getByLabel("Đội mẫu Đội B").selectOption("galar");
+    await page.getByLabel("Đạo cụ",{exact:true}).first().selectOption("ITEM-17");
     await page.getByRole("button",{name:"Chạy mô phỏng",exact:true}).click();
     await page.getByRole("heading",{name:"Kết quả mô phỏng",exact:true}).waitFor();
     await page.getByRole("button",{name:"Xem replay mẫu"}).click();
@@ -170,7 +189,7 @@ async function run() {
     await fallback.getByRole("status").filter({hasText:"Benchmark đã hoàn thành."}).waitFor();
     assert.equal(await fallback.evaluate(()=>window.workerAttempts),3);
     assert.equal((await checkpoint(fallback)).completed,300);
-    console.log("Browser passed: partial coverage, catalog aliases and source, locked optimizer, 15k games with pause and reload, worker equivalence and fallback, matrix, stale data, cancellation, Detailed replay, mobile and no API.");
+    console.log("Browser passed: catalog, locked optimizer, 15k games with pause and reload, worker equivalence and fallback, matrix, stale data, custom tournament with gear, equipped replay, mobile and no API.");
   } finally {await browser.close();}
 }
 run().catch(error=>{console.error(error);process.exitCode=1;});

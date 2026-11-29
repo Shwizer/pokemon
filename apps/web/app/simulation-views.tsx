@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Play, X } from "lucide-react";
-import { Catalog, Job, number, RunRequest, SimulationSummary } from "./data";
+import { Catalog, equipmentSourceUrl, Job, number, RunRequest, SimulationSummary } from "./data";
 import { getJob, listJobs, saveJob } from "./storage";
 import { ENGINE_VERSION, prepareRun, simulateInBrowser } from "./research/client";
 import { Heading, Picker } from "./catalog-views";
@@ -10,6 +10,8 @@ import { traceSources } from "./research/unified/batch";
 import { mechanicProfiles, referenceProfile } from "./research/unified/profiles";
 import { teamIds } from "./research/unified/opening";
 import { variantChoices } from "./research/unified/skills";
+import { GearFields } from "./gear-fields";
+import { artifactTechniques, type ArtifactTechnique, type GearBySlot } from "./research/unified/equipment";
 
 import { eligibleProfiles, LIVE_LIMITS, LIVE_PROFILE } from "./research/unified/live-model";
 
@@ -18,6 +20,7 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
     [right,setRight]=useState(["black-kyurem","white-kyurem","unova-kyurem"]);
   const [seed,setSeed]=useState(1000),[openingSide,setOpeningSide]=useState<0|1>(0);
   const [variants,setVariants]=useState<Record<string,string>>({});
+  const [gear,setGear]=useState<GearBySlot>({});
   const [job,setJob]=useState<Job>(),[error,setError]=useState(""),[sending,setSending]=useState(false);
   const execution=useRef<{cancel:()=>void}|null>(null);
   const running=job?.status==="RUNNING";
@@ -28,10 +31,11 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
     let current:Job|undefined;
     let completed=0;
     try {
-      const selectedVariants=Object.fromEntries([left,right].flatMap((team,side)=>
-        team.map(id=>`${side}:${id}`).filter(key=>variants[key]!==undefined).map(key=>[key,variants[key]])));
+      const actorKeys=[left,right].flatMap((team,side)=>team.map(id=>`${side}:${id}`));
+      const selectedVariants=Object.fromEntries(actorKeys.filter(key=>variants[key]!==undefined).map(key=>[key,variants[key]]));
+      const selectedGear=Object.fromEntries(actorKeys.filter(key=>gear[key]!==undefined).map(key=>[key,gear[key]]));
       const request:RunRequest={left,right,count:1,seed,scale:7/15,strategy:"balanced",profile:LIVE_PROFILE,
-        variants:selectedVariants,openingSide,mode:"diagnostic"};
+        variants:selectedVariants,gear:selectedGear,openingSide,mode:"diagnostic"};
       const task=prepareRun(data,request);
       const bytes=crypto.getRandomValues(new Uint32Array(4));
       current={id:Array.from(bytes,n=>n.toString(16).padStart(8,"0")).join(""),status:"RUNNING",completed:0,created_at:new Date().toISOString(),request:{...request,engineVersion:ENGINE_VERSION}};
@@ -72,6 +76,13 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
           }}><option value="">Chọn đội mẫu</option>{Object.keys(teamIds).map(team=><option key={team}>{team}</option>)}</select></label>
           {ids.map((id,i)=><div key={i} className="split">
             <Picker label={`Vị trí ${i+1}`} profiles={eligible} value={id} exclude={ids} onChange={value=>setter(ids.map((v,j)=>i===j?value:v))}/>
+            <GearFields profile={id} build={gear[`${side}:${id}`]} disabled={running} onChange={build=>setGear(previous=>{
+              const next={...previous};
+              const key=`${side}:${id}`;
+              if (build) next[key]=build;
+              else delete next[key];
+              return next;
+            })}/>
             {variantChoices[id]&&<label className="field">Nhánh Skill 3 vị trí {i+1}<select value={variants[`${side}:${id}`]??variantChoices[id][0]}
               onChange={e=>setVariants({...variants,[`${side}:${id}`]:e.target.value})}>
               {variantChoices[id].map(branch=><option key={branch} value={branch}>{branch.endsWith("-1")?"Revelation Dance":"Glare"}</option>)}
@@ -127,12 +138,15 @@ function FullTrace({data,example,step}:{data:Catalog;example:SimulationSummary["
       const actor=String(payload.actor??payload.source??"").split(":").at(-1);
       const profile=data.profiles.find(p=>p.id===actor);
       const skill=[...(profile?.skills??[]),...(profile?.breakthrough?.slots.flatMap(slot=>slot.choices)??[])].find(move=>move.id===payload.skill);
+      const artifact=typeof payload.skill==="string"&&Object.hasOwn(artifactTechniques,payload.skill)
+        ?artifactTechniques[payload.skill as ArtifactTechnique]:undefined;
       const ref=skill?.source;
       const prefix=ref?.document==="mechanics"?"pvp-":ref?.document==="breakthrough"?"bt-":"";
       return <details className="record" key={event.eventId}><summary>#{event.eventId} · {event.event}
-        {skill?` · ${skill.name}`:typeof payload.skill==="string"?` · ${payload.skill}`:""}
+        {skill?` · ${skill.name}`:artifact?` · ${artifact.name}`:typeof payload.skill==="string"?` · ${payload.skill}`:""}
         {typeof payload.rule==="string"?` · ${payload.rule}`:""}</summary>
         {ref&&<a href={`#mechanics/${prefix}${ref.section.split(".")[0]}/${ref.line}`}>Nguồn kỹ năng · dòng {ref.line}</a>}
+        {artifact&&<a href={equipmentSourceUrl}>Nguồn đạo cụ · dòng {artifact.line}</a>}
         <pre>{JSON.stringify(event,null,2)}</pre></details>;
     })}</div>
   </details>;

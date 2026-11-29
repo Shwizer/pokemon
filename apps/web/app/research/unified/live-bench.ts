@@ -1,11 +1,12 @@
 import { rankTeams } from "../../team-ranking.ts";
 import { Battle } from "./battle.ts";
-import { LIVE_AI, LIVE_ENGINE, LIVE_PROFILE, liveBattleOptions, lineupKey, type LiveTeam, prepareLineups } from "./live-model.ts";
+import { gearForSides, LIVE_AI, LIVE_ENGINE, LIVE_PROFILE, liveBattleOptions, lineupKey, type LiveTeam, prepareLineups,
+  type TournamentMode } from "./live-model.ts";
 
 export const BATCH_GAMES=100;
 export const MAX_PAIR_GAMES=10000;
 export const MAX_BENCHMARK_SEED=0x7fffffff;
-export type LeagueOptions={gamesPerPair:number;seed:number};
+export type LeagueOptions={gamesPerPair:number;seed:number;mode?:TournamentMode};
 export type PairTotals={aWins:number;bWins:number;draws:number;actions:number;timeouts:number;firstA:number;firstB:number;tieA:number;tieB:number};
 export type LeagueBatch={index:number;totals:PairTotals};
 export type LiveCheckpoint={
@@ -41,12 +42,13 @@ export function runLeagueBatch(schedule:ReturnType<typeof scheduleLeague>,lineup
   const {pair,start,end}=batchRange(schedule,index);
   const [a,b]=schedule.pairs[pair];
   const lookup=[lineups[a].profiles,lineups[b].profiles] as const;
+  const gear=[gearForSides(lineups[a].gear,lineups[b].gear),gearForSides(lineups[b].gear,lineups[a].gear)];
   const totals=empty();
   for (let game=start;game<end;game++) {
     const swapped=game%2===1;
     const teams=swapped?[lookup[1],lookup[0]] as const:lookup;
     const seed=schedule.options.seed+(pair*schedule.options.gamesPerPair+game-(game%2))/2;
-    const battle=new Battle(teams,liveBattleOptions(seed,detailed));
+    const battle=new Battle(teams,liveBattleOptions(seed,detailed,0,gear[Number(swapped)]));
     const result=battle.run();
     if (result.winner==="draw") totals.draws++;
     else if (result.winner===(swapped?"right":"left")) totals.aWins++;
@@ -66,9 +68,9 @@ export function makeCheckpoint(runId:string,dataHash:string,teams:LiveTeam[],opt
     completed:0,activeMs:0};
 }
 
-export function checkpointMatches(checkpoint:LiveCheckpoint,dataHash:string,teams:readonly LiveTeam[]) {
+export function checkpointMatches(checkpoint:LiveCheckpoint,dataHash:string,teams:readonly LiveTeam[],mode:TournamentMode="dex") {
   return checkpoint.engine===LIVE_ENGINE&&checkpoint.profile===LIVE_PROFILE&&checkpoint.policy===LIVE_AI&&
-    checkpoint.dataHash===dataHash&&checkpoint.teamKey===lineupKey(teams);
+    (checkpoint.options.mode??"dex")===mode&&checkpoint.dataHash===dataHash&&checkpoint.teamKey===lineupKey(teams);
 }
 
 export function accumulateBatch(checkpoint:LiveCheckpoint,batch:LeagueBatch,activeMs:number) {

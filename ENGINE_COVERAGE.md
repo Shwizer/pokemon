@@ -1,6 +1,6 @@
 # Độ bao phủ engine
 
-Unified live dùng 17 dạng có bộ kỹ năng thực thi một phần. 74 dạng còn lại trong Pokédex hiện hành được loại khỏi mô phỏng và benchmark, có lý do trên web. Cơ chế đủ trong game chưa được chứng minh. Trang bị, đạo cụ, khuếch đại và các xác nhận mới về Bền, Kháng bạo, Né bạo còn thiếu triển khai. [Phạm vi Live Benchmark](reports/combat-live/REPORT.md)
+Unified Live Phase 2 dùng 18/91 dạng có bộ kỹ năng chạy được theo tiêu chí mô hình tham chiếu. [Bảng từng hồ sơ](reports/combat-phase2/ROSTER.md) ghi nguồn của các kỹ năng và Pro. [Bảng cơ chế](reports/combat-phase2/MECHANICS.md) ghi hiệu ứng đạo cụ, Bền, Kháng bạo, Né bạo và từng phần còn thiếu dữ liệu.
 
 ## Các mốc lịch sử
 

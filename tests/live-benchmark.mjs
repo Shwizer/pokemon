@@ -1,29 +1,31 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { applyProfileConfirmation } from "../apps/web/app/profile-confirmations.ts";
+import { applyLiveProfile } from "../apps/web/app/profile-confirmations.ts";
 import { Battle } from "../apps/web/app/research/unified/battle.ts";
 import { runUnifiedBatch } from "../apps/web/app/research/unified/batch.ts";
 import { accumulateBatch, batchRange, checkpointMatches, leagueResults, makeCheckpoint, runLeagueBatch,
   scheduleLeague } from "../apps/web/app/research/unified/live-bench.ts";
 import { DEFAULT_PAIR_GAMES, eligibleProfiles, liveBattleOptions, liveDataHash, prepareLineups } from "../apps/web/app/research/unified/live-model.ts";
-import { automaticTeams, optimizeLiveTeams } from "../apps/web/app/research/unified/live-optimizer.ts";
+import { automaticTeams, optimizeLiveTeams, optimizerBudget } from "../apps/web/app/research/unified/live-optimizer.ts";
 import { schedule } from "../apps/web/app/research/unified/scheduler.ts";
 import { buff } from "../apps/web/app/research/unified/unit.ts";
 
 const data=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/2.0.json",import.meta.url)));
-data.profiles=data.profiles.map(applyProfileConfirmation);
+data.profiles=data.profiles.map(applyLiveProfile);
 const roster=eligibleProfiles(data.profiles);
 const teams=automaticTeams(roster);
 const lineups=prepareLineups(teams,roster);
 const [a,b]=lineups.map(team=>team.profiles);
 
-test("live roster excludes unimplemented forms and covers each eligible member once, plus the minimum loan",()=>{
+test("live roster excludes unimplemented forms and covers each eligible member once, borrowing only if necessary",()=>{
   assert.equal(data.profiles.filter(p=>!p.archiveOnly).length,91);
-  assert.equal(roster.length,17);
+  assert.equal(roster.length,18);
   assert.equal(teams.length,6);
-  assert.equal(lineups.flatMap(team=>team.borrowed).length,1);
-  assert.equal(new Set(lineups.flatMap(team=>team.ids)).size,17);
+  assert.equal(lineups.flatMap(team=>team.borrowed).length,0);
+  assert.equal(new Set(lineups.flatMap(team=>team.ids)).size,18);
+  const oldRoster=roster.filter(profile=>profile.id!=="source-25-08");
+  assert.equal(prepareLineups(automaticTeams(oldRoster),oldRoster).flatMap(team=>team.borrowed).length,1);
   assert.throws(()=>prepareLineups([{...teams[0],members:[...teams[0].members.slice(0,2),"source-25-46"]},...teams.slice(1)],roster));
   assert.equal(DEFAULT_PAIR_GAMES,1000);
   assert.equal(scheduleLeague(teams.length,{seed:0,gamesPerPair:DEFAULT_PAIR_GAMES}).games,15000);
@@ -135,10 +137,35 @@ test("bounded optimizer preserves locks and returns a valid proposal from measur
   const result=optimizeLiveTeams(locked,roster);
   assert.deepEqual(result.teams[0],locked[0]);
   assert.ok(result.teams[1].members.includes(locked[1].lockedMembers[0]));
-  const loan=lineups.flatMap(team=>team.borrowed)[0].id;
-  assert.deepEqual(result.teams.flatMap(team=>team.members.includes(loan)?[team.id]:[]),
-    locked.flatMap(team=>team.members.includes(loan)?[team.id]:[]));
-  assert.ok(result.games>0&&result.games<=6*2*2*(6+2*16*2));
+  assert.ok(result.games>0&&result.games<=optimizerBudget.games);
+  assert.ok(result.screened>0&&result.confirmed>0);
   assert.ok(result.after[0]>=result.before[0]);
   assert.equal(prepareLineups(result.teams,roster).length,6);
+});
+
+test("custom leagues accept only selected legal builds and invalidate incompatible checkpoints",async()=>{
+  const [first]=teams;
+  const [member]=first.members;
+  const build={...first,id:"equipped",name:"Build đối chứng",gear:{[member]:{item:"ITEM-01",amplifier:"AMP-09"}}};
+  const selection=[first,build];
+  assert.throws(()=>prepareLineups(selection,roster,"dex"),/toàn bộ roster/);
+  assert.throws(()=>prepareLineups([first,{...build,gear:{}}],roster,"custom"),/cùng build/);
+  assert.throws(()=>prepareLineups([first,{...build,gear:{[member]:{item:"ITEM-39"}}}],roster,"custom"),/không hợp lệ/);
+  const custom=prepareLineups(selection,roster,"custom");
+  assert.equal(custom.length,2);
+  assert.deepEqual(custom.map(team=>team.borrowed),[[],[]]);
+  const hash=await liveDataHash(data);
+  const options={seed:20,gamesPerPair:20,mode:"custom"};
+  const initial=makeCheckpoint("custom",hash,selection,options);
+  assert.ok(checkpointMatches(initial,hash,selection,"custom"));
+  assert.ok(!checkpointMatches(initial,hash,selection));
+  assert.ok(!checkpointMatches(initial,hash,[first,{...build,gear:{[member]:{item:"ITEM-08"}}}],"custom"));
+  const schedule=scheduleLeague(2,options);
+  assert.equal(schedule.games,20);
+  const fast=runLeagueBatch(schedule,custom,0);
+  assert.deepEqual(fast,runLeagueBatch(schedule,custom,0,true));
+  const reversed=runLeagueBatch(schedule,[...custom].reverse(),0);
+  assert.deepEqual([fast.totals.aWins,fast.totals.bWins,fast.totals.draws],
+    [reversed.totals.bWins,reversed.totals.aWins,reversed.totals.draws]);
+  assert.equal(leagueResults(accumulateBatch(initial,fast,12)).standings.length,2);
 });

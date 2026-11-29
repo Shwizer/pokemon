@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { performance } from "node:perf_hooks";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 import { parseArgs } from "node:util";
-import { applyProfileConfirmation } from "../apps/web/app/profile-confirmations.ts";
+import { applyLiveProfile } from "../apps/web/app/profile-confirmations.ts";
 import { BATCH_GAMES, runLeagueBatch, scheduleLeague } from "../apps/web/app/research/unified/live-bench.ts";
 import { eligibleProfiles, prepareLineups } from "../apps/web/app/research/unified/live-model.ts";
 import { automaticTeams } from "../apps/web/app/research/unified/live-optimizer.ts";
@@ -31,7 +31,7 @@ if (!isMainThread) {
     "multi-only":{type:"boolean"},
   }});
   const catalog=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/2.0.json",import.meta.url)));
-  const roster=eligibleProfiles(catalog.profiles.map(applyProfileConfirmation));
+  const roster=eligibleProfiles(catalog.profiles.map(applyLiveProfile));
   const teams=automaticTeams(roster);
   const workers=Number(values.workers);
   const n=values.counts.split(",").map(Number);

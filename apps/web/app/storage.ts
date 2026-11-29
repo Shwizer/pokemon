@@ -1,9 +1,9 @@
 import { catalogUrl, equipmentHashUrl, Catalog, Job } from "./data";
-import { applyProfileConfirmation } from "./profile-confirmations";
+import { applyLiveProfile } from "./profile-confirmations";
 import { eligibleProfiles, LIVE_ENGINE, LIVE_LIMITS } from "./research/unified/live-model";
 import { skillKit } from "./research/unified/skills";
 import { accumulateBatch, type LeagueBatch, type LiveCheckpoint } from "./research/unified/live-bench";
-import type { LiveTeam } from "./research/unified/live-model";
+import type { LiveTeam, TournamentMode } from "./research/unified/live-model";
 
 type Review = {id:string; state:"OPEN"|"REVIEWED"; note:string; revision:number};
 type Loadout = {id:string; choices:Record<string, string>};
@@ -56,7 +56,7 @@ export async function loadCatalog(fresh=false): Promise<Catalog> {
       const snapshot:Omit<Catalog,"battles"|"engine">=await response.json();
       const equipmentSha256=equipment.ok?(await equipment.text()).trim():"";
       if (!/^[0-9a-f]{64}$/.test(equipmentSha256)) throw new Error("Không tải được phiên bản tài liệu trang bị.");
-      return {...snapshot,equipmentSha256,profiles:snapshot.profiles.map(applyProfileConfirmation)};
+      return {...snapshot,equipmentSha256,profiles:snapshot.profiles.map(applyLiveProfile)};
     });
     basePromise=pending;
     void pending.catch(()=>{if (basePromise===pending) basePromise=undefined;});
@@ -70,7 +70,7 @@ export async function loadCatalog(fresh=false): Promise<Catalog> {
   }
   const lookup = new Map(reviews.map(r=>[r.id,r]));
   const profiles=Object.fromEntries(eligibleProfiles(doc.profiles).map(profile=>{
-    const kit=skillKit(profile,undefined,true);
+    const kit=skillKit(profile,undefined,true,true);
     return [profile.id,{source:profile.source.section,moves:kit.map(skill=>skill.name)}];
   }));
   return {...doc, engine:{version:LIVE_ENGINE, assumptions:[...LIVE_LIMITS],profiles},
@@ -82,7 +82,7 @@ export async function loadCatalog(fresh=false): Promise<Catalog> {
     battles:jobs.filter(j=>j.status==="COMPLETED").reduce((acc, j)=>acc+j.completed,0)};
 }
 
-export type SavedTeams={id:"teams"; dataHash:string; engine:string; teams:LiveTeam[]};
+export type SavedTeams={id:"teams"; dataHash:string; engine:string; teams:LiveTeam[];mode?:TournamentMode};
 export function readLiveTeams() {return read<SavedTeams|undefined>("live","teams");}
 export function readLiveCheckpoint() {return read<LiveCheckpoint|undefined>("live","benchmark");}
 export function saveLiveTeams(value:SavedTeams) {

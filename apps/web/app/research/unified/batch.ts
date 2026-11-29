@@ -12,14 +12,16 @@ export const diagnosticNotes=[
   "Chuyển đổi chụp Current Battle Stats một lần; bản sao Smashing Blade toàn đội mặc định tắt.",
   "Hành động liên tục dùng xác suất mô hình 40%; thời hạn buff Cosmic Power tạm dùng 2 hiệp.",
 ];
-export function diagnosticTeams(profiles:Profile[], request:RunRequest) {
+export function diagnosticTeams(profiles:Profile[], request:RunRequest,live=false) {
   requireDiagnostic(request.mode==="diagnostic");
   const byId=new Map(profiles.map(p=>[p.id,p]));
   const lookup=(ids:string[])=>{
     if (ids.length!==3||new Set(ids).size!==3) throw new Error("Diagnostic cần ba Pokémon khác nhau mỗi đội.");
     return ids.map(id=>{
       const profile=byId.get(id);
-      if (!profile||!supportedIds.includes(id)||profile.archiveOnly) throw new Error("Hồ sơ chưa được hỗ trợ trong mô phỏng 3v3.");
+      if (!profile||(live?eligibility(profile):!supportedIds.includes(id)||profile.archiveOnly)) {
+        throw new Error("Hồ sơ chưa được hỗ trợ trong mô phỏng 3v3.");
+      }
       return profile;
     });
   };
@@ -33,8 +35,7 @@ export function wilson(success:number,total:number,z=1.959963984540054) {
   return [Math.max(0,center-radius),Math.min(1,center+radius)];
 }
 export function runUnifiedBatch(profiles:Profile[],version:string,request:RunRequest,progress:(completed:number)=>void,live=false):RunResult {
-  const checked=diagnosticTeams(profiles,request);
-  if (live&&checked.flat().some(profile=>eligibility(profile))) throw new Error("Có Pokémon chưa đủ điều kiện mô phỏng.");
+  const checked=diagnosticTeams(profiles,request,live);
   const sort=(team:Profile[])=>[...team].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
   const teams=live?[sort(checked[0]),sort(checked[1])] as const:checked;
   if (!Number.isInteger(request.count)||request.count<1||request.count>1000||
@@ -42,7 +43,9 @@ export function runUnifiedBatch(profiles:Profile[],version:string,request:RunReq
     throw new Error("Dùng 1–1000 trận và seed hợp lệ trong phạm vi 32 bit.");
   }
   const actorKeys=new Set(teams.flatMap((team,side)=>team.map(p=>side+":"+p.id)));
-  for (const key of [...Object.keys(request.builds??{}),...Object.keys(request.variants??{})]) if (!actorKeys.has(key)) throw new Error("Đầu tư và nhánh chỉ áp dụng cho Pokémon đang chọn.");
+  for (const key of [...Object.keys(request.builds??{}),...Object.keys(request.variants??{}),...Object.keys(request.gear??{})]) {
+    if (!actorKeys.has(key)) throw new Error("Đầu tư, nhánh và đạo cụ chỉ áp dụng cho Pokémon đang chọn.");
+  }
   const selected=live?LIVE_PROFILE:profileId(request.profile??historicalProfile);
   const compare=live||request.compareProfile===undefined?undefined:profileId(request.compareProfile);
   if (compare===selected) throw new Error("Chọn hai hồ sơ khác nhau để đối chiếu.");
@@ -85,7 +88,8 @@ function runProfile(teams:ReturnType<typeof diagnosticTeams>,version:string,requ
   for (let trial=0;trial<request.count;trial++) {
     const battle=new Battle(teams,{...(live?{...liveBattleOptions(request.seed+trial,true,request.openingSide),trace:trial===0}
       :{profile:selected,seed:request.seed+trial,policies,trace:trial===0}),
-      config:{builds:request.builds,variants:request.variants,accuracy:request.calibration?.accuracy,highCritBonus:request.calibration?.highCritBonus}});
+      config:{...(live?{phase2:true,gear:request.gear}:{}),builds:request.builds,variants:request.variants,
+        accuracy:request.calibration?.accuracy,highCritBonus:request.calibration?.highCritBonus}});
     const outcome=battle.run();
     actions+=outcome.actions;
     counts[outcome.winner]++;

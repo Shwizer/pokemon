@@ -2,6 +2,7 @@ import type { Config } from "./research/unified/config";
 import type { TraceEvent } from "./research/unified/battle";
 import type { ProfileId } from "./research/unified/profiles";
 import type { LedgerEvent } from "./research/unified/stats";
+import type { GearBySlot } from "./research/unified/equipment";
 
 export type DocumentKind = "base" | "breakthrough" | "mechanics";
 export type Ref = {document: DocumentKind; section: string; line: number; version: string; status: string};
@@ -29,6 +30,7 @@ export type Event = {turn: number; actor: string; move: string | null; rage: num
 export type RunRequest = {left: string[]; right: string[]; count: number; seed: number; scale: number;
   strategy: "balanced"|"defensive"|"focus"|"contextual"; rightStrategy?: RunRequest["strategy"];
   profile?:ProfileId; compareProfile?:ProfileId; builds?:Record<string,number>; variants?:Record<string,string>;
+  gear?:GearBySlot;
   calibration?:Pick<Config,"accuracy"|"highCritBonus">; openingSide?:0|1;
   mode:"research"|"strict"|"diagnostic"};
 export type SimulationSummary = {counts: Record<"left" | "right" | "draw", number>; actionsMean: number; leftWinInterval: number[];

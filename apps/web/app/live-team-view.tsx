@@ -3,15 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import type { Catalog } from "./data";
 import { useLiveSetup } from "./live-setup";
-import { eligibility, LIVE_ENGINE, liveDataHash, prepareLineups, type LiveTeam } from "./research/unified/live-model";
+import { GearFields } from "./gear-fields";
+import { eligibility, LIVE_ENGINE, liveDataHash, prepareLineups, type LiveTeam, type TournamentMode } from "./research/unified/live-model";
 import { optimizeInWorker } from "./research/unified/live-pool";
-import { teamSynergies } from "./research/unified/team-synergy";
+import { teamSynergies, typedAssists } from "./research/unified/team-synergy";
 import { loadCatalog, saveLiveTeams } from "./storage";
 
 export function LiveTeamView({data,onCatalog}:{data:Catalog;onCatalog:(data:Catalog)=>void}) {
   const {roster,setup,error:loadError}=useLiveSetup(data);
   const [teams,setTeams]=useState<LiveTeam[]>();
   const [savedHash,setSavedHash]=useState("");
+  const [mode,setMode]=useState<TournamentMode>("dex");
   const [error,setError]=useState("");
   const [status,setStatus]=useState("");
   const [busy,setBusy]=useState(false);
@@ -19,6 +21,7 @@ export function LiveTeamView({data,onCatalog}:{data:Catalog;onCatalog:(data:Cata
   useEffect(()=>{
     if (!setup) return;
     setTeams(setup.saved?.teams??setup.initial);
+    setMode(setup.saved?.mode??"dex");
     setSavedHash(setup.saved?(setup.saved.engine===LIVE_ENGINE?setup.saved.dataHash:"outdated"):setup.hash);
   },[setup]);
   useEffect(()=>()=>{const job=work.current;work.current=null;job?.stop?.();},[]);
@@ -42,19 +45,20 @@ export function LiveTeamView({data,onCatalog}:{data:Catalog;onCatalog:(data:Cata
       if (work.current!==job) return;
       if (hash!==setup.hash) {onCatalog(fresh);throw new Error("Pokédex đã thay đổi. Kiểm tra lại đội hình.");}
       let selected=reset?setup.initial:teams;
-      prepareLineups(selected,roster);
+      const targetMode=reset?"dex":mode;
+      prepareLineups(selected,roster,targetMode);
       let description="";
       if (optimize) {
-        const runner=optimizeInWorker(selected,roster);
+        const runner=optimizeInWorker(selected,roster,targetMode);
         job.stop=runner.stop;
         const result=await runner.result;
         if (work.current!==job) return;
         selected=result.teams;
-        description=` Đã thử ${result.games} trận đối chứng, giữ ${result.swaps} lượt hoán đổi.`;
+        description=` ${result.games} trận, sàng lọc ${result.screened} phương án, đối chứng ${result.confirmed}, giữ ${result.swaps} lượt cải thiện.`;
       }
-      await saveLiveTeams({id:"teams",dataHash:hash,engine:LIVE_ENGINE,teams:selected});
+      await saveLiveTeams({id:"teams",dataHash:hash,engine:LIVE_ENGINE,teams:selected,mode:targetMode});
       if (work.current!==job) return;
-      setTeams(selected);setSavedHash(hash);setStatus(`Đã chốt đội hình.${description}`);
+      setTeams(selected);setSavedHash(hash);setMode(targetMode);setStatus(`Đã chốt đội hình.${description}`);
     } catch (problem) {
       if (work.current===job&&!(problem instanceof DOMException&&problem.name==="AbortError"))
         setError(problem instanceof Error?problem.message:String(problem));
@@ -63,12 +67,16 @@ export function LiveTeamView({data,onCatalog}:{data:Catalog;onCatalog:(data:Cata
     }
   }
   return <>
-    <header className="page-heading"><h1>Quản lý đội hình</h1><p>Chốt đội 3v3 để dùng trong benchmark. Mỗi Pokémon có một đội chính.</p></header>
+    <header className="page-heading"><h1>Quản lý đội hình</h1><p>Chốt đội 3v3 để dùng trong benchmark.</p></header>
     <section className="panel pad">
       <p><strong>{roster.length} dạng đủ điều kiện mô phỏng tham chiếu</strong> · {excluded.length} dạng chưa thực thi</p>
       <details><summary>Các dạng chưa đủ coverage</summary><ul className="readable">
         {excluded.map(profile=><li key={profile.id}><a href={`#dex/${profile.id}`}>{profile.name}</a> · {eligibility(profile)}</li>)}
       </ul></details>
+      <label className="field spaced">Chế độ giải<select value={mode} disabled={busy||!setup||!teams} onChange={e=>{
+        setMode(e.target.value==="custom"?"custom":"dex");setStatus("");setError("");
+      }}><option value="dex">Toàn Pokédex đủ điều kiện</option><option value="custom">Giải đấu tùy chỉnh</option></select></label>
+      <p className="muted">{mode==="dex"?"Mỗi Pokémon có một đội chính. Chỉ đội cuối mượn thành viên nếu thiếu.":"Chọn các đội cần so sánh. Một Pokémon có thể xuất hiện ở nhiều đội."}</p>
       <div className="actions">
         <button className="primary" disabled={!teams||!setup||busy} onClick={()=>void submit(true)}>Tối ưu đội hình</button>
         <button className="secondary" disabled={!teams||!setup||busy} onClick={()=>void submit(false)}>Chốt đội hình</button>
@@ -88,31 +96,43 @@ export function LiveTeamView({data,onCatalog}:{data:Catalog;onCatalog:(data:Cata
         {id:crypto.randomUUID(),name:`Đội ${teams.length+1}`,members:["","",""],locked:false,lockedMembers:[]}])}>Tạo đội</button></div>
       <div className="roster-results spaced">{teams.map(team=>{
         const borrowed=team.members.map(id=>{
-          if (!id) return undefined;
+          if (!id||mode==="custom") return undefined;
           const home=homes.get(id);
           if (!home) homes.set(id,team.name);
           return home;
         });
         const links=teamSynergies(team.members);
+        const assists=typedAssists(team.members.flatMap(id=>available.get(id)??[]));
         return <section className="panel pad" key={team.id}>
           <label className="field">Tên đội<input disabled={busy} value={team.name} onChange={e=>update(team.id,{name:e.target.value})}/></label>
           <label><input type="checkbox" disabled={busy} checked={team.locked} onChange={e=>update(team.id,{locked:e.target.checked})}/> Khóa đội khi tối ưu</label>
           <ol className="readable">{team.members.map((id,i)=><li key={i}>
-            <label className="field">Pokémon {i+1}<select disabled={busy} value={id} onChange={e=>update(team.id,{
-              members:team.members.map((value,j)=>i===j?e.target.value:value),
-              lockedMembers:team.lockedMembers.filter(value=>value!==id),
-            })}>
+            <label className="field">Pokémon {i+1}<select disabled={busy} value={id} onChange={e=>{
+              const gear={...team.gear};
+              delete gear[id];
+              update(team.id,{members:team.members.map((value,j)=>i===j?e.target.value:value),
+                lockedMembers:team.lockedMembers.filter(value=>value!==id),gear});
+            }}>
               <option value="">Chọn Pokémon</option>
               {id&&!available.has(id)&&<option value={id}>{id} · Chưa đủ điều kiện</option>}
               {roster.filter(p=>p.id===id||!team.members.includes(p.id)).map(profile=><option key={profile.id} value={profile.id}>{profile.name}</option>)}
             </select></label>
+            {id&&<details><summary>Đạo cụ và khuếch đại</summary>
+              <GearFields profile={id} build={team.gear?.[id]} disabled={busy} onChange={build=>{
+                const gear={...team.gear};
+                if (build) gear[id]=build;
+                else delete gear[id];
+                update(team.id,{gear});
+              }}/>
+            </details>}
             <label><input type="checkbox" disabled={busy||!id} checked={team.lockedMembers.includes(id)} onChange={e=>update(team.id,{
               lockedMembers:e.target.checked?[...team.lockedMembers,id]:team.lockedMembers.filter(value=>value!==id),
             })}/> Khóa Pokémon khi tối ưu</label>
             {borrowed[i]&&<p className="roster-loan">Mượn từ {borrowed[i]}</p>}
           </li>)}</ol>
-          {!!links.length&&<details><summary>Hiệp đồng có trong hồ sơ</summary><ul className="readable">
-            {links.map(link=><li key={link.rules}>{link.rules} · {link.effect}</li>)}</ul></details>}
+          {(links.length>0||assists.length>0)&&<details><summary>Hiệp đồng có trong hồ sơ</summary><ul className="readable">
+            {links.map(link=><li key={link.rules}>{link.rules} · {link.effect}</li>)}
+            {assists.map(link=><li key={link.rule}>{link.rule} · {link.effect}</li>)}</ul></details>}
           <button className="text-button" disabled={busy} onClick={()=>change(teams.filter(row=>row.id!==team.id))}>Xóa đội</button>
         </section>;
       })}</div>
