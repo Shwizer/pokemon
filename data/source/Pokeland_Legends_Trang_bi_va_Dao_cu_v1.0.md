@@ -411,7 +411,7 @@ Vẫn áp dụng giới hạn 1 đạo cụ/pet và tối đa 1 bộ khuếch đ
 - **Power-Storage Dragon Claw 2 sao:** Nếu là Miraidon Bá Chủ Cộng Hưởng đeo đạo cụ này, khi chiến đấu Miraidon Bá Chủ Cộng Hưởng +36% CRIT, +24% SPEED. Nhận thêm kỹ năng Dragon Explosion.
 - **Đánh Mạnh-C:** Tăng 16% DAM và CRIT.
 - USER_CONFIRMED (P04): Đã cung cấp Dragon Explosion tại mục 3.15.
-- Ghi chú kiểm toán: Chưa xác nhận Dragon Explosion có đồng nhất với Dragon Blast trong hồ sơ nền hay không; chưa chốt phạm vi dạng P22.
+- Ghi chú kiểm toán: USER_CONFIRMED (P36, P22): Dragon Blast là tên dịch khác của Dragon Explosion; dạng CH Dynamax trong hồ sơ dùng được.
 
 #### ITEM-18 — Grassy Seed 2 Sao
 
@@ -689,7 +689,7 @@ Nguồn: văn bản người dùng cung cấp trong cuộc trò chuyện (DOCUME
 - **Powered Core II:** Eternatus khi chiến đấu sở hữu thêm PRO: Double Hit III, Draco Limit III.
 - USER_CONFIRMED (P01): Mở rộng hiệu ứng Eternamax vốn dành cho hệ Yêu/Đánh sang tất cả hệ đồng minh; bỏ qua cụm dịch tối nghĩa “hoàn cảnh không dynamax”, không đặt điều kiện cấm Dynamax. +44% uy lực chỉ dành cho Eternatus.
 - Đối chiếu hồ sơ nền v1.9 mục 10: nhóm hiệu ứng mở rộng gồm +100% ST, +50% DEF/ARM, giảm 90% phần ST khắc hệ nhận trong 3 lượt; giữ điều kiện và quy tắc không cộng dồn với sân đấu khác. +100% ST khắc hệ đầu lượt trong 1 lượt vốn đã áp dụng toàn phe, không nhân đôi do đạo cụ.
-- Ghi chú kiểm toán: Dynamax Origin ghi hiệu ứng chuyển hệ và kỹ năng thêm của đạo cụ không có hiệu lực; chưa xác nhận tương tác cụ thể với PRO của Powered Core II.
+- Ghi chú kiểm toán: USER_CONFIRMED (P38): Dynamax Origin không kế thừa kỹ năng thêm từ đạo cụ của Vua Kiếm/Vua Khiên, không kế thừa hiệu ứng chuyển hệ buff của hai Vua; không vô hiệu hóa đạo cụ riêng Energy Storage Core của Eternatus. Powered Core II vẫn cấp Double Hit III và Draco Limit III.
 
 | ID | Kỹ năng phụ | PRO theo nguồn | Đạo cụ nguồn |
 |---|---|---|---|
@@ -706,7 +706,7 @@ Nguồn: mô tả văn bản do người dùng cung cấp khi trả lời P03/P0
 - Bỏ qua và xóa Hồn Hộ Vệ, bỏ qua phòng thủ của đối phương, gây ra sát thương hệ Rồng CRIT, sau khi tiêu diệt sức hành động của bản thân tăng mạnh (Sau khi tăng sức hành động sẽ nhanh chóng hành động ở lượt tiếp theo).
 - Đối với pet bị kỹ năng Dragon Flame của Koraidon đánh trúng gây thêm 100% sát thương.
 - Kỹ năng này có thể đánh trúng pet đang bay, lặn, khoan đất và ở trạng thái Shadow Force.
-- Tăng mạnh lực hành động theo quy ước PvP G4 đã chốt (ước lượng mô hình 40%, không phải số chính thức); CD 3 hiệp theo xác nhận P27. Chưa rõ dấu hiệp đồng tồn tại bao lâu, được tiêu hao hay không, và Dragon Explosion có phải Dragon Blast trong hồ sơ nền.
+- Tăng mạnh lực hành động theo quy ước PvP G4 đã chốt (ước lượng mô hình 40%, không phải số chính thức); CD 3 hiệp theo xác nhận P27. USER_CONFIRMED (P36): Dragon Blast là tên dịch khác của Dragon Explosion. Chưa rõ dấu hiệp đồng tồn tại bao lâu và được tiêu hao hay không.
 
 #### ACT-02 — Dragon Flame (Koraidon)
 
@@ -715,7 +715,7 @@ Nguồn: mô tả văn bản do người dùng cung cấp khi trả lời P03/P0
 - Bỏ qua và xóa Hồn Hộ Vệ, bỏ qua phòng thủ của kẻ địch, căn cứ theo phòng thủ và tấn công DAM của bản thân gây ra sát thương hệ Rồng DAM, khiến cho bền của mục tiêu giảm 20%, sát thương phải chịu tăng 30%.
 - Đối với pet bị kỹ năng Dragon Explosion của Miraidon đánh trúng thì gây thêm 100% sát thương.
 - Kỹ năng này có thể đánh trúng pet đang bay, lặn, khoan đất và ở trạng thái Shadow Force.
-- USER_CONFIRMED (P30): hai debuff kéo dài 3 hiệp; chưa rõ cộng dồn/xóa và thời hạn dấu hiệp đồng. Công thức dựa DAM/DEF chưa có số chính thức; có thể tham chiếu mô hình P2 của PvP v2.0 (không phải công thức game), không tự xác nhận áp dụng đồng nhất. Không suy ra xuyên/xóa khiên thông thường từ Hồn Hộ Vệ.
+- USER_CONFIRMED (P30): hai debuff kéo dài 3 hiệp và có cộng dồn; chưa rõ công thức cộng dồn, trần, cách làm mới/xóa và thời hạn dấu hiệp đồng. Công thức dựa DAM/DEF chưa có số chính thức; có thể tham chiếu mô hình P2 của PvP v2.0 (không phải công thức game), không tự xác nhận áp dụng đồng nhất. Không suy ra xuyên/xóa khiên thông thường từ Hồn Hộ Vệ.
 
 ### 3.16. Từ điển PRO chung — đợt xác nhận 1
 
@@ -775,7 +775,7 @@ Nguồn: văn bản người dùng cung cấp (DOCUMENTED_USER_TEXT). Cả hai �
 - Chỉ số: HP +129.740 | DAM +27.164 | CRIT +17.164 | DEF +26.552 | ARM +16.552 | Speed +6.100.
 - **Kiếm mục 2 sao:** Nếu đeo đạo cụ này cho Vua Kiếm bá chủ, khi chiến đấu Vua Kiếm bá chủ sẽ được DAM tăng 36%, SPEED tăng 24%. Nhận thêm skill Behemoth Blade.
 - **Đánh Mạnh-C:** Tăng 16% DAM và CRIT.
-- Ghi chú kiểm toán: Hồ sơ nền v1.9 mục 8 ghi Rusted Sword mở khóa Beast Slash; chưa xác nhận Beast Slash và Behemoth Blade là cùng kỹ năng. Không cộng thêm hai kỹ năng chỉ vì tên khác.
+- Ghi chú kiểm toán: Hồ sơ nền v1.9 mục 8 ghi Rusted Sword mở khóa Beast Slash; USER_CONFIRMED (P36): Beast Slash là tên dịch khác của Behemoth Blade. Không cộng thêm hai kỹ năng chỉ vì tên khác.
 
 #### ITEM-41 — Khiên mục 2 sao
 
@@ -784,7 +784,7 @@ Nguồn: văn bản người dùng cung cấp (DOCUMENTED_USER_TEXT). Cả hai �
 - Chỉ số: HP +129.740 | DAM +27.164 | CRIT +17.164 | DEF +26.552 | ARM +16.552 | Speed +6.100.
 - **Khiên mục 2 sao:** Nếu đeo đạo cụ này cho Vua Khiên bá chủ, khi chiến đấu Vua Khiên bá chủ sẽ được DEF & CRIT tăng 36%, miễn giảm sát thương của tất cả pet phe ta tăng 20%. Nhận thêm skill Behemoth Bash.
 - **Phòng Ngự-C:** Tăng 30% DEF và ARM cho bản thân.
-- Ghi chú kiểm toán: Giữ đúng DEF & CRIT +36%, không đổi thành DEF & ARM. USER_CONFIRMED (P34–P35): DEF/CRIT +36%, giảm ST phải nhận toàn đội 20%. Hồ sơ nền v1.9 mục 9 ghi Rusted Shield mở khóa Beast Blast; chưa xác nhận Beast Blast = Behemoth Bash.
+- Ghi chú kiểm toán: Giữ đúng DEF & CRIT +36%, không đổi thành DEF & ARM. USER_CONFIRMED (P34–P35): DEF/CRIT +36%, giảm ST phải nhận toàn đội 20%. Hồ sơ nền v1.9 mục 9 ghi Rusted Shield mở khóa Beast Blast; USER_CONFIRMED (P36): Beast Blast là tên dịch khác của Behemoth Bash.
 
 Dùng lại định nghĩa CSK-02 và CSK-01, không tạo kỹ năng phụ mới. Hai đạo cụ không cấp thêm PRO chung, vì vậy không phát sinh trường hợp trùng PRO theo PRO19.
 
@@ -806,9 +806,9 @@ Dùng lại định nghĩa CSK-02 và CSK-01, không tạo kỹ năng phụ mớ
 - Bỏ qua và xóa hồn hộ vệ, bỏ qua DEF phe địch, dựa vào DEF và DAM bản thân, tạo lên toàn thể phe địch ST DAM hệ Thép, khiến Bền của mục tiêu giảm 20%, ST phải chịu tăng 30%.
 - Tạo thêm 100% ST lên mục tiêu từng bị Behemoth Blade của Vua Kiếm tấn công.
 - Skill này CD 3 hiệp. Skill này có thể đánh trúng pet đang bay, khoan đất và trong trạng thái Shadow Force.
-- Ghi chú kiểm toán: USER_CONFIRMED (P37): hai debuff kéo dài 3 hiệp như Dragon Flame; chưa có hệ số DAM/DEF, cách cộng dồn debuff và thời hạn/tiêu hao dấu hiệp đồng. Không tự áp công thức Koraidon đã mô hình hóa cho Zamazenta, không suy ra dựa cả ARM, không tự thêm khả năng đánh trúng pet đang lặn.
+- Ghi chú kiểm toán: USER_CONFIRMED (P30, P37): hai debuff kéo dài 3 hiệp và có cộng dồn như Dragon Flame; chưa có hệ số DAM/DEF, công thức/trần cộng dồn và thời hạn/tiêu hao dấu hiệp đồng. Không tự áp công thức Koraidon đã mô hình hóa cho Zamazenta, không suy ra dựa cả ARM, không tự thêm khả năng đánh trúng pet đang lặn.
 
-Cả hai là kỹ năng cấp thêm từ đạo cụ theo nguồn. USER_CONFIRMED (P31): ô kỹ năng bổ sung riêng; còn thiếu quan hệ tên Beast Slash/Beast Blast. Không suy ra bỏ qua/xóa khiên thường chỉ từ bỏ qua/xóa Hồn Hộ Vệ. Dynamax Origin của Eternatus không mặc định kế thừa hai kỹ năng chủ động này; phạm vi vô hiệu kỹ năng thêm của đạo cụ giữ theo hồ sơ nền, chưa xác nhận ngoại lệ.
+Cả hai là kỹ năng cấp thêm từ đạo cụ theo nguồn. USER_CONFIRMED (P31): ô kỹ năng bổ sung riêng. USER_CONFIRMED (P36): Beast Slash/Beast Blast là tên dịch khác của Behemoth Blade/Behemoth Bash. Không suy ra bỏ qua/xóa khiên thường chỉ từ bỏ qua/xóa Hồn Hộ Vệ. USER_CONFIRMED (P38): Eternatus không nhận kỹ năng thêm từ đạo cụ hai Vua hoặc hiệu ứng chuyển hệ buff của hai Vua qua Dynamax Origin; không ảnh hưởng đạo cụ riêng của Eternatus.
 
 ### 3.20. Xác nhận cơ chế trang bị — đợt 2 (29/11/2026)
 
@@ -831,11 +831,13 @@ Bản ghi USER_CONFIRMED có hiệu lực ưu tiên hơn ghi chú chưa xác nh�
 | P25 | Dialga / ITEM-30 | Primal Dialga cũng dùng được Adamant Orb. |
 | P26 | Rayquaza / ITEM-22 | CH Dynamax hưởng cả hai kỹ năng đạo cụ. |
 | P32 | Pummel Urshifu / ITEM-37 | Hồ sơ đã gửi là Gigantamax, giống Melmetal; không tạo thêm biến thể hoặc tăng chỉ số lần nữa. |
-| P30 | Dragon Flame | Debuff Bền −20%, ST nhận +30% kéo dài 3 hiệp; cộng dồn chưa chốt. |
+| P30 | Dragon Flame | Debuff Bền −20%, ST nhận +30% kéo dài 3 hiệp và cộng dồn; công thức/trần chưa chốt. |
 | P31 | ACT-01–04 | Kỹ năng cấp bởi đạo cụ là ô kỹ năng bổ sung, không thay thế kỹ năng sẵn có. |
 | P33 | Behemoth Blade | Hiệp đồng tương tự Paldea, đối tác là Behemoth Bash của Zamazenta; tên Blade của Vua Khiên trong nguồn là lỗi tên. |
 | P34–P35 | Khiên mục / ITEM-41 | DEF và CRIT +36% (không phải ARM); giảm ST nhận toàn đội 20%. |
-| P37 | Behemoth Blade/Bash | Cùng cơ chế hiệp đồng và debuff với cặp Dragon; Bash debuff 3 hiệp. Chưa xác nhận thời hạn dấu/tiêu hao và cộng dồn debuff. |
+| P36 | Tên kỹ năng | Beast Slash = Behemoth Blade; Beast Blast = Behemoth Bash; Dragon Blast = Dragon Explosion. Khác bản dịch, không phải kỹ năng mới. |
+| P37 | Behemoth Blade/Bash | Cùng cơ chế hiệp đồng và debuff với cặp Dragon; Bash debuff 3 hiệp, có cộng dồn. Chưa xác nhận thời hạn dấu/tiêu hao, công thức/trần cộng dồn. |
+| P38 | Eternatus / Dynamax Origin | Không kế thừa kỹ năng thêm từ đạo cụ của Vua Kiếm/Vua Khiên, không chuyển hệ buff của hai Vua; đạo cụ riêng Energy Storage Core và PRO Powered Core II vẫn có hiệu lực. |
 | D01 | Đồ Ăn Thừa / ITEM-01 | Tăng 20% hiệu quả trị liệu. |
 | D02 | Quick Claw / ITEM-08 | SPEED +30% có xác suất kích hoạt; chưa có trị số xác suất và thời hạn. |
 | D03–D04 | Muscle Band / Kính Vạn Hoa | +2% uy lực mỗi lần thi triển không giới hạn cộng dồn. |
@@ -856,7 +858,7 @@ Bản ghi USER_CONFIRMED có hiệu lực ưu tiên hơn ghi chú chưa xác nh�
 | G06 | Né bạo | Né hoàn toàn đòn bạo kích, không chuyển thành đòn thường. |
 | G07 | DAM + CRIT | Các thành phần xét bạo kích độc lập. |
 
-Chưa giải đáp: P28–P29 (khái niệm mục tiêu đã từng trúng chiêu đối tác; không tự tạo buff hiển thị), P36 (đối chiếu tên cũ), P38 (Dynamax Origin), P30 (cộng dồn hai debuff). Floral Healing III không tìm thấy trong bất kỳ hồ sơ pet nào theo người dùng; giữ UNKNOWN, không tự thêm hiệu ứng.
+Chưa giải đáp: P28–P29 (khái niệm mục tiêu đã từng trúng chiêu đối tác; không tự tạo buff hiển thị), công thức/trần cộng dồn debuff P30 (đã chốt có cộng dồn). Floral Healing III không tìm thấy trong bất kỳ hồ sơ pet nào theo người dùng; giữ UNKNOWN, không tự thêm hiệu ứng.
 
 ## 4. Những điểm chưa xác nhận để tích hợp mô phỏng
 
@@ -880,7 +882,7 @@ Chưa giải đáp: P28–P29 (khái niệm mục tiêu đã từng trúng chiê
 | IT8 | Bộ khuếch đại 2 sao | Đã chốt Né bạo né toàn bộ đòn; G05 'chưa' hiểu là chỉ số kèm Truyền chưa bao gồm khuếch đại. Còn thiếu thứ tự xử lý xác suất. |
 | IT9 | Đạo cụ dành riêng | P19–P26 đã xác nhận các dạng hỏi; Primal Dialga cũng dùng Adamant Orb. Không mở rộng sang dạng chưa hỏi. |
 | IT10 | Kyurem | Đã chốt Đổi Chế Độ = hồi 40% HP tối đa và +44% uy lực, không thêm hiệu ứng khác. Chu kỳ/thời hạn 3 hiệp theo nguồn. |
-| IT11 | Kỹ năng/PRO bổ sung | Đã có 7 mô tả PRO Lv.1, 5 alias và quy tắc không cộng dồn. Floral Healing III chưa tìm thấy; đã chốt ô kỹ năng bổ sung, còn thiếu đối chiếu tên cũ và tương tác kế thừa. |
+| IT11 | Kỹ năng/PRO bổ sung | Đã có 7 mô tả PRO Lv.1, 5 alias và quy tắc không cộng dồn. Floral Healing III chưa tìm thấy; đã chốt ô bổ sung và tên dịch của các kỹ năng chủ động. |
 | IT12 | Hỗ trợ đội | Tapu Bulu và Nihilego tự hưởng buff; Nihilego giảm trị liệu địch suốt trận. Fierce Dragon Scale giảm ST nhận toàn đội 20%. Còn thiếu cách cộng dồn. |
 | IT13 | Che Chở-T | Che Chở-T chỉ kích hoạt một lần mỗi trận; chưa chốt thời hạn khiên. |
 | IT14 | Lõi Lửa / Bảng Đá Huyền Thoại | Đã chốt Flare +100%, Zygarde +50%, giữ buff sau Zygarde chết; Arceus thứ hai cùng/khác phe, gấp đôi 6 chỉ số, 2 hành động mỗi hiệp trong 3 hiệp đầu. Còn thiếu xử lý nhiều Arceus, bộ đếm hiệp phụ, HP hiện tại và thứ tự nhân chỉ số. |
@@ -893,12 +895,12 @@ Chưa giải đáp: P28–P29 (khái niệm mục tiêu đã từng trúng chiê
 | IT21 | Melmetal / Pummel Urshifu | Đã chốt hồ sơ Melmetal và Pummel Urshifu là Gigantamax, Pummel tối đa 5 tầng; còn thiếu tương tác Seamless X. |
 | IT22 | Armor Steel Blade | Đã chốt toàn đội giảm ST nhận 28%, tăng ST gây ra 28%; chỉ pet bạo kích DAM nhận hút HP 60% trong 2 hiệp. Còn thiếu cách làm mới/cộng dồn. |
 
-| IT23 | Eternatus — Energy Storage Core | Đã chốt mở rộng Eternamax cho mọi hệ đồng minh, bỏ qua cụm không Dynamax, +44% uy lực chỉ bản thân. Còn thiếu tương tác Powered Core II với Dynamax Origin. |
+| IT23 | Eternatus — Energy Storage Core | Đã chốt mở rộng Eternamax cho mọi hệ đồng minh, +44% uy lực chỉ bản thân. Dynamax Origin không kế thừa kỹ năng từ đạo cụ hai Vua và không chuyển hệ buff; Powered Core II của Eternatus vẫn có hiệu lực. |
 
-| IT24 | Dragon Flame / Dragon Explosion | CD cả hai 3 hiệp, debuff Flame 3 hiệp, ô bổ sung riêng. Còn thiếu thời hạn/tiêu hao dấu hiệp đồng và cộng dồn debuff. |
+| IT24 | Dragon Flame / Dragon Explosion | CD cả hai 3 hiệp, debuff Flame 3 hiệp và cộng dồn, ô bổ sung riêng; Dragon Blast = Dragon Explosion. Còn thiếu thời hạn/tiêu hao dấu hiệp đồng, công thức/trần cộng dồn. |
 
-| IT25 | Kiếm mục / Khiên mục | Đã chốt Khiên mục DEF/CRIT +36%, giảm ST nhận toàn đội 20%. Còn thiếu đối chiếu tên cũ. |
-| IT26 | Behemoth Blade / Bash | Đã chốt Blade hiệp đồng Bash, debuff Bash 3 hiệp, ô bổ sung riêng. Còn thiếu dấu/tiêu hao, cộng dồn debuff và công thức DAM/DEF. |
+| IT25 | Kiếm mục / Khiên mục | Đã chốt Khiên mục DEF/CRIT +36%, giảm ST nhận toàn đội 20%; Beast Slash/Blast là tên dịch khác của Behemoth Blade/Bash. |
+| IT26 | Behemoth Blade / Bash | Đã chốt Blade hiệp đồng Bash, debuff Bash 3 hiệp và cộng dồn, ô bổ sung riêng. Còn thiếu dấu/tiêu hao, công thức/trần cộng dồn debuff và công thức DAM/DEF. |
 
 ## 5. Nhật ký
 
@@ -941,3 +943,5 @@ Chưa giải đáp: P28–P29 (khái niệm mục tiêu đã từng trúng chiê
 - v1.0 (xác nhận cơ chế đợt 2): thêm mục 3.20, PRO-07 Flame III, cập nhật trạng thái kiểm toán và giữ nguyên mô tả nguồn. Câu lệch mã P14/P15, D01/D02 và câu nhiều vế S06 được ghi rõ; chưa tích hợp catalog/engine.
 
 - v1.0 (xác nhận tiếp P12/P14/P15, D01/D02, S06, T01/T02): Zygarde không trần uy lực; Zeraora +44% cả uy lực/ST khắc chế; Yveltal CD độc riêng mục tiêu, giảm trị liệu suốt trận; Đồ Ăn Thừa +20% trị liệu; Quick Claw tăng SPEED theo xác suất; sét không tự kích hoạt tiếp; Che Chở-T một lần/trận; Bảo Vệ-T/C xét từng đòn và cộng dồn. P30 vẫn chờ giải thích về debuff. Không sửa engine/catalog.
+
+- v1.0 (P30/P36/P38): xác nhận debuff Dragon Flame/Behemoth Bash cộng dồn trong 3 hiệp; chuẩn hóa ba tên dịch cũ; Dynamax Origin không nhận kỹ năng thêm từ đạo cụ hai Vua và không chuyển hệ buff, không vô hiệu đạo cụ riêng của Eternatus. Giữ nguyên hồ sơ nguồn, chưa tích hợp catalog/engine.
