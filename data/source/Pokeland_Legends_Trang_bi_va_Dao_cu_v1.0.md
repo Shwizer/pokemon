@@ -2,7 +2,7 @@
 
 **Phiên bản 1.0 — 29/11/2026**
 
-Nguồn: 7 ảnh giao diện thưởng đủ bộ và kỹ năng của bộ, 11 ảnh đạo cụ đeo và kỹ năng –T, 5 ảnh bộ khuếch đại 2 sao và văn bản về 8 đạo cụ dành riêng do người dùng cung cấp ngày 29/11/2026. Nội dung ghi lại mô tả trong game và quy ước người dùng; chưa kiểm thử thực chiến. Tài liệu độc lập với hồ sơ Pokémon và cơ chế PvP.
+Nguồn: 7 ảnh giao diện thưởng đủ bộ và kỹ năng của bộ, 11 ảnh đạo cụ đeo và kỹ năng –T, 5 ảnh bộ khuếch đại 2 sao và văn bản về 17 đạo cụ dành riêng do người dùng cung cấp ngày 29/11/2026. Nội dung ghi lại mô tả trong game và quy ước người dùng; chưa kiểm thử thực chiến. Tài liệu độc lập với hồ sơ Pokémon và cơ chế PvP.
 
 ## 1. Quy ước
 
@@ -176,8 +176,8 @@ USER_CONFIRMED: xác suất phát động đòn phụ của Sấm Sét (50%) và
 
 | Nhóm chỉ số | HP | DAM | CRIT | DEF | ARM | SPEED |
 |---|---:|---:|---:|---:|---:|---:|
-| A (10 đạo cụ 2 sao Cộng Hưởng) | +131.785 | +27.618 | +17.618 | +26.878 | +16.878 | +6.121 |
-| B (Nam Châm 2 sao và 8 đạo cụ dành riêng mục 3.8) | +129.740 | +27.164 | +17.164 | +26.552 | +16.552 | +6.100 |
+| A (10 đạo cụ phổ thông 2 sao Cộng Hưởng và Lustrous Orb mục 3.10) | +131.785 | +27.618 | +17.618 | +26.878 | +16.878 | +6.121 |
+| B (Nam Châm 2 sao và 16 đạo cụ dành riêng mục 3.8, 3.10) | +129.740 | +27.164 | +17.164 | +26.552 | +16.552 | +6.100 |
 
 ### 3.3. Danh mục đạo cụ phổ thông
 
@@ -441,6 +441,115 @@ Vẫn áp dụng giới hạn 1 đạo cụ/pet và tối đa 1 bộ khuếch đ
 
 Các tên PRO ở bảng là tham chiếu cấp kỹ năng theo nguồn, không tự bổ sung hiệu ứng hoặc cộng thêm lần thứ hai khi đã tính trong hồ sơ đạo cụ. Che Chở-T được định nghĩa một lần và liên kết hai đạo cụ; chưa xác nhận thay đổi được kỹ năng phụ hay không.
 
+### 3.10. Đạo cụ dành riêng cho Pokémon — đợt 2
+
+Nguồn: văn bản người dùng cung cấp ngày 29/11/2026 (DOCUMENTED_USER_TEXT; chưa có ảnh riêng để đối chiếu). Cả 9 đạo cụ đều ★★ (tối đa) • Truyền Cấp 30. Tám đạo cụ đầu dùng nhóm B, riêng Lustrous Orb dùng nhóm A. Giữ nguyên nhãn dạng và điều kiện trong mô tả, không tự suy rộng.
+
+| Nhóm | HP | DAM | CRIT | DEF | ARM | SPEED |
+|---|---:|---:|---:|---:|---:|---:|
+| B (ITEM-20–ITEM-27) | +129.740 | +27.164 | +17.164 | +26.552 | +16.552 | +6.100 |
+| A (ITEM-28) | +131.785 | +27.618 | +17.618 | +26.878 | +16.878 | +6.121 |
+
+| ID | Đạo cụ | Dành riêng (nhãn nguồn) | Nhóm chỉ số | Kỹ năng phụ |
+|---|---|---|---|---|
+| ITEM-20 | Lõi Lửa ★★ | Zygarde Flare Cộng Hưởng | B | Hạt Nhân Tụ Hợp II (EXSK-05) |
+| ITEM-21 | Bảng Đá Huyền Thoại ★★ | Arceus Sáng Thế Cộng Hưởng | B | Bảo Vệ-C (CSK-03) |
+| ITEM-22 | Nguồn Thiên Thạch Cộng Hưởng ★★ | Rayquaza Cộng Hưởng | B | Delta Thiên Không II (EXSK-06) |
+| ITEM-23 | Đá Magma 2 sao | Heatran Cộng Hưởng | B | Iron Defense II (EXSK-07) |
+| ITEM-24 | Biểu Tượng Của Vua 2 sao | MewtwoX Cộng Hưởng | B | Berserk Gene II (EXSK-08) |
+| ITEM-25 | Zygarde Cube 2 sao | Zygarde Cộng Hưởng | B | Cell Synthesis II (EXSK-09) |
+| ITEM-26 | Silver Wing 2 sao | Lugia Cộng Hưởng | B | Sound of Sea II (EXSK-10) |
+| ITEM-27 | Round Flash 2 sao | Zeraora Cộng Hưởng | B | Pulse (EXSK-11) |
+| ITEM-28 | Lustrous Orb 2 Sao-Cộng Hưởng | Palkia | A | Phòng Ngự-T (TSK-07) |
+
+#### ITEM-20 — Lõi Lửa ★★
+
+- Dành riêng (nhãn nguồn): Zygarde Flare Cộng Hưởng.
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
+- **Lõi Lửa ★★:** Nếu Pokémon mang vật phẩm này là Zygarde Lửa Cộng Hưởng, tăng 50% uy lực kỹ năng của bản thân, khi có Zygarde trên chiến trường, bản thân và nó đều tăng thêm 50% uy lực kỹ năng (hiệu ứng không thể bị giải trừ).
+- **Hạt Nhân Tụ Hợp II:** Zygarde Lửa Cộng Hưởng trong trận đấu có thêm các đặc tính: Long Ngữ III, Quá Tự Tin III.
+- Ghi chú kiểm toán: Zygarde Lửa là cách gọi trong mô tả nguồn của Zygarde Flare. Chưa xác nhận Zygarde phải cùng phe hay chỉ cần trên chiến trường, cách kết hợp hai mức +50% và thời điểm mất/giữ buff khi Zygarde rời trận.
+
+#### ITEM-21 — Bảng Đá Huyền Thoại ★★
+
+- Dành riêng (nhãn nguồn): Arceus Sáng Thế Cộng Hưởng.
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
+- **Bảng Đá Huyền Thoại ★★:** Nếu Pokémon mang vật phẩm này là Arceus Sáng Thế Cộng Hưởng, thì sức mạnh kỹ năng của Arceus Sáng Thế Cộng Hưởng sẽ tăng 50%, Khi có bất kỳ Arceus nào trên chiến trường, bản thân và Arceus đó đều nhận được hiệu ứng tăng gấp đôi chỉ số, đồng thời trong 3 hiệp sau khi hành động có thể hành động lại (hiệu ứng không thể bị giải trừ).
+- **Bảo Vệ-C:** Khi bị tấn công, có 50% tỉ lệ tăng 40% DEF & ARM cho bản thân, kéo dài 2 hiệp.
+- Ghi chú kiểm toán: Chưa xác nhận điều kiện có Arceus khác, cùng phe hay khác phe, cách xử lý nhiều Arceus, phạm vi chỉ số gấp đôi, số lượt hành động lại và thời điểm bắt đầu 3 hiệp. Không thay đổi quy tắc đội hình hiện hành hoặc tự đưa Arceus lưu trữ trở lại.
+
+#### ITEM-22 — Nguồn Thiên Thạch Cộng Hưởng ★★
+
+- Dành riêng (nhãn nguồn): Rayquaza Cộng Hưởng.
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
+- **Nguồn Thiên Thạch Cộng Hưởng ★★:** Nếu Rayquaza Cộng Hưởng hoặc Dynamax đeo đạo cụ này, uy lực skill tăng 44% và vào trận có sẵn 3 tầng Rồng Thăng Thiên.
+- **Delta Thiên Không II:** Rayquaza Cộng Hưởng nhận thêm thuộc tính trong chiến đấu: Draco Limit III và Moxie III.
+- Ghi chú kiểm toán: Nhãn dành riêng Rayquaza CH, mô tả ghi CH hoặc Dynamax; giữ nguyên phạm vi, chưa xác nhận điều kiện đeo và hiệu lực kỹ năng phụ trên dạng Dynamax không CH.
+
+#### ITEM-23 — Đá Magma 2 sao
+
+- Dành riêng (nhãn nguồn): Heatran Cộng Hưởng.
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
+- **Đá Magma 2 sao:** Nếu đeo đạo cụ này cho Heatran cộng hưởng, sát thương skill hệ Lửa của Heatran cộng hưởng tăng 36%, sát thương phải chịu của bản thân giảm 24%.
+- **Iron Defense II:** Trong chiến đấu, Heatran cộng hưởng có thêm PRO: Stamina III.
+- Ghi chú kiểm toán: Tăng sát thương skill Lửa, không tự chuyển thành tăng uy lực. Chưa xác nhận cách phối hợp giảm thương với nguồn khác.
+
+#### ITEM-24 — Biểu Tượng Của Vua 2 sao
+
+- Dành riêng (nhãn nguồn): MewtwoX Cộng Hưởng.
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
+- **Biểu Tượng Của Vua 2 sao:** Nếu đeo đạo cụ này cho MewtwoX cộng hưởng, uy lực skill của MewtwoX cộng hưởng tăng 44%, mỗi lần tấn công bạo kích xong SPEED sẽ tăng 12%, được cộng dồn 5 lần, không thể bị xóa.
+- **Berserk Gene II:** Trong chiến đấu, MewtwoX cộng hưởng có thêm PRO: Liên Kích III, Moxie III.
+- Ghi chú kiểm toán: Không tự mở rộng sang Mewtwo Y, Armor Mewtwo hoặc Dark Mewtwo X. Chưa xác nhận cách đếm lần bạo kích khi nhiều hit/mục tiêu.
+
+#### ITEM-25 — Zygarde Cube 2 sao
+
+- Dành riêng (nhãn nguồn): Zygarde Cộng Hưởng.
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
+- **Zygarde Cube 2 sao:** Uy lực skill của Zygare cộng hưởng +44%, mỗi lần tấn công bạo kích xong, uy lực skill tăng vĩnh viễn 8%.
+- **Cell Synthesis II:** Zygarde cộng hưởng khi chiến đấu có thêm PRO: Liên Kích III, Moxie III.
+- Ghi chú kiểm toán: Giữ nguyên chữ Zygare trong hiệu ứng nguồn. Không tự gán trần cho mức tăng 8%; chưa xác nhận đếm theo hit hay kỹ năng, cách cộng dồn.
+
+#### ITEM-26 — Silver Wing 2 sao
+
+- Dành riêng (nhãn nguồn): Lugia Cộng Hưởng.
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
+- **Silver Wing 2 sao:** Uy lực skill của Lugia cộng hưởng 44%, nhân đôi hiệu quả ở 2 hiệp đầu.
+- **Sound of Sea II:** Lugia cộng hưởng khi chiến đấu có thêm PRO: Long Ngữ III, Trí Tuệ III.
+- Ghi chú kiểm toán: Mô tả nguồn thiếu dấu + trước 44%; giữ nguyên. Chưa xác nhận nhân đôi phần thưởng uy lực hay toàn bộ hệ số hiệu ứng, cách đếm hai hiệp đầu.
+
+#### ITEM-27 — Round Flash 2 sao
+
+- Dành riêng (nhãn nguồn): Zeraora Cộng Hưởng.
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
+- **Ball Lightning 2 sao:** Nếu Echo Zeraora mang vật phẩm này, uy lực và ST khắc chế bản thân tăngC:EDFF00FF>44%
+- **Pulse:** Khi chiến đấu, Zeraora cộng hưởng có thêm đặc tính: Levitate, Berserk III.
+- Ghi chú kiểm toán: Tên kỹ năng chính Ball Lightning khác tên đạo cụ Round Flash. Chuỗi C:EDFF00FF> có vẻ là mã định dạng lỗi, giữ nguyên dữ liệu. Giá trị đọc được 44%, chưa xác nhận phạm vi chính xác, quan hệ Echo Zeraora và Zeraora CH. Levitate không ghi cấp.
+
+#### ITEM-28 — Lustrous Orb 2 Sao-Cộng Hưởng
+
+- Dành riêng (nhãn nguồn): Palkia.
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm A.
+- **Lustrous Orb 2 Sao-Cộng Hưởng:** Trân châu quý, nếu đeo cho Palkia uy lực skill sẽ tăng 52%, và nhận được 1 khiên bằng 30% HP của bản thân.
+- **Phòng Ngự-T:** Tăng 20% DEF và ARM cho bản thân.
+- Ghi chú kiểm toán: Nhãn chỉ ghi Palkia, không tự mở rộng sang mọi dạng. Chưa xác nhận cơ sở HP và thời điểm, thời hạn, cộng dồn khiên.
+
+### 3.11. Kỹ năng phụ bổ sung — đợt 2
+
+| ID | Kỹ năng | Hiệu ứng hoặc PRO theo nguồn | Đạo cụ nguồn |
+|---|---|---|---|
+| EXSK-05 | Hạt Nhân Tụ Hợp II | Long Ngữ III, Quá Tự Tin III. | ITEM-20 |
+| CSK-03 | Bảo Vệ-C | Khi bị tấn công, có 50% tỉ lệ tăng 40% DEF & ARM cho bản thân, kéo dài 2 hiệp. | ITEM-21 |
+| EXSK-06 | Delta Thiên Không II | Draco Limit III, Moxie III. | ITEM-22 |
+| EXSK-07 | Iron Defense II | Stamina III. | ITEM-23 |
+| EXSK-08 | Berserk Gene II | Liên Kích III, Moxie III. | ITEM-24 |
+| EXSK-09 | Cell Synthesis II | Liên Kích III, Moxie III. | ITEM-25 |
+| EXSK-10 | Sound of Sea II | Long Ngữ III, Trí Tuệ III. | ITEM-26 |
+| EXSK-11 | Pulse | Levitate, Berserk III. | ITEM-27 |
+| TSK-07 | Phòng Ngự-T | Tăng 20% DEF và ARM cho bản thân. | ITEM-28 |
+
+Bảo Vệ-C khác Bảo Vệ–T (40% so với 30% DEF/ARM, cùng xác suất 50%, 2 hiệp). Phòng Ngự-T khác Phòng Ngự-C (20% so với 30% DEF/ARM). Không gộp hai kỹ năng khác cấp hoặc tự coi cùng một nhóm PRO là hiệu ứng giống nhau khi tên khác; cần đối chiếu định nghĩa gốc. Pulse không ghi hậu tố II, không tự thêm cấp.
+
 ## 4. Những điểm chưa xác nhận để tích hợp mô phỏng
 
 | Mã | Phạm vi | Điểm cần làm rõ |
@@ -461,12 +570,16 @@ Các tên PRO ở bảng là tham chiếu cấp kỹ năng theo nguồn, không 
 | IT6 | Kỹ năng –T | Bảo Vệ–T xét từng hit hay mỗi lần bị tấn công; làm mới hay cộng dồn buff; Khát Máu–T tính trên sát thương nào, tương tác với Harvest, hộ thuẫn, chống hồi máu; khả năng thay đổi kỹ năng –T. |
 | IT7 | Giới hạn build | Đã chốt tối đa một đạo cụ/pet và một bộ khuếch đại/đạo cụ. Chưa chốt giới hạn sử dụng cùng loại đạo cụ hoặc bộ khuếch đại giữa nhiều pet trong đội. |
 | IT8 | Bộ khuếch đại 2 sao | Đã xác nhận nghĩa Kháng bạo, Né bạo, đơn vị 15% và kỹ năng –T thuộc đạo cụ. Còn thiếu công thức xác suất, thứ tự xử lý Kháng bạo/Né bạo/Bền/Né thường và kiểm tra chỉ số kèm Truyền đã bao gồm khuếch đại hay chưa. |
-
 | IT9 | Đạo cụ dành riêng | Đối chiếu dạng đủ điều kiện với nhãn và mô tả nguồn; đặc biệt Armarouge/Ceruledge và cụm Bá Chủ Cộng Hưởng của Koraidon/Miraidon. |
 | IT10 | Kyurem | Cơ sở hồi 40% HP, thời điểm kích hoạt chu kỳ 3 hiệp, Đổi Chế Độ và tương tác với nội tại gốc. |
 | IT11 | Kỹ năng/PRO bổ sung | Nội dung Dragon Flame, Dragon Explosion, PRO và cấp chưa ghi; cơ chế cấp kỹ năng, tránh cộng trùng PRO. |
 | IT12 | Hỗ trợ đội | Cách tính “miễn giảm sát thương +20%”; Grassy Seed và Độc Tố Thần Kinh có áp dụng cho người đeo đủ hệ, thời hạn và cách cộng dồn. |
 | IT13 | Che Chở-T | Số lần kích hoạt, thời hạn, CD, làm mới/cộng dồn hộ thuẫn khi HP dưới 50%. |
+
+| IT14 | Lõi Lửa / Bảng Đá Huyền Thoại | Phạm vi điều kiện đồng đội/đối thủ, có cần Pokémon khác bản thân, cộng dồn uy lực, gấp đôi chỉ số, số lần hành động lại trong 3 hiệp và thời điểm buff mất hoặc giữ. |
+| IT15 | Rayquaza / Mewtwo X / Zygarde / Lugia | Phạm vi dạng được dùng đạo cụ; đếm lần bạo kích, trần cộng dồn +8% uy lực và ý nghĩa nhân đôi hiệu quả Silver Wing. |
+| IT16 | Round Flash | Tên Ball Lightning, Echo Zeraora, mã định dạng lỗi C:EDFF00FF>44%, phạm vi tăng uy lực và sát thương khắc chế; cấp Levitate. |
+| IT17 | Lustrous Orb | Cơ sở HP, thời điểm, thời hạn và cộng dồn khiên 30%; phạm vi dạng Palkia hợp lệ. |
 
 ## 5. Nhật ký
 
@@ -481,3 +594,5 @@ Các tên PRO ở bảng là tham chiếu cấp kỹ năng theo nguồn, không 
 - v1.0 (xác nhận bổ sung 29/11/2026): kỹ năng –T thuộc đạo cụ, không thuộc bộ khuếch đại; chuẩn hóa ID TSK-01–TSK-05 (trước đây AMP-01–AMP-05). Kháng bạo giảm xác suất bị bạo kích, Né bạo là xác suất né đòn bạo kích, Ngâm Nước +15% Kháng bạo. Giữ nguyên 7 set, 11 đạo cụ, 5 kỹ năng –T và 5 bộ khuếch đại 2 sao; chưa tích hợp engine.
 
 - v1.0 (đợt 1 đạo cụ dành riêng ngày 29/11/2026): thêm ITEM-12–ITEM-19, 8 đạo cụ dành riêng, 7 định nghĩa kỹ năng phụ mới (1 –T, 2 –C, 4 kỹ năng riêng cấp II). Tổng 19 đạo cụ, 12 định nghĩa kỹ năng phụ, 5 bộ khuếch đại, 7 set. Nguồn văn bản, chưa tích hợp engine; còn các đợt đạo cụ dành riêng tiếp theo.
+
+- v1.0 (đợt 2 đạo cụ dành riêng ngày 29/11/2026): thêm ITEM-20–ITEM-28, 9 đạo cụ và 9 định nghĩa kỹ năng phụ mới (1 –T, 1 –C, 7 kỹ năng riêng, trong đó Pulse không ghi cấp II). Tổng 28 đạo cụ (11 phổ thông, 17 dành riêng), 21 định nghĩa kỹ năng phụ (7 –T, 3 –C, 11 riêng), 5 bộ khuếch đại, 7 set. Giữ nguyên nguồn văn bản, chưa tích hợp engine.
