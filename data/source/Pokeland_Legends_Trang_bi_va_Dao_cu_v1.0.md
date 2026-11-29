@@ -717,6 +717,34 @@ Nguồn: mô tả văn bản do người dùng cung cấp khi trả lời P03/P0
 - Kỹ năng này có thể đánh trúng pet đang bay, lặn, khoan đất và ở trạng thái Shadow Force.
 - Chưa ghi thời hạn, khả năng cộng dồn/xóa của hai debuff và dấu hiệp đồng. Công thức dựa DAM/DEF chưa có số chính thức; có thể tham chiếu mô hình P2 của PvP v2.0 (không phải công thức game), không tự xác nhận áp dụng đồng nhất. Không suy ra xuyên/xóa khiên thông thường từ Hồn Hộ Vệ.
 
+### 3.16. Từ điển PRO chung — đợt xác nhận 1
+
+Nguồn: mô tả Lv.1 do người dùng cung cấp trong cuộc trò chuyện. Giữ tên gốc và nội dung, chỉ chuẩn hóa định danh khi người dùng xác nhận. Các PRO do đạo cụ cấp là tham chiếu đến định nghĩa này; chưa chốt cộng dồn với PRO trùng tên ở bốn ô PRO thông thường.
+
+| ID | PRO | Cấp | Nội dung | Pokémon nhận từ đạo cụ | Trạng thái |
+|---|---|---|---|---|---|
+| PRO-01 | Holy Body (Bánh Thánh) | Lv.1 | Không bị ảnh hưởng giảm DAM, CRIT, DEF, ARM, SPEED. | Black Kyurem, White Kyurem | USER_CONFIRMED: Bánh Thánh = Holy Body. |
+| PRO-02 | Double Hit III | Lv.1 | Khi bắt đầu mỗi hiệp đều tăng 1 lần DAM, mỗi lần tăng 8% DAM, kéo dài 5 hiệp (được cộng dồn 5 lần). | Corviknight, Eternatus | DOCUMENTED_USER_TEXT |
+| PRO-03 | Draco Limit III | Lv.1 | Khi bắt đầu mỗi hiệp đều tăng 1 lần CRIT, mỗi lần tăng 8% (Được cộng dồn 5 lần). | Rayquaza, Eternatus | DOCUMENTED_USER_TEXT; không ghi thời hạn, không tự áp 5 hiệp của Double Hit. |
+| PRO-04 | Focus Light III | Lv.1 | Khi chiến đấu có thể hút tấn công đơn thể của pet địch, kéo dài 3 hiệp. | Armarouge | DOCUMENTED_USER_TEXT |
+| PRO-05 | Moxie III | Lv.1 | Cứ đánh bại 1 pet, tăng 15% DAM và CRIT. | Rayquaza, Mewtwo X, Zygarde, Corviknight | DOCUMENTED_USER_TEXT; chưa ghi thời hạn, trần hay cách tính khi đồng đội kết liễu. |
+| PRO-06 | Smart III | Lv.1 | Tăng 16% CRIT, và không chịu ảnh hưởng giảm CRIT. | Chưa liên kết trực tiếp với tên PRO trên đạo cụ; nghi tương ứng Trí Tuệ III của Lugia. | DOCUMENTED_USER_TEXT; alias Trí Tuệ III chưa xác nhận. |
+
+- Holy Body chỉ ghi miễn giảm năm chỉ số DAM/CRIT/DEF/ARM/SPEED; không suy ra miễn khóa tăng chỉ số hoặc miễn mọi debuff.
+- Double Hit III là buff DAM đầu mỗi hiệp, không tự diễn giải là đánh hai hit. Draco Limit III là buff CRIT đầu mỗi hiệp. Mỗi loại tối đa 5 tầng (+40% danh nghĩa nếu cộng tuyến tính trong cùng buff); quy tắc làm mới/hết hạn của các tầng chưa xác nhận.
+- Smart III không tự coi CRIT là tỉ lệ bạo kích; CRIT là đặc công.
+- Người dùng xác nhận chưa tìm thấy Floral Healing III (Armarouge) và Flame III (Ceruledge). Giữ UNKNOWN, không thay bằng cơ chế Pokémon chính thống.
+
+| Tên trong đạo cụ | Tên có khả năng tương ứng | Pokémon | Trạng thái |
+|---|---|---|---|
+| Bánh Thánh | Holy Body | Black/White Kyurem | USER_CONFIRMED |
+| Liên Kích III | Double Hit III | Black Kyurem, Mewtwo X, Zygarde | Chưa xác nhận alias |
+| Long Ngữ III | Draco Limit III | White Kyurem, Zygarde Flare, Lugia, Mewtwo Y | Chưa xác nhận alias |
+| Quá Tự Tin III | Moxie III | Zygarde Flare | Chưa xác nhận alias |
+| Trí Tuệ III | Smart III | Lugia | Chưa xác nhận alias |
+
+Các PRO đã có mô tả tóm tắt trong hồ sơ nền v1.9 (chưa phải mô tả đầy đủ mới gửi): Berserk III (HP dưới 50%: +40% ST skill), Stamina III (chịu ST: +6% DEF/ARM, không ghi trần), Levitate (miễn ST skill Đất), Speed Boost III (đầu lượt +12% Speed, 3 lượt tối đa 3 tầng), Machamp III (+16% DAM, miễn giảm DAM). Không cần tạo hiệu ứng khác chỉ vì tên Việt/Anh khác nhau; chỉ hợp nhất sau xác nhận.
+
 ## 4. Những điểm chưa xác nhận để tích hợp mô phỏng
 
 | Mã | Phạm vi | Điểm cần làm rõ |
@@ -739,7 +767,7 @@ Nguồn: mô tả văn bản do người dùng cung cấp khi trả lời P03/P0
 | IT8 | Bộ khuếch đại 2 sao | Đã xác nhận nghĩa Kháng bạo, Né bạo, đơn vị 15% và kỹ năng –T thuộc đạo cụ. Còn thiếu công thức xác suất, thứ tự xử lý Kháng bạo/Né bạo/Bền/Né thường và kiểm tra chỉ số kèm Truyền đã bao gồm khuếch đại hay chưa. |
 | IT9 | Đạo cụ dành riêng | Đối chiếu dạng đủ điều kiện với nhãn và mô tả nguồn; đặc biệt Armarouge/Ceruledge và cụm Bá Chủ Cộng Hưởng của Koraidon/Miraidon. |
 | IT10 | Kyurem | Cơ sở hồi 40% HP, thời điểm kích hoạt chu kỳ 3 hiệp, Đổi Chế Độ và tương tác với nội tại gốc. |
-| IT11 | Kỹ năng/PRO bổ sung | Đã nhận Dragon Flame và Dragon Explosion; còn thiếu định nghĩa PRO, cấp chưa ghi, quy tắc cộng trùng PRO, quan hệ Dragon Explosion/Dragon Blast, cách sử dụng kỹ năng cấp thêm. |
+| IT11 | Kỹ năng/PRO bổ sung | Đã nhận Dragon Flame/Explosion và 6 mô tả PRO Lv.1; đã xác nhận Holy Body = Bánh Thánh. Floral Healing III và Flame III chưa tìm thấy; 4 alias còn chờ xác nhận, cùng quy tắc cộng trùng PRO, quan hệ Dragon Explosion/Dragon Blast và cách dùng kỹ năng cấp thêm. |
 | IT12 | Hỗ trợ đội | Đã chốt Fierce Dragon Scale giảm 20% ST nhận toàn đội; Grassy Seed và Độc Tố Thần Kinh còn cần xác nhận người đeo tự hưởng, thời hạn và cộng dồn. |
 | IT13 | Che Chở-T | Số lần kích hoạt, thời hạn, CD, làm mới/cộng dồn hộ thuẫn khi HP dưới 50%. |
 | IT14 | Lõi Lửa / Bảng Đá Huyền Thoại | Đã chốt Flare +100%, Zygarde +50%, giữ buff sau Zygarde chết; Arceus thứ hai cùng/khác phe, gấp đôi 6 chỉ số, 2 hành động mỗi hiệp trong 3 hiệp đầu. Còn thiếu xử lý nhiều Arceus, bộ đếm hiệp phụ, HP hiện tại và thứ tự nhân chỉ số. |
@@ -777,3 +805,5 @@ Nguồn: mô tả văn bản do người dùng cung cấp khi trả lời P03/P0
 - v1.0 (kết thúc đợt thu thập đạo cụ): thêm ITEM-39 và EXSK-16. Tổng 39 đạo cụ (11 phổ thông, 28 dành riêng), 27 định nghĩa kỹ năng phụ (8 –T, 3 –C, 16 riêng), 5 bộ khuếch đại, 7 set. Nhóm A có 14, nhóm B có 25 đạo cụ. Người dùng xác nhận hết danh sách đợt này. Chờ giải đáp cơ chế và PRO; chưa tích hợp Combat Engine.
 
 - v1.0 (xác nhận P01–P09): cập nhật cơ chế Eternatus, Arceus, Koraidon, Miraidon, Zygarde Flare, Melmetal, Pummel Urshifu, Corviknight và Marshadow; thêm ACT-01/ACT-02 Dragon Explosion và Dragon Flame. P08 phần đối tượng hút HP còn dấu hỏi; giữ các điểm chưa trả lời. Không sửa hồ sơ nền/catalog hoặc Combat Engine.
+
+- v1.0 (PRO chung đợt 1): thêm 6 định nghĩa Lv.1, xác nhận Holy Body = Bánh Thánh; ghi Floral Healing III và Flame III chưa tìm thấy; chưa hợp nhất 4 alias còn lại. Không sửa danh mục 39 đạo cụ hoặc Combat Engine.
