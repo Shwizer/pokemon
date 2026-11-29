@@ -1,5 +1,6 @@
 "use client";
 
+import { displayPokemonName } from "./display-terms";
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import {
@@ -39,9 +40,9 @@ export function RefLink({section,line,document="base"}:{section:string;line?:num
 }
 export function ProfileTable({rows,open}:{rows:Profile[];open:(id:string)=>void}) {
   return <div className="table-wrap"><table><thead><tr><th>Pokémon</th><th>Dạng</th><th>HP</th><th>DAM</th><th>CRIT</th><th>DEF</th><th>ARM</th><th>Speed</th><th>BST</th><th><span className="sr-only">Chi tiết</span></th></tr></thead><tbody>
-    {rows.map(p=><tr key={p.id}><td><button className="profileName" onClick={()=>open(p.id)}>{p.name}</button></td><td><Stage stage={p.stage}/></td>
+    {rows.map(p=><tr key={p.id}><td><button className="profileName" onClick={()=>open(p.id)}>{displayPokemonName(p.name)}</button></td><td><Stage stage={p.stage}/></td>
       {Object.entries(p.stats).length > 0 && (["hp","dam","crit","def","arm","speed"] as const).map(stat=><td key={stat}>{p.stats[stat] ?? "—"}</td>)}
-      <td className="mono green">{p.bst ?? "—"}</td><td><button className="icon-button" onClick={()=>open(p.id)} aria-label={`Xem ${p.name}`}><ChevronRight size={16}/></button></td></tr>)}
+      <td className="mono green">{p.bst ?? "—"}</td><td><button className="icon-button" onClick={()=>open(p.id)} aria-label={`Xem ${displayPokemonName(p.name)}`}><ChevronRight size={16}/></button></td></tr>)}
   </tbody></table>{!rows.length && <p className="empty">Không tìm thấy hồ sơ phù hợp.</p>}</div>;
 }
 

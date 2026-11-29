@@ -1,5 +1,6 @@
 "use client";
 
+import { displayPokemonName } from "./display-terms";
 import { useEffect, useRef, useState } from "react";
 import { number, type Catalog } from "./data";
 import { useLiveSetup } from "./live-setup";
@@ -160,7 +161,7 @@ function LeagueTables({data,checkpoint,results,selected,select}:{
 }) {
   const teams=checkpoint.teams;
   const lookup=new Map(teams.map(team=>[team.id,team]));
-  const profiles=new Map(data.profiles.map(profile=>[profile.id,profile.name]));
+  const profiles=new Map(data.profiles.map(profile=>[profile.id,displayPokemonName(profile.name)]));
   const matches=new Map(results.matches.flatMap(match=>[
     [JSON.stringify([match.a,match.b]),{...match,wins:match.aWins,losses:match.bWins,first:match.firstA,priority:match.tieA,otherPriority:match.tieB}],
     [JSON.stringify([match.b,match.a]),{...match,wins:match.bWins,losses:match.aWins,first:match.firstB,priority:match.tieB,otherPriority:match.tieA}],
