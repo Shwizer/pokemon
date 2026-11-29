@@ -168,7 +168,7 @@ USER_CONFIRMED: xác suất phát động đòn phụ của Sấm Sét (50%) và
 - USER_CONFIRMED (29/11/2026): mỗi pet chỉ được đeo tối đa 1 đạo cụ; mỗi đạo cụ đeo gắn tối đa 1 bộ khuếch đại (1/1).
 - Đạo cụ đeo là hạng mục riêng, không đồng nhất với trang sức trong set áo/giày.
 - Cả 11 ảnh ghi “★★ (tối đa) · Truyền Cấp 30” và “Mọi Pokémon đều mang được”. Trong đó 10 đạo cụ ghi Cộng Hưởng, riêng Nam Châm không ghi Cộng Hưởng.
-- Kỹ năng đầu tiên trên ảnh là hiệu ứng của đạo cụ; kỹ năng mang hậu tố –T là hiệu ứng phụ xuất hiện trên ảnh; chưa xác nhận đó là hiệu ứng của bộ khuếch đại hay cơ chế Truyền riêng. Lưu riêng hiệu ứng đạo cụ, kỹ năng –T và bộ khuếch đại có ảnh riêng; không tự giả định quan hệ lắp giữa chúng. Chưa xác nhận ma trận tương thích, điều kiện tháo/lắp hay danh sách đầy đủ các bộ khuếch đại.
+- Kỹ năng đầu tiên trên ảnh là hiệu ứng của đạo cụ; USER_CONFIRMED: kỹ năng mang hậu tố –T là kỹ năng của chính đạo cụ, không thuộc bộ khuếch đại và không chiếm ô khuếch đại. Lưu riêng hiệu ứng chính của đạo cụ, kỹ năng –T đi kèm và bộ khuếch đại. Chưa xác nhận khả năng thay đổi kỹ năng –T. Chưa xác nhận ma trận tương thích, điều kiện tháo/lắp hay danh sách đầy đủ các bộ khuếch đại.
 - Chỉ số bên trái là “Vật phẩm cho (kèm Truyền)” ở cấp độ ghi trong ảnh, giữ nguyên dấu phân cách hàng nghìn. Không cộng trực tiếp vào BST nền và không tự quy đổi về thang chỉ số hồ sơ Pokémon.
 - Dữ liệu ảnh = DOCUMENTED; giới hạn số ô = USER_CONFIRMED; những cơ chế chưa có mô tả = UNKNOWN.
 
@@ -183,17 +183,17 @@ USER_CONFIRMED: xác suất phát động đòn phụ của Sấm Sét (50%) và
 
 | ID | Tên | Nhóm chỉ số | Kỹ năng –T trong ảnh |
 |---|---|---|---|
-| ITEM-01 | Đồ Ăn Thừa 2 Sao–Cộng Hưởng | A | Bảo Vệ–T (AMP-01) |
-| ITEM-02 | Nam Châm 2 sao | B | Đánh Mạnh–T (AMP-02) |
-| ITEM-03 | Kính Wide 2 Sao–Cộng Hưởng | A | Né–T (AMP-03) |
-| ITEM-04 | Metal Coat 2 Sao–Cộng Hưởng | A | Đánh Mạnh–T (AMP-02) |
-| ITEM-05 | Muscle Band 2 Sao–Cộng Hưởng | A | Khát Máu–T (AMP-04) |
-| ITEM-06 | Tro Gỗ 2 Sao–Cộng Hưởng | A | Đánh Mạnh–T (AMP-02) |
-| ITEM-07 | Mystic Water 2 Sao–Cộng Hưởng | A | Đánh Mạnh–T (AMP-02) |
-| ITEM-08 | Quick Claw 2 Sao–Cộng Hưởng | A | Thần Tốc–T (AMP-05) |
-| ITEM-09 | Kính Vạn Hoa 2 Sao–Cộng Hưởng | A | Khát Máu–T (AMP-04) |
-| ITEM-10 | Đai Đen 2 Sao–Cộng Hưởng | A | Đánh Mạnh–T (AMP-02) |
-| ITEM-11 | Long Nha 2 Sao–Cộng Hưởng | A | Đánh Mạnh–T (AMP-02) |
+| ITEM-01 | Đồ Ăn Thừa 2 Sao–Cộng Hưởng | A | Bảo Vệ–T (TSK-01) |
+| ITEM-02 | Nam Châm 2 sao | B | Đánh Mạnh–T (TSK-02) |
+| ITEM-03 | Kính Wide 2 Sao–Cộng Hưởng | A | Né–T (TSK-03) |
+| ITEM-04 | Metal Coat 2 Sao–Cộng Hưởng | A | Đánh Mạnh–T (TSK-02) |
+| ITEM-05 | Muscle Band 2 Sao–Cộng Hưởng | A | Khát Máu–T (TSK-04) |
+| ITEM-06 | Tro Gỗ 2 Sao–Cộng Hưởng | A | Đánh Mạnh–T (TSK-02) |
+| ITEM-07 | Mystic Water 2 Sao–Cộng Hưởng | A | Đánh Mạnh–T (TSK-02) |
+| ITEM-08 | Quick Claw 2 Sao–Cộng Hưởng | A | Thần Tốc–T (TSK-05) |
+| ITEM-09 | Kính Vạn Hoa 2 Sao–Cộng Hưởng | A | Khát Máu–T (TSK-04) |
+| ITEM-10 | Đai Đen 2 Sao–Cộng Hưởng | A | Đánh Mạnh–T (TSK-02) |
+| ITEM-11 | Long Nha 2 Sao–Cộng Hưởng | A | Đánh Mạnh–T (TSK-02) |
 
 ### 3.4. Hiệu ứng cố định của từng đạo cụ
 
@@ -203,7 +203,7 @@ Nguồn: `image(20261129-060303).png`.
 
 - Nhóm chỉ số: A; 2 sao tối đa, Truyền Cấp 30.
 - Hiệu ứng: Sau khi đeo đạo cụ, khi kết thúc mỗi hiệp, hồi 20% HP tối đa. Khi được trị liệu, tăng 20 hiệu quả trị liệu.
-- Kỹ năng –T hiển thị trong ảnh: AMP-01 — Bảo Vệ–T.
+- Kỹ năng –T hiển thị trong ảnh: TSK-01 — Bảo Vệ–T.
 - Ghi chú: Ảnh ghi “20 hiệu quả trị liệu”, không có dấu %, chưa xác định đơn vị và cơ sở tính.
 
 #### ITEM-02 — Nam Châm 2 sao
@@ -212,7 +212,7 @@ Nguồn: `image(20261129-060312).png`.
 
 - Nhóm chỉ số: B; 2 sao tối đa, Truyền Cấp 30.
 - Hiệu ứng: Sau khi đeo, uy lực skill hệ Điện, Cỏ, Yêu của pet đeo tăng 31%.
-- Kỹ năng –T hiển thị trong ảnh: AMP-02 — Đánh Mạnh–T.
+- Kỹ năng –T hiển thị trong ảnh: TSK-02 — Đánh Mạnh–T.
 - Ghi chú: Tên kỹ năng trong ảnh: Magnet 2 sao. Đây là bản 2 sao không ghi Cộng Hưởng; không tự bổ sung hiệu ứng của bản Cộng Hưởng.
 
 #### ITEM-03 — Kính Wide 2 Sao–Cộng Hưởng
@@ -221,7 +221,7 @@ Nguồn: `image(20261129-060322).png`.
 
 - Nhóm chỉ số: A; 2 sao tối đa, Truyền Cấp 30.
 - Hiệu ứng: Phóng to đồ vật. Đeo vào tỉ lệ Trúng và tỉ lệ khống chế tăng 39%, và miễn dịch hiệu quả khống chế trong 6 hiệp.
-- Kỹ năng –T hiển thị trong ảnh: AMP-03 — Né–T.
+- Kỹ năng –T hiển thị trong ảnh: TSK-03 — Né–T.
 - Ghi chú: Chưa xác nhận cách tính tỉ lệ khống chế và mốc bắt đầu 6 hiệp.
 
 #### ITEM-04 — Metal Coat 2 Sao–Cộng Hưởng
@@ -230,7 +230,7 @@ Nguồn: `image(20261129-060331).png`.
 
 - Nhóm chỉ số: A; 2 sao tối đa, Truyền Cấp 30.
 - Hiệu ứng: Uy lực skill hệ Thép, Siêu, Thường của pet đeo tăng 40%, sát thương khắc chế gây ra tăng 100%.
-- Kỹ năng –T hiển thị trong ảnh: AMP-02 — Đánh Mạnh–T.
+- Kỹ năng –T hiển thị trong ảnh: TSK-02 — Đánh Mạnh–T.
 
 #### ITEM-05 — Muscle Band 2 Sao–Cộng Hưởng
 
@@ -238,7 +238,7 @@ Nguồn: `image(20261129-060343).png`.
 
 - Nhóm chỉ số: A; 2 sao tối đa, Truyền Cấp 30.
 - Hiệu ứng: Uy lực skill vật lý tăng 30%; sau mỗi lần thi triển kỹ năng, uy lực đều tăng 2%.
-- Kỹ năng –T hiển thị trong ảnh: AMP-04 — Khát Máu–T.
+- Kỹ năng –T hiển thị trong ảnh: TSK-04 — Khát Máu–T.
 - Ghi chú: Chưa xác nhận trần, thời hạn và phạm vi của phần tăng 2% sau mỗi lần thi triển.
 
 #### ITEM-06 — Tro Gỗ 2 Sao–Cộng Hưởng
@@ -247,7 +247,7 @@ Nguồn: `image(20261129-060352).png`.
 
 - Nhóm chỉ số: A; 2 sao tối đa, Truyền Cấp 30.
 - Hiệu ứng: Nhiên liệu đốt. Uy lực skill hệ Lửa, Đất, Nham của pet đeo tăng 40%, sát thương khắc chế gây ra tăng 100%.
-- Kỹ năng –T hiển thị trong ảnh: AMP-02 — Đánh Mạnh–T.
+- Kỹ năng –T hiển thị trong ảnh: TSK-02 — Đánh Mạnh–T.
 
 #### ITEM-07 — Mystic Water 2 Sao–Cộng Hưởng
 
@@ -255,7 +255,7 @@ Nguồn: `image(20261129-060401).png`.
 
 - Nhóm chỉ số: A; 2 sao tối đa, Truyền Cấp 30.
 - Hiệu ứng: Uy lực skill hệ Nước, Băng, Sâu của pet đeo tăng 40%, sát thương khắc chế gây ra tăng 100%.
-- Kỹ năng –T hiển thị trong ảnh: AMP-02 — Đánh Mạnh–T.
+- Kỹ năng –T hiển thị trong ảnh: TSK-02 — Đánh Mạnh–T.
 
 #### ITEM-08 — Quick Claw 2 Sao–Cộng Hưởng
 
@@ -263,7 +263,7 @@ Nguồn: `image(20261129-060411).png`.
 
 - Nhóm chỉ số: A; 2 sao tối đa, Truyền Cấp 30.
 - Hiệu ứng: Đeo xong có lúc SPEED tăng 30%, miễn nhiễm trong 6 vòng BUFF khống chế.
-- Kỹ năng –T hiển thị trong ảnh: AMP-05 — Thần Tốc–T.
+- Kỹ năng –T hiển thị trong ảnh: TSK-05 — Thần Tốc–T.
 - Ghi chú: Giữ nguyên cách diễn đạt “có lúc” và “6 vòng” trong ảnh. Chưa biết điều kiện, xác suất, thời hạn tăng SPEED hoặc thời điểm bắt đầu miễn nhiễm.
 
 #### ITEM-09 — Kính Vạn Hoa 2 Sao–Cộng Hưởng
@@ -272,7 +272,7 @@ Nguồn: `image(20261129-060421).png`.
 
 - Nhóm chỉ số: A; 2 sao tối đa, Truyền Cấp 30.
 - Hiệu ứng: Uy lực skill dạng đặc biệt tăng 30%, sau mỗi lần thi triển kỹ năng thì uy lực đều tăng 2%.
-- Kỹ năng –T hiển thị trong ảnh: AMP-04 — Khát Máu–T.
+- Kỹ năng –T hiển thị trong ảnh: TSK-04 — Khát Máu–T.
 - Ghi chú: Chưa xác nhận trần, thời hạn và phạm vi của phần tăng 2% sau mỗi lần thi triển.
 
 #### ITEM-10 — Đai Đen 2 Sao–Cộng Hưởng
@@ -281,7 +281,7 @@ Nguồn: `image(20261129-060430).png`.
 
 - Nhóm chỉ số: A; 2 sao tối đa, Truyền Cấp 30.
 - Hiệu ứng: Uy lực skill hệ Đánh, Độc, Hồn của pet đeo tăng 40%, sát thương khắc chế gây ra tăng 100%.
-- Kỹ năng –T hiển thị trong ảnh: AMP-02 — Đánh Mạnh–T.
+- Kỹ năng –T hiển thị trong ảnh: TSK-02 — Đánh Mạnh–T.
 
 #### ITEM-11 — Long Nha 2 Sao–Cộng Hưởng
 
@@ -289,19 +289,19 @@ Nguồn: `image(20261129-060441).png`.
 
 - Nhóm chỉ số: A; 2 sao tối đa, Truyền Cấp 30.
 - Hiệu ứng: Uy lực skill hệ Rồng, Bay, Ác của pet đeo tăng 40%, sát thương khắc chế gây ra tăng 100%.
-- Kỹ năng –T hiển thị trong ảnh: AMP-02 — Đánh Mạnh–T.
+- Kỹ năng –T hiển thị trong ảnh: TSK-02 — Đánh Mạnh–T.
 
-### 3.5. Danh mục kỹ năng –T (phân loại chờ xác nhận)
+### 3.5. Danh mục kỹ năng –T của đạo cụ (USER_CONFIRMED)
 
-Các kỹ năng –T dưới đây được trích từ ô kỹ năng thứ hai trong 11 ảnh đạo cụ; chưa có ảnh riêng xác nhận chúng là vật phẩm khuếch đại. Giữ ID AMP-01 đến AMP-05 để không mất liên kết lịch sử. Các ảnh có cùng tên và mô tả được gộp thành một định nghĩa, không nhân số lượng hiệu ứng.
+Các kỹ năng –T dưới đây được trích từ ô kỹ năng thứ hai trong 11 ảnh đạo cụ; người dùng xác nhận đây là kỹ năng của đạo cụ, không phải vật phẩm khuếch đại. ID TSK-01 đến TSK-05 thay thế ID lịch sử AMP-01 đến AMP-05 để phân biệt hai nhóm. Các ảnh có cùng tên và mô tả được gộp thành một định nghĩa, không nhân số lượng hiệu ứng.
 
 | ID | Kỹ năng –T | Hiệu ứng |
 |---|---|---|
-| AMP-01 | Bảo Vệ–T | Khi bị tấn công, có 50% tỉ lệ tăng 30% DEF & ARM cho bản thân, kéo dài 2 hiệp. |
-| AMP-02 | Đánh Mạnh–T | Tăng 12% DAM và CRIT. |
-| AMP-03 | Né–T | Tăng 10% Né. |
-| AMP-04 | Khát Máu–T | Mỗi lần tấn công hút 30% sát thương chuyển thành HP cho bản thân. |
-| AMP-05 | Thần Tốc–T | Khi vào trận, 40% tỉ lệ tăng 100% SPEED cho pet, kéo dài 1 hiệp. |
+| TSK-01 | Bảo Vệ–T | Khi bị tấn công, có 50% tỉ lệ tăng 30% DEF & ARM cho bản thân, kéo dài 2 hiệp. |
+| TSK-02 | Đánh Mạnh–T | Tăng 12% DAM và CRIT. |
+| TSK-03 | Né–T | Tăng 10% Né. |
+| TSK-04 | Khát Máu–T | Mỗi lần tấn công hút 30% sát thương chuyển thành HP cho bản thân. |
+| TSK-05 | Thần Tốc–T | Khi vào trận, 40% tỉ lệ tăng 100% SPEED cho pet, kéo dài 1 hiệp. |
 
 Nguồn từng kỹ năng –T: tra bảng đạo cụ tại mục 3.3 và ảnh tương ứng mục 3.4.
 
@@ -331,14 +331,14 @@ Năm vật phẩm dưới đây được giao diện ghi rõ loại “Bộ khu�
 | AMP-06 | Chúc Phúc Muôn Nơi 2 sao | Không có hiệu ứng đặc biệt trong trận: chỉ cộng các chỉ số ghi ở trên. | `image(20261129-060457).png` |
 | AMP-07 | Tẩy Lôi Điện 2 sao | Khi chiến đấu tăng 10% Trúng cho người đeo. | `image(20261129-060513).png` |
 | AMP-08 | Luyện Lửa Nóng 2 sao | Khi chiến đấu tăng 15% tỉ lệ Bạo kích cho người đeo. | `Screenshot 2026-11-29 130502.png` |
-| AMP-09 | Ngâm Nước 2 sao | Khi chiến đấu tăng 15 tỉ lệ Kháng bạo cho người đeo (ảnh không ghi dấu %). | `image(20261129-060543).png` |
+| AMP-09 | Ngâm Nước 2 sao | Khi chiến đấu tăng 15% tỉ lệ Kháng bạo cho người đeo (ảnh ghi 15 không có dấu %; người dùng xác nhận đơn vị là %). | `image(20261129-060543).png` |
 | AMP-10 | Gió Bay Nhanh 2 sao | Khi chiến đấu tăng 10% Né bạo cho người đeo. | `image(20261129-060555).png` |
 
 - Chúc Phúc Muôn Nơi chỉ cộng chỉ số, không có hiệu ứng đặc biệt trong trận.
-- Giữ nguyên số 15 không có dấu % của Ngâm Nước; chưa xác nhận đơn vị.
-- Không đồng nhất Kháng bạo, Né bạo, Né thông thường và Bền (giảm sát thương bạo kích phải nhận) khi chưa có xác nhận về cơ chế.
+- USER_CONFIRMED: Ngâm Nước tăng 15% Kháng bạo.
+- USER_CONFIRMED: Kháng bạo làm giảm xác suất bị bạo kích; Né bạo là xác suất né đòn bạo kích; Bền giảm sát thương bạo kích phải nhận. Đây là ba cơ chế khác nhau, không đồng nhất với Né thông thường. Chưa xác nhận công thức và thứ tự xử lý giữa các cơ chế.
 - Chưa xác định chỉ số “Vật phẩm cho (kèm Truyền)” của đạo cụ đã bao gồm chỉ số khuếch đại hay chưa; tránh cộng hai lần.
-- Giới hạn đã xác nhận vẫn là 1 đạo cụ/pet, 1 bộ khuếch đại/đạo cụ. Chưa xác nhận quan hệ giữa bộ khuếch đại dạng khối và kỹ năng –T, nên không mặc định chúng là hai ô độc lập hay hai lựa chọn thay thế nhau.
+- Giới hạn đã xác nhận vẫn là 1 đạo cụ/pet, 1 bộ khuếch đại/đạo cụ. Kỹ năng –T thuộc đạo cụ, không thay thế bộ khuếch đại và không chiếm thêm ô. Build có thể gồm đủ set, một đạo cụ với kỹ năng –T của nó và một bộ khuếch đại.
 
 ## 4. Những điểm chưa xác nhận để tích hợp mô phỏng
 
@@ -358,10 +358,10 @@ Năm vật phẩm dưới đây được giao diện ghi rõ loại “Bộ khu�
 | IT3 | Kính Wide / Quick Claw | Cơ sở tăng tỉ lệ khống chế, xác suất và điều kiện SPEED của Quick Claw, thời điểm bắt đầu và cách đếm 6 hiệp/vòng miễn khống chế. |
 | IT4 | Đạo cụ tăng uy lực hệ | Cơ sở và phạm vi của tăng sát thương khắc chế 100%; tương tác với ngoại lệ khắc hệ và các loại sát thương không thông thường. |
 | IT5 | Muscle Band / Kính Vạn Hoa | Phần +2% uy lực mỗi lần thi triển áp dụng cho skill nào, cộng dồn theo cách nào, có trần hay không; có tính kỹ năng hỗ trợ và Nộ không. |
-| IT6 | Bộ khuếch đại | Bảo Vệ–T xét từng hit hay mỗi lần bị tấn công; làm mới hay cộng dồn buff; Khát Máu–T tính trên sát thương nào, tương tác với Harvest, hộ thuẫn, chống hồi máu; tương thích lắp giữa các đạo cụ. |
+| IT6 | Kỹ năng –T | Bảo Vệ–T xét từng hit hay mỗi lần bị tấn công; làm mới hay cộng dồn buff; Khát Máu–T tính trên sát thương nào, tương tác với Harvest, hộ thuẫn, chống hồi máu; khả năng thay đổi kỹ năng –T. |
 | IT7 | Giới hạn build | Đã chốt tối đa một đạo cụ/pet và một bộ khuếch đại/đạo cụ. Chưa chốt giới hạn sử dụng cùng loại đạo cụ hoặc bộ khuếch đại giữa nhiều pet trong đội. |
 
-| IT8 | Bộ khuếch đại 2 sao | Phân biệt Kháng bạo, Né bạo và Né thường; đơn vị 15 Kháng bạo; quan hệ của kỹ năng –T với bộ khuếch đại dạng khối; kiểm tra chỉ số kèm Truyền đã bao gồm khuếch đại hay chưa. |
+| IT8 | Bộ khuếch đại 2 sao | Đã xác nhận nghĩa Kháng bạo, Né bạo, đơn vị 15% và kỹ năng –T thuộc đạo cụ. Còn thiếu công thức xác suất, thứ tự xử lý Kháng bạo/Né bạo/Bền/Né thường và kiểm tra chỉ số kèm Truyền đã bao gồm khuếch đại hay chưa. |
 
 ## 5. Nhật ký
 
@@ -372,3 +372,5 @@ Năm vật phẩm dưới đây được giao diện ghi rõ loại “Bộ khu�
 - v1.0 (bổ sung đạo cụ ngày 29/11/2026): 11 đạo cụ, 2 nhóm chỉ số kèm Truyền, 5 định nghĩa bộ khuếch đại; tối đa 1 đạo cụ/pet và 1 bộ khuếch đại/đạo cụ. Không thay đổi nội dung 7 set, chưa tích hợp Combat Engine.
 
 - v1.0 (bổ sung ảnh khuếch đại 29/11/2026): 5 bộ khuếch đại 2 sao có ảnh riêng, cùng nhóm chỉ số; giữ 5 hiệu ứng –T đã ghi trước đó nhưng sửa phân loại thành chưa xác nhận. Không thay đổi giới hạn trang bị, chưa tích hợp Combat Engine.
+
+- v1.0 (xác nhận bổ sung 29/11/2026): kỹ năng –T thuộc đạo cụ, không thuộc bộ khuếch đại; chuẩn hóa ID TSK-01–TSK-05 (trước đây AMP-01–AMP-05). Kháng bạo giảm xác suất bị bạo kích, Né bạo là xác suất né đòn bạo kích, Ngâm Nước +15% Kháng bạo. Giữ nguyên 7 set, 11 đạo cụ, 5 kỹ năng –T và 5 bộ khuếch đại 2 sao; chưa tích hợp engine.
