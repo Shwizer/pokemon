@@ -33,6 +33,7 @@ jobs:
       - run: node ../../tools/phase2-coverage.mjs --check
       - run: node ../../tools/phase3-lint.mjs --self-test
       - run: node ../../tools/phase3-parity.mjs
+      - run: node ../../tools/phase3-necrozma-review.mjs --check
       - run: node ../../tools/phase3-audit.mjs --check
       - run: node ../../tools/phase3-coverage.mjs --check
       - run: node ../../tools/benchmark.mjs --legacy --check

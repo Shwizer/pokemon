@@ -1,0 +1,75 @@
+{
+  "games": 5000,
+  "noCast": 4000,
+  "firstWipes": 2000,
+  "selectedTurns": 1000,
+  "incorrectlyBlocked": 0,
+  "setup": {
+    "profile": "reference-v41",
+    "ai": "contextual",
+    "seed": 1000,
+    "gear": "none",
+    "f0": 150,
+    "r": 0.25,
+    "k": "7/15"
+  },
+  "groups": {
+    "a": {
+      "meaning": "Eliminated before any actionable turn",
+      "count": 4000,
+      "proportionOfNoCast": 1,
+      "proportionOfAllGames": 0.8,
+      "samples": [
+        {
+          "pair": "team-1 vs team-5",
+          "seed": 2500,
+          "side": 1,
+          "digest": "ced48db2219bd6d1d3efc0a61726eb3306ae4d45c035396be9ea9cc136e125c6"
+        },
+        {
+          "pair": "team-2 vs team-5",
+          "seed": 4500,
+          "side": 1,
+          "digest": "fc468c77de750c52010569a464cdd3fc65007284610016978c1cfa971f363c50"
+        },
+        {
+          "pair": "team-3 vs team-5",
+          "seed": 6000,
+          "side": 1,
+          "digest": "3094730b3d84857a6b8c315824964cb91d0a6f68ffa47165918bd12d630c6cab"
+        }
+      ]
+    },
+    "b": {
+      "meaning": "Independently legal restrictions leave no cast (rage, cooldown or lock)",
+      "count": 0,
+      "proportionOfNoCast": 0,
+      "proportionOfAllGames": 0,
+      "samples": []
+    },
+    "c": {
+      "meaning": "Expected legal/source skill absent, or an eligible cast blocked",
+      "count": 0,
+      "proportionOfNoCast": 0,
+      "proportionOfAllGames": 0,
+      "samples": []
+    },
+    "d": {
+      "meaning": "Control or another cause outside an eligibility failure",
+      "count": 0,
+      "proportionOfNoCast": 0,
+      "proportionOfAllGames": 0,
+      "samples": []
+    }
+  },
+  "damage": {
+    "compared": 17525,
+    "mismatchedResults": 0,
+    "mismatchedInputsOrLayers": 0,
+    "byLayer": {},
+    "examples": [],
+    "maximumAbsoluteError": 9.094947017729282e-13,
+    "protocol": "G9/G10 and reference config from live inputs before impact. Resolved component declaration and cast-specific skillMultiplier are upstream inputs; arithmetic, type chart, crit RNG and modifiers are re-derived. No gear. Normal components only.",
+    "relativeTolerance": 1e-10
+  }
+}
