@@ -2,7 +2,7 @@
 
 **Phiên bản 1.0 — 29/11/2026**
 
-Nguồn: 7 ảnh giao diện thưởng đủ bộ và kỹ năng của bộ do người dùng cung cấp ngày 29/11/2026. Nội dung ghi lại mô tả trong game và quy ước người dùng; chưa kiểm thử thực chiến. Tài liệu độc lập với hồ sơ Pokémon và cơ chế PvP.
+Nguồn: 7 ảnh giao diện thưởng đủ bộ và kỹ năng của bộ, 11 ảnh đạo cụ đeo và bộ khuếch đại do người dùng cung cấp ngày 29/11/2026. Nội dung ghi lại mô tả trong game và quy ước người dùng; chưa kiểm thử thực chiến. Tài liệu độc lập với hồ sơ Pokémon và cơ chế PvP.
 
 ## 1. Quy ước
 
@@ -163,7 +163,160 @@ USER_CONFIRMED: xác suất phát động đòn phụ của Sấm Sét (50%) và
 
 ## 3. Đạo cụ đeo
 
-Chưa nhận được dữ liệu đạo cụ đeo trong đợt ảnh này. Không đồng nhất đạo cụ đeo với món trang sức thuộc set.
+### 3.1. Quy tắc trang bị
+
+- USER_CONFIRMED (29/11/2026): mỗi pet chỉ được đeo tối đa 1 đạo cụ; mỗi đạo cụ đeo gắn tối đa 1 bộ khuếch đại (1/1).
+- Đạo cụ đeo là hạng mục riêng, không đồng nhất với trang sức trong set áo/giày.
+- Cả 11 ảnh ghi “★★ (tối đa) · Truyền Cấp 30” và “Mọi Pokémon đều mang được”. Trong đó 10 đạo cụ ghi Cộng Hưởng, riêng Nam Châm không ghi Cộng Hưởng.
+- Kỹ năng đầu tiên trên ảnh là hiệu ứng của đạo cụ; kỹ năng mang hậu tố –T là bộ khuếch đại đang gắn trong ảnh, không phải hiệu ứng cố định của đạo cụ. Lưu riêng hai loại hiệu ứng; không mặc định bộ khuếch đại trong ảnh là lựa chọn duy nhất có thể gắn. Chưa xác nhận ma trận tương thích, điều kiện tháo/lắp hay danh sách đầy đủ các bộ khuếch đại.
+- Chỉ số bên trái là “Vật phẩm cho (kèm Truyền)” ở cấp độ ghi trong ảnh, giữ nguyên dấu phân cách hàng nghìn. Không cộng trực tiếp vào BST nền và không tự quy đổi về thang chỉ số hồ sơ Pokémon.
+- Dữ liệu ảnh = DOCUMENTED; giới hạn số ô = USER_CONFIRMED; những cơ chế chưa có mô tả = UNKNOWN.
+
+### 3.2. Chỉ số vật phẩm (kèm Truyền)
+
+| Nhóm chỉ số | HP | DAM | CRIT | DEF | ARM | SPEED |
+|---|---:|---:|---:|---:|---:|---:|
+| A (10 đạo cụ 2 sao Cộng Hưởng) | +131.785 | +27.618 | +17.618 | +26.878 | +16.878 | +6.121 |
+| B (Nam Châm 2 sao) | +129.740 | +27.164 | +17.164 | +26.552 | +16.552 | +6.100 |
+
+### 3.3. Danh mục đạo cụ
+
+| ID | Tên | Nhóm chỉ số | Bộ khuếch đại trong ảnh |
+|---|---|---|---|
+| ITEM-01 | Đồ Ăn Thừa 2 Sao–Cộng Hưởng | A | Bảo Vệ–T (AMP-01) |
+| ITEM-02 | Nam Châm 2 sao | B | Đánh Mạnh–T (AMP-02) |
+| ITEM-03 | Kính Wide 2 Sao–Cộng Hưởng | A | Né–T (AMP-03) |
+| ITEM-04 | Metal Coat 2 Sao–Cộng Hưởng | A | Đánh Mạnh–T (AMP-02) |
+| ITEM-05 | Muscle Band 2 Sao–Cộng Hưởng | A | Khát Máu–T (AMP-04) |
+| ITEM-06 | Tro Gỗ 2 Sao–Cộng Hưởng | A | Đánh Mạnh–T (AMP-02) |
+| ITEM-07 | Mystic Water 2 Sao–Cộng Hưởng | A | Đánh Mạnh–T (AMP-02) |
+| ITEM-08 | Quick Claw 2 Sao–Cộng Hưởng | A | Thần Tốc–T (AMP-05) |
+| ITEM-09 | Kính Vạn Hoa 2 Sao–Cộng Hưởng | A | Khát Máu–T (AMP-04) |
+| ITEM-10 | Đai Đen 2 Sao–Cộng Hưởng | A | Đánh Mạnh–T (AMP-02) |
+| ITEM-11 | Long Nha 2 Sao–Cộng Hưởng | A | Đánh Mạnh–T (AMP-02) |
+
+### 3.4. Hiệu ứng cố định của từng đạo cụ
+
+#### ITEM-01 — Đồ Ăn Thừa 2 Sao–Cộng Hưởng
+
+Nguồn: `image(20261129-060303).png`.
+
+- Nhóm chỉ số: A; 2 sao tối đa, Truyền Cấp 30.
+- Hiệu ứng: Sau khi đeo đạo cụ, khi kết thúc mỗi hiệp, hồi 20% HP tối đa. Khi được trị liệu, tăng 20 hiệu quả trị liệu.
+- Bộ khuếch đại đang gắn trong ảnh: AMP-01 — Bảo Vệ–T.
+- Ghi chú: Ảnh ghi “20 hiệu quả trị liệu”, không có dấu %, chưa xác định đơn vị và cơ sở tính.
+
+#### ITEM-02 — Nam Châm 2 sao
+
+Nguồn: `image(20261129-060312).png`.
+
+- Nhóm chỉ số: B; 2 sao tối đa, Truyền Cấp 30.
+- Hiệu ứng: Sau khi đeo, uy lực skill hệ Điện, Cỏ, Yêu của pet đeo tăng 31%.
+- Bộ khuếch đại đang gắn trong ảnh: AMP-02 — Đánh Mạnh–T.
+- Ghi chú: Tên kỹ năng trong ảnh: Magnet 2 sao. Đây là bản 2 sao không ghi Cộng Hưởng; không tự bổ sung hiệu ứng của bản Cộng Hưởng.
+
+#### ITEM-03 — Kính Wide 2 Sao–Cộng Hưởng
+
+Nguồn: `image(20261129-060322).png`.
+
+- Nhóm chỉ số: A; 2 sao tối đa, Truyền Cấp 30.
+- Hiệu ứng: Phóng to đồ vật. Đeo vào tỉ lệ Trúng và tỉ lệ khống chế tăng 39%, và miễn dịch hiệu quả khống chế trong 6 hiệp.
+- Bộ khuếch đại đang gắn trong ảnh: AMP-03 — Né–T.
+- Ghi chú: Chưa xác nhận cách tính tỉ lệ khống chế và mốc bắt đầu 6 hiệp.
+
+#### ITEM-04 — Metal Coat 2 Sao–Cộng Hưởng
+
+Nguồn: `image(20261129-060331).png`.
+
+- Nhóm chỉ số: A; 2 sao tối đa, Truyền Cấp 30.
+- Hiệu ứng: Uy lực skill hệ Thép, Siêu, Thường của pet đeo tăng 40%, sát thương khắc chế gây ra tăng 100%.
+- Bộ khuếch đại đang gắn trong ảnh: AMP-02 — Đánh Mạnh–T.
+
+#### ITEM-05 — Muscle Band 2 Sao–Cộng Hưởng
+
+Nguồn: `image(20261129-060343).png`.
+
+- Nhóm chỉ số: A; 2 sao tối đa, Truyền Cấp 30.
+- Hiệu ứng: Uy lực skill vật lý tăng 30%; sau mỗi lần thi triển kỹ năng, uy lực đều tăng 2%.
+- Bộ khuếch đại đang gắn trong ảnh: AMP-04 — Khát Máu–T.
+- Ghi chú: Chưa xác nhận trần, thời hạn và phạm vi của phần tăng 2% sau mỗi lần thi triển.
+
+#### ITEM-06 — Tro Gỗ 2 Sao–Cộng Hưởng
+
+Nguồn: `image(20261129-060352).png`.
+
+- Nhóm chỉ số: A; 2 sao tối đa, Truyền Cấp 30.
+- Hiệu ứng: Nhiên liệu đốt. Uy lực skill hệ Lửa, Đất, Nham của pet đeo tăng 40%, sát thương khắc chế gây ra tăng 100%.
+- Bộ khuếch đại đang gắn trong ảnh: AMP-02 — Đánh Mạnh–T.
+
+#### ITEM-07 — Mystic Water 2 Sao–Cộng Hưởng
+
+Nguồn: `image(20261129-060401).png`.
+
+- Nhóm chỉ số: A; 2 sao tối đa, Truyền Cấp 30.
+- Hiệu ứng: Uy lực skill hệ Nước, Băng, Sâu của pet đeo tăng 40%, sát thương khắc chế gây ra tăng 100%.
+- Bộ khuếch đại đang gắn trong ảnh: AMP-02 — Đánh Mạnh–T.
+
+#### ITEM-08 — Quick Claw 2 Sao–Cộng Hưởng
+
+Nguồn: `image(20261129-060411).png`.
+
+- Nhóm chỉ số: A; 2 sao tối đa, Truyền Cấp 30.
+- Hiệu ứng: Đeo xong có lúc SPEED tăng 30%, miễn nhiễm trong 6 vòng BUFF khống chế.
+- Bộ khuếch đại đang gắn trong ảnh: AMP-05 — Thần Tốc–T.
+- Ghi chú: Giữ nguyên cách diễn đạt “có lúc” và “6 vòng” trong ảnh. Chưa biết điều kiện, xác suất, thời hạn tăng SPEED hoặc thời điểm bắt đầu miễn nhiễm.
+
+#### ITEM-09 — Kính Vạn Hoa 2 Sao–Cộng Hưởng
+
+Nguồn: `image(20261129-060421).png`.
+
+- Nhóm chỉ số: A; 2 sao tối đa, Truyền Cấp 30.
+- Hiệu ứng: Uy lực skill dạng đặc biệt tăng 30%, sau mỗi lần thi triển kỹ năng thì uy lực đều tăng 2%.
+- Bộ khuếch đại đang gắn trong ảnh: AMP-04 — Khát Máu–T.
+- Ghi chú: Chưa xác nhận trần, thời hạn và phạm vi của phần tăng 2% sau mỗi lần thi triển.
+
+#### ITEM-10 — Đai Đen 2 Sao–Cộng Hưởng
+
+Nguồn: `image(20261129-060430).png`.
+
+- Nhóm chỉ số: A; 2 sao tối đa, Truyền Cấp 30.
+- Hiệu ứng: Uy lực skill hệ Đánh, Độc, Hồn của pet đeo tăng 40%, sát thương khắc chế gây ra tăng 100%.
+- Bộ khuếch đại đang gắn trong ảnh: AMP-02 — Đánh Mạnh–T.
+
+#### ITEM-11 — Long Nha 2 Sao–Cộng Hưởng
+
+Nguồn: `image(20261129-060441).png`.
+
+- Nhóm chỉ số: A; 2 sao tối đa, Truyền Cấp 30.
+- Hiệu ứng: Uy lực skill hệ Rồng, Bay, Ác của pet đeo tăng 40%, sát thương khắc chế gây ra tăng 100%.
+- Bộ khuếch đại đang gắn trong ảnh: AMP-02 — Đánh Mạnh–T.
+
+### 3.5. Danh mục bộ khuếch đại
+
+Các bộ khuếch đại dưới đây được trích từ ô kỹ năng thứ hai trong 11 ảnh đạo cụ. Các ảnh có cùng tên và mô tả được gộp thành một định nghĩa, không nhân số lượng hiệu ứng.
+
+| ID | Bộ khuếch đại | Hiệu ứng |
+|---|---|---|
+| AMP-01 | Bảo Vệ–T | Khi bị tấn công, có 50% tỉ lệ tăng 30% DEF & ARM cho bản thân, kéo dài 2 hiệp. |
+| AMP-02 | Đánh Mạnh–T | Tăng 12% DAM và CRIT. |
+| AMP-03 | Né–T | Tăng 10% Né. |
+| AMP-04 | Khát Máu–T | Mỗi lần tấn công hút 30% sát thương chuyển thành HP cho bản thân. |
+| AMP-05 | Thần Tốc–T | Khi vào trận, 40% tỉ lệ tăng 100% SPEED cho pet, kéo dài 1 hiệp. |
+
+Nguồn từng bộ khuếch đại: tra bảng đạo cụ tại mục 3.3 và ảnh tương ứng mục 3.4.
+
+### 3.6. Phạm vi hệ của các đạo cụ tăng uy lực
+
+| Đạo cụ | Hệ kỹ năng được tăng uy lực | Tăng uy lực | Tăng sát thương khắc chế theo ảnh |
+|---|---|---:|---:|
+| Nam Châm | Điện / Cỏ / Yêu | 31% | Không ghi |
+| Metal Coat | Thép / Siêu / Thường | 40% | 100% |
+| Tro Gỗ | Lửa / Đất / Nham | 40% | 100% |
+| Mystic Water | Nước / Băng / Sâu | 40% | 100% |
+| Đai Đen | Đánh / Độc / Hồn | 40% | 100% |
+| Long Nha | Rồng / Bay / Ác | 40% | 100% |
+
+Sáu nhóm hệ liệt kê đủ 18 hệ thông thường, mỗi hệ xuất hiện một lần (Nham tương ứng Đá theo quy ước dữ liệu hiện hành). Xét hệ của **kỹ năng**, không xét hệ cơ thể. Không tự mở rộng sang ∞ hoặc Không thuộc tính. Chưa xác nhận tăng sát thương khắc chế 100% áp dụng riêng các hệ kỹ năng được nêu hay mọi kỹ năng khắc chế của pet đeo, cũng như cơ sở tính phần tăng này.
 
 ## 4. Những điểm chưa xác nhận để tích hợp mô phỏng
 
@@ -178,8 +331,18 @@ Chưa nhận được dữ liệu đạo cụ đeo trong đợt ảnh này. Khô
 | EQ7 | Toàn bộ | Quan hệ với các hiệu ứng gốc Hộ Thể, Chiến Ý, Thịnh Nộ, Ban Sơ, Thành Kính, Dục Hỏa, Thần Phạt; không tự bổ sung hiệu ứng gốc ngoài ảnh. |
 | EQ8 | Toàn bộ | Cách đếm hiệp (lượt pet hay hiệp toàn trận), các trần tỉ lệ bạo kích/trúng/né, cộng dồn với buff khác, khả năng xóa hiệu ứng và ngoại lệ Harvest/ST chuẩn. |
 
+| IT1 | Chỉ số đạo cụ | Công thức chuyển chỉ số thực tế “kèm Truyền” vào mô hình chỉ số Pokémon, cơ sở áp dụng % của set và khuếch đại. |
+| IT2 | Đồ Ăn Thừa | Đơn vị của “tăng 20 hiệu quả trị liệu”; thứ tự hồi HP và các hiệu ứng cuối hiệp. |
+| IT3 | Kính Wide / Quick Claw | Cơ sở tăng tỉ lệ khống chế, xác suất và điều kiện SPEED của Quick Claw, thời điểm bắt đầu và cách đếm 6 hiệp/vòng miễn khống chế. |
+| IT4 | Đạo cụ tăng uy lực hệ | Cơ sở và phạm vi của tăng sát thương khắc chế 100%; tương tác với ngoại lệ khắc hệ và các loại sát thương không thông thường. |
+| IT5 | Muscle Band / Kính Vạn Hoa | Phần +2% uy lực mỗi lần thi triển áp dụng cho skill nào, cộng dồn theo cách nào, có trần hay không; có tính kỹ năng hỗ trợ và Nộ không. |
+| IT6 | Bộ khuếch đại | Bảo Vệ–T xét từng hit hay mỗi lần bị tấn công; làm mới hay cộng dồn buff; Khát Máu–T tính trên sát thương nào, tương tác với Harvest, hộ thuẫn, chống hồi máu; tương thích lắp giữa các đạo cụ. |
+| IT7 | Giới hạn build | Đã chốt tối đa một đạo cụ/pet và một bộ khuếch đại/đạo cụ. Chưa chốt giới hạn sử dụng cùng loại đạo cụ hoặc bộ khuếch đại giữa nhiều pet trong đội. |
+
 ## 5. Nhật ký
 
 - v1.0: ghi nhận 7 set Sen Đỏ, 20 kỹ năng hiển thị, quy ước full set 3/3; chưa có đạo cụ đeo.
 
 - v1.0 (bổ sung xác nhận ngày 29/11/2026): Bền giảm sát thương bạo kích phải nhận; Triều Thánh cộng dồn giữa các pet; Ho-Oh ngăn đòn gây tử trận; Sấm Sét và Thiên Kiếp xét kích hoạt theo từng hit. Xác suất phát động của Nguyên Thủy/Hỗn Độn vẫn UNKNOWN.
+
+- v1.0 (bổ sung đạo cụ ngày 29/11/2026): 11 đạo cụ, 2 nhóm chỉ số kèm Truyền, 5 định nghĩa bộ khuếch đại; tối đa 1 đạo cụ/pet và 1 bộ khuếch đại/đạo cụ. Không thay đổi nội dung 7 set, chưa tích hợp Combat Engine.
