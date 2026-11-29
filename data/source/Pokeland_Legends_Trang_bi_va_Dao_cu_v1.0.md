@@ -2,7 +2,7 @@
 
 **Phiên bản 1.0 — 29/11/2026**
 
-Nguồn: 7 ảnh giao diện thưởng đủ bộ và kỹ năng của bộ, 11 ảnh đạo cụ đeo và kỹ năng –T, 5 ảnh bộ khuếch đại 2 sao do người dùng cung cấp ngày 29/11/2026. Nội dung ghi lại mô tả trong game và quy ước người dùng; chưa kiểm thử thực chiến. Tài liệu độc lập với hồ sơ Pokémon và cơ chế PvP.
+Nguồn: 7 ảnh giao diện thưởng đủ bộ và kỹ năng của bộ, 11 ảnh đạo cụ đeo và kỹ năng –T, 5 ảnh bộ khuếch đại 2 sao và văn bản về 8 đạo cụ dành riêng do người dùng cung cấp ngày 29/11/2026. Nội dung ghi lại mô tả trong game và quy ước người dùng; chưa kiểm thử thực chiến. Tài liệu độc lập với hồ sơ Pokémon và cơ chế PvP.
 
 ## 1. Quy ước
 
@@ -170,16 +170,16 @@ USER_CONFIRMED: xác suất phát động đòn phụ của Sấm Sét (50%) và
 - Cả 11 ảnh ghi “★★ (tối đa) · Truyền Cấp 30” và “Mọi Pokémon đều mang được”. Trong đó 10 đạo cụ ghi Cộng Hưởng, riêng Nam Châm không ghi Cộng Hưởng.
 - Kỹ năng đầu tiên trên ảnh là hiệu ứng của đạo cụ; USER_CONFIRMED: kỹ năng mang hậu tố –T là kỹ năng của chính đạo cụ, không thuộc bộ khuếch đại và không chiếm ô khuếch đại. Lưu riêng hiệu ứng chính của đạo cụ, kỹ năng –T đi kèm và bộ khuếch đại. Chưa xác nhận khả năng thay đổi kỹ năng –T. Chưa xác nhận ma trận tương thích, điều kiện tháo/lắp hay danh sách đầy đủ các bộ khuếch đại.
 - Chỉ số bên trái là “Vật phẩm cho (kèm Truyền)” ở cấp độ ghi trong ảnh, giữ nguyên dấu phân cách hàng nghìn. Không cộng trực tiếp vào BST nền và không tự quy đổi về thang chỉ số hồ sơ Pokémon.
-- Dữ liệu ảnh = DOCUMENTED; giới hạn số ô = USER_CONFIRMED; những cơ chế chưa có mô tả = UNKNOWN.
+- Dữ liệu ảnh = DOCUMENTED; văn bản người dùng cung cấp = DOCUMENTED_USER_TEXT (nhãn nguồn của tài liệu này); giới hạn số ô = USER_CONFIRMED; những cơ chế chưa có mô tả = UNKNOWN.
 
 ### 3.2. Chỉ số vật phẩm (kèm Truyền)
 
 | Nhóm chỉ số | HP | DAM | CRIT | DEF | ARM | SPEED |
 |---|---:|---:|---:|---:|---:|---:|
 | A (10 đạo cụ 2 sao Cộng Hưởng) | +131.785 | +27.618 | +17.618 | +26.878 | +16.878 | +6.121 |
-| B (Nam Châm 2 sao) | +129.740 | +27.164 | +17.164 | +26.552 | +16.552 | +6.100 |
+| B (Nam Châm 2 sao và 8 đạo cụ dành riêng mục 3.8) | +129.740 | +27.164 | +17.164 | +26.552 | +16.552 | +6.100 |
 
-### 3.3. Danh mục đạo cụ
+### 3.3. Danh mục đạo cụ phổ thông
 
 | ID | Tên | Nhóm chỉ số | Kỹ năng –T trong ảnh |
 |---|---|---|---|
@@ -195,7 +195,7 @@ USER_CONFIRMED: xác suất phát động đòn phụ của Sấm Sét (50%) và
 | ITEM-10 | Đai Đen 2 Sao–Cộng Hưởng | A | Đánh Mạnh–T (TSK-02) |
 | ITEM-11 | Long Nha 2 Sao–Cộng Hưởng | A | Đánh Mạnh–T (TSK-02) |
 
-### 3.4. Hiệu ứng cố định của từng đạo cụ
+### 3.4. Hiệu ứng cố định của từng đạo cụ phổ thông
 
 #### ITEM-01 — Đồ Ăn Thừa 2 Sao–Cộng Hưởng
 
@@ -340,6 +340,107 @@ Năm vật phẩm dưới đây được giao diện ghi rõ loại “Bộ khu�
 - Chưa xác định chỉ số “Vật phẩm cho (kèm Truyền)” của đạo cụ đã bao gồm chỉ số khuếch đại hay chưa; tránh cộng hai lần.
 - Giới hạn đã xác nhận vẫn là 1 đạo cụ/pet, 1 bộ khuếch đại/đạo cụ. Kỹ năng –T thuộc đạo cụ, không thay thế bộ khuếch đại và không chiếm thêm ô. Build có thể gồm đủ set, một đạo cụ với kỹ năng –T của nó và một bộ khuếch đại.
 
+### 3.8. Đạo cụ dành riêng cho Pokémon — đợt 1
+
+Nguồn: văn bản người dùng cung cấp trong cuộc trò chuyện ngày 29/11/2026 (DOCUMENTED_USER_TEXT; chưa có ảnh riêng để đối chiếu). Danh mục đang bổ sung, chưa phải toàn bộ đạo cụ dành riêng.
+
+Cả 8 đạo cụ đều có 2 sao tối đa, Truyền Cấp 30, cùng nhóm chỉ số B:
+
+| HP | DAM | CRIT | DEF | ARM | SPEED |
+|---:|---:|---:|---:|---:|---:|
+| +129.740 | +27.164 | +17.164 | +26.552 | +16.552 | +6.100 |
+
+Vẫn áp dụng giới hạn 1 đạo cụ/pet và tối đa 1 bộ khuếch đại/đạo cụ. Nhãn đối tượng dành riêng và điều kiện trong mô tả được lưu riêng, không tự coi mọi dạng cùng loài đều đủ điều kiện. Kỹ năng phụ II, –C và –T ghi đúng tên người dùng cung cấp; không tính chúng là bộ khuếch đại.
+
+| ID | Đạo cụ | Dành riêng (nhãn nguồn) | Nhóm chỉ số | Kỹ năng phụ |
+|---|---|---|---|---|
+| ITEM-12 | Đá C.H Đen 2 sao | B-Kyurem Cộng Hưởng | B | Black Star II |
+| ITEM-13 | Đá C.H Sáng 2 sao | W-Kyurem Cộng Hưởng | B | White StarII |
+| ITEM-14 | Auspicious Armor 2 Sao | Armarouge Bá Chủ | B | Tịnh Thiêu II |
+| ITEM-15 | Malicious Armor 2 Sao | Ceruledge Bá Chủ | B | Ám Lân II |
+| ITEM-16 | Fierce Dragon Scale 2 sao | Koraidon Bá Chủ | B | Phòng Ngự-C |
+| ITEM-17 | Power-Storage Dragon Claw 2 sao | Miraidon Bá Chủ | B | Đánh Mạnh-C |
+| ITEM-18 | Grassy Seed 2 Sao | Tapu Bulu | B | Che Chở-T |
+| ITEM-19 | Độc Tố Thần Kinh ★★ | Nihilego Bá Chủ | B | Che Chở-T |
+
+#### ITEM-12 — Đá C.H Đen 2 sao
+
+- Dành riêng (nhãn nguồn): B-Kyurem Cộng Hưởng.
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
+- **Đá C.H Đen 2 sao:** B-Kyurem cộng hưởng mỗi 3 hiệp nhận được 1 lần hiệu quả Đổi Chế Độ, hồi 40% HP, và +44% uy lực skill, kéo dài 3 hiệp, HQ không thể bị xóa.
+- **Black Star II:** B-Kyurem cộng hưởng khi chiến đấu có thêm PRO: Bánh Thánh, Liên Kích III.
+- Ghi chú kiểm toán: Chưa xác nhận cơ sở hồi 40% HP, hiệu ứng cụ thể của Đổi Chế Độ và PRO Bánh Thánh (không ghi cấp).
+
+#### ITEM-13 — Đá C.H Sáng 2 sao
+
+- Dành riêng (nhãn nguồn): W-Kyurem Cộng Hưởng.
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
+- **Đá C.H Sáng 2 sao:** W-Kyurem cộng hưởng mỗi 3 hiệp nhận được 1 lần hiệu quả Đổi Chế Độ, hồi 40% HP, và +44% uy lực skill, kéo dài 3 hiệp, HQ không thể bị xóa.
+- **White StarII:** W-Kyurem cộng hưởng khi chiến đấu có thêm PRO: Bánh Thánh, Long Ngữ III.
+- Ghi chú kiểm toán: Giữ nguyên tên White StarII theo dữ liệu gửi; chưa xác nhận cơ sở hồi 40% HP và chi tiết Đổi Chế Độ.
+
+#### ITEM-14 — Auspicious Armor 2 Sao
+
+- Dành riêng (nhãn nguồn): Armarouge Bá Chủ.
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
+- **Auspicious Armor 2 Sao:** Nếu Armarouge Bá Chủ, Armarouge Cộng Hưởng đeo đạo cụ này. Ban đầu nhận 6 tầng hiệu quả Liên Kích dành riêng cho Armarouge, sát thương kỹ năng hệ Lửa tăng 36%, giảm 24% sát thương bản thân phải chịu.
+- **Tịnh Thiêu II:** Khi chiến đấu, Armarouge sở hữu thêm PRO: Focus Light III, Floral Healing III.
+- Ghi chú kiểm toán: Nhãn dành riêng cho Bá Chủ, mô tả nêu cả Bá Chủ và Cộng Hưởng; giữ cả hai, chưa xác nhận điều kiện mang thực tế.
+
+#### ITEM-15 — Malicious Armor 2 Sao
+
+- Dành riêng (nhãn nguồn): Ceruledge Bá Chủ.
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
+- **Malicious Armor 2 Sao:** Nếu Ceruledge Bá Chủ hoặc Ceruledge Cộng Hưởng đeo đạo cụ này, tỉ lệ bạo kích tăng 21%, sát thương bạo kích tăng 55%. Sau mỗi lần bạo kích, SPEED tăng 12%, cộng dồn tối đa 5 lần, không thể bị xóa.
+- **Ám Lân II:** Khi chiến đấu, Ceruledge sở hữu thêm PRO: Flame III, Berserk III.
+- Ghi chú kiểm toán: Nhãn dành riêng cho Bá Chủ, mô tả nêu cả Bá Chủ và Cộng Hưởng; giữ cả hai, chưa xác nhận điều kiện mang thực tế.
+
+#### ITEM-16 — Fierce Dragon Scale 2 sao
+
+- Dành riêng (nhãn nguồn): Koraidon Bá Chủ.
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
+- **Fierce Dragon Scale 2 sao:** Nếu là Koraidon Bá Chủ Cộng Hưởng đeo đạo cụ này, khi chiến đấu DEF và ARM của Koraidon Bá Chủ Cộng Hưởng +36%, tất cả pet phe ta miễn giảm sát thương +20%. Nhận thêm kỹ năng Dragon Flame.
+- **Phòng Ngự-C:** Tăng 30% DEF và ARM cho bản thân.
+- Ghi chú kiểm toán: Giữ nguyên cụm “Bá Chủ Cộng Hưởng” và “miễn giảm sát thương”; chưa tự gán dạng hay diễn giải cơ chế; chưa có nội dung Dragon Flame.
+
+#### ITEM-17 — Power-Storage Dragon Claw 2 sao
+
+- Dành riêng (nhãn nguồn): Miraidon Bá Chủ.
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
+- **Power-Storage Dragon Claw 2 sao:** Nếu là Miraidon Bá Chủ Cộng Hưởng đeo đạo cụ này, khi chiến đấu Miraidon Bá Chủ Cộng Hưởng +36% CRIT, +24% SPEED. Nhận thêm kỹ năng Dragon Explosion.
+- **Đánh Mạnh-C:** Tăng 16% DAM và CRIT.
+- Ghi chú kiểm toán: Giữ nguyên cụm “Bá Chủ Cộng Hưởng”; chưa có nội dung Dragon Explosion.
+
+#### ITEM-18 — Grassy Seed 2 Sao
+
+- Dành riêng (nhãn nguồn): Tapu Bulu.
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
+- **Grassy Seed +8:** Đeo cho Tapu Bulu, tất cả pet hệ Cỏ của phe ta tăng 32% uy lực skill, DEF và ARM.
+- **Che Chở-T:** Khi HP bản thân dưới 50%, tạo 1 hộ thuẫn dựa trên 30% HP lớn nhất.
+- Ghi chú kiểm toán: Tên hiệu ứng chính trong dữ liệu là Grassy Seed +8, khác tên vật phẩm 2 Sao; giữ nguyên. Chưa xác nhận số lần kích hoạt, CD, thời hạn hoặc cộng dồn hộ thuẫn.
+
+#### ITEM-19 — Độc Tố Thần Kinh ★★
+
+- Dành riêng (nhãn nguồn): Nihilego Bá Chủ.
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
+- **Độc Tố Thần Kinh ★★:** Nếu Nihilego mang vật phẩm này, sức mạnh kỹ năng của thú cưng Hệ Độc đồng minh sẽ tăng 48%, và giảm 48% hiệu ứng hồi phục của toàn bộ thú cưng địch.
+- **Che Chở-T:** Khi HP bản thân dưới 50%, tạo 1 hộ thuẫn dựa trên 30% HP lớn nhất.
+- Ghi chú kiểm toán: Nhãn dành riêng cho Nihilego Bá Chủ; không tự mở rộng sang các dạng khác. Chưa xác nhận cộng dồn, phạm vi tự hưởng và thời hạn hiệu ứng.
+
+### 3.9. Kỹ năng phụ bổ sung của đạo cụ dành riêng
+
+| ID | Kỹ năng | Hiệu ứng | Đạo cụ nguồn |
+|---|---|---|---|
+| TSK-06 | Che Chở-T | Khi HP bản thân dưới 50%, tạo 1 hộ thuẫn dựa trên 30% HP lớn nhất. | ITEM-18, ITEM-19 |
+| CSK-01 | Phòng Ngự-C | Tăng 30% DEF và ARM cho bản thân. | ITEM-16 |
+| CSK-02 | Đánh Mạnh-C | Tăng 16% DAM và CRIT. | ITEM-17 |
+| EXSK-01 | Black Star II | Bánh Thánh, Liên Kích III. | ITEM-12 |
+| EXSK-02 | White StarII | Bánh Thánh, Long Ngữ III. | ITEM-13 |
+| EXSK-03 | Tịnh Thiêu II | Focus Light III, Floral Healing III. | ITEM-14 |
+| EXSK-04 | Ám Lân II | Flame III, Berserk III. | ITEM-15 |
+
+Các tên PRO ở bảng là tham chiếu cấp kỹ năng theo nguồn, không tự bổ sung hiệu ứng hoặc cộng thêm lần thứ hai khi đã tính trong hồ sơ đạo cụ. Che Chở-T được định nghĩa một lần và liên kết hai đạo cụ; chưa xác nhận thay đổi được kỹ năng phụ hay không.
+
 ## 4. Những điểm chưa xác nhận để tích hợp mô phỏng
 
 | Mã | Phạm vi | Điểm cần làm rõ |
@@ -352,7 +453,6 @@ Năm vật phẩm dưới đây được giao diện ghi rõ loại “Bộ khu�
 | EQ6 | Sấm Sét | Đã xác nhận phát động theo từng hit; còn thiếu cách đếm hit đa mục tiêu hoặc nhiều thành phần sát thương; loại sát thương của đòn phụ, cách chọn 1 kẻ địch, khả năng kích hoạt đồng thời và tự kích hoạt lại; phạm vi cộng dồn SPEED. |
 | EQ7 | Toàn bộ | Quan hệ với các hiệu ứng gốc Hộ Thể, Chiến Ý, Thịnh Nộ, Ban Sơ, Thành Kính, Dục Hỏa, Thần Phạt; không tự bổ sung hiệu ứng gốc ngoài ảnh. |
 | EQ8 | Toàn bộ | Cách đếm hiệp (lượt pet hay hiệp toàn trận), các trần tỉ lệ bạo kích/trúng/né, cộng dồn với buff khác, khả năng xóa hiệu ứng và ngoại lệ Harvest/ST chuẩn. |
-
 | IT1 | Chỉ số đạo cụ | Công thức chuyển chỉ số thực tế “kèm Truyền” vào mô hình chỉ số Pokémon, cơ sở áp dụng % của set và khuếch đại. |
 | IT2 | Đồ Ăn Thừa | Đơn vị của “tăng 20 hiệu quả trị liệu”; thứ tự hồi HP và các hiệu ứng cuối hiệp. |
 | IT3 | Kính Wide / Quick Claw | Cơ sở tăng tỉ lệ khống chế, xác suất và điều kiện SPEED của Quick Claw, thời điểm bắt đầu và cách đếm 6 hiệp/vòng miễn khống chế. |
@@ -360,8 +460,13 @@ Năm vật phẩm dưới đây được giao diện ghi rõ loại “Bộ khu�
 | IT5 | Muscle Band / Kính Vạn Hoa | Phần +2% uy lực mỗi lần thi triển áp dụng cho skill nào, cộng dồn theo cách nào, có trần hay không; có tính kỹ năng hỗ trợ và Nộ không. |
 | IT6 | Kỹ năng –T | Bảo Vệ–T xét từng hit hay mỗi lần bị tấn công; làm mới hay cộng dồn buff; Khát Máu–T tính trên sát thương nào, tương tác với Harvest, hộ thuẫn, chống hồi máu; khả năng thay đổi kỹ năng –T. |
 | IT7 | Giới hạn build | Đã chốt tối đa một đạo cụ/pet và một bộ khuếch đại/đạo cụ. Chưa chốt giới hạn sử dụng cùng loại đạo cụ hoặc bộ khuếch đại giữa nhiều pet trong đội. |
-
 | IT8 | Bộ khuếch đại 2 sao | Đã xác nhận nghĩa Kháng bạo, Né bạo, đơn vị 15% và kỹ năng –T thuộc đạo cụ. Còn thiếu công thức xác suất, thứ tự xử lý Kháng bạo/Né bạo/Bền/Né thường và kiểm tra chỉ số kèm Truyền đã bao gồm khuếch đại hay chưa. |
+
+| IT9 | Đạo cụ dành riêng | Đối chiếu dạng đủ điều kiện với nhãn và mô tả nguồn; đặc biệt Armarouge/Ceruledge và cụm Bá Chủ Cộng Hưởng của Koraidon/Miraidon. |
+| IT10 | Kyurem | Cơ sở hồi 40% HP, thời điểm kích hoạt chu kỳ 3 hiệp, Đổi Chế Độ và tương tác với nội tại gốc. |
+| IT11 | Kỹ năng/PRO bổ sung | Nội dung Dragon Flame, Dragon Explosion, PRO và cấp chưa ghi; cơ chế cấp kỹ năng, tránh cộng trùng PRO. |
+| IT12 | Hỗ trợ đội | Cách tính “miễn giảm sát thương +20%”; Grassy Seed và Độc Tố Thần Kinh có áp dụng cho người đeo đủ hệ, thời hạn và cách cộng dồn. |
+| IT13 | Che Chở-T | Số lần kích hoạt, thời hạn, CD, làm mới/cộng dồn hộ thuẫn khi HP dưới 50%. |
 
 ## 5. Nhật ký
 
@@ -374,3 +479,5 @@ Năm vật phẩm dưới đây được giao diện ghi rõ loại “Bộ khu�
 - v1.0 (bổ sung ảnh khuếch đại 29/11/2026): 5 bộ khuếch đại 2 sao có ảnh riêng, cùng nhóm chỉ số; giữ 5 hiệu ứng –T đã ghi trước đó nhưng sửa phân loại thành chưa xác nhận. Không thay đổi giới hạn trang bị, chưa tích hợp Combat Engine.
 
 - v1.0 (xác nhận bổ sung 29/11/2026): kỹ năng –T thuộc đạo cụ, không thuộc bộ khuếch đại; chuẩn hóa ID TSK-01–TSK-05 (trước đây AMP-01–AMP-05). Kháng bạo giảm xác suất bị bạo kích, Né bạo là xác suất né đòn bạo kích, Ngâm Nước +15% Kháng bạo. Giữ nguyên 7 set, 11 đạo cụ, 5 kỹ năng –T và 5 bộ khuếch đại 2 sao; chưa tích hợp engine.
+
+- v1.0 (đợt 1 đạo cụ dành riêng ngày 29/11/2026): thêm ITEM-12–ITEM-19, 8 đạo cụ dành riêng, 7 định nghĩa kỹ năng phụ mới (1 –T, 2 –C, 4 kỹ năng riêng cấp II). Tổng 19 đạo cụ, 12 định nghĩa kỹ năng phụ, 5 bộ khuếch đại, 7 set. Nguồn văn bản, chưa tích hợp engine; còn các đợt đạo cụ dành riêng tiếp theo.
