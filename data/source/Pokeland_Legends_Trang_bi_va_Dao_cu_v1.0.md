@@ -2,7 +2,7 @@
 
 **Phiên bản 1.0 — 29/11/2026**
 
-Nguồn: 7 ảnh giao diện thưởng đủ bộ và kỹ năng của bộ, 11 ảnh đạo cụ đeo và kỹ năng –T, 5 ảnh bộ khuếch đại 2 sao và văn bản về 28 đạo cụ dành riêng do người dùng cung cấp ngày 29/11/2026. Nội dung ghi lại mô tả trong game và quy ước người dùng; chưa kiểm thử thực chiến. Tài liệu độc lập với hồ sơ Pokémon và cơ chế PvP.
+Nguồn: 7 ảnh giao diện thưởng đủ bộ và kỹ năng của bộ, 11 ảnh đạo cụ đeo và kỹ năng –T, 5 ảnh bộ khuếch đại 2 sao và văn bản về 30 đạo cụ dành riêng do người dùng cung cấp ngày 29/11/2026. Nội dung ghi lại mô tả trong game và quy ước người dùng; chưa kiểm thử thực chiến. Tài liệu độc lập với hồ sơ Pokémon và cơ chế PvP.
 
 ## 1. Quy ước
 
@@ -177,7 +177,7 @@ USER_CONFIRMED: xác suất phát động đòn phụ của Sấm Sét (50%) và
 | Nhóm chỉ số | HP | DAM | CRIT | DEF | ARM | SPEED |
 |---|---:|---:|---:|---:|---:|---:|
 | A (10 đạo cụ phổ thông 2 sao Cộng Hưởng và 4 đạo cụ dành riêng mục 3.10, 3.12) | +131.785 | +27.618 | +17.618 | +26.878 | +16.878 | +6.121 |
-| B (Nam Châm 2 sao và 24 đạo cụ dành riêng mục 3.8, 3.10, 3.12, 3.14) | +129.740 | +27.164 | +17.164 | +26.552 | +16.552 | +6.100 |
+| B (Nam Châm 2 sao và 26 đạo cụ dành riêng mục 3.8, 3.10, 3.12, 3.14, 3.18) | +129.740 | +27.164 | +17.164 | +26.552 | +16.552 | +6.100 |
 
 ### 3.3. Danh mục đạo cụ phổ thông
 
@@ -434,8 +434,8 @@ Vẫn áp dụng giới hạn 1 đạo cụ/pet và tối đa 1 bộ khuếch đ
 | ID | Kỹ năng | Hiệu ứng | Đạo cụ nguồn |
 |---|---|---|---|
 | TSK-06 | Che Chở-T | Khi HP bản thân dưới 50%, tạo 1 hộ thuẫn dựa trên 30% HP lớn nhất. | ITEM-18, ITEM-19 |
-| CSK-01 | Phòng Ngự-C | Tăng 30% DEF và ARM cho bản thân. | ITEM-16 |
-| CSK-02 | Đánh Mạnh-C | Tăng 16% DAM và CRIT. | ITEM-17 |
+| CSK-01 | Phòng Ngự-C | Tăng 30% DEF và ARM cho bản thân. | ITEM-16, ITEM-41 |
+| CSK-02 | Đánh Mạnh-C | Tăng 16% DAM và CRIT. | ITEM-17, ITEM-40 |
 | EXSK-01 | Black Star II | Bánh Thánh, Liên Kích III. | ITEM-12 |
 | EXSK-02 | White StarII | Bánh Thánh, Long Ngữ III. | ITEM-13 |
 | EXSK-03 | Tịnh Thiêu II | Focus Light III, Floral Healing III. | ITEM-14 |
@@ -674,7 +674,7 @@ Các kỹ năng phụ đã có được dùng lại, không tạo định nghĩa
 
 ### 3.14. Đạo cụ dành riêng cho Pokémon — đợt cuối
 
-Nguồn: văn bản người dùng cung cấp trong cuộc trò chuyện (DOCUMENTED_USER_TEXT). Người dùng ban đầu xác nhận đã gửi hết, sau đó báo còn thiếu 2 đạo cụ đeo; chưa nhận tên hay mô tả hai món này. Danh mục hiện có 39 đạo cụ, dự kiến 41 nếu hai món bổ sung đều là mục mới.
+Nguồn: văn bản người dùng cung cấp trong cuộc trò chuyện (DOCUMENTED_USER_TEXT). Người dùng ban đầu xác nhận đã gửi hết, sau đó bổ sung 2 đạo cụ còn thiếu (Kiếm mục và Khiên mục, mục 3.18). Danh mục hiện có 41 đạo cụ.
 
 | ID | Đạo cụ | Dành riêng (nhãn nguồn) | Nhóm chỉ số | Kỹ năng phụ |
 |---|---|---|---|---|
@@ -758,6 +758,57 @@ Các PRO đã có mô tả tóm tắt trong hồ sơ nền v1.9 (chưa phải m�
 - 14 Pokémon/dạng còn lại không phát hiện PRO trùng trong cấu hình hồ sơ đã cung cấp. USER_CONFIRMED: mọi pet đều có PRO 1/2; PRO 3/4 thường gắn với Dynamax, một số pet khác cũng có. Người dùng cho biết đã gửi đầy đủ dữ liệu, do đó không mặc định hồ sơ có dưới 4 PRO là thiếu dữ liệu và không tự thêm PRO 3/4. Dùng đúng bộ PRO được ghi cho từng pet/dạng; kiểm tra trùng lại nếu người dùng đổi PRO hoặc bổ sung đạo cụ mới. Hai PRO chưa có mô tả Floral Healing III và Flame III vẫn đối chiếu tên, chưa suy diễn hiệu ứng.
 - Hiệu chỉnh lựa chọn PRO đã được lưu tại đây; chưa áp dụng vào catalog hiển thị hoặc Combat Engine. Hồ sơ nguồn giữ nguyên.
 
+### 3.18. Hai đạo cụ bổ sung cuối — Zacian và Zamazenta
+
+Nguồn: văn bản người dùng cung cấp (DOCUMENTED_USER_TEXT). Cả hai ★★ (tối đa) • Truyền Cấp 30, nhóm B.
+
+| ID | Đạo cụ | Dành riêng (nhãn nguồn) | Nhóm chỉ số | Kỹ năng phụ |
+|---|---|---|---|---|
+| ITEM-40 | Kiếm mục 2 sao | Vua Kiếm bá chủ | B | Đánh Mạnh-C (CSK-02) |
+| ITEM-41 | Khiên mục 2 sao | Vua Khiên bá chủ | B | Phòng Ngự-C (CSK-01) |
+
+#### ITEM-40 — Kiếm mục 2 sao
+
+- Dành riêng (nhãn nguồn): Vua Kiếm bá chủ (Zacian).
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
+- Chỉ số: HP +129.740 | DAM +27.164 | CRIT +17.164 | DEF +26.552 | ARM +16.552 | Speed +6.100.
+- **Kiếm mục 2 sao:** Nếu đeo đạo cụ này cho Vua Kiếm bá chủ, khi chiến đấu Vua Kiếm bá chủ sẽ được DAM tăng 36%, SPEED tăng 24%. Nhận thêm skill Behemoth Blade.
+- **Đánh Mạnh-C:** Tăng 16% DAM và CRIT.
+- Ghi chú kiểm toán: Hồ sơ nền v1.9 mục 8 ghi Rusted Sword mở khóa Beast Slash; chưa xác nhận Beast Slash và Behemoth Blade là cùng kỹ năng. Không cộng thêm hai kỹ năng chỉ vì tên khác.
+
+#### ITEM-41 — Khiên mục 2 sao
+
+- Dành riêng (nhãn nguồn): Vua Khiên bá chủ (Zamazenta).
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
+- Chỉ số: HP +129.740 | DAM +27.164 | CRIT +17.164 | DEF +26.552 | ARM +16.552 | Speed +6.100.
+- **Khiên mục 2 sao:** Nếu đeo đạo cụ này cho Vua Khiên bá chủ, khi chiến đấu Vua Khiên bá chủ sẽ được DEF & CRIT tăng 36%, miễn giảm sát thương của tất cả pet phe ta tăng 20%. Nhận thêm skill Behemoth Bash.
+- **Phòng Ngự-C:** Tăng 30% DEF và ARM cho bản thân.
+- Ghi chú kiểm toán: Giữ đúng DEF & CRIT +36%, không đổi thành DEF & ARM. Diễn giải “miễn giảm sát thương” là giảm ST phải nhận theo P03 của Koraidon, cùng thuật ngữ; chưa có xác nhận riêng cho Khiên mục. Hồ sơ nền v1.9 mục 9 ghi Rusted Shield mở khóa Beast Blast; chưa xác nhận Beast Blast = Behemoth Bash.
+
+Dùng lại định nghĩa CSK-02 và CSK-01, không tạo kỹ năng phụ mới. Hai đạo cụ không cấp thêm PRO chung, vì vậy không phát sinh trường hợp trùng PRO theo PRO19.
+
+### 3.19. Kỹ năng chủ động mở khóa bằng đạo cụ — cặp Zacian/Zamazenta
+
+#### ACT-03 — Behemoth Blade (Zacian Vua Kiếm)
+
+- Đạo cụ mở khóa: ITEM-40 — Kiếm mục 2 sao.
+- Lv.1 | Hệ Thép | Phạm vi Quần thể | Uy lực 120 | DAM | CD 3 hiệp.
+- Bỏ qua và xóa hồn hộ vệ, bỏ qua DEF phe địch, tạo ST DAM hệ Thép, sau khi tạo ra kích sát, bản thân tăng mạnh lực hành động (Tăng lực hành động xong lần sau hành động sẽ nhanh hơn).
+- Tạo thêm ST 100% lên pet đã từng bị Behemoth Blade của Vua Khiên tấn công.
+- Skill này CD 3 hiệp. Skill này có thể đánh trúng pet đang bay, khoan đất và trong trạng thái Shadow Force.
+- Ghi chú kiểm toán: Câu nguồn gọi chiêu của Vua Khiên là Behemoth Blade, trong khi đạo cụ của Vua Khiên cấp Behemoth Bash; nghi lỗi tên, giữ nguyên và chờ xác nhận hiệp đồng. Không tự bổ sung khả năng đánh trúng pet đang lặn. Tăng mạnh lực hành động tham chiếu G4 của PvP v2.0 (ước lượng mô hình 40%, không phải số chính thức).
+
+#### ACT-04 — Behemoth Bash (Zamazenta Vua Khiên)
+
+- Đạo cụ mở khóa: ITEM-41 — Khiên mục 2 sao.
+- Lv.1 | Hệ Thép | Phạm vi Quần thể | Uy lực 120 | DAM | CD 3 hiệp.
+- Bỏ qua và xóa hồn hộ vệ, bỏ qua DEF phe địch, dựa vào DEF và DAM bản thân, tạo lên toàn thể phe địch ST DAM hệ Thép, khiến Bền của mục tiêu giảm 20%, ST phải chịu tăng 30%.
+- Tạo thêm 100% ST lên mục tiêu từng bị Behemoth Blade của Vua Kiếm tấn công.
+- Skill này CD 3 hiệp. Skill này có thể đánh trúng pet đang bay, khoan đất và trong trạng thái Shadow Force.
+- Ghi chú kiểm toán: Chưa có hệ số công thức dựa DEF/DAM, thời hạn và cộng dồn debuff Bền −20% / ST nhận +30%, thời hạn và tiêu hao dấu hiệp đồng. Không tự áp công thức Koraidon đã mô hình hóa cho Zamazenta, không suy ra dựa cả ARM, không tự thêm khả năng đánh trúng pet đang lặn.
+
+Cả hai là kỹ năng cấp thêm từ đạo cụ theo nguồn. Chưa xác nhận vị trí ô và quan hệ với các tên Beast Slash/Beast Blast. Không suy ra bỏ qua/xóa khiên thường chỉ từ bỏ qua/xóa Hồn Hộ Vệ. Dynamax Origin của Eternatus không mặc định kế thừa hai kỹ năng chủ động này; phạm vi vô hiệu kỹ năng thêm của đạo cụ giữ theo hồ sơ nền, chưa xác nhận ngoại lệ.
+
 ## 4. Những điểm chưa xác nhận để tích hợp mô phỏng
 
 | Mã | Phạm vi | Điểm cần làm rõ |
@@ -797,6 +848,9 @@ Các PRO đã có mô tả tóm tắt trong hồ sơ nền v1.9 (chưa phải m�
 
 | IT24 | Dragon Flame / Dragon Explosion | CD Explosion chưa ghi, thời hạn và tiêu hao dấu hiệp đồng +100% ST, thời hạn và cộng dồn debuff Bền −20%/ST nhận +30% của Flame, ô kỹ năng cấp thêm. |
 
+| IT25 | Kiếm mục / Khiên mục | Giữ DEF & CRIT +36% theo nguồn Khiên mục; xác nhận nghĩa giảm ST toàn đội 20% và phạm vi dạng. Đối chiếu tên Rusted Sword/Shield và Beast Slash/Blast với Behemoth Blade/Bash. |
+| IT26 | Behemoth Blade / Bash | Blade gọi tên chiêu Vua Khiên là Blade, cần xác nhận Bash; thời hạn, tiêu hao dấu hiệp đồng; thời hạn, cộng dồn debuff Bash; công thức DAM/DEF và ô kỹ năng cấp thêm. |
+
 ## 5. Nhật ký
 
 - v1.0: ghi nhận 7 set Sen Đỏ, 20 kỹ năng hiển thị, quy ước full set 3/3; chưa có đạo cụ đeo.
@@ -830,3 +884,5 @@ Các PRO đã có mô tả tóm tắt trong hồ sơ nền v1.9 (chưa phải m�
 - v1.0 (làm rõ số ô PRO): mọi pet có PRO 1/2; PRO 3/4 thường do Dynamax, một số pet khác cũng có. Không suy ra thiếu dữ liệu chỉ vì hồ sơ có ít hơn 4 PRO; dùng bộ đã cung cấp. Kết quả đối chiếu hiện tại vẫn là Yveltal CH trùng Machamp III.
 
 - v1.0 (YV-PRO-01): người dùng chọn Double Hit III thay Machamp III trong ô PRO thường của Yveltal CH. Giữ Berserk III và PRO từ Kén Hủy Diệt (Speed Boost III, Machamp III). Kết quả đối chiếu 15 Pokémon/dạng: 0 trường hợp trùng sau sửa. Hiệu chỉnh lưu riêng, chưa tích hợp catalog/engine.
+
+- v1.0 (bổ sung 2 đạo cụ còn thiếu): ITEM-40 Kiếm mục, ITEM-41 Khiên mục, ACT-03 Behemoth Blade, ACT-04 Behemoth Bash. Tổng 41 đạo cụ (11 phổ thông, 30 dành riêng), 27 định nghĩa kỹ năng phụ, 4 kỹ năng chủ động từ đạo cụ, 7 set, 5 bộ khuếch đại. Nhóm A 14, B 27. Không phát sinh PRO chung mới, kết quả kiểm toán trùng PRO vẫn 0/15 trong cấu hình đã đối chiếu. Giữ nguyên mô tả nguồn; chưa tích hợp catalog/engine.
