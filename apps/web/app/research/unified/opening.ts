@@ -1,5 +1,5 @@
 import { researchParameters } from "./research-model.ts";
-import { applyEffects, type MechanicBattle } from "./mechanic-registry.ts";
+import { applyPlannedEffects, type MechanicBattle } from "./mechanic-registry.ts";
 import type { Config } from "./config.ts";
 import { buff, convert, Unit } from "./unit.ts";
 
@@ -17,7 +17,7 @@ const elements=["Lửa","Đất","Đánh","∞"] as const;
 const draconic=["Băng","Rồng","Yêu"] as const;
 const combatStats={dam:.3,crit:.3,def:.3,arm:.3};
 export function opening(team:Unit[],config:Config,battle?:MechanicBattle) {
-  if (battle) for (const owner of team) if (owner.mechanics) applyEffects(owner.mechanics,"opening",{battle,owner});
+  if (battle) for (const owner of team) if (owner.mechanicsByPoint?.opening) applyPlannedEffects(owner.mechanicsByPoint.opening,{battle,owner});
   const find=(id:string)=>team.find(u=>u.id===id);
   const [mira,kora,arch]=teamIds.paldea.map(find);
   const [zyg,flare]=teamIds.zygarde.map(find);

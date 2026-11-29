@@ -281,6 +281,7 @@ export function validateCombatCatalog(value:unknown,skillNames:ReadonlySet<strin
       source(row.source,label+".source");
       const skill=resolveModelPower(object(row.skill,label+".skill"));
       validateSkill(skill,label+".skill",skillNames);
+      const compiledSkill={...skill,parts:skill.parts.map(part=>Object.freeze({...part}))};
       let corrected:Partial<Skill>|undefined;
       requireSchema(!globalMoves.has(skill.id),label+".skill.id bị trùng");
       globalMoves.add(skill.id);
@@ -289,14 +290,15 @@ export function validateCombatCatalog(value:unknown,skillNames:ReadonlySet<strin
         const patch=resolveModelPower(object(row.corrected,label+".corrected"));
         requireSchema(!owns(patch,"name")&&!owns(patch,"id"),label+".corrected không được đổi danh tính");
         validateSkill({...skill,...patch},label+".corrected",skillNames);
-        corrected=patch;
+        corrected=owns(patch,"parts")?{...patch,parts:(patch.parts as Component[]).map(part=>Object.freeze({...part}))}:patch;
       }
       if (owns(row,"effects")) {
         const effects=row.effects;
         validateEffects(effects,label+".effects",custom);
         for (const effect of effects) if (effect.verification!=="blocked") effectIds.add(effect.id);
       }
-      return {...row as CombatMove,skill,...(corrected?{corrected}:{})};
+      return {...row as CombatMove,skill:compiledSkill,
+        ...(Array.isArray(row.effects)?{effects:Object.freeze([...row.effects])}:{}),...(corrected?{corrected}:{})};
     }
     const moves=kit.moves.map((row,i)=>move(row,`${id}.moves[${i}]`));
     const variants: {replaces:string;move:CombatMove}[]=[];
@@ -325,7 +327,7 @@ export function validateCombatCatalog(value:unknown,skillNames:ReadonlySet<strin
             row.kind==="trait"&&allTraits.has(row.id)),path+".id chưa ánh xạ");
       }
     }
-    compiled.push({...kit as CombatKit,moves,...(variants.length?{variants}:{}),...(allEffects.length?{effects:allEffects}:{}),
+    compiled.push({...kit as CombatKit,moves,...(variants.length?{variants}:{}),...(allEffects.length?{effects:Object.freeze(allEffects)}:{}),
       ...(allTraits.size?{traits:[...allTraits]}:{})});
   }
   return {version:combatSchemaVersion,kits:compiled};

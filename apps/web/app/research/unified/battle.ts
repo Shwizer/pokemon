@@ -9,7 +9,7 @@ import { beginEquipmentTurn, endEquipmentTurn, equipmentCritGrowth, equipmentDef
 import { galarIds, guardian, necroIds, opening, teamIds } from "./opening.ts";
 import { historicalProfile, mechanicProfiles, profileConfig, type ProfileId } from "./profiles.ts";
 import { schedule } from "./scheduler.ts";
-import { applyEffects } from "./mechanic-registry.ts";
+import { applyPlannedEffects, applyEffects } from "./mechanic-registry.ts";
 import { special, type Component, type Skill } from "./skills.ts";
 import type { LedgerEvent, Modifier } from "./stats.ts";
 import { buff, Unit, type Side } from "./unit.ts";
@@ -91,7 +91,7 @@ export class Battle {
     const ledger=this.trace?(event:LedgerEvent)=>this.ledger.push({...event,eventId:++this.eventId,
       actor:event.source,action:this.actions,time:this.time}):undefined;
     const observe=this.trace?(event:string,detail:Record<string,unknown>)=>this.log(event,detail):undefined;
-    this.units=profiles.flatMap((team,i)=>team.map(profile=>new Unit(profile,i as Side,this.config,ledger,observe)));
+    this.units=profiles.flatMap((team,i)=>team.map(profile=>new Unit(profile,i as Side,this.config,ledger,observe,this.benchmark)));
     this.gearActive=this.units.some(unit=>Boolean(unit.gear));
     if (this.trace) this.log("initialization",{units:this.units.map(u=>this.state(u))});
     if (this.units.some(u=>!u.skills.length)) throw new Error("Hồ sơ chưa có bộ kỹ năng trong cấu hình Unified này.");
@@ -256,9 +256,9 @@ export class Battle {
     if (a!==t) a.gain(50,"G6:ko",t.key);
     if (this.gearActive&&a.side!==t.side&&a.alive) growOnEquipmentKo(a);
     this.log("ko",{source:a.key,target:t.key,skill:skill?.id,cause:skill?"skill-component":"secondary-or-cost"});
-    if (a.mechanics) applyEffects(a.mechanics,"ko",{battle:this,owner:a,target:t,ownKo:a.side!==t.side,key:skill?.id});
+    if (a.mechanicsByPoint?.ko) applyPlannedEffects(a.mechanicsByPoint.ko,{battle:this,owner:a,target:t,ownKo:a.side!==t.side,key:skill?.id});
     for (const u of this.units.filter(v=>v.alive)) {
-      if (u.mechanics?.some(effect=>effect.at==="battle-ko")) applyEffects(u.mechanics,"battle-ko",{battle:this,owner:u,target:t,key:t.key});
+      if (u.mechanicsByPoint?.["battle-ko"]) applyPlannedEffects(u.mechanicsByPoint["battle-ko"],{battle:this,owner:u,target:t,key:t.key});
       if (u.traits?.includes("ko-reset")) u.cooldowns.clear();
       if (u.id==="miraidon") {
         const n=u.bump("miraidon-ko");
@@ -329,9 +329,9 @@ export class Battle {
       this.log("revive",{target:t.key,hp:t.hp});
     } else if (!t.alive) this.onKo(a,t,skill);
     if (!direct&&!this.benchmark) this.globals.push(record);
-    if (direct&&a!==t&&incoming>0&&t.mechanics?.some(effect=>effect.at==="incoming-component")) {
+    if (direct&&a!==t&&incoming>0&&t.mechanicsByPoint?.["incoming-component"]) {
       const key=(skill?.id??c.kind)+":"+t.bump("schema-incoming-sequence");
-      applyEffects(t.mechanics,"incoming-component",{battle:this,owner:t,target:a,loss,key});
+      applyPlannedEffects(t.mechanicsByPoint["incoming-component"],{battle:this,owner:t,target:a,loss,key});
     }
     const reflected=t.reflect||(t.has("swipe-reflect") ? .6 : 0);
     if (direct&&a!==t&&loss>0&&reflected&&a.alive&&c.kind!=="true") {
@@ -362,7 +362,7 @@ export class Battle {
   sacrifice(unit:Unit,amount:number) {return this.hit(unit,unit,amount,special("true",amount),undefined,false);}
   start(u:Unit) {
     if (u.gear) beginEquipmentTurn(u,(target,amount)=>this.heal(target,amount));
-    if (u.mechanics) applyEffects(u.mechanics,"turn-start",{battle:this,owner:u});
+    if (u.mechanicsByPoint?.["turn-start"]) applyPlannedEffects(u.mechanicsByPoint["turn-start"],{battle:this,owner:u});
     const foes=this.enemies(u);
     const allies=this.allies(u);
     const id=u.id;
@@ -648,8 +648,11 @@ export class Battle {
   }
   private componentContext(u:Unit,t:Unit,s:Skill,chain:number,oldPhoton:number,binds:number,primary=true) {
     let multiplier=1;
-    const parts=s.parts.filter(part=>(primary||!part.primaryOnly)&&
-      (!part.targetAvoidance||part.targetAvoidance.some(state=>t.has(state))));
+    const parts=primary?[...s.parts]:s.parts.filter(part=>!part.primaryOnly);
+    for (let i=parts.length-1;i>=0;i--) {
+      const avoidance=parts[i].targetAvoidance;
+      if (avoidance&&!avoidance.some(state=>t.has(state))) parts.splice(i,1);
+    }
     if (s.artifact) multiplier*=artifactBonus(u.side,s.artifact,t.marks);
     if (u.id==="miraidon"||u.id==="zacian"||u.id==="eternatus"&&this.find(u,"zacian")) multiplier*=1+.6*chain;
     const ultimateBeing=this.arceusMarks.get(u)===t;
@@ -1168,7 +1171,7 @@ export class Battle {
       if (choice) this.cast(actor,choice.skill,choice.target);
       else this.log("skipped",{actor:actor.key,reason:"unavailable"});
     }
-    if (actor.mechanics) applyEffects(actor.mechanics,"turn-end",{battle:this,owner:actor});
+    if (actor.mechanicsByPoint?.["turn-end"]) applyPlannedEffects(actor.mechanicsByPoint["turn-end"],{battle:this,owner:actor});
     if (actor.gear) endEquipmentTurn(actor,(unit,amount)=>this.heal(unit,amount));
     this.last=actor;
     return true;

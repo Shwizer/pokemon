@@ -118,10 +118,28 @@ function recipients(scope:Scope,{owner,target,battle}:Context) {
   }
 }
 
+type EffectPlan=Partial<Record<Point,Effect[]>>;
+const plans=new WeakMap<readonly Effect[],EffectPlan>();
+
+export function planEffects(effects:readonly Effect[]):EffectPlan {
+  const stable=Object.isFrozen(effects);
+  const existing=stable?plans.get(effects):undefined;
+  if (existing) return existing;
+  const plan:EffectPlan={};
+  for (const effect of effects) {
+    if (effect.verification!=="blocked") (plan[effect.at]??=[]).push(effect);
+  }
+  for (const rows of Object.values(plan)) rows.sort((a,b)=>(a.order??0)-(b.order??0));
+  if (stable) plans.set(effects,plan);
+  return plan;
+}
+
 export function applyEffects(effects:readonly Effect[]|undefined,at:Point,context:Context) {
-  if (!effects?.length) return;
-  const ordered=effects.filter(effect=>effect.at===at&&effect.verification!=="blocked")
-    .sort((a,b)=>(a.order??0)-(b.order??0));
+  const ordered=effects&&planEffects(effects)[at];
+  if (ordered) applyPlannedEffects(ordered,context);
+}
+
+export function applyPlannedEffects(ordered:readonly Effect[],context:Context) {
   for (const effect of ordered) for (const unit of recipients(effect.scope,context)) {
     const condition=effect.condition;
     if (condition&&(condition.hpBelow!==undefined&&!(unit.hp<condition.hpBelow*unit.maxHp)||
@@ -131,7 +149,7 @@ export function applyEffects(effects:readonly Effect[]|undefined,at:Point,contex
       condition.ownKo!==undefined&&condition.ownKo!==!!context.ownKo||
       condition.targetAlive!==undefined&&unit.alive!==condition.targetAlive||
       condition.requires&&!unit.has(condition.requires)||condition.excludes&&unit.has(condition.excludes))) continue;
-    if (effect.chance!==undefined&&context.battle.decision("schema",effect.id,at,context.owner.key,
+    if (effect.chance!==undefined&&context.battle.decision("schema",effect.id,effect.at,context.owner.key,
       context.owner.turn,unit.key,context.key??"")()>=effect.chance) continue;
     const rule=effect.rule??effect.source.document+" §"+effect.source.section;
     mechanicHandlers[effect.op](effect,unit,context,rule);
