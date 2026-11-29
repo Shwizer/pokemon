@@ -122,7 +122,7 @@ Thưởng đủ bộ: +24% DEF, +24% ARM, +18% SPEED, +18% HP.
 **Triều Thánh**
 - Tăng hiệu quả của Thành Kính.
 - DEF, ARM của cả đội +30%.
-- USER_CONFIRMED: hiệu ứng tăng DEF/ARM toàn đội từ nhiều pet cùng mặc bộ Trụ Thần được cộng dồn. Chưa xác nhận phép cộng tuyến tính hay phép nhân và trần cộng dồn.
+- USER_CONFIRMED: hiệu ứng tăng DEF/ARM toàn đội từ nhiều pet cùng mặc bộ Trụ Thần được cộng dồn. USER_CONFIRMED (S04): cộng tuyến tính, 3 pet cùng mặc cấp +90% DEF/ARM toàn đội.
 
 ### 2.7. SET-06 — Bộ Sen Đỏ Ho-Oh
 
@@ -168,7 +168,7 @@ USER_CONFIRMED: xác suất phát động đòn phụ của Sấm Sét (50%) và
 - USER_CONFIRMED (29/11/2026): mỗi pet chỉ được đeo tối đa 1 đạo cụ; mỗi đạo cụ đeo gắn tối đa 1 bộ khuếch đại (1/1).
 - Đạo cụ đeo là hạng mục riêng, không đồng nhất với trang sức trong set áo/giày.
 - Cả 11 ảnh ghi “★★ (tối đa) · Truyền Cấp 30” và “Mọi Pokémon đều mang được”. Trong đó 10 đạo cụ ghi Cộng Hưởng, riêng Nam Châm không ghi Cộng Hưởng.
-- Kỹ năng đầu tiên trên ảnh là hiệu ứng của đạo cụ; USER_CONFIRMED: kỹ năng mang hậu tố –T là kỹ năng của chính đạo cụ, không thuộc bộ khuếch đại và không chiếm ô khuếch đại. Lưu riêng hiệu ứng chính của đạo cụ, kỹ năng –T đi kèm và bộ khuếch đại. Chưa xác nhận khả năng thay đổi kỹ năng –T. Chưa xác nhận ma trận tương thích, điều kiện tháo/lắp hay danh sách đầy đủ các bộ khuếch đại.
+- Kỹ năng đầu tiên trên ảnh là hiệu ứng của đạo cụ; USER_CONFIRMED: kỹ năng mang hậu tố –T là kỹ năng của chính đạo cụ, không thuộc bộ khuếch đại và không chiếm ô khuếch đại. Lưu riêng hiệu ứng chính của đạo cụ, kỹ năng –T đi kèm và bộ khuếch đại. USER_CONFIRMED (T04, G01–G04): kỹ năng –T/C cố định, không tẩy đổi; cả ba pet dùng được cùng set, cùng đạo cụ phổ thông, cùng bộ khuếch đại; mọi bộ khuếch đại tương thích mọi đạo cụ.
 - Chỉ số bên trái là “Vật phẩm cho (kèm Truyền)” ở cấp độ ghi trong ảnh, giữ nguyên dấu phân cách hàng nghìn. Không cộng trực tiếp vào BST nền và không tự quy đổi về thang chỉ số hồ sơ Pokémon.
 - Dữ liệu ảnh = DOCUMENTED; văn bản người dùng cung cấp = DOCUMENTED_USER_TEXT (nhãn nguồn của tài liệu này); giới hạn số ô = USER_CONFIRMED; những cơ chế chưa có mô tả = UNKNOWN.
 
@@ -239,7 +239,7 @@ Nguồn: `image(20261129-060343).png`.
 - Nhóm chỉ số: A; 2 sao tối đa, Truyền Cấp 30.
 - Hiệu ứng: Uy lực skill vật lý tăng 30%; sau mỗi lần thi triển kỹ năng, uy lực đều tăng 2%.
 - Kỹ năng –T hiển thị trong ảnh: TSK-04 — Khát Máu–T.
-- Ghi chú: Chưa xác nhận trần, thời hạn và phạm vi của phần tăng 2% sau mỗi lần thi triển.
+- Ghi chú: USER_CONFIRMED (D03/D04): không giới hạn cộng dồn +2%; thời hạn và phạm vi skill chưa chốt.
 
 #### ITEM-06 — Tro Gỗ 2 Sao–Cộng Hưởng
 
@@ -273,7 +273,7 @@ Nguồn: `image(20261129-060421).png`.
 - Nhóm chỉ số: A; 2 sao tối đa, Truyền Cấp 30.
 - Hiệu ứng: Uy lực skill dạng đặc biệt tăng 30%, sau mỗi lần thi triển kỹ năng thì uy lực đều tăng 2%.
 - Kỹ năng –T hiển thị trong ảnh: TSK-04 — Khát Máu–T.
-- Ghi chú: Chưa xác nhận trần, thời hạn và phạm vi của phần tăng 2% sau mỗi lần thi triển.
+- Ghi chú: USER_CONFIRMED (D03/D04): không giới hạn cộng dồn +2%; thời hạn và phạm vi skill chưa chốt.
 
 #### ITEM-10 — Đai Đen 2 Sao–Cộng Hưởng
 
@@ -316,7 +316,7 @@ Nguồn từng kỹ năng –T: tra bảng đạo cụ tại mục 3.3 và ảnh
 | Đai Đen | Đánh / Độc / Hồn | 40% | 100% |
 | Long Nha | Rồng / Bay / Ác | 40% | 100% |
 
-Sáu nhóm hệ liệt kê đủ 18 hệ thông thường, mỗi hệ xuất hiện một lần (Nham tương ứng Đá theo quy ước dữ liệu hiện hành). Xét hệ của **kỹ năng**, không xét hệ cơ thể. Không tự mở rộng sang ∞ hoặc Không thuộc tính. Chưa xác nhận tăng sát thương khắc chế 100% áp dụng riêng các hệ kỹ năng được nêu hay mọi kỹ năng khắc chế của pet đeo, cũng như cơ sở tính phần tăng này.
+Sáu nhóm hệ liệt kê đủ 18 hệ thông thường, mỗi hệ xuất hiện một lần (Nham tương ứng Đá theo quy ước dữ liệu hiện hành). Xét hệ của **kỹ năng**, không xét hệ cơ thể. Không tự mở rộng sang ∞ hoặc Không thuộc tính. USER_CONFIRMED (D05): tăng 100% ST khắc chế nghĩa là nhân đôi phần ST thưởng do khắc hệ, không nhân đôi toàn đòn. Chưa chốt phạm vi hệ được hưởng.
 
 ### 3.7. Bộ khuếch đại 2 sao — ảnh riêng
 
@@ -369,7 +369,7 @@ Vẫn áp dụng giới hạn 1 đạo cụ/pet và tối đa 1 bộ khuếch đ
 - Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
 - **Đá C.H Đen 2 sao:** B-Kyurem cộng hưởng mỗi 3 hiệp nhận được 1 lần hiệu quả Đổi Chế Độ, hồi 40% HP, và +44% uy lực skill, kéo dài 3 hiệp, HQ không thể bị xóa.
 - **Black Star II:** B-Kyurem cộng hưởng khi chiến đấu có thêm PRO: Bánh Thánh, Liên Kích III.
-- Ghi chú kiểm toán: Chưa xác nhận cơ sở hồi 40% HP, hiệu ứng cụ thể của Đổi Chế Độ và PRO Bánh Thánh (không ghi cấp).
+- USER_CONFIRMED (P10): Đổi Chế Độ chính là hồi 40% HP tối đa và tăng uy lực skill 44%; Bánh Thánh = Holy Body.
 
 #### ITEM-13 — Đá C.H Sáng 2 sao
 
@@ -377,7 +377,7 @@ Vẫn áp dụng giới hạn 1 đạo cụ/pet và tối đa 1 bộ khuếch đ
 - Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
 - **Đá C.H Sáng 2 sao:** W-Kyurem cộng hưởng mỗi 3 hiệp nhận được 1 lần hiệu quả Đổi Chế Độ, hồi 40% HP, và +44% uy lực skill, kéo dài 3 hiệp, HQ không thể bị xóa.
 - **White StarII:** W-Kyurem cộng hưởng khi chiến đấu có thêm PRO: Bánh Thánh, Long Ngữ III.
-- Ghi chú kiểm toán: Giữ nguyên tên White StarII theo dữ liệu gửi; chưa xác nhận cơ sở hồi 40% HP và chi tiết Đổi Chế Độ.
+- USER_CONFIRMED (P11): Đổi Chế Độ giống Black Kyurem: hồi 40% HP tối đa, +44% uy lực skill. Giữ nguyên tên White StarII theo nguồn.
 
 #### ITEM-14 — Auspicious Armor 2 Sao
 
@@ -427,7 +427,7 @@ Vẫn áp dụng giới hạn 1 đạo cụ/pet và tối đa 1 bộ khuếch đ
 - Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
 - **Độc Tố Thần Kinh ★★:** Nếu Nihilego mang vật phẩm này, sức mạnh kỹ năng của thú cưng Hệ Độc đồng minh sẽ tăng 48%, và giảm 48% hiệu ứng hồi phục của toàn bộ thú cưng địch.
 - **Che Chở-T:** Khi HP bản thân dưới 50%, tạo 1 hộ thuẫn dựa trên 30% HP lớn nhất.
-- Ghi chú kiểm toán: Nhãn dành riêng cho Nihilego Bá Chủ; không tự mở rộng sang các dạng khác. Chưa xác nhận cộng dồn, phạm vi tự hưởng và thời hạn hiệu ứng.
+- Ghi chú kiểm toán: Nhãn dành riêng cho Nihilego Bá Chủ; không tự mở rộng sang các dạng khác. USER_CONFIRMED (P17): Nihilego tự hưởng +48% uy lực; giảm trị liệu địch suốt trận. Chưa xác nhận cách cộng dồn.
 
 ### 3.9. Kỹ năng phụ bổ sung của đạo cụ dành riêng
 
@@ -520,7 +520,7 @@ Nguồn: văn bản người dùng cung cấp ngày 29/11/2026 (DOCUMENTED_USER_
 - Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
 - **Silver Wing 2 sao:** Uy lực skill của Lugia cộng hưởng 44%, nhân đôi hiệu quả ở 2 hiệp đầu.
 - **Sound of Sea II:** Lugia cộng hưởng khi chiến đấu có thêm PRO: Long Ngữ III, Trí Tuệ III.
-- Ghi chú kiểm toán: Mô tả nguồn thiếu dấu + trước 44%; giữ nguyên. Chưa xác nhận nhân đôi phần thưởng uy lực hay toàn bộ hệ số hiệu ứng, cách đếm hai hiệp đầu.
+- Ghi chú kiểm toán: Mô tả nguồn thiếu dấu + trước 44%; giữ nguyên. USER_CONFIRMED (P13): +88% uy lực 2 hiệp đầu, sau đó +44%.
 
 #### ITEM-27 — Round Flash 2 sao
 
@@ -536,7 +536,7 @@ Nguồn: văn bản người dùng cung cấp ngày 29/11/2026 (DOCUMENTED_USER_
 - Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm A.
 - **Lustrous Orb 2 Sao-Cộng Hưởng:** Trân châu quý, nếu đeo cho Palkia uy lực skill sẽ tăng 52%, và nhận được 1 khiên bằng 30% HP của bản thân.
 - **Phòng Ngự-T:** Tăng 20% DEF và ARM cho bản thân.
-- Ghi chú kiểm toán: Nhãn chỉ ghi Palkia, không tự mở rộng sang mọi dạng. Chưa xác nhận cơ sở HP và thời điểm, thời hạn, cộng dồn khiên.
+- Ghi chú kiểm toán: Nhãn chỉ ghi Palkia, không tự mở rộng sang mọi dạng. USER_CONFIRMED (P18): khiên 30% HP tối đa đầu trận, tồn tại đến khi bị phá.
 
 ### 3.11. Kỹ năng phụ bổ sung — đợt 2
 
@@ -648,8 +648,8 @@ Nguồn: văn bản người dùng cung cấp trong cuộc trò chuyện (DOCUME
 - Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
 - **Set Water Punch 2 Stars:** Nếu đeo đạo cụ này cho Pummel Urshifu, Pummel Urshifu Bá Chủ có thể tiến hành Gigantamax. Ban đầu nhận 3 tầng hiệu quả Pummel Urshifu, mỗi lần thả skill hệ nước có 50% tỉ lệ nhận thêm 1 tầng hiệu quả Punmel Urshif.
 - **Thần Tốc-T:** Khi vào trận, 40% tỉ lệ tăng 100% SPEED cho pet, kéo dài 1 hiệp.
-- USER_CONFIRMED (P07): Giữ giới hạn 5 tầng Pummel như hồ sơ nền.
-- Ghi chú kiểm toán: Giữ hai cách viết Pummel Urshifu/Punmel Urshif theo nguồn; không tạo hiệu ứng khác chỉ do lỗi tên. Chưa có nội dung Gigantamax riêng và chưa chốt tương tác nguồn tích tầng của đạo cụ với Seamless X.
+- USER_CONFIRMED (P07, P32): Giữ giới hạn 5 tầng Pummel như hồ sơ nền; hồ sơ đã gửi là Gigantamax.
+- Ghi chú kiểm toán: Giữ hai cách viết Pummel Urshifu/Punmel Urshif theo nguồn; không tạo hiệu ứng khác chỉ do lỗi tên. Không tạo thêm dạng Gigantamax; chưa chốt tương tác nguồn tích tầng với Seamless X.
 
 #### ITEM-38 — Armor Steel Blade 2 sao
 
@@ -657,8 +657,8 @@ Nguồn: văn bản người dùng cung cấp trong cuộc trò chuyện (DOCUME
 - Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
 - **Armor Steel Blade 2 sao:** Nếu đeo đạo cụ này là Corviknight Bá Chủ hoặc Corviknight-Dynamax, khi chiến đấu giảm sát thương cho tất cả pet phe ta tăng 28%, sát thương gây ra tăng 28%, sau khi pet phe ta đánh DAM ra bạo kích, sẽ nhận được hiệu quả hút HP 60%, duy trì 2 hiệp.
 - **Pressure II:** Corviknight khi chiến đấu sở hữu thêm PRO: Double Hit III, Moxie III.
-- USER_CONFIRMED (P08, phần chắc chắn): Toàn đội luôn giảm 28% ST nhận và tăng 28% ST gây ra.
-- Ghi chú kiểm toán: Người dùng viết “chỉ pet đó nhận hút HP 60%?” với dấu hỏi; giữ là phương án cần xác nhận, chưa chốt người hưởng hút HP. Nhãn Bá Chủ, mô tả thêm Dynamax; chưa rõ cách đếm lần bạo kích DAM, làm mới/cộng dồn buff.
+- USER_CONFIRMED (P08): Toàn đội luôn giảm 28% ST nhận và tăng 28% ST gây ra; chỉ pet gây bạo kích bằng DAM nhận hút HP 60% trong 2 hiệp.
+- Ghi chú kiểm toán: Nhãn Bá Chủ, mô tả thêm Dynamax; chưa rõ cách đếm lần bạo kích DAM, làm mới/cộng dồn buff.
 
 ### 3.13. Kỹ năng phụ bổ sung — đợt 3
 
@@ -697,7 +697,7 @@ Nguồn: văn bản người dùng cung cấp trong cuộc trò chuyện (DOCUME
 
 ### 3.15. Kỹ năng chủ động mở khóa bằng đạo cụ — cặp Miraidon/Koraidon
 
-Nguồn: mô tả văn bản do người dùng cung cấp khi trả lời P03/P04 (DOCUMENTED_USER_TEXT). Đây là kỹ năng cấp thêm từ đạo cụ, không tự thay thế 3 skill chính, Nộ hoặc kỹ năng phụ Dynamax gốc. Chưa xác nhận vị trí ô, cách chọn kỹ năng và quan hệ tên với kỹ năng cũ.
+Nguồn: mô tả văn bản do người dùng cung cấp khi trả lời P03/P04 (DOCUMENTED_USER_TEXT). Đây là kỹ năng cấp thêm từ đạo cụ, không tự thay thế 3 skill chính, Nộ hoặc kỹ năng phụ Dynamax gốc. USER_CONFIRMED (P31): ô kỹ năng bổ sung riêng; còn thiếu cách chọn kỹ năng và quan hệ tên cũ.
 
 #### ACT-01 — Dragon Explosion (Miraidon)
 
@@ -715,7 +715,7 @@ Nguồn: mô tả văn bản do người dùng cung cấp khi trả lời P03/P0
 - Bỏ qua và xóa Hồn Hộ Vệ, bỏ qua phòng thủ của kẻ địch, căn cứ theo phòng thủ và tấn công DAM của bản thân gây ra sát thương hệ Rồng DAM, khiến cho bền của mục tiêu giảm 20%, sát thương phải chịu tăng 30%.
 - Đối với pet bị kỹ năng Dragon Explosion của Miraidon đánh trúng thì gây thêm 100% sát thương.
 - Kỹ năng này có thể đánh trúng pet đang bay, lặn, khoan đất và ở trạng thái Shadow Force.
-- Chưa ghi thời hạn, khả năng cộng dồn/xóa của hai debuff và dấu hiệp đồng. Công thức dựa DAM/DEF chưa có số chính thức; có thể tham chiếu mô hình P2 của PvP v2.0 (không phải công thức game), không tự xác nhận áp dụng đồng nhất. Không suy ra xuyên/xóa khiên thông thường từ Hồn Hộ Vệ.
+- USER_CONFIRMED (P30): hai debuff kéo dài 3 hiệp; chưa rõ cộng dồn/xóa và thời hạn dấu hiệp đồng. Công thức dựa DAM/DEF chưa có số chính thức; có thể tham chiếu mô hình P2 của PvP v2.0 (không phải công thức game), không tự xác nhận áp dụng đồng nhất. Không suy ra xuyên/xóa khiên thông thường từ Hồn Hộ Vệ.
 
 ### 3.16. Từ điển PRO chung — đợt xác nhận 1
 
@@ -729,11 +729,12 @@ Nguồn: mô tả Lv.1 do người dùng cung cấp trong cuộc trò chuyện. 
 | PRO-04 | Focus Light III | Lv.1 | Khi chiến đấu có thể hút tấn công đơn thể của pet địch, kéo dài 3 hiệp. | Armarouge | DOCUMENTED_USER_TEXT |
 | PRO-05 | Moxie III (Quá Tự Tin III) | Lv.1 | Cứ đánh bại 1 pet, tăng 15% DAM và CRIT. | Rayquaza, Mewtwo X, Zygarde, Corviknight, Zygarde Flare | USER_CONFIRMED (A04, PRO18): tăng vĩnh viễn đến hết trận, không giới hạn số tầng. Trong PvP 3v3 thông thường chỉ có tối đa 3 đối thủ; mỗi nguồn PRO tăng danh nghĩa tối đa +45% DAM/CRIT nếu chính pet kết liễu cả ba, nhưng tầng từ lần kết liễu cuối thường không còn giá trị chiến đấu. Không đặt trần cứng 3 tầng: chưa xác nhận cách tính kết liễu pet hồi sinh hoặc khi đồng đội kết liễu. |
 | PRO-06 | Smart III (Trí Tuệ III) | Lv.1 | Tăng 16% CRIT, và không chịu ảnh hưởng giảm CRIT. | Lugia | DOCUMENTED_USER_TEXT; alias USER_CONFIRMED (A05). |
+| PRO-07 | Flame III | Lv.1 | Khi HP dưới 1/2 sát thương skill hệ Lửa tăng 50%. | Ceruledge | DOCUMENTED_USER_TEXT |
 
 - Holy Body chỉ ghi miễn giảm năm chỉ số DAM/CRIT/DEF/ARM/SPEED; không suy ra miễn khóa tăng chỉ số hoặc miễn mọi debuff.
 - Double Hit III là buff DAM đầu mỗi hiệp, không tự diễn giải là đánh hai hit. Draco Limit III là buff CRIT đầu mỗi hiệp. Cả hai duy trì 5 hiệp và mỗi loại tối đa 5 tầng (+40% danh nghĩa nếu cộng tuyến tính trong cùng buff); quy tắc làm mới/hết hạn của các tầng chưa xác nhận.
 - Smart III không tự coi CRIT là tỉ lệ bạo kích; CRIT là đặc công.
-- Người dùng xác nhận chưa tìm thấy Floral Healing III (Armarouge) và Flame III (Ceruledge). Giữ UNKNOWN, không thay bằng cơ chế Pokémon chính thống.
+- Floral Healing III (Armarouge) vẫn UNKNOWN: người dùng không tìm thấy trên bất kỳ pet nào. Flame III đã nhận mô tả Lv.1.
 
 | Tên trong đạo cụ | Tên chuẩn hóa | Pokémon | Trạng thái |
 |---|---|---|---|
@@ -755,7 +756,7 @@ Các PRO đã có mô tả tóm tắt trong hồ sơ nền v1.9 (chưa phải m�
 
 - USER_CONFIRMED — YV-PRO-01 (v1.0, 29/11/2026): thay Machamp III trong ô PRO thường của Yveltal CH (ID `source-25-73`, hồ sơ nền v1.9 mục 25.73) bằng Double Hit III (Liên Kích III); giữ Berserk III. PRO từ Kén Hủy Diệt vẫn là Speed Boost III và Machamp III, không đổi. Đây là bản ghi hiệu chỉnh có hiệu lực cho cấu hình mới, ưu tiên hơn lựa chọn lịch sử trong hồ sơ nền. Giữ nguyên byte nguồn nền.
 - Cấu hình sau sửa: PRO thường = Double Hit III, Berserk III; khi đeo Kén Hủy Diệt nhận thêm Speed Boost III, Machamp III. Bốn PRO khác nhau, không còn trùng theo PRO19. Trong 15 Pokémon/dạng đã đối chiếu, không còn trường hợp trùng ở cấu hình hiện hành.
-- 14 Pokémon/dạng còn lại không phát hiện PRO trùng trong cấu hình hồ sơ đã cung cấp. USER_CONFIRMED: mọi pet đều có PRO 1/2; PRO 3/4 thường gắn với Dynamax, một số pet khác cũng có. Người dùng cho biết đã gửi đầy đủ dữ liệu, do đó không mặc định hồ sơ có dưới 4 PRO là thiếu dữ liệu và không tự thêm PRO 3/4. Dùng đúng bộ PRO được ghi cho từng pet/dạng; kiểm tra trùng lại nếu người dùng đổi PRO hoặc bổ sung đạo cụ mới. Hai PRO chưa có mô tả Floral Healing III và Flame III vẫn đối chiếu tên, chưa suy diễn hiệu ứng.
+- 14 Pokémon/dạng còn lại không phát hiện PRO trùng trong cấu hình hồ sơ đã cung cấp. USER_CONFIRMED: mọi pet đều có PRO 1/2; PRO 3/4 thường gắn với Dynamax, một số pet khác cũng có. Người dùng cho biết đã gửi đầy đủ dữ liệu, do đó không mặc định hồ sơ có dưới 4 PRO là thiếu dữ liệu và không tự thêm PRO 3/4. Dùng đúng bộ PRO được ghi cho từng pet/dạng; kiểm tra trùng lại nếu người dùng đổi PRO hoặc bổ sung đạo cụ mới. Floral Healing III chưa có mô tả; Flame III đã có mô tả tại PRO-07.
 - Hiệu chỉnh lựa chọn PRO đã được lưu tại đây; chưa áp dụng vào catalog hiển thị hoặc Combat Engine. Hồ sơ nguồn giữ nguyên.
 
 ### 3.18. Hai đạo cụ bổ sung cuối — Zacian và Zamazenta
@@ -783,7 +784,7 @@ Nguồn: văn bản người dùng cung cấp (DOCUMENTED_USER_TEXT). Cả hai �
 - Chỉ số: HP +129.740 | DAM +27.164 | CRIT +17.164 | DEF +26.552 | ARM +16.552 | Speed +6.100.
 - **Khiên mục 2 sao:** Nếu đeo đạo cụ này cho Vua Khiên bá chủ, khi chiến đấu Vua Khiên bá chủ sẽ được DEF & CRIT tăng 36%, miễn giảm sát thương của tất cả pet phe ta tăng 20%. Nhận thêm skill Behemoth Bash.
 - **Phòng Ngự-C:** Tăng 30% DEF và ARM cho bản thân.
-- Ghi chú kiểm toán: Giữ đúng DEF & CRIT +36%, không đổi thành DEF & ARM. Diễn giải “miễn giảm sát thương” là giảm ST phải nhận theo P03 của Koraidon, cùng thuật ngữ; chưa có xác nhận riêng cho Khiên mục. Hồ sơ nền v1.9 mục 9 ghi Rusted Shield mở khóa Beast Blast; chưa xác nhận Beast Blast = Behemoth Bash.
+- Ghi chú kiểm toán: Giữ đúng DEF & CRIT +36%, không đổi thành DEF & ARM. USER_CONFIRMED (P34–P35): DEF/CRIT +36%, giảm ST phải nhận toàn đội 20%. Hồ sơ nền v1.9 mục 9 ghi Rusted Shield mở khóa Beast Blast; chưa xác nhận Beast Blast = Behemoth Bash.
 
 Dùng lại định nghĩa CSK-02 và CSK-01, không tạo kỹ năng phụ mới. Hai đạo cụ không cấp thêm PRO chung, vì vậy không phát sinh trường hợp trùng PRO theo PRO19.
 
@@ -796,7 +797,7 @@ Dùng lại định nghĩa CSK-02 và CSK-01, không tạo kỹ năng phụ mớ
 - Bỏ qua và xóa hồn hộ vệ, bỏ qua DEF phe địch, tạo ST DAM hệ Thép, sau khi tạo ra kích sát, bản thân tăng mạnh lực hành động (Tăng lực hành động xong lần sau hành động sẽ nhanh hơn).
 - Tạo thêm ST 100% lên pet đã từng bị Behemoth Blade của Vua Khiên tấn công.
 - Skill này CD 3 hiệp. Skill này có thể đánh trúng pet đang bay, khoan đất và trong trạng thái Shadow Force.
-- Ghi chú kiểm toán: Câu nguồn gọi chiêu của Vua Khiên là Behemoth Blade, trong khi đạo cụ của Vua Khiên cấp Behemoth Bash; nghi lỗi tên, giữ nguyên và chờ xác nhận hiệp đồng. Không tự bổ sung khả năng đánh trúng pet đang lặn. Tăng mạnh lực hành động tham chiếu G4 của PvP v2.0 (ước lượng mô hình 40%, không phải số chính thức).
+- Ghi chú kiểm toán: Câu nguồn gọi chiêu của Vua Khiên là Behemoth Blade, trong khi đạo cụ của Vua Khiên cấp Behemoth Bash; USER_CONFIRMED (P33): hiệp đồng với Behemoth Bash của Vua Khiên, giữ nguyên câu nguồn để đối chiếu. Không tự bổ sung khả năng đánh trúng pet đang lặn. Tăng mạnh lực hành động tham chiếu G4 của PvP v2.0 (ước lượng mô hình 40%, không phải số chính thức).
 
 #### ACT-04 — Behemoth Bash (Zamazenta Vua Khiên)
 
@@ -805,51 +806,95 @@ Dùng lại định nghĩa CSK-02 và CSK-01, không tạo kỹ năng phụ mớ
 - Bỏ qua và xóa hồn hộ vệ, bỏ qua DEF phe địch, dựa vào DEF và DAM bản thân, tạo lên toàn thể phe địch ST DAM hệ Thép, khiến Bền của mục tiêu giảm 20%, ST phải chịu tăng 30%.
 - Tạo thêm 100% ST lên mục tiêu từng bị Behemoth Blade của Vua Kiếm tấn công.
 - Skill này CD 3 hiệp. Skill này có thể đánh trúng pet đang bay, khoan đất và trong trạng thái Shadow Force.
-- Ghi chú kiểm toán: Chưa có hệ số công thức dựa DEF/DAM, thời hạn và cộng dồn debuff Bền −20% / ST nhận +30%, thời hạn và tiêu hao dấu hiệp đồng. Không tự áp công thức Koraidon đã mô hình hóa cho Zamazenta, không suy ra dựa cả ARM, không tự thêm khả năng đánh trúng pet đang lặn.
+- Ghi chú kiểm toán: USER_CONFIRMED (P37): hai debuff kéo dài 3 hiệp như Dragon Flame; chưa có hệ số DAM/DEF, cách cộng dồn debuff và thời hạn/tiêu hao dấu hiệp đồng. Không tự áp công thức Koraidon đã mô hình hóa cho Zamazenta, không suy ra dựa cả ARM, không tự thêm khả năng đánh trúng pet đang lặn.
 
-Cả hai là kỹ năng cấp thêm từ đạo cụ theo nguồn. Chưa xác nhận vị trí ô và quan hệ với các tên Beast Slash/Beast Blast. Không suy ra bỏ qua/xóa khiên thường chỉ từ bỏ qua/xóa Hồn Hộ Vệ. Dynamax Origin của Eternatus không mặc định kế thừa hai kỹ năng chủ động này; phạm vi vô hiệu kỹ năng thêm của đạo cụ giữ theo hồ sơ nền, chưa xác nhận ngoại lệ.
+Cả hai là kỹ năng cấp thêm từ đạo cụ theo nguồn. USER_CONFIRMED (P31): ô kỹ năng bổ sung riêng; còn thiếu quan hệ tên Beast Slash/Beast Blast. Không suy ra bỏ qua/xóa khiên thường chỉ từ bỏ qua/xóa Hồn Hộ Vệ. Dynamax Origin của Eternatus không mặc định kế thừa hai kỹ năng chủ động này; phạm vi vô hiệu kỹ năng thêm của đạo cụ giữ theo hồ sơ nền, chưa xác nhận ngoại lệ.
+
+### 3.20. Xác nhận cơ chế trang bị — đợt 2 (29/11/2026)
+
+Bản ghi USER_CONFIRMED có hiệu lực ưu tiên hơn ghi chú chưa xác nhận trước đây. Giữ nguyên mô tả nguồn; không tự gán kết quả cho câu trả lời lệch mã hoặc câu nhiều vế còn mơ hồ.
+
+| Mã | Phạm vi | Xác nhận |
+|---|---|---|
+| P08 | Corviknight / ITEM-38 | Chỉ pet đồng minh gây bạo kích bằng DAM nhận hút HP 60% trong 2 hiệp. Toàn đội giảm ST nhận 28%, tăng ST gây ra 28% như đã chốt. |
+| P10–P11 | Black/White Kyurem / ITEM-12–13 | Đổi Chế Độ chính là hồi 40% HP tối đa và +44% uy lực skill, không tạo thêm hiệu ứng riêng. Giữ chu kỳ 3 hiệp, buff 3 hiệp không thể xóa theo nguồn. |
+| P12 | Zygarde / ITEM-25 | Người dùng trả lời “đúng” cho câu hỏi có giới hạn cộng dồn không. Hiểu là có giới hạn, chưa có giá trị trần; cần xác nhận lại nếu ý là không giới hạn. |
+| P13 | Lugia / ITEM-26 | +88% uy lực trong 2 hiệp đầu, sau đó +44%. |
+| P14/P15 | Zeraora / Yveltal | Nguyên văn trả lời P14: “tính riêng, giảm suốt trận”. Có vẻ trả lời P15 (CD độc riêng từng mục tiêu và giảm trị liệu suốt trận); chưa gán cho Zeraora hay chốt P15 khi chưa xác nhận lệch mã. |
+| P16 | Tapu Bulu / ITEM-18 | Bản thân cũng hưởng +32% uy lực, DEF, ARM. |
+| P17 | Nihilego / ITEM-19 | Bản thân hưởng +48% uy lực; giảm trị liệu địch suốt trận. |
+| P18 | Palkia / ITEM-28 | Khiên 30% HP tối đa cấp đầu trận, tồn tại đến khi bị phá. |
+| P19–P20 | Armarouge, Ceruledge / ITEM-14–15 | Cả Bá Chủ và Cộng Hưởng dùng được đạo cụ riêng. |
+| P21–P22 | Koraidon, Miraidon / ITEM-16–17 | Dạng CH Dynamax trong hồ sơ sử dụng được. |
+| P23–P24 | Dark Mewtwo X CH, Pikachu BC Dynamax / ITEM-29,35 | Dùng được đạo cụ tương ứng. |
+| P25 | Dialga / ITEM-30 | Primal Dialga cũng dùng được Adamant Orb. |
+| P26 | Rayquaza / ITEM-22 | CH Dynamax hưởng cả hai kỹ năng đạo cụ. |
+| P32 | Pummel Urshifu / ITEM-37 | Hồ sơ đã gửi là Gigantamax, giống Melmetal; không tạo thêm biến thể hoặc tăng chỉ số lần nữa. |
+| P30 | Dragon Flame | Debuff Bền −20%, ST nhận +30% kéo dài 3 hiệp; cộng dồn chưa chốt. |
+| P31 | ACT-01–04 | Kỹ năng cấp bởi đạo cụ là ô kỹ năng bổ sung, không thay thế kỹ năng sẵn có. |
+| P33 | Behemoth Blade | Hiệp đồng tương tự Paldea, đối tác là Behemoth Bash của Zamazenta; tên Blade của Vua Khiên trong nguồn là lỗi tên. |
+| P34–P35 | Khiên mục / ITEM-41 | DEF và CRIT +36% (không phải ARM); giảm ST nhận toàn đội 20%. |
+| P37 | Behemoth Blade/Bash | Cùng cơ chế hiệp đồng và debuff với cặp Dragon; Bash debuff 3 hiệp. Chưa xác nhận thời hạn dấu/tiêu hao và cộng dồn debuff. |
+| D01/D02 | Đồ Ăn Thừa / Quick Claw | Nguyên văn D01: “có xác xuất”. Có thể đang trả lời D02 về SPEED Quick Claw; chưa chốt đơn vị trị liệu hay xác suất SPEED. |
+| D03–D04 | Muscle Band / Kính Vạn Hoa | +2% uy lực mỗi lần thi triển không giới hạn cộng dồn. |
+| D05 | Nhóm đạo cụ tăng ST khắc chế 100% | Nhân đôi phần thưởng ST do khắc hệ, không nhân đôi toàn bộ đòn. Ví dụ hệ số khắc hệ ×2 thành ×3 nếu chỉ xét riêng hiệu ứng này. |
+| D06 | Nam Châm | Không có bản Cộng Hưởng theo người dùng. |
+| T03 | Khát Máu-T | Không hút HP từ Harvest. |
+| T04 | Kỹ năng –T/C | Cố định theo đạo cụ, không tẩy đổi. |
+| S01 | Vĩnh Hằng | Khiên Bá Thể làm mới, không cộng dồn. |
+| S02 | Kiên Định | Nhận 10% Nộ khi chịu sát thương xét từng hit. |
+| S03 | Nguyên Thủy | +5% Trúng đầu mỗi hiệp, tối đa +50%. |
+| S04 | Trụ Thần | 3 pet cùng mặc: toàn đội +90% DEF/ARM, cộng tuyến tính theo nguồn Triều Thánh. |
+| S05 | Ho-Oh | Một đòn từ đầy HP gây tử trận, được cứu và hồi đầy HP, vẫn nhận cả buff ngưỡng dưới 50% và dưới 30%. |
+| S06 | Sấm Sét | Trả lời “có” cho câu hỏi hai vế; xác nhận hai đòn phụ có thể cùng kích hoạt trên một hit. Cần phân biệt riêng việc đòn phụ tự kích hoạt tiếp để tránh suy diễn vòng lặp. |
+| G01–G04 | Build | Cả 3 pet được dùng cùng set, cùng đạo cụ phổ thông, cùng bộ khuếch đại; mọi bộ khuếch đại tương thích mọi đạo cụ. |
+| G05 | Chỉ số đạo cụ kèm Truyền | Người dùng trả lời “chưa” cho câu hỏi đã bao gồm khuếch đại chưa; hiểu là chưa bao gồm, chỉ cộng khuếch đại một lần. Chưa có phép quy đổi sang BST. |
+| G06 | Né bạo | Né hoàn toàn đòn bạo kích, không chuyển thành đòn thường. |
+| G07 | DAM + CRIT | Các thành phần xét bạo kích độc lập. |
+
+Chưa giải đáp: P28–P29 (khái niệm mục tiêu đã từng trúng chiêu đối tác; không tự tạo buff hiển thị), P36 (đối chiếu tên cũ), P38 (Dynamax Origin), T01–T02 (cần chỉ rõ đạo cụ). Floral Healing III không tìm thấy trong bất kỳ hồ sơ pet nào theo người dùng; giữ UNKNOWN, không tự thêm hiệu ứng.
 
 ## 4. Những điểm chưa xác nhận để tích hợp mô phỏng
 
 | Mã | Phạm vi | Điểm cần làm rõ |
 |---|---|---|
-| EQ1 | Toàn bộ | Cơ sở tính thưởng % chỉ số đủ bộ; thứ tự so với tăng chỉ số, đầu tư và nội tại; giới hạn trang bị trùng giữa các pet. |
-| EQ2 | Vĩnh Hằng | Công thức áp dụng Bền +10% lên sát thương bạo kích; hộ thuẫn Bá Thể làm mới hay cộng dồn, phát động trước/sau đòn và cách đếm CD. |
-| EQ3 | Nguyên Thủy | Xác suất phát động của giảm thương 50% và Né 50% chưa ghi và người dùng chưa biết; 50% là cường độ hiệu ứng, không phải xác suất kích hoạt. Cách đếm “mỗi hiệp đầu”. |
-| EQ4 | Trụ Thần | Phạm vi hiệu quả Quang Diệu, cách cộng dồn nhiều hiệu quả ánh sáng; Triều Thánh đã xác nhận cộng dồn giữa các pet; còn thiếu công thức và trần cộng dồn. |
-| EQ5 | Ho-Oh | Đã xác nhận “sát thương chí mạng” là đòn gây tử trận; còn thiếu thứ tự ngăn đòn/hồi máu và kích hoạt các mốc HP dưới 50%, dưới 30% khi cùng một đòn vượt ngưỡng. |
-| EQ6 | Sấm Sét | Đã xác nhận phát động theo từng hit; còn thiếu cách đếm hit đa mục tiêu hoặc nhiều thành phần sát thương; loại sát thương của đòn phụ, cách chọn 1 kẻ địch, khả năng kích hoạt đồng thời và tự kích hoạt lại; phạm vi cộng dồn SPEED. |
+| EQ1 | Toàn bộ | Đã chốt cả ba pet được dùng cùng set. Còn thiếu cơ sở tính % chỉ số đủ bộ và thứ tự áp dụng. |
+| EQ2 | Vĩnh Hằng | Đã chốt Bá Thể làm mới khiên. Còn thiếu công thức Bền, thời điểm phát động và cách đếm CD. |
+| EQ3 | Nguyên Thủy | Đã chốt +5% Trúng mỗi đầu hiệp, tối đa +50%. Xác suất hai hiệu ứng giảm thương/Né 50% vẫn UNKNOWN. |
+| EQ4 | Trụ Thần | Đã chốt Triều Thánh cộng tuyến tính +90% DEF/ARM nếu 3 pet cùng mặc. Còn thiếu phạm vi Quang Diệu và cách cộng dồn ánh sáng. |
+| EQ5 | Ho-Oh | Đã chốt cứu tử vẫn kích hoạt cả hai ngưỡng HP dưới 50%/30%. Còn thiếu thứ tự chi tiết các sự kiện. |
+| EQ6 | Sấm Sét | Đã chốt xét từng hit, hai đòn phụ có thể cùng phát động. Cần làm rõ riêng tự kích hoạt tiếp, đếm hit đa mục tiêu, loại ST, chọn địch và cộng dồn SPEED. |
 | EQ7 | Toàn bộ | Quan hệ với các hiệu ứng gốc Hộ Thể, Chiến Ý, Thịnh Nộ, Ban Sơ, Thành Kính, Dục Hỏa, Thần Phạt; không tự bổ sung hiệu ứng gốc ngoài ảnh. |
 | EQ8 | Toàn bộ | Cách đếm hiệp (lượt pet hay hiệp toàn trận), các trần tỉ lệ bạo kích/trúng/né, cộng dồn với buff khác, khả năng xóa hiệu ứng và ngoại lệ Harvest/ST chuẩn. |
 | IT1 | Chỉ số đạo cụ | Công thức chuyển chỉ số thực tế “kèm Truyền” vào mô hình chỉ số Pokémon, cơ sở áp dụng % của set và khuếch đại. |
-| IT2 | Đồ Ăn Thừa | Đơn vị của “tăng 20 hiệu quả trị liệu”; thứ tự hồi HP và các hiệu ứng cuối hiệp. |
-| IT3 | Kính Wide / Quick Claw | Cơ sở tăng tỉ lệ khống chế, xác suất và điều kiện SPEED của Quick Claw, thời điểm bắt đầu và cách đếm 6 hiệp/vòng miễn khống chế. |
-| IT4 | Đạo cụ tăng uy lực hệ | Cơ sở và phạm vi của tăng sát thương khắc chế 100%; tương tác với ngoại lệ khắc hệ và các loại sát thương không thông thường. |
-| IT5 | Muscle Band / Kính Vạn Hoa | Phần +2% uy lực mỗi lần thi triển áp dụng cho skill nào, cộng dồn theo cách nào, có trần hay không; có tính kỹ năng hỗ trợ và Nộ không. |
-| IT6 | Kỹ năng –T | Bảo Vệ–T xét từng hit hay mỗi lần bị tấn công; làm mới hay cộng dồn buff; Khát Máu–T tính trên sát thương nào, tương tác với Harvest, hộ thuẫn, chống hồi máu; khả năng thay đổi kỹ năng –T. |
-| IT7 | Giới hạn build | Đã chốt tối đa một đạo cụ/pet và một bộ khuếch đại/đạo cụ. Chưa chốt giới hạn sử dụng cùng loại đạo cụ hoặc bộ khuếch đại giữa nhiều pet trong đội. |
-| IT8 | Bộ khuếch đại 2 sao | Đã xác nhận nghĩa Kháng bạo, Né bạo, đơn vị 15% và kỹ năng –T thuộc đạo cụ. Còn thiếu công thức xác suất, thứ tự xử lý Kháng bạo/Né bạo/Bền/Né thường và kiểm tra chỉ số kèm Truyền đã bao gồm khuếch đại hay chưa. |
-| IT9 | Đạo cụ dành riêng | Đối chiếu dạng đủ điều kiện với nhãn và mô tả nguồn; đặc biệt Armarouge/Ceruledge và cụm Bá Chủ Cộng Hưởng của Koraidon/Miraidon. |
-| IT10 | Kyurem | Cơ sở hồi 40% HP, thời điểm kích hoạt chu kỳ 3 hiệp, Đổi Chế Độ và tương tác với nội tại gốc. |
-| IT11 | Kỹ năng/PRO bổ sung | Đã nhận Dragon Flame/Explosion và 6 mô tả PRO Lv.1; đã xác nhận cả 5 alias Việt/Anh, Draco Limit III duy trì 5 hiệp, Moxie III vĩnh viễn không giới hạn tầng, PRO từ đạo cụ không cộng dồn với PRO cùng tên trong ô thường (xác nhận mới thay thế xác nhận cũ). Floral Healing III và Flame III chưa tìm thấy; còn thiếu quan hệ Dragon Explosion/Dragon Blast và cách dùng kỹ năng cấp thêm. |
-| IT12 | Hỗ trợ đội | Đã chốt Fierce Dragon Scale giảm 20% ST nhận toàn đội; Grassy Seed và Độc Tố Thần Kinh còn cần xác nhận người đeo tự hưởng, thời hạn và cộng dồn. |
+| IT2 | Đồ Ăn Thừa | D01 trả lời có xác suất nhưng chưa rõ đang nói trị liệu hay Quick Claw; đơn vị 20 hiệu quả trị liệu chưa chốt. |
+| IT3 | Kính Wide / Quick Claw | Cơ sở tỉ lệ khống chế, điều kiện/xác suất/thời hạn SPEED Quick Claw, mốc miễn CC còn chưa chốt; D01 có thể lệch sang D02. |
+| IT4 | Đạo cụ tăng uy lực hệ | Đã chốt nhân đôi phần thưởng ST do khắc hệ, còn thiếu phạm vi hệ và tương tác ngoại lệ. |
+| IT5 | Muscle Band / Kính Vạn Hoa | Đã chốt +2% không giới hạn; còn thiếu phạm vi skill và thời hạn. |
+| IT6 | Kỹ năng –T | –T/C cố định, Khát Máu-T không hút từ Harvest. Còn thiếu Bảo Vệ-T/C xét hit và cộng dồn, các tương tác khiên/chống hồi. |
+| IT7 | Giới hạn build | Đã chốt giới hạn một đạo cụ/pet và một khuếch đại/đạo cụ; cả ba pet dùng được cùng loại, mọi khuếch đại tương thích mọi đạo cụ. |
+| IT8 | Bộ khuếch đại 2 sao | Đã chốt Né bạo né toàn bộ đòn; G05 'chưa' hiểu là chỉ số kèm Truyền chưa bao gồm khuếch đại. Còn thiếu thứ tự xử lý xác suất. |
+| IT9 | Đạo cụ dành riêng | P19–P26 đã xác nhận các dạng hỏi; Primal Dialga cũng dùng Adamant Orb. Không mở rộng sang dạng chưa hỏi. |
+| IT10 | Kyurem | Đã chốt Đổi Chế Độ = hồi 40% HP tối đa và +44% uy lực, không thêm hiệu ứng khác. Chu kỳ/thời hạn 3 hiệp theo nguồn. |
+| IT11 | Kỹ năng/PRO bổ sung | Đã có 7 mô tả PRO Lv.1, 5 alias và quy tắc không cộng dồn. Floral Healing III chưa tìm thấy; đã chốt ô kỹ năng bổ sung, còn thiếu đối chiếu tên cũ và tương tác kế thừa. |
+| IT12 | Hỗ trợ đội | Tapu Bulu và Nihilego tự hưởng buff; Nihilego giảm trị liệu địch suốt trận. Fierce Dragon Scale giảm ST nhận toàn đội 20%. Còn thiếu cách cộng dồn. |
 | IT13 | Che Chở-T | Số lần kích hoạt, thời hạn, CD, làm mới/cộng dồn hộ thuẫn khi HP dưới 50%. |
 | IT14 | Lõi Lửa / Bảng Đá Huyền Thoại | Đã chốt Flare +100%, Zygarde +50%, giữ buff sau Zygarde chết; Arceus thứ hai cùng/khác phe, gấp đôi 6 chỉ số, 2 hành động mỗi hiệp trong 3 hiệp đầu. Còn thiếu xử lý nhiều Arceus, bộ đếm hiệp phụ, HP hiện tại và thứ tự nhân chỉ số. |
-| IT15 | Rayquaza / Mewtwo X / Zygarde / Lugia | Phạm vi dạng được dùng đạo cụ; đếm lần bạo kích, trần cộng dồn +8% uy lực và ý nghĩa nhân đôi hiệu quả Silver Wing. |
+| IT15 | Rayquaza / Mewtwo X / Zygarde / Lugia | Rayquaza CH Dynamax dùng đầy đủ; Lugia +88% trong 2 hiệp đầu rồi +44%. P12 'đúng' hiểu có trần nhưng chưa có giá trị trần và cách đếm bạo kích. |
 | IT16 | Round Flash | Tên Ball Lightning, Echo Zeraora, mã định dạng lỗi C:EDFF00FF>44%, phạm vi tăng uy lực và sát thương khắc chế; cấp Levitate. |
-| IT17 | Lustrous Orb | Cơ sở HP, thời điểm, thời hạn và cộng dồn khiên 30%; phạm vi dạng Palkia hợp lệ. |
-| IT18 | Dark Mewtwo / Dialga / Giratina / Bóng Điện | Phạm vi dạng đủ điều kiện, nhất là nhãn bỏ trống của Đá C.H vụn nát và nhãn Pichu so với hệ Pikachu. Phạm vi hút HP 15% của Adamant Orb và Hồn Bạch Kim. |
-| IT19 | Kén Hủy Diệt | CD 5 hiệp theo pet hay mục tiêu, cơ chế tick độc 10% HP tối đa, thời hạn và cộng dồn giảm trị liệu 48%. |
+| IT17 | Lustrous Orb | Đã chốt khiên Palkia 30% HP tối đa đầu trận đến khi bị phá; phạm vi dạng khác chưa chốt. |
+| IT18 | Dark Mewtwo / Dialga / Giratina / Bóng Điện | Đã xác nhận Dark Mewtwo X CH, Pikachu BC Dynamax và Primal Dialga dùng được đạo cụ tương ứng. Còn thiếu phạm vi hút HP 15% của Adamant Orb/Hồn Bạch Kim. |
+| IT19 | Kén Hủy Diệt | P14 trả lời có vẻ lệch sang P15: tính riêng, giảm suốt trận; cần xác nhận trước khi chốt CD độc và thời hạn giảm trị liệu Yveltal. |
 | IT20 | Darkess Robe | Đã chốt cướp toàn bộ buff có thể xóa và xóa debuff phụ thuộc 60%; chưa rõ một lần xét chung hay hai lần độc lập. |
-| IT21 | Melmetal / Pummel Urshifu | Melmetal hồ sơ đã gửi là Gigantamax; không tự tăng thêm sức mạnh. Pummel giữ tối đa 5 tầng; còn thiếu nội dung Gigantamax riêng và tương tác với Seamless X. |
-| IT22 | Armor Steel Blade | Đã chốt toàn đội luôn giảm ST nhận 28%, tăng ST gây ra 28%; đối tượng nhận hút HP 60% còn chờ xác nhận do câu trả lời có dấu hỏi. |
+| IT21 | Melmetal / Pummel Urshifu | Đã chốt hồ sơ Melmetal và Pummel Urshifu là Gigantamax, Pummel tối đa 5 tầng; còn thiếu tương tác Seamless X. |
+| IT22 | Armor Steel Blade | Đã chốt toàn đội giảm ST nhận 28%, tăng ST gây ra 28%; chỉ pet bạo kích DAM nhận hút HP 60% trong 2 hiệp. Còn thiếu cách làm mới/cộng dồn. |
 
 | IT23 | Eternatus — Energy Storage Core | Đã chốt mở rộng Eternamax cho mọi hệ đồng minh, bỏ qua cụm không Dynamax, +44% uy lực chỉ bản thân. Còn thiếu tương tác Powered Core II với Dynamax Origin. |
 
-| IT24 | Dragon Flame / Dragon Explosion | CD Explosion đã xác nhận 3 hiệp; còn thiếu thời hạn và tiêu hao dấu hiệp đồng +100% ST, thời hạn và cộng dồn debuff Bền −20%/ST nhận +30% của Flame, ô kỹ năng cấp thêm. |
+| IT24 | Dragon Flame / Dragon Explosion | CD cả hai 3 hiệp, debuff Flame 3 hiệp, ô bổ sung riêng. Còn thiếu thời hạn/tiêu hao dấu hiệp đồng và cộng dồn debuff. |
 
-| IT25 | Kiếm mục / Khiên mục | Giữ DEF & CRIT +36% theo nguồn Khiên mục; xác nhận nghĩa giảm ST toàn đội 20% và phạm vi dạng. Đối chiếu tên Rusted Sword/Shield và Beast Slash/Blast với Behemoth Blade/Bash. |
-| IT26 | Behemoth Blade / Bash | Blade gọi tên chiêu Vua Khiên là Blade, cần xác nhận Bash; thời hạn, tiêu hao dấu hiệp đồng; thời hạn, cộng dồn debuff Bash; công thức DAM/DEF và ô kỹ năng cấp thêm. |
+| IT25 | Kiếm mục / Khiên mục | Đã chốt Khiên mục DEF/CRIT +36%, giảm ST nhận toàn đội 20%. Còn thiếu đối chiếu tên cũ. |
+| IT26 | Behemoth Blade / Bash | Đã chốt Blade hiệp đồng Bash, debuff Bash 3 hiệp, ô bổ sung riêng. Còn thiếu dấu/tiêu hao, cộng dồn debuff và công thức DAM/DEF. |
 
 ## 5. Nhật ký
 
@@ -888,3 +933,5 @@ Cả hai là kỹ năng cấp thêm từ đạo cụ theo nguồn. Chưa xác nh
 - v1.0 (bổ sung 2 đạo cụ còn thiếu): ITEM-40 Kiếm mục, ITEM-41 Khiên mục, ACT-03 Behemoth Blade, ACT-04 Behemoth Bash. Tổng 41 đạo cụ (11 phổ thông, 30 dành riêng), 27 định nghĩa kỹ năng phụ, 4 kỹ năng chủ động từ đạo cụ, 7 set, 5 bộ khuếch đại. Nhóm A 14, B 27. Không phát sinh PRO chung mới, kết quả kiểm toán trùng PRO vẫn 0/15 trong cấu hình đã đối chiếu. Giữ nguyên mô tả nguồn; chưa tích hợp catalog/engine.
 
 - v1.0 (P27): người dùng xác nhận Dragon Explosion của Miraidon có CD 3 hiệp, giống Dragon Flame và hai kỹ năng Behemoth. Giữ nguyên hiệu ứng khác; chưa tích hợp Combat Engine.
+
+- v1.0 (xác nhận cơ chế đợt 2): thêm mục 3.20, PRO-07 Flame III, cập nhật trạng thái kiểm toán và giữ nguyên mô tả nguồn. Câu lệch mã P14/P15, D01/D02 và câu nhiều vế S06 được ghi rõ; chưa tích hợp catalog/engine.
