@@ -1,0 +1,96 @@
+{
+  "startingCommit": "1e9aa72ff514ce29738cc47449db1549d6cdac22",
+  "seed": 1000,
+  "engine": "4.1.0-live.2",
+  "profile": "reference-v41",
+  "ai": "contextual",
+  "build": "none",
+  "classification": "Mutually exclusive trace evidence. Strongest logged type/STAB or non-type multiplier whose removal would put a normal component below the cast-start HP. Stat/tempo is the residual group. This is not a counterfactual replay or reliability estimate. A handler suspicion means an arithmetic/state invariant failed.",
+  "totals": {
+    "wins": 0,
+    "draws": 0,
+    "losses": 5000,
+    "actions": 10000,
+    "noNecrozmaCast": 4000,
+    "firstWipes": 2000,
+    "dusk": 0,
+    "dawn": 0,
+    "hitChecks": 17525,
+    "resonanceChecks": 17525,
+    "mitigation": {
+      "guard": 0,
+      "shield": 0,
+      "immune": 0,
+      "heavy": 0,
+      "revive": 0
+    },
+    "lossEvidence": {
+      "statOrTempo": 0,
+      "elementOrStab": 0,
+      "specificMechanic": 5000,
+      "suspectedHandler": 0
+    }
+  },
+  "pairs": [
+    {
+      "pair": "team-1 vs team-5",
+      "losses": 1000,
+      "lossEvidence": {
+        "statOrTempo": 0,
+        "elementOrStab": 0,
+        "specificMechanic": 1000,
+        "suspectedHandler": 0
+      },
+      "sampleSeed": 2500,
+      "traceDigest": "ee83e39899eded6994eeea8487666df4ad3240ccc68bab7f7d4e00601a930216"
+    },
+    {
+      "pair": "team-2 vs team-5",
+      "losses": 1000,
+      "lossEvidence": {
+        "statOrTempo": 0,
+        "elementOrStab": 0,
+        "specificMechanic": 2000,
+        "suspectedHandler": 0
+      },
+      "sampleSeed": 4500,
+      "traceDigest": "fff082311ed31b5e476e603593ea85f02a1a9137f89413545d18bb7a3d4369ed"
+    },
+    {
+      "pair": "team-3 vs team-5",
+      "losses": 1000,
+      "lossEvidence": {
+        "statOrTempo": 0,
+        "elementOrStab": 0,
+        "specificMechanic": 3000,
+        "suspectedHandler": 0
+      },
+      "sampleSeed": 6000,
+      "traceDigest": "6dcd5d408ff7cee1166d942652e1a82a110c7c17348d39f079251b3f61e0c7b3"
+    },
+    {
+      "pair": "team-4 vs team-5",
+      "losses": 1000,
+      "lossEvidence": {
+        "statOrTempo": 0,
+        "elementOrStab": 0,
+        "specificMechanic": 4000,
+        "suspectedHandler": 0
+      },
+      "sampleSeed": 7000,
+      "traceDigest": "93506c745644c3e1d9ca7a83fb9a9e770c193787b8a0be47634c23264b6eeab7"
+    },
+    {
+      "pair": "team-5 vs team-6",
+      "losses": 1000,
+      "lossEvidence": {
+        "statOrTempo": 0,
+        "elementOrStab": 0,
+        "specificMechanic": 5000,
+        "suspectedHandler": 0
+      },
+      "sampleSeed": 8000,
+      "traceDigest": "a862f9844b26908ec31856c490641ec2dd6043f75570be073fae714e02773376"
+    }
+  ]
+}
