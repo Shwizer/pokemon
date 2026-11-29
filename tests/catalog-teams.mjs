@@ -87,17 +87,10 @@ test("type eligibility uses catalog overrides and traceable species references",
   assert.equal(Object.keys(snapshot.typing).length,91);
   assert.equal(snapshot.unknownTypes,0);
   assert.deepEqual(snapshot.typing["source-25-64"],{types:["Hồn","Ác"],basis:"catalog"});
-  assert.deepEqual(snapshot.typing["source-25-26"],{
-    types:["Siêu","Đánh"],basis:"species",reference:"https://pokeapi.co/api/v2/pokemon/mewtwo-mega-x/",
-  });
-  for (const [id,slug,types] of [
-    ["source-25-30","mewtwo",["Siêu"]],
-    ["source-25-46","kyogre",["Nước"]],
-    ["source-25-47","dialga",["Thép","Rồng"]],
-    ["source-25-49","lugia",["Siêu","Bay"]],
-  ]) {
-    assert.deepEqual(snapshot.typing[id],{types,basis:"species",reference:`https://pokeapi.co/api/v2/pokemon/${slug}/`});
-  }
+  assert.equal(Object.values(snapshot.typing).filter(row=>row.basis==="catalog").length,53);
+  assert.equal(Object.values(snapshot.typing).filter(row=>row.basis==="species").length,38);
+  assert.deepEqual(snapshot.typing["source-25-01"],{types:["Lửa","Siêu"],basis:"species",reference:"https://pokeapi.co/api/v2/pokemon/armarouge/"});
+
 });
 
 test("the current catalog preserves user-confirmed types, localized names and original aliases",()=>{
@@ -112,28 +105,50 @@ test("the current catalog preserves user-confirmed types, localized names and or
     ["source-25-45",["Ác","Độc"],"Bậc thầy ảo ảnh"],
     ["source-25-60",["Đánh","Nước"]],
     ["source-25-71",["Thép","Lửa"]],
+    ["source-25-26",["Siêu","Đánh"]],
+    ["source-25-27",["Siêu"]],
+    ["source-25-30",["Siêu","Thép"]],
+    ["source-25-31",["Lửa","Rồng"]],
+    ["source-25-38",["Đất","Lửa"]],
+    ["source-25-41",["Nước"]],
+    ["source-25-46",["Nước","Băng"],"Quái vật biển cả"],
+    ["source-25-47",["Rồng","Ác"]],
+    ["source-25-49",["Ác","Bay"]],
+    ["source-25-56",["Ác"]],
+    ["unown",["Lửa","Hồn"],"Vua Tháp Pha Lê"],
   ]) {
     const original=byId.get(id);
     const updated=applyProfileConfirmation(original);
-    assert.deepEqual(original.types,[]);
     assert.deepEqual(updated.types,types);
     assert.equal(updated.id,id);
     assert.equal(updated.stage,original.stage);
     assert.equal(updated.name,name??original.name);
     if (name) assert.ok(updated.aliases.includes(original.name));
-    assert.deepEqual(updated.confirmation,{...profileConfirmationSource,previousName:original.name,previousTypes:[]});
+    assert.deepEqual(updated.confirmation,{...profileConfirmationSource,previousName:original.name,previousTypes:original.types});
     assert.equal(applyProfileConfirmation(updated),updated);
     assert.deepEqual(snapshot.typing[id],{types:types.map(type=>type==="Nham"?"Đá":type),basis:"catalog"});
   }
 });
 
+test("Vua Tháp Pha Lê remains an independent form from Entei",()=>{
+  const king=applyProfileConfirmation(byId.get("unown"));
+  const entei=applyProfileConfirmation(byId.get("source-25-11"));
+  assert.equal(king.name,"Vua Tháp Pha Lê");
+  assert.ok(king.aliases.includes("Spell of the Unown"));
+  assert.ok(!king.aliases.includes("Entei"));
+  assert.notEqual(king.id,entei.id);
+  assert.equal(king.bst,955);
+  assert.equal(entei.bst,1029);
+  assert.equal(teamProblem([king,entei]),null);
+});
+
 test("scoped buffs drive multiple independent teams outside the named pairs",()=>{
   for (const [from,to,type,line] of [
-    ["source-25-38","zygarde","Đất",1499],
-    ["source-25-41","source-25-46","Nước",1528],
+    ["source-25-38","source-25-15","Lửa",1499],
+    ["source-25-41","source-25-33","Băng",1528],
     ["source-25-66","source-25-72","Điện",1775],
-    ["source-25-52","source-25-06","Bay",1635],
-    ["source-25-65","source-25-33","Đá",1766],
+    ["source-25-52","source-25-49","Bay",1635],
+    ["source-25-65","zygarde","Đất",1766],
     ["source-25-68","source-25-18","Cỏ",1796],
     ["source-25-56","source-25-45","Ác",1675],
     ["source-25-28","source-25-20","Độc",1401],
