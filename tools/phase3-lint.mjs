@@ -20,7 +20,7 @@ for (const file of readdirSync(root).filter(name=>name.endsWith(".ts"))) {
   function visit(node) {
     if (ts.isPropertyAccessExpression(node)&&node.name.text==="stats"&&
         ts.isIdentifier(node.expression)&&["profile","p","sourceProfile"].includes(node.expression.text)) {
-      const safe=["live-model.ts","team-search.ts"].includes(file)||file==="unit.ts"&&ts.isCallExpression(node.parent)&&
+      const safe=["live-model.ts","team-search.ts","coverage-tier.ts"].includes(file)||file==="unit.ts"&&ts.isCallExpression(node.parent)&&
         node.parent.expression.getText(source)==="initialBattleStats";
       assert.ok(safe,`Base Stats ngoài khởi tạo: ${file}:${source.getLineAndCharacterOfPosition(node.pos).line+1}`);
     }

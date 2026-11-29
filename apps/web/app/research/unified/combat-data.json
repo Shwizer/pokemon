@@ -3228,6 +3228,3847 @@
           "basis": "own-max-hp"
         }
       ]
+    },
+    {
+      "id": "darkrai",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "darkrai-2",
+          "kind": "effect",
+          "id": "pro:holy-body:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "20",
+            "line": 830,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unown",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "unown-6",
+          "kind": "effect",
+          "id": "pro:holy-body:0"
+        },
+        {
+          "sourceId": "unown-7",
+          "kind": "trait",
+          "id": "adaptability"
+        }
+      ],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "21",
+            "line": 869,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "adaptability-iii",
+          "source": {
+            "section": "21",
+            "line": 870,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-01",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-01-6",
+          "kind": "effect",
+          "id": "pro:holy-body:0"
+        },
+        {
+          "sourceId": "source-25-01-8",
+          "kind": "effect",
+          "id": "pro:explosive-force-iii:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "25.1",
+            "line": 1106,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "explosive-force-iii",
+          "source": {
+            "section": "25.1",
+            "line": 1106,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-02",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-02-6",
+          "kind": "effect",
+          "id": "pro:smart-iii:0"
+        },
+        {
+          "sourceId": "source-25-02-7",
+          "kind": "trait",
+          "id": "adaptability"
+        }
+      ],
+      "pros": [
+        {
+          "id": "smart-iii",
+          "source": {
+            "section": "25.2",
+            "line": 1118,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "adaptability-iii",
+          "source": {
+            "section": "25.2",
+            "line": 1118,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "source": {
+            "section": "25.2",
+            "line": 1113,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Base §25.2",
+          "id": "beast-boost-crit",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "crit": 0.05
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-03",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-03-6",
+          "kind": "effect",
+          "id": "pro:holy-body:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "25.3",
+            "line": 1129,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-04",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-04-7",
+          "kind": "effect",
+          "id": "pro:friend-guard-iii:0"
+        },
+        {
+          "sourceId": "source-25-04-8",
+          "kind": "effect",
+          "id": "pro:reload-iii:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "friend-guard-iii",
+          "source": {
+            "section": "25.4",
+            "line": 1140,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "reload-iii",
+          "source": {
+            "section": "25.4",
+            "line": 1140,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-05",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-05-6",
+          "kind": "effect",
+          "id": "pro:holy-body:0"
+        },
+        {
+          "sourceId": "source-25-05-9",
+          "kind": "effect",
+          "id": "pro:explosive-force-iii:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "25.5",
+            "line": 1152,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "explosive-force-iii",
+          "source": {
+            "section": "25.5",
+            "line": 1152,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-06",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-06-7",
+          "kind": "trait",
+          "id": "berserk"
+        },
+        {
+          "sourceId": "source-25-06-8",
+          "kind": "effect",
+          "id": "pro:moonblast-iii:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "moonblast-iii",
+          "source": {
+            "section": "25.6",
+            "line": 1164,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "berserk-iii",
+          "source": {
+            "section": "25.6",
+            "line": 1164,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-07",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-07-6",
+          "kind": "effect",
+          "id": "pro:holy-body:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "25.7",
+            "line": 1177,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-09",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-09-6",
+          "kind": "effect",
+          "id": "pro:holy-body:0"
+        },
+        {
+          "sourceId": "source-25-09-7",
+          "kind": "trait",
+          "id": "berserk"
+        },
+        {
+          "sourceId": "source-25-09-8",
+          "kind": "effect",
+          "id": "pro:moonblast-iii:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "25.9",
+            "line": 1201,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "moonblast-iii",
+          "source": {
+            "section": "25.9",
+            "line": 1201,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "berserk-iii",
+          "source": {
+            "section": "25.9",
+            "line": 1201,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-10",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-10-5",
+          "kind": "effect",
+          "id": "pro:explosive-force-iii:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "explosive-force-iii",
+          "source": {
+            "section": "25.10",
+            "line": 1210,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-11",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-11-6",
+          "kind": "effect",
+          "id": "pro:holy-body:0"
+        },
+        {
+          "sourceId": "source-25-11-7",
+          "kind": "trait",
+          "id": "adaptability"
+        }
+      ],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "25.11",
+            "line": 1222,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "adaptability-iii",
+          "source": {
+            "section": "25.11",
+            "line": 1222,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-12",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-12-6",
+          "kind": "effect",
+          "id": "pro:holy-body:0"
+        },
+        {
+          "sourceId": "source-25-12-7",
+          "kind": "trait",
+          "id": "adaptability"
+        }
+      ],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "25.12",
+            "line": 1234,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "adaptability-iii",
+          "source": {
+            "section": "25.12",
+            "line": 1234,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-14",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-14-6",
+          "kind": "effect",
+          "id": "pro:holy-body:0"
+        },
+        {
+          "sourceId": "source-25-14-8",
+          "kind": "effect",
+          "id": "pro:battle-armor-iii:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "25.14",
+            "line": 1256,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "battle-armor-iii",
+          "source": {
+            "section": "25.14",
+            "line": 1256,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "source": {
+            "section": "25.14",
+            "line": 1250,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Base §25.14",
+          "id": "flame-body-crit",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "crit": 0.1
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-17",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-17-6",
+          "kind": "effect",
+          "id": "pro:holy-body:0"
+        },
+        {
+          "sourceId": "source-25-17-7",
+          "kind": "trait",
+          "id": "adaptability"
+        }
+      ],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "25.17",
+            "line": 1290,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "adaptability-iii",
+          "source": {
+            "section": "25.17",
+            "line": 1290,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-18",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-18-6",
+          "kind": "effect",
+          "id": "pro:holy-body:0"
+        },
+        {
+          "sourceId": "source-25-18-8",
+          "kind": "effect",
+          "id": "pro:solar-power-iii:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "25.18",
+            "line": 1301,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "solar-power-iii",
+          "source": {
+            "section": "25.18",
+            "line": 1301,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-19",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-19-4",
+          "kind": "effect",
+          "id": "pro:holy-body:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "25.19",
+            "line": 1310,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-20",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-20-6",
+          "kind": "effect",
+          "id": "pro:holy-body:0"
+        },
+        {
+          "sourceId": "source-25-20-7",
+          "kind": "effect",
+          "id": "pro:friend-guard-iii:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "25.20",
+            "line": 1321,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "friend-guard-iii",
+          "source": {
+            "section": "25.20",
+            "line": 1321,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-21",
+      "availability": "partial",
+      "moves": [
+        {
+          "source": {
+            "section": "25.21",
+            "line": 1329,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "source-25-21-4",
+            "name": "Flash Cannon",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "attack": "crit",
+                "power": 80,
+                "element": "Thép"
+              }
+            ]
+          },
+          "effects": [
+            {
+              "source": {
+                "section": "25.21",
+                "line": 1329,
+                "version": "1.9",
+                "updated": "2026-11-28",
+                "document": "base",
+                "status": "DOCUMENTED"
+              },
+              "verification": "documented",
+              "rule": "Base §25.21",
+              "id": "flash-cannon-accuracy",
+              "at": "after-target",
+              "scope": "target",
+              "op": "stat-debuff",
+              "values": {
+                "accuracy": -0.6
+              },
+              "duration": 2
+            }
+          ]
+        }
+      ],
+      "bindings": [
+        {
+          "sourceId": "source-25-21-6",
+          "kind": "effect",
+          "id": "pro:holy-body:0"
+        },
+        {
+          "sourceId": "source-25-21-7",
+          "kind": "trait",
+          "id": "adaptability"
+        },
+        {
+          "sourceId": "source-25-21-4",
+          "kind": "move",
+          "id": "source-25-21-4"
+        }
+      ],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "25.21",
+            "line": 1331,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "adaptability-iii",
+          "source": {
+            "section": "25.21",
+            "line": 1331,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "source": {
+            "section": "25.21",
+            "line": 1327,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Base §25.21",
+          "id": "soul-heart-speed",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "speed": 0.05
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-22",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-22-6",
+          "kind": "effect",
+          "id": "pro:holy-body:0"
+        },
+        {
+          "sourceId": "source-25-22-7",
+          "kind": "trait",
+          "id": "adaptability"
+        },
+        {
+          "sourceId": "source-25-22-8",
+          "kind": "effect",
+          "id": "pro:explosive-force-iii:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "25.22",
+            "line": 1342,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "explosive-force-iii",
+          "source": {
+            "section": "25.22",
+            "line": 1342,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "adaptability-iii",
+          "source": {
+            "section": "25.22",
+            "line": 1342,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-23",
+      "availability": "partial",
+      "moves": [
+        {
+          "source": {
+            "section": "25.23",
+            "line": 1351,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "source-25-23-4",
+            "name": "Double Iron Bash α",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "attack": "dam",
+                "element": "Thép",
+                "power": 80
+              },
+              {
+                "kind": "harvest",
+                "attack": "crit",
+                "element": "",
+                "power": 0,
+                "ratio": 0.1
+              },
+              {
+                "kind": "normal",
+                "attack": "dam",
+                "element": "Thép",
+                "power": 80
+              },
+              {
+                "kind": "harvest",
+                "attack": "crit",
+                "element": "",
+                "power": 0,
+                "ratio": 0.1
+              }
+            ]
+          }
+        },
+        {
+          "source": {
+            "section": "25.23",
+            "line": 1353,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "source-25-23-11",
+            "name": "Awesome Fist",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "attack": "dam",
+                "element": "Thép",
+                "power": 15
+              },
+              {
+                "kind": "harvest",
+                "attack": "crit",
+                "element": "",
+                "power": 0,
+                "ratio": 0.15
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "diving",
+              "shadow-force"
+            ]
+          },
+          "effects": [
+            {
+              "source": {
+                "section": "25.23",
+                "line": 1353,
+                "version": "1.9",
+                "updated": "2026-11-28",
+                "document": "base",
+                "status": "DOCUMENTED"
+              },
+              "verification": "documented",
+              "rule": "Base §25.23",
+              "id": "awesome-fist-repeat",
+              "at": "after-cast",
+              "scope": "self",
+              "op": "extra-turn"
+            }
+          ]
+        }
+      ],
+      "bindings": [
+        {
+          "sourceId": "source-25-23-8",
+          "kind": "effect",
+          "id": "pro:reload-iii:0"
+        },
+        {
+          "sourceId": "source-25-23-4",
+          "kind": "move",
+          "id": "source-25-23-4"
+        },
+        {
+          "sourceId": "source-25-23-11",
+          "kind": "move",
+          "id": "source-25-23-11"
+        }
+      ],
+      "pros": [
+        {
+          "id": "reload-iii",
+          "source": {
+            "section": "25.23",
+            "line": 1353,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "source": {
+            "section": "25.23",
+            "line": 1348,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Base §25.23",
+          "id": "metal-erosion-hp",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "hp": 0.1
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-25",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-25-6",
+          "kind": "effect",
+          "id": "pro:holy-body:0"
+        },
+        {
+          "sourceId": "source-25-25-7",
+          "kind": "trait",
+          "id": "berserk"
+        }
+      ],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "25.25",
+            "line": 1374,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "berserk-iii",
+          "source": {
+            "section": "25.25",
+            "line": 1374,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-26",
+      "availability": "partial",
+      "moves": [],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "25.26",
+            "line": 1384,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "adaptability-iii",
+          "source": {
+            "section": "25.26",
+            "line": 1384,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-27",
+      "availability": "partial",
+      "moves": [],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "25.27",
+            "line": 1394,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "adaptability-iii",
+          "source": {
+            "section": "25.27",
+            "line": 1394,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-28",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-28-6",
+          "kind": "effect",
+          "id": "pro:holy-body:0"
+        },
+        {
+          "sourceId": "source-25-28-7",
+          "kind": "effect",
+          "id": "pro:levitate:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "25.28",
+            "line": 1405,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "levitate",
+          "source": {
+            "section": "25.28",
+            "line": 1405,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-29",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-29-7",
+          "kind": "trait",
+          "id": "adaptability"
+        }
+      ],
+      "pros": [
+        {
+          "id": "adaptability-iii",
+          "source": {
+            "section": "25.29",
+            "line": 1417,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-30",
+      "availability": "partial",
+      "moves": [],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "25.30",
+            "line": 1427,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "adaptability-iii",
+          "source": {
+            "section": "25.30",
+            "line": 1427,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-31",
+      "availability": "partial",
+      "moves": [
+        {
+          "source": {
+            "document": "base",
+            "version": "1.9",
+            "status": "DOCUMENTED",
+            "section": "25.31",
+            "line": 1434
+          },
+          "skill": {
+            "id": "source-25-31-dragon-claw",
+            "name": "Dragon Claw",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "attack": "crit",
+                "element": "Rồng",
+                "power": 80
+              }
+            ]
+          },
+          "effects": [
+            {
+              "source": {
+                "document": "base",
+                "version": "1.9",
+                "status": "DOCUMENTED",
+                "section": "25.31",
+                "line": 1434
+              },
+              "verification": "documented",
+              "rule": "Base §25.31",
+              "id": "tough-claws",
+              "at": "after-cast",
+              "scope": "self",
+              "op": "reset-cooldowns"
+            }
+          ]
+        },
+        {
+          "source": {
+            "section": "25.31",
+            "line": 1434,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "source-25-31-2",
+            "name": "Fly",
+            "aoe": true,
+            "ult": false,
+            "cd": 2,
+            "parts": [
+              {
+                "kind": "normal",
+                "attack": "crit",
+                "power": 45,
+                "element": "Bay"
+              }
+            ],
+            "reaches": [
+              "airborne"
+            ]
+          },
+          "effects": [
+            {
+              "source": {
+                "section": "25.31",
+                "line": 1434,
+                "version": "1.9",
+                "updated": "2026-11-28",
+                "document": "base",
+                "status": "DOCUMENTED"
+              },
+              "verification": "documented",
+              "rule": "Base §25.31",
+              "id": "fly",
+              "at": "after-cast",
+              "scope": "self",
+              "op": "status",
+              "status": "airborne",
+              "duration": 1
+            }
+          ]
+        },
+        {
+          "source": {
+            "section": "25.31",
+            "line": 1434,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "source-25-31-3",
+            "name": "Flamethrower",
+            "aoe": true,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "attack": "crit",
+                "power": 40,
+                "element": "Lửa"
+              },
+              {
+                "kind": "normal",
+                "attack": "crit",
+                "power": 40,
+                "element": "Lửa",
+                "primaryOnly": true
+              }
+            ]
+          },
+          "effects": [
+            {
+              "source": {
+                "section": "25.31",
+                "line": 1434,
+                "version": "1.9",
+                "updated": "2026-11-28",
+                "document": "base",
+                "status": "DOCUMENTED"
+              },
+              "verification": "documented",
+              "rule": "Base §25.31",
+              "id": "flamethrower-burn",
+              "at": "after-target",
+              "scope": "target",
+              "op": "burn",
+              "amount": 0.06,
+              "duration": 5,
+              "stacks": 1
+            }
+          ]
+        }
+      ],
+      "bindings": [
+        {
+          "sourceId": "source-25-31-5",
+          "kind": "effect",
+          "id": "pro:smart-iii:0"
+        },
+        {
+          "sourceId": "source-25-31-6",
+          "kind": "trait",
+          "id": "berserk"
+        },
+        {
+          "sourceId": "source-25-31-dragon-claw",
+          "kind": "move",
+          "id": "source-25-31-dragon-claw"
+        },
+        {
+          "sourceId": "source-25-31-2",
+          "kind": "move",
+          "id": "source-25-31-2"
+        },
+        {
+          "sourceId": "source-25-31-3",
+          "kind": "move",
+          "id": "source-25-31-3"
+        }
+      ],
+      "pros": [
+        {
+          "id": "smart-iii",
+          "source": {
+            "section": "25.31",
+            "line": 1436,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "berserk-iii",
+          "source": {
+            "section": "25.31",
+            "line": 1436,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "source": {
+            "section": "25.31",
+            "line": 1433,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Base §25.31",
+          "id": "tough-claws-crit",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "crit": 0.05
+          }
+        },
+        {
+          "source": {
+            "section": "25.31",
+            "line": 1433,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Base §25.31",
+          "id": "tough-claws-reset",
+          "at": "battle-ko",
+          "scope": "self",
+          "op": "reset-cooldowns"
+        }
+      ]
+    },
+    {
+      "id": "source-25-32",
+      "availability": "partial",
+      "moves": [],
+      "pros": [
+        {
+          "id": "friend-guard-iii",
+          "source": {
+            "section": "25.32",
+            "line": 1445,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "reload-iii",
+          "source": {
+            "section": "25.32",
+            "line": 1445,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-34",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-34-6",
+          "kind": "effect",
+          "id": "pro:holy-body:0"
+        },
+        {
+          "sourceId": "source-25-34-7",
+          "kind": "trait",
+          "id": "adaptability"
+        }
+      ],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "25.34",
+            "line": 1465,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "adaptability-iii",
+          "source": {
+            "section": "25.34",
+            "line": 1465,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-35",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-35-7",
+          "kind": "trait",
+          "id": "adaptability"
+        }
+      ],
+      "pros": [
+        {
+          "id": "adaptability-iii",
+          "source": {
+            "section": "25.35",
+            "line": 1474,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-36",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-36-6",
+          "kind": "effect",
+          "id": "pro:holy-body:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "25.36",
+            "line": 1483,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-37",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-37-6",
+          "kind": "effect",
+          "id": "pro:speed-boost-iii:0"
+        },
+        {
+          "sourceId": "source-25-37-7",
+          "kind": "trait",
+          "id": "adaptability"
+        }
+      ],
+      "pros": [
+        {
+          "id": "speed-boost-iii",
+          "source": {
+            "section": "25.37",
+            "line": 1492,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "adaptability-iii",
+          "source": {
+            "section": "25.37",
+            "line": 1492,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-38",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-38-8",
+          "kind": "trait",
+          "id": "adaptability"
+        }
+      ],
+      "pros": [
+        {
+          "id": "adaptability-iii",
+          "source": {
+            "section": "25.38",
+            "line": 1501,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-40",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-40-6",
+          "kind": "effect",
+          "id": "pro:holy-body:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "25.40",
+            "line": 1521,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-41",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-41-6",
+          "kind": "effect",
+          "id": "pro:friend-guard-iii:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "friend-guard-iii",
+          "source": {
+            "section": "25.41",
+            "line": 1530,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-42",
+      "availability": "partial",
+      "moves": [
+        {
+          "source": {
+            "section": "25.42",
+            "line": 1537,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "source-25-42-4",
+            "name": "Mist Ball",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "attack": "crit",
+                "power": 90,
+                "element": "Siêu"
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "diving"
+            ]
+          },
+          "effects": [
+            {
+              "source": {
+                "section": "25.42",
+                "line": 1537,
+                "version": "1.9",
+                "updated": "2026-11-28",
+                "document": "base",
+                "status": "DOCUMENTED"
+              },
+              "verification": "documented",
+              "rule": "Base §25.42",
+              "id": "mist-ball-defense",
+              "at": "before-cast",
+              "scope": "opponents",
+              "op": "stat-debuff",
+              "values": {
+                "def": -0.3,
+                "arm": -0.3
+              },
+              "duration": 3
+            }
+          ]
+        }
+      ],
+      "bindings": [
+        {
+          "sourceId": "source-25-42-7",
+          "kind": "effect",
+          "id": "pro:friend-guard-iii:0"
+        },
+        {
+          "sourceId": "source-25-42-4",
+          "kind": "move",
+          "id": "source-25-42-4"
+        }
+      ],
+      "pros": [
+        {
+          "id": "friend-guard-iii",
+          "source": {
+            "section": "25.42",
+            "line": 1539,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "source": {
+            "section": "25.42",
+            "line": 1536,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Base §25.42",
+          "id": "eon-red-opening",
+          "at": "opening",
+          "scope": "allies",
+          "op": "modifier",
+          "values": {
+            "def": 0.3,
+            "arm": 0.3
+          },
+          "duration": 4,
+          "condition": {
+            "bodyTypes": [
+              "Rồng",
+              "Siêu"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-43",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-43-7",
+          "kind": "effect",
+          "id": "pro:friend-guard-iii:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "friend-guard-iii",
+          "source": {
+            "section": "25.43",
+            "line": 1548,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "source": {
+            "section": "25.43",
+            "line": 1545,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Base §25.43",
+          "id": "eon-blue-opening",
+          "at": "opening",
+          "scope": "allies",
+          "op": "modifier",
+          "values": {
+            "dam": 0.3,
+            "crit": 0.3
+          },
+          "duration": 4,
+          "condition": {
+            "bodyTypes": [
+              "Rồng",
+              "Siêu"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-44",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-44-6",
+          "kind": "effect",
+          "id": "pro:smart-iii:0"
+        },
+        {
+          "sourceId": "source-25-44-8",
+          "kind": "effect",
+          "id": "pro:explosive-force-iii:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "smart-iii",
+          "source": {
+            "section": "25.44",
+            "line": 1558,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "explosive-force-iii",
+          "source": {
+            "section": "25.44",
+            "line": 1558,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-45",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-45-6",
+          "kind": "effect",
+          "id": "pro:holy-body:0"
+        },
+        {
+          "sourceId": "source-25-45-7",
+          "kind": "trait",
+          "id": "berserk"
+        }
+      ],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "25.45",
+            "line": 1567,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "berserk-iii",
+          "source": {
+            "section": "25.45",
+            "line": 1567,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-46",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-46-6",
+          "kind": "effect",
+          "id": "pro:friend-guard-iii:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "friend-guard-iii",
+          "source": {
+            "section": "25.46",
+            "line": 1576,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-47",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-47-6",
+          "kind": "effect",
+          "id": "pro:smart-iii:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "smart-iii",
+          "source": {
+            "section": "25.47",
+            "line": 1587,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-48",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-48-6",
+          "kind": "effect",
+          "id": "pro:smart-iii:0"
+        },
+        {
+          "sourceId": "source-25-48-7",
+          "kind": "trait",
+          "id": "berserk"
+        }
+      ],
+      "pros": [
+        {
+          "id": "smart-iii",
+          "source": {
+            "section": "25.48",
+            "line": 1597,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "berserk-iii",
+          "source": {
+            "section": "25.48",
+            "line": 1597,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-49",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-49-6",
+          "kind": "effect",
+          "id": "pro:smart-iii:0"
+        },
+        {
+          "sourceId": "source-25-49-7",
+          "kind": "trait",
+          "id": "adaptability"
+        }
+      ],
+      "pros": [
+        {
+          "id": "smart-iii",
+          "source": {
+            "section": "25.49",
+            "line": 1606,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "adaptability-iii",
+          "source": {
+            "section": "25.49",
+            "line": 1606,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-50",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-50-6",
+          "kind": "effect",
+          "id": "pro:machamp-iii:0"
+        },
+        {
+          "sourceId": "source-25-50-7",
+          "kind": "trait",
+          "id": "adaptability"
+        },
+        {
+          "sourceId": "source-25-50-8",
+          "kind": "effect",
+          "id": "pro:explosive-force-iii:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "machamp-iii",
+          "source": {
+            "section": "25.50",
+            "line": 1615,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "explosive-force-iii",
+          "source": {
+            "section": "25.50",
+            "line": 1615,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "adaptability-iii",
+          "source": {
+            "section": "25.50",
+            "line": 1615,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-51",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-51-6",
+          "kind": "effect",
+          "id": "pro:speed-boost-iii:0"
+        },
+        {
+          "sourceId": "source-25-51-7",
+          "kind": "effect",
+          "id": "pro:friend-guard-iii:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "speed-boost-iii",
+          "source": {
+            "section": "25.51",
+            "line": 1625,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "friend-guard-iii",
+          "source": {
+            "section": "25.51",
+            "line": 1625,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-52",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-52-6",
+          "kind": "effect",
+          "id": "pro:holy-body:0"
+        },
+        {
+          "sourceId": "source-25-52-7",
+          "kind": "trait",
+          "id": "adaptability"
+        }
+      ],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "25.52",
+            "line": 1637,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "adaptability-iii",
+          "source": {
+            "section": "25.52",
+            "line": 1637,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-53",
+      "availability": "partial",
+      "moves": [
+        {
+          "source": {
+            "section": "25.53",
+            "line": 1644,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "source-25-53-3",
+            "name": "Hydro Cannon",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "attack": "crit",
+                "power": 80,
+                "element": "Nước"
+              }
+            ]
+          },
+          "effects": [
+            {
+              "source": {
+                "section": "25.53",
+                "line": 1644,
+                "version": "1.9",
+                "updated": "2026-11-28",
+                "document": "base",
+                "status": "DOCUMENTED"
+              },
+              "verification": "documented",
+              "rule": "Base §25.53",
+              "id": "hydro-cannon-slow",
+              "at": "after-target",
+              "scope": "target",
+              "op": "stat-debuff",
+              "values": {
+                "speed": -0.15
+              },
+              "duration": 3
+            }
+          ]
+        }
+      ],
+      "bindings": [
+        {
+          "sourceId": "source-25-53-6",
+          "kind": "effect",
+          "id": "pro:holy-body:0"
+        },
+        {
+          "sourceId": "source-25-53-7",
+          "kind": "trait",
+          "id": "berserk"
+        },
+        {
+          "sourceId": "source-25-53-3",
+          "kind": "move",
+          "id": "source-25-53-3"
+        }
+      ],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "25.53",
+            "line": 1646,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "berserk-iii",
+          "source": {
+            "section": "25.53",
+            "line": 1646,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-55",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-55-6",
+          "kind": "effect",
+          "id": "pro:machamp-iii:0"
+        },
+        {
+          "sourceId": "source-25-55-7",
+          "kind": "trait",
+          "id": "berserk"
+        }
+      ],
+      "pros": [
+        {
+          "id": "machamp-iii",
+          "source": {
+            "section": "25.55",
+            "line": 1667,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "berserk-iii",
+          "source": {
+            "section": "25.55",
+            "line": 1667,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-56",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-56-6",
+          "kind": "effect",
+          "id": "pro:smart-iii:0"
+        },
+        {
+          "sourceId": "source-25-56-7",
+          "kind": "effect",
+          "id": "pro:friend-guard-iii:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "smart-iii",
+          "source": {
+            "section": "25.56",
+            "line": 1677,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "friend-guard-iii",
+          "source": {
+            "section": "25.56",
+            "line": 1677,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-57",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-57-7",
+          "kind": "effect",
+          "id": "pro:moonblast-iii:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "smart-iii",
+          "source": {
+            "section": "25.57",
+            "line": 1688,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "moonblast-iii",
+          "source": {
+            "section": "25.57",
+            "line": 1688,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "berserk-iii",
+          "source": {
+            "section": "25.57",
+            "line": 1688,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-58",
+      "availability": "partial",
+      "moves": [],
+      "pros": [
+        {
+          "id": "moonblast-iii",
+          "source": {
+            "section": "25.58",
+            "line": 1699,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "speed-boost-iii",
+          "source": {
+            "section": "25.58",
+            "line": 1699,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "adaptability-iii",
+          "source": {
+            "section": "25.58",
+            "line": 1699,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-59",
+      "availability": "partial",
+      "moves": [
+        {
+          "source": {
+            "section": "25.59",
+            "line": 1706,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "source-25-59-4",
+            "name": "Thunderbolt",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "attack": "crit",
+                "element": "Điện",
+                "power": 85,
+                "pierce": true,
+                "neutralIf": "Đất"
+              }
+            ],
+            "reaches": [
+              "airborne"
+            ]
+          },
+          "effects": [
+            {
+              "source": {
+                "section": "25.59",
+                "line": 1706,
+                "version": "1.9",
+                "updated": "2026-11-28",
+                "document": "base",
+                "status": "DOCUMENTED"
+              },
+              "verification": "documented",
+              "rule": "Base §25.59",
+              "id": "thunderbolt-paralysis",
+              "at": "after-target",
+              "scope": "target",
+              "op": "debuff",
+              "status": "paralysis",
+              "chance": 0.8,
+              "duration": 3
+            }
+          ]
+        },
+        {
+          "source": {
+            "section": "25.59",
+            "line": 1708,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "source-25-59-8",
+            "name": "Magnet Ray",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "attack": "crit",
+                "power": 20,
+                "element": "Điện"
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "diving",
+              "shadow-force"
+            ]
+          },
+          "effects": [
+            {
+              "source": {
+                "section": "25.59",
+                "line": 1708,
+                "version": "1.9",
+                "updated": "2026-11-28",
+                "document": "base",
+                "status": "DOCUMENTED"
+              },
+              "verification": "documented",
+              "rule": "Base §25.59",
+              "id": "magnet-ray-damage",
+              "at": "after-cast",
+              "scope": "self",
+              "op": "modifier",
+              "values": {
+                "damage": 0.2
+              },
+              "duration": 2,
+              "protected": true
+            },
+            {
+              "source": {
+                "section": "25.59",
+                "line": 1708,
+                "version": "1.9",
+                "updated": "2026-11-28",
+                "document": "base",
+                "status": "DOCUMENTED"
+              },
+              "verification": "documented",
+              "rule": "Base §25.59",
+              "id": "magnet-ray-rage",
+              "at": "after-cast",
+              "scope": "self",
+              "op": "gain-rage",
+              "amount": 25
+            },
+            {
+              "source": {
+                "section": "25.59",
+                "line": 1708,
+                "version": "1.9",
+                "updated": "2026-11-28",
+                "document": "base",
+                "status": "DOCUMENTED"
+              },
+              "verification": "documented",
+              "rule": "Base §25.59",
+              "id": "magnet-ray-repeat",
+              "at": "after-cast",
+              "scope": "self",
+              "op": "extra-turn"
+            }
+          ]
+        }
+      ],
+      "pros": [
+        {
+          "id": "moonblast-iii",
+          "source": {
+            "section": "25.59",
+            "line": 1708,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "speed-boost-iii",
+          "source": {
+            "section": "25.59",
+            "line": 1708,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "berserk-iii",
+          "source": {
+            "section": "25.59",
+            "line": 1708,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "sourceId": "source-25-59-4",
+          "kind": "move",
+          "id": "source-25-59-4"
+        },
+        {
+          "sourceId": "source-25-59-8",
+          "kind": "move",
+          "id": "source-25-59-8"
+        }
+      ]
+    },
+    {
+      "id": "source-25-60",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-60-6",
+          "kind": "effect",
+          "id": "pro:machamp-iii:0"
+        },
+        {
+          "sourceId": "source-25-60-8",
+          "kind": "effect",
+          "id": "pro:solar-power-iii:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "machamp-iii",
+          "source": {
+            "section": "25.60",
+            "line": 1717,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "solar-power-iii",
+          "source": {
+            "section": "25.60",
+            "line": 1717,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-61",
+      "availability": "partial",
+      "moves": [],
+      "pros": [
+        {
+          "id": "smart-iii",
+          "source": {
+            "section": "25.61",
+            "line": 1728,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "berserk-iii",
+          "source": {
+            "section": "25.61",
+            "line": 1728,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-62",
+      "availability": "partial",
+      "moves": [],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "25.62",
+            "line": 1739,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "explosive-force-iii",
+          "source": {
+            "section": "25.62",
+            "line": 1739,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "adaptability-iii",
+          "source": {
+            "section": "25.62",
+            "line": 1739,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-63",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-63-6",
+          "kind": "effect",
+          "id": "pro:holy-body:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "25.63",
+            "line": 1748,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-64",
+      "availability": "partial",
+      "moves": [],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "25.64",
+            "line": 1759,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "adaptability-iii",
+          "source": {
+            "section": "25.64",
+            "line": 1759,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-66",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-66-6",
+          "kind": "effect",
+          "id": "pro:smart-iii:0"
+        },
+        {
+          "sourceId": "source-25-66-7",
+          "kind": "effect",
+          "id": "pro:friend-guard-ii:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "smart-iii",
+          "source": {
+            "section": "25.66",
+            "line": 1777,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "friend-guard-ii",
+          "source": {
+            "section": "25.66",
+            "line": 1777,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-68",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-68-6",
+          "kind": "effect",
+          "id": "pro:friend-guard-iii:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "friend-guard-iii",
+          "source": {
+            "section": "25.68",
+            "line": 1798,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-70",
+      "availability": "partial",
+      "moves": [],
+      "pros": [
+        {
+          "id": "berserk-iii",
+          "source": {
+            "section": "25.70",
+            "line": 1818,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-71",
+      "availability": "partial",
+      "moves": [
+        {
+          "source": {
+            "section": "25.71",
+            "line": 1825,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "source-25-71-4",
+            "name": "Bạo Long Lửa ZERO",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "attack": "crit",
+                "power": 150,
+                "element": "Lửa"
+              }
+            ],
+            "guard": "clear"
+          },
+          "effects": [
+            {
+              "source": {
+                "section": "25.71",
+                "line": 1825,
+                "version": "1.9",
+                "updated": "2026-11-28",
+                "document": "base",
+                "status": "DOCUMENTED"
+              },
+              "verification": "model",
+              "rule": "Base §25.71",
+              "id": "wargreymon-lifesteal",
+              "at": "after-cast",
+              "scope": "self",
+              "op": "heal",
+              "amount": 0.5,
+              "basis": "hp-lost"
+            }
+          ]
+        }
+      ],
+      "pros": [
+        {
+          "id": "smart-iii",
+          "source": {
+            "section": "25.71",
+            "line": 1827,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "berserk-iii",
+          "source": {
+            "section": "25.71",
+            "line": 1827,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "sourceId": "source-25-71-4",
+          "kind": "move",
+          "id": "source-25-71-4"
+        }
+      ],
+      "effects": [
+        {
+          "source": {
+            "section": "25.71",
+            "line": 1824,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Base §25.71",
+          "id": "antibody-speed",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "speed": 0.25
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-72",
+      "availability": "partial",
+      "moves": [],
+      "pros": [
+        {
+          "id": "berserk-iii",
+          "source": {
+            "section": "25.72",
+            "line": 1836,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-73",
+      "availability": "partial",
+      "moves": [],
+      "pros": [
+        {
+          "id": "double-hit-iii",
+          "source": {
+            "section": "25.73",
+            "line": 1847,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        },
+        {
+          "id": "berserk-iii",
+          "source": {
+            "section": "25.73",
+            "line": 1847,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-74",
+      "availability": "partial",
+      "moves": [],
+      "bindings": [
+        {
+          "sourceId": "source-25-74-6",
+          "kind": "effect",
+          "id": "pro:holy-body:0"
+        }
+      ],
+      "pros": [
+        {
+          "id": "holy-body",
+          "source": {
+            "section": "25.74",
+            "line": 1858,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-16",
+      "availability": "partial",
+      "moves": [
+        {
+          "source": {
+            "section": "25.16",
+            "line": 1277,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "source-25-16-4",
+            "name": "Shadow Force",
+            "aoe": false,
+            "ult": false,
+            "cd": 1,
+            "parts": [
+              {
+                "kind": "normal",
+                "attack": "crit",
+                "power": 90,
+                "element": "Hồn"
+              }
+            ]
+          },
+          "effects": [
+            {
+              "source": {
+                "section": "25.16",
+                "line": 1277,
+                "version": "1.9",
+                "updated": "2026-11-28",
+                "document": "base",
+                "status": "DOCUMENTED"
+              },
+              "verification": "documented",
+              "rule": "Base §25.16",
+              "id": "shadow-force",
+              "at": "after-cast",
+              "scope": "self",
+              "op": "status",
+              "status": "shadow-force",
+              "duration": 1
+            }
+          ]
+        }
+      ],
+      "bindings": [
+        {
+          "sourceId": "source-25-16-4",
+          "kind": "move",
+          "id": "source-25-16-4"
+        }
+      ],
+      "effects": [
+        {
+          "source": {
+            "section": "25.16",
+            "line": 1276,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Base §25.16",
+          "id": "magician-opening",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "power": 0.3,
+            "def": 0.3,
+            "arm": 0.3
+          },
+          "duration": 3
+        }
+      ]
+    },
+    {
+      "id": "source-25-13",
+      "availability": "partial",
+      "moves": [],
+      "effects": [
+        {
+          "source": {
+            "section": "25.13",
+            "line": 1244,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Base §25.13",
+          "id": "heavy-armor-stat",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "def": 0.3,
+            "arm": 0.3
+          }
+        },
+        {
+          "source": {
+            "section": "25.13",
+            "line": 1244,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Base §25.13",
+          "id": "holy-seal-fairy",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "element:Yêu": -0.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-33",
+      "availability": "partial",
+      "moves": [],
+      "effects": [
+        {
+          "source": {
+            "section": "25.33",
+            "line": 1451,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Base §25.33",
+          "id": "crystal-body-self",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "hp": 0.1,
+            "element:Thép": -0.5,
+            "element:Đánh": -0.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-39",
+      "availability": "partial",
+      "moves": [],
+      "effects": [
+        {
+          "source": {
+            "section": "25.39",
+            "line": 1509,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Base §25.39",
+          "id": "wish-any-ko",
+          "at": "battle-ko",
+          "scope": "self",
+          "op": "gain-rage",
+          "amount": 50
+        }
+      ]
+    },
+    {
+      "id": "source-25-54",
+      "availability": "partial",
+      "moves": [],
+      "effects": [
+        {
+          "source": {
+            "section": "25.54",
+            "line": 1654,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Base §25.54",
+          "id": "fairy-aura-crit",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "crit": 0.05
+          }
+        },
+        {
+          "source": {
+            "section": "25.54",
+            "line": 1654,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Base §25.54",
+          "id": "fairy-aura-allies",
+          "at": "opening",
+          "scope": "allies",
+          "op": "modifier",
+          "values": {
+            "damage": 0.25
+          },
+          "condition": {
+            "bodyType": "Yêu"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-65",
+      "availability": "partial",
+      "moves": [],
+      "effects": [
+        {
+          "source": {
+            "section": "25.65",
+            "line": 1765,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Base §25.65",
+          "id": "living-wall-self",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "dam": 0.1
+          }
+        },
+        {
+          "source": {
+            "section": "25.65",
+            "line": 1765,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Base §25.65",
+          "id": "living-wall-allies",
+          "at": "opening",
+          "scope": "allies",
+          "op": "modifier",
+          "values": {
+            "def": 0.5,
+            "arm": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-67",
+      "availability": "partial",
+      "moves": [],
+      "effects": [
+        {
+          "source": {
+            "section": "25.67",
+            "line": 1783,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Base §25.67",
+          "id": "land-god-crit",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "crit": 0.08
+          }
+        },
+        {
+          "source": {
+            "section": "25.67",
+            "line": 1786,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Base §25.67",
+          "id": "leader-halo-crit",
+          "at": "opening",
+          "scope": "allies",
+          "op": "modifier",
+          "values": {
+            "crit": 0.08
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-69",
+      "availability": "partial",
+      "moves": [],
+      "effects": [
+        {
+          "source": {
+            "section": "25.69",
+            "line": 1809,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Base §25.69",
+          "id": "sniper-critical-impact",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "critFactor": 0.18
+          }
+        }
+      ]
     }
-  ]
+  ],
+  "proTemplates": {
+    "holy-body": {
+      "effects": [
+        {
+          "id": "pro:holy-body:0",
+          "source": {
+            "section": "20",
+            "line": 830,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Holy Body",
+          "op": "immunity",
+          "at": "opening",
+          "scope": "self",
+          "immunity": "holy-body"
+        }
+      ]
+    },
+    "adaptability-iii": {
+      "traits": [
+        "adaptability"
+      ]
+    },
+    "explosive-force-iii": {
+      "effects": [
+        {
+          "id": "pro:explosive-force-iii:0",
+          "source": {
+            "section": "25.1",
+            "line": 1106,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Explosive Force III",
+          "op": "modifier",
+          "at": "opening",
+          "scope": "self",
+          "values": {
+            "typeDamage": 0.12
+          }
+        }
+      ]
+    },
+    "smart-iii": {
+      "effects": [
+        {
+          "id": "pro:smart-iii:0",
+          "source": {
+            "section": "25.2",
+            "line": 1118,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Smart III",
+          "op": "modifier",
+          "at": "opening",
+          "scope": "self",
+          "values": {
+            "crit": 0.16
+          }
+        },
+        {
+          "id": "pro:smart-iii:1",
+          "source": {
+            "section": "25.2",
+            "line": 1118,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Smart III",
+          "op": "immunity",
+          "at": "opening",
+          "scope": "self",
+          "immunity": "smart"
+        }
+      ]
+    },
+    "friend-guard-iii": {
+      "effects": [
+        {
+          "id": "pro:friend-guard-iii:0",
+          "source": {
+            "section": "25.4",
+            "line": 1140,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Friend Guard III",
+          "op": "modifier",
+          "at": "opening",
+          "scope": "other-allies",
+          "values": {
+            "reduction": -0.15
+          }
+        }
+      ]
+    },
+    "reload-iii": {
+      "effects": [
+        {
+          "id": "pro:reload-iii:0",
+          "source": {
+            "section": "25.4",
+            "line": 1140,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Reload III",
+          "op": "shield",
+          "at": "opening",
+          "scope": "allies",
+          "amount": 0.16,
+          "basis": "own-max-hp"
+        }
+      ]
+    },
+    "moonblast-iii": {
+      "effects": [
+        {
+          "id": "pro:moonblast-iii:0",
+          "source": {
+            "section": "25.6",
+            "line": 1164,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Moonblast III",
+          "op": "modifier",
+          "at": "opening",
+          "scope": "self",
+          "values": {
+            "crit": 0.15
+          }
+        },
+        {
+          "id": "pro:moonblast-iii:1",
+          "source": {
+            "section": "25.6",
+            "line": 1164,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Moonblast III",
+          "op": "hp-loss",
+          "at": "turn-end",
+          "scope": "self",
+          "amount": 0.06,
+          "basis": "own-max-hp"
+        }
+      ]
+    },
+    "berserk-iii": {
+      "traits": [
+        "berserk"
+      ]
+    },
+    "battle-armor-iii": {
+      "effects": [
+        {
+          "id": "pro:battle-armor-iii:0",
+          "source": {
+            "section": "25.14",
+            "line": 1256,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Battle Armor III",
+          "op": "modifier",
+          "at": "opening",
+          "scope": "self",
+          "values": {
+            "hp": 0.16
+          }
+        }
+      ]
+    },
+    "solar-power-iii": {
+      "effects": [
+        {
+          "id": "pro:solar-power-iii:0",
+          "source": {
+            "section": "25.18",
+            "line": 1301,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Solar Power III",
+          "op": "modifier",
+          "at": "opening",
+          "scope": "self",
+          "values": {
+            "dam": 0.15
+          }
+        },
+        {
+          "id": "pro:solar-power-iii:1",
+          "source": {
+            "section": "25.18",
+            "line": 1301,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Solar Power III",
+          "op": "hp-loss",
+          "at": "turn-end",
+          "scope": "self",
+          "amount": 0.06,
+          "basis": "own-max-hp"
+        }
+      ]
+    },
+    "levitate": {
+      "effects": [
+        {
+          "id": "pro:levitate:0",
+          "source": {
+            "section": "25.28",
+            "line": 1405,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Levitate",
+          "op": "immunity",
+          "at": "opening",
+          "scope": "self",
+          "immunity": "levitate"
+        }
+      ]
+    },
+    "speed-boost-iii": {
+      "effects": [
+        {
+          "id": "pro:speed-boost-iii:0",
+          "source": {
+            "section": "25.37",
+            "line": 1492,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Speed Boost III",
+          "op": "modifier",
+          "at": "turn-start",
+          "scope": "self",
+          "values": {
+            "speed": 0.12
+          },
+          "duration": 2,
+          "stack": {
+            "mode": "independent",
+            "max": 3
+          }
+        }
+      ]
+    },
+    "machamp-iii": {
+      "effects": [
+        {
+          "id": "pro:machamp-iii:0",
+          "source": {
+            "section": "25.50",
+            "line": 1615,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Machamp III",
+          "op": "modifier",
+          "at": "opening",
+          "scope": "self",
+          "values": {
+            "dam": 0.16
+          }
+        },
+        {
+          "id": "pro:machamp-iii:1",
+          "source": {
+            "section": "25.50",
+            "line": 1615,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Machamp III",
+          "op": "immunity",
+          "at": "opening",
+          "scope": "self",
+          "immunity": "machamp"
+        }
+      ]
+    },
+    "friend-guard-ii": {
+      "effects": [
+        {
+          "id": "pro:friend-guard-ii:0",
+          "source": {
+            "section": "25.66",
+            "line": 1777,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Friend Guard II",
+          "op": "modifier",
+          "at": "opening",
+          "scope": "other-allies",
+          "values": {
+            "reduction": -0.12
+          }
+        }
+      ]
+    },
+    "double-hit-iii": {
+      "effects": [
+        {
+          "id": "pro:double-hit-iii:0",
+          "source": {
+            "section": "25.73",
+            "line": 1847,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "rule": "Double Hit III",
+          "op": "modifier",
+          "at": "turn-start",
+          "scope": "self",
+          "values": {
+            "dam": 0.08
+          },
+          "duration": 4,
+          "stack": {
+            "mode": "independent",
+            "max": 5
+          }
+        }
+      ]
+    }
+  }
 }

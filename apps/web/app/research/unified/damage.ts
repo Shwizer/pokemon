@@ -54,7 +54,7 @@ export function damage(config:Config,a:Unit,t:Unit,c:Component,resonance:number,
   const stab=c.element==="∞"?1:sameType(c.element,a.has("dragon-type")?["Rồng"]:a.types);
   const adaptability=stab>1&&a.traits?.includes("adaptability")?1.2:1;
   const resonant=resonantFactor(resonance,t.resonant);
-  const offenseBuffs=a.stats.factors("damage");
+  const offenseBuffs=a.stats.factors("damage")*(a.traits?.includes("berserk")&&a.hp<a.maxHp*.5?1.4:1);
   const vulnerability=t.has("vulnerability")?1.5:1;
   const mitigation=t.stats.factors("reduction");
   const elementalMitigation=t.stats.factors(`element:${c.element}`);

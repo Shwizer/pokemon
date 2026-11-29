@@ -257,6 +257,7 @@ export class Battle {
     this.log("ko",{source:a.key,target:t.key,skill:skill?.id,cause:skill?"skill-component":"secondary-or-cost"});
     if (a.mechanics) applyEffects(a.mechanics,"ko",{battle:this,owner:a,target:t,ownKo:a.side!==t.side,key:skill?.id});
     for (const u of this.units.filter(v=>v.alive)) {
+      if (u.mechanics?.some(effect=>effect.at==="battle-ko")) applyEffects(u.mechanics,"battle-ko",{battle:this,owner:u,target:t,key:t.key});
       if (u.traits?.includes("ko-reset")) u.cooldowns.clear();
       if (u.id==="miraidon") {
         const n=u.bump("miraidon-ko");
@@ -501,7 +502,7 @@ export class Battle {
     buff(target,source,{...meta,group:"field-offense",values:offense});
     buff(target,source,{...meta,group:"field-defense",values:{def:.5,arm:.5}});
   }
-  private applyBurn(source:Unit,target:Unit,ratio:number,duration:number,stacks:number,rule:string) {
+  applyBurn(source:Unit,target:Unit,ratio:number,duration:number,stacks:number,rule:string) {
     const recipient=this.routeDebuff(source,target,rule);
     if (!recipient) return;
     for (let n=0;n<stacks&&recipient.burns.filter(b=>b.ratio===ratio).length<5;n++) {
@@ -577,7 +578,7 @@ export class Battle {
     const alliedHp=allies.reduce((sum,ally)=>sum+ally.maxHp,0);
     const availableUltimate=this.config.phase2&&u.rage>=70&&u.rage<100&&!u.has("rage-lock")&&
       u.skills.some(move=>move.ult&&!u.has("ult-lock")&&(u.cooldowns.get(move.id)??0)<=u.turn+1);
-    for (const skill of skills) for (const target of (this.targetList(u,skill,enemies[0]).length>1?[enemies[0]]:enemies)) {
+    for (const skill of skills) for (const target of (this.targetList(u,skill,enemies[0]).length>1&&!skill.parts.some(part=>part.primaryOnly)?[enemies[0]]:enemies)) {
       let score=0;
       let totalLoss=0;
       for (const foe of this.targetList(u,skill,target)) {
@@ -587,7 +588,7 @@ export class Battle {
         const stacks=(this.photon.get(foe)??[]).filter(stack=>stack.expires>foe.turn).length;
         const binds=foe.has("hostile-bind")?Math.min(3,foe.count("hostile-bind:"+u.key)):0;
         const chain=Math.min(3,this.focus.get(u)?.get(foe)??0);
-        const {parts,multiplier}=this.componentContext(u,foe,skill,chain,stacks,binds);
+        const {parts,multiplier}=this.componentContext(u,foe,skill,chain,stacks,binds,foe===target);
         let hp=foe.hp;
         let shield=skill.shield==="both"||skill.shield==="pass"||skill.shield==="clear"&&!foe.shield?.protected?0:foe.shield?.amount??0;
         for (const part of parts) {
@@ -644,9 +645,9 @@ export class Battle {
       eligible:skills.map(move=>move.id),score:best.score,reason:"contextual-heuristic"});
     return best;
   }
-  private componentContext(u:Unit,t:Unit,s:Skill,chain:number,oldPhoton:number,binds:number) {
+  private componentContext(u:Unit,t:Unit,s:Skill,chain:number,oldPhoton:number,binds:number,primary=true) {
     let multiplier=1;
-    const parts=[...s.parts];
+    const parts=primary?[...s.parts]:s.parts.filter(part=>!part.primaryOnly);
     if (s.artifact) multiplier*=artifactBonus(u.side,s.artifact,t.marks);
     if (u.id==="miraidon"||u.id==="zacian"||u.id==="eternatus"&&this.find(u,"zacian")) multiplier*=1+.6*chain;
     const ultimateBeing=this.arceusMarks.get(u)===t;
@@ -1026,7 +1027,7 @@ export class Battle {
       const prior=(this.photon.get(t)??[]).filter(stack=>stack.expires>t.turn);
       const binds=t.has("hostile-bind")?Math.min(3,t.count("hostile-bind:"+u.key)):0;
       const chain=Math.min(3,chains.get(t)??0);
-      const {parts,multiplier,ultimateBeing}=collateral?{parts:s.parts,multiplier:1,ultimateBeing:false}:this.componentContext(u,t,s,chain,prior.length,binds);
+      const {parts,multiplier,ultimateBeing}=collateral?{parts:s.parts,multiplier:1,ultimateBeing:false}:this.componentContext(u,t,s,chain,prior.length,binds,t===target);
       const row:TargetRecord={target:t.id,phase:collateral?"collateral":"primary",hpBefore:t.hp,maxHp:t.maxHp,hpAfter:t.hp,castsBeforeKo:0,
         components:[],ko:false,blocked:false,fullHpKo:false};
       if (parts.length) {

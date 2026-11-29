@@ -4,7 +4,7 @@ import type { Basis, Effect, Point, Scope } from "./combat-schema.ts";
 import { GAUGE_THRESHOLD } from "./scheduler.ts";
 import { buff, convert, type Unit } from "./unit.ts";
 
-export type MechanicBattle=Pick<Battle,"config"|"allies"|"enemies"|"decision"|"heal"|"sacrifice"|"status"|"debuff"|"dispel"|"queue">;
+export type MechanicBattle=Pick<Battle,"config"|"allies"|"enemies"|"decision"|"heal"|"sacrifice"|"status"|"debuff"|"applyBurn"|"dispel"|"routeDebuff"|"queue">;
 type Context={battle:MechanicBattle; owner:Unit; target?:Unit; loss?:number; ownKo?:boolean; key?:string};
 type Operation=Effect["op"];
 type Handler<K extends Operation>=(effect:Extract<Effect,{op:K}>|Effect,unit:Unit,context:Context,rule:string)=>void;
@@ -48,14 +48,19 @@ const callbacks={
 export const customHandlers=new Map<string,Custom>((Object.keys(customDeclarations) as (keyof typeof customDeclarations)[])
   .map(id=>[id,{...customDeclarations[id],run:callbacks[id]}]));
 export { registeredCustom, registeredRoles, skillHandlers } from "./mechanic-contract.ts";
+function modify(effect:Effect,target:Unit,{owner}:Context,rule:string) {
+  if (effect.op!=="modifier"&&effect.op!=="stat-debuff") return;
+  const independent=effect.stack?.mode==="independent";
+  const key=!independent?effect.id:effect.id+":"+(target.bump(effect.id)-1)%(effect.stack?.max??Number.MAX_SAFE_INTEGER);
+  buff(target,owner,{rule,key,values:effect.values,duration:effect.duration,protected:effect.protected,
+    trigger:effect.ledgerTrigger??effect.at,...(effect.scope!=="self"?{scope:effect.scope}:{}),
+    status:effect.verification==="confirmed"?"confirmed":effect.verification==="model"?"assumption":"interpretation"});
+}
 const operations={
-  modifier:(effect,unit,{owner},rule)=>{
-    if (effect.op!=="modifier") return;
-    const independent=effect.stack?.mode==="independent";
-    const key=!independent?effect.id:effect.id+":"+(unit.bump(effect.id)-1)%(effect.stack?.max??Number.MAX_SAFE_INTEGER);
-    buff(unit,owner,{rule,key,values:effect.values,duration:effect.duration,protected:effect.protected,
-      trigger:effect.ledgerTrigger??effect.at,...(effect.scope!=="self"?{scope:effect.scope}:{}),
-      status:effect.verification==="confirmed"?"confirmed":effect.verification==="model"?"assumption":"interpretation"});
+  modifier:modify,
+  "stat-debuff":(effect,unit,context,rule)=>{
+    const recipient=context.battle.routeDebuff(context.owner,unit,rule);
+    if (recipient) modify(effect,recipient,context,rule);
   },
   heal:(effect,unit,context)=>{
     if (effect.op==="heal") context.battle.heal(unit,amount(effect.basis,effect.amount,unit,context));
@@ -88,6 +93,9 @@ const operations={
   convert:(effect,unit,{battle,owner},rule)=>{
     if (effect.op==="convert") convert(unit,owner,rule,effect.to,effect.from,effect.ratio,battle.config.conversion);
   },
+  burn:(effect,unit,{battle,owner},rule)=>{
+    if (effect.op==="burn") battle.applyBurn(owner,unit,effect.amount,effect.duration!,effect.stacks,rule);
+  },
   custom:(effect,unit,context)=>{
     if (effect.op!=="custom") return;
     const handler=customHandlers.get(effect.handler);
@@ -118,6 +126,7 @@ export function applyEffects(effects:readonly Effect[]|undefined,at:Point,contex
     const condition=effect.condition;
     if (condition&&(condition.hpBelow!==undefined&&!(unit.hp<condition.hpBelow*unit.maxHp)||
       condition.bodyType!==undefined&&!unit.types.includes(condition.bodyType)||
+      condition.bodyTypes!==undefined&&!condition.bodyTypes.some(type=>unit.types.includes(type))||
       condition.ownKo!==undefined&&condition.ownKo!==!!context.ownKo||
       condition.targetAlive!==undefined&&unit.alive!==condition.targetAlive||
       condition.requires&&!unit.has(condition.requires)||condition.excludes&&unit.has(condition.excludes))) continue;

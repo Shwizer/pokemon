@@ -5,7 +5,7 @@ export const customDeclarations={
 } as const;
 export const registeredCustom=new Map<string,Point>(Object.entries(customDeclarations).map(([id,value])=>[id,value.at]));
 export const registeredRoles=new Set<string>([
-  "adaptability","paldea-royale","galar-king","ice-field-origin","kyurem-twin","prism-form","ko-reset","firm-growth",
+  "adaptability","paldea-royale","galar-king","ice-field-origin","kyurem-twin","prism-form","ko-reset","firm-growth","berserk",
 ]);
 // Named mechanics still use their ordered Battle callbacks alongside schema operations.
 export const skillHandlers=new Set<string>([

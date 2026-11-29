@@ -16,7 +16,14 @@
     "dusk": 0,
     "dawn": 0,
     "hitChecks": 17525,
+    "initialStatChecks": 180000,
     "resonanceChecks": 17525,
+    "koMultiplierEvidence": {
+      "resonant": 4000,
+      "critical": 2491,
+      "offenseBuffs": 3000,
+      "multiplier": 844
+    },
     "mitigation": {
       "guard": 0,
       "shield": 0,

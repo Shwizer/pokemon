@@ -24,6 +24,7 @@ export type Config = {
   copySmashing:boolean; openingSmashingSpeed:boolean; paldeaRoyale:boolean; cosmicBuffTurns:number;
   gear?:GearBySlot;
   phase2?:boolean;
+  allowPartial?:boolean;
 };
 export const defaults:Readonly<Config>=Object.freeze({
   f0:researchModel.f0,r:researchModel.r,maxActions:300,scale:Object.freeze({}),breakthrough:Object.freeze({}),

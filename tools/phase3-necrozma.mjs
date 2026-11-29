@@ -13,7 +13,7 @@ const traceAt=process.argv.indexOf("--traces");
 const gzip=traceAt===-1?undefined:createGzip();
 const stream=gzip?.pipe(createWriteStream(process.argv[traceAt+1],{flags:"wx"}));
 const totals={wins:0,draws:0,losses:0,actions:0,noNecrozmaCast:0,firstWipes:0,dusk:0,dawn:0,
-  hitChecks:0,resonanceChecks:0,mitigation:{guard:0,shield:0,immune:0,heavy:0,revive:0},
+  hitChecks:0,initialStatChecks:0,resonanceChecks:0,koMultiplierEvidence:{},mitigation:{guard:0,shield:0,immune:0,heavy:0,revive:0},
   lossEvidence:{statOrTempo:0,elementOrStab:0,specificMechanic:0,suspectedHandler:0}};
 const samples=[];
 const evidence=[];
@@ -35,14 +35,23 @@ for (const [index,match] of setup.matches.entries()) {
     totals.actions+=result.actions;
     totals.firstWipes+=Number(result.firstWipe);
     totals.noNecrozmaCast+=Number(!casts.some(c=>c.side===necSide));
-    let dominant="statOrTempo",weight=0;
+    let dominant="statOrTempo",weight=0,dominantFactors=[];
     const killed=new Map();
     for (const cast of casts.filter(row=>row.side!==necSide)) for (const target of cast.targets) {
       if (target.ko) killed.set(target.target,{cast,target});
     }
     let violation=false;
     for (const event of events) {
-      if (event.event==="dusk"||event.event==="dawn") totals[event.event]++;
+      if (event.event==="dusk") totals.dusk++;
+      if (event.event==="status"&&event.key==="dawn") totals.dawn++;
+      if (event.event==="initialization") for (const unit of event.units) {
+        const [side,id]=unit.key.split(":");
+        const base=squad[Number(side)].find(profile=>profile.id===id).stats;
+        for (const key of ["hp","dam","crit","def","arm","speed"]) {
+          totals.initialStatChecks++;
+          if (!isNear(unit.initial[key],base[key]*(b.config.scale[key]??1)*(b.config.breakthrough[key]??1))) violation=true;
+        }
+      }
       if (event.event==="guardian") totals.mitigation.guard++;
       if (event.event==="revive") totals.mitigation.revive++;
       if (event.event==="damage") {
@@ -71,13 +80,21 @@ for (const [index,match] of setup.matches.entries()) {
       const mechanic=resonant*critical*multiplier*offenseBuffs*vulnerability*strongest*typeBonus;
       const threshold=killed.get(id).target.hpBefore;
       if (typed>1&&damage/typed<threshold&&typed>weight) {dominant="elementOrStab";weight=typed;}
-      if (mechanic>1&&damage/mechanic<threshold&&mechanic>weight) {dominant="specificMechanic";weight=mechanic;}
+      if (mechanic>1&&damage/mechanic<threshold&&mechanic>weight) {
+        dominant="specificMechanic";
+        weight=mechanic;
+        dominantFactors=Object.entries({resonant,critical,multiplier,offenseBuffs,vulnerability,strongest,typeBonus})
+          .filter(([,value])=>value>1).map(([key])=>key);
+      }
     }
     if (loss) {
       if (violation) dominant="suspectedHandler";
       tally.losses++;
       tally.lossEvidence[dominant]++;
       totals.lossEvidence[dominant]++;
+      if (dominant==="specificMechanic") for (const key of dominantFactors) {
+        totals.koMultiplierEvidence[key]=(totals.koMultiplierEvidence[key]??0)+1;
+      }
     }
     const row={pair,seed,side:necSide,winner,actions:result.actions,
       ...(loss?{group:dominant}:{}),events,ledger,casts,incidental:result.incidental};
@@ -97,6 +114,9 @@ assert.equal(totals.wins+totals.draws+totals.losses,5000);
 const report={startingCommit,seed:setup.options.seed,engine:setup.engine,profile:setup.profile,ai:setup.ai,build:"none",
   classification:"Mutually exclusive trace evidence. Strongest logged type/STAB or non-type multiplier whose removal would put a normal component below the cast-start HP. Stat/tempo is the residual group. This is not a counterfactual replay or reliability estimate. A handler suspicion means an arithmetic/state invariant failed.",
   totals,pairs:evidence};
-writeFileSync(new URL("necrozma-audit.json",reportDir),JSON.stringify(report,null,2)+"\n");
-writeFileSync(new URL("necrozma-samples.json",reportDir),JSON.stringify(samples)+"\n");
+for (const [file,value,space] of [["necrozma-audit.json",report,2],["necrozma-samples.json",samples,undefined]]) {
+  const url=new URL(file,reportDir);
+  if (process.argv.includes("--check")) assert.deepEqual(value,JSON.parse(readFileSync(url,"utf8")));
+  else writeFileSync(url,JSON.stringify(value,null,space)+"\n");
+}
 console.log(JSON.stringify(totals));

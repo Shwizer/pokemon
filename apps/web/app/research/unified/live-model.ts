@@ -2,10 +2,11 @@ import { researchModel } from "./research-model.ts";
 import type { Catalog, Profile } from "../../data";
 import { teamProblem } from "../team-constraints.ts";
 import { statKeys } from "./stats.ts";
-import { skillKit } from "./skills.ts";
+import { researchEligibility } from "./coverage-tier.ts";
+import { combatKit, skillKit } from "./skills.ts";
 import { validateGear, type GearBuild, type GearBySlot } from "./equipment.ts";
 
-export const LIVE_ENGINE = "4.1.0-live.2";
+export const LIVE_ENGINE = "4.1.0-live.3";
 export const LIVE_PROFILE = researchModel.version;
 export const LIVE_AI = "contextual";
 export const DEFAULT_PAIR_GAMES = 1000;
@@ -25,6 +26,7 @@ export type LiveTeam = {id:string; name:string; members:string[]; locked:boolean
 
 export function eligibility(profile:Profile) {
   if (profile.archiveOnly) return "Hồ sơ lịch sử";
+  if (combatKit(profile.id)?.availability==="research"&&researchEligibility(profile)) return "Bộ nghiên cứu chưa qua cổng Level 2";
   try {
     if (!skillKit(profile,undefined,true,true).length) return "Chưa có bộ kỹ năng trong Unified";
   } catch {return "Thiếu kỹ năng nguồn trong catalog";}

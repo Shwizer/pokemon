@@ -60,7 +60,7 @@ export class Unit {
     const kit=combatKit(this.id);
     this.mechanics=kit?.effects;
     this.traits=kit?.traits;
-    this.skills=skillKit(profile,config.variants?.[this.key],config.sourceCorrections,config.phase2);
+    this.skills=skillKit(profile,config.variants?.[this.key],config.sourceCorrections,config.phase2,config.allowPartial);
     const unlocked=artifactSkill(this.gear);
     if (unlocked) this.skills.push(unlocked);
     this.hp=this.maxHp;

@@ -2,12 +2,15 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { Catalog } from "./data";
+import { benchmarkRoster } from "./research/unified/coverage-tier";
 import { automaticTeams } from "./research/unified/live-optimizer";
 import { eligibleProfiles, liveDataHash } from "./research/unified/live-model";
 import { readLiveTeams } from "./storage";
 
 export function useLiveSetup(data:Catalog) {
-  const roster=useMemo(()=>eligibleProfiles(data.profiles),[data.profiles]);
+  const ready=useMemo(()=>benchmarkRoster(data.profiles),[data.profiles]);
+  const referenceOnly=ready.length<4;
+  const roster=useMemo(()=>referenceOnly?eligibleProfiles(data.profiles):ready,[data.profiles,ready,referenceOnly]);
   const [setup,setSetup]=useState<{
     catalog:Catalog;hash:string;saved:Awaited<ReturnType<typeof readLiveTeams>>;initial:ReturnType<typeof automaticTeams>;
   }>();
@@ -23,7 +26,7 @@ export function useLiveSetup(data:Catalog) {
   const current=setup?.catalog.profiles===data.profiles&&setup.catalog.teams===data.teams&&
     setup.catalog.documents===data.documents&&setup.catalog.equipmentSha256===data.equipmentSha256;
   return {
-    roster,setup:current?setup:undefined,error,
+    roster,referenceOnly,researchReady:ready.length,setup:current?setup:undefined,error,
     replaceSaved:(saved:Awaited<ReturnType<typeof readLiveTeams>>)=>setSetup(value=>value?{...value,saved}:value),
   };
 }
