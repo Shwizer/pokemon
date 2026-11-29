@@ -727,7 +727,7 @@ Nguồn: mô tả Lv.1 do người dùng cung cấp trong cuộc trò chuyện. 
 | PRO-02 | Double Hit III (Liên Kích III) | Lv.1 | Khi bắt đầu mỗi hiệp đều tăng 1 lần DAM, mỗi lần tăng 8% DAM, kéo dài 5 hiệp (được cộng dồn 5 lần). | Black Kyurem, Mewtwo X, Zygarde, Corviknight, Eternatus | DOCUMENTED_USER_TEXT; alias USER_CONFIRMED (A02). |
 | PRO-03 | Draco Limit III (Long Ngữ III) | Lv.1 | Khi bắt đầu mỗi hiệp đều tăng 1 lần CRIT, mỗi lần tăng 8% (Được cộng dồn 5 lần). | White Kyurem, Zygarde Flare, Lugia, Mewtwo Y, Rayquaza, Eternatus | USER_CONFIRMED (A03, PRO17): mỗi tầng duy trì 5 hiệp, tối đa 5 tầng. |
 | PRO-04 | Focus Light III | Lv.1 | Khi chiến đấu có thể hút tấn công đơn thể của pet địch, kéo dài 3 hiệp. | Armarouge | DOCUMENTED_USER_TEXT |
-| PRO-05 | Moxie III (Quá Tự Tin III) | Lv.1 | Cứ đánh bại 1 pet, tăng 15% DAM và CRIT. | Rayquaza, Mewtwo X, Zygarde, Corviknight, Zygarde Flare | USER_CONFIRMED (A04, PRO18): tăng vĩnh viễn đến hết trận, không giới hạn số tầng. Chưa xác nhận khi đồng đội kết liễu. |
+| PRO-05 | Moxie III (Quá Tự Tin III) | Lv.1 | Cứ đánh bại 1 pet, tăng 15% DAM và CRIT. | Rayquaza, Mewtwo X, Zygarde, Corviknight, Zygarde Flare | USER_CONFIRMED (A04, PRO18): tăng vĩnh viễn đến hết trận, không giới hạn số tầng. Trong PvP 3v3 thông thường chỉ có tối đa 3 đối thủ; mỗi nguồn PRO tăng danh nghĩa tối đa +45% DAM/CRIT nếu chính pet kết liễu cả ba, nhưng tầng từ lần kết liễu cuối thường không còn giá trị chiến đấu. Không đặt trần cứng 3 tầng: chưa xác nhận cách tính kết liễu pet hồi sinh hoặc khi đồng đội kết liễu. |
 | PRO-06 | Smart III (Trí Tuệ III) | Lv.1 | Tăng 16% CRIT, và không chịu ảnh hưởng giảm CRIT. | Lugia | DOCUMENTED_USER_TEXT; alias USER_CONFIRMED (A05). |
 
 - Holy Body chỉ ghi miễn giảm năm chỉ số DAM/CRIT/DEF/ARM/SPEED; không suy ra miễn khóa tăng chỉ số hoặc miễn mọi debuff.
@@ -809,3 +809,5 @@ Các PRO đã có mô tả tóm tắt trong hồ sơ nền v1.9 (chưa phải m�
 - v1.0 (PRO chung đợt 1): thêm 6 định nghĩa Lv.1, xác nhận Holy Body = Bánh Thánh; ghi Floral Healing III và Flame III chưa tìm thấy; chưa hợp nhất 4 alias còn lại. Không sửa danh mục 39 đạo cụ hoặc Combat Engine.
 
 - v1.0 (xác nhận A02–A05, PRO17–PRO19): chuẩn hóa Liên Kích III = Double Hit III, Long Ngữ III = Draco Limit III, Quá Tự Tin III = Moxie III, Trí Tuệ III = Smart III; Draco Limit III duy trì 5 hiệp, Moxie III vĩnh viễn không giới hạn tầng, PRO đạo cụ cộng dồn PRO cùng tên ở ô thường. Người dùng báo còn thiếu 2 đạo cụ đeo chưa gửi; danh mục vẫn có 39 đạo cụ. Chưa tích hợp Combat Engine.
+
+- v1.0 (ghi chú Moxie III): trong PvP 3v3 chỉ có tối đa 3 đối thủ ban đầu; không nhầm không giới hạn tầng với khả năng tích tầng vô hạn trong một trận. Mỗi nguồn tăng 15% DAM/CRIT mỗi lần kết liễu hợp lệ; chưa xác nhận tính thêm khi đối thủ hồi sinh. Không thay đổi cơ chế đã xác nhận.
