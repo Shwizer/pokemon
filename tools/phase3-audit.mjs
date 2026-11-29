@@ -108,7 +108,7 @@ function classify(owner,entry,linked=false) {
 
 const profiles=catalog.profiles.filter(p=>!p.archiveOnly).map(applyLiveProfile).map(p=>{
   const kit=skillKit(p,undefined,true,true);
-  const executed=new Set([...kit.map(skill=>skill.id),...(variantChoices[p.id]??[])]);
+  const executed=new Set([...kit.map(skill=>skill.id),...(kit.length?variantChoices[p.id]??[]:[])]);
   const skills=[...p.skills,...(p.breakthrough?.slots.flatMap(slot=>slot.choices)??[])];
   const entries=skills.map(entry=>({
     id:entry.id,name:entry.name,category:entry.category,source:entry.source,

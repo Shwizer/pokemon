@@ -17,7 +17,7 @@ const profiles=audit.profiles.map(profile=>{
   const bindings=new Map(kit?.bindings?.map(binding=>[binding.sourceId,binding]));
   const sources=profile.entries.map(entry=>({...entry,effects:entry.effects.map(effect=>{
     const binding=bindings.get(entry.id);
-    const mapped=binding&&(binding.kind==="move"?effect.code==="PARSED-SLOT":!baseProblems.includes(effect.state));
+    const mapped=binding&&(binding.kind==="move"?effect.code==="PARSED-SLOT"||binding.complete&&!baseProblems.includes(effect.state):!baseProblems.includes(effect.state));
     return mapped?{...effect,state:"mapped",binding}:effect;
   })}));
   const queries=sources.flatMap(entry=>entry.effects.filter(effect=>effect.state!=="mapped")

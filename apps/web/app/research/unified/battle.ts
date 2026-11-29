@@ -648,7 +648,8 @@ export class Battle {
   }
   private componentContext(u:Unit,t:Unit,s:Skill,chain:number,oldPhoton:number,binds:number,primary=true) {
     let multiplier=1;
-    const parts=primary?[...s.parts]:s.parts.filter(part=>!part.primaryOnly);
+    const parts=s.parts.filter(part=>(primary||!part.primaryOnly)&&
+      (!part.targetAvoidance||part.targetAvoidance.some(state=>t.has(state))));
     if (s.artifact) multiplier*=artifactBonus(u.side,s.artifact,t.marks);
     if (u.id==="miraidon"||u.id==="zacian"||u.id==="eternatus"&&this.find(u,"zacian")) multiplier*=1+.6*chain;
     const ultimateBeing=this.arceusMarks.get(u)===t;

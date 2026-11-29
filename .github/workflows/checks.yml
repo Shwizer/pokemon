@@ -36,6 +36,7 @@ jobs:
       - run: node ../../tools/phase3-necrozma-review.mjs --check
       - run: node ../../tools/phase3-audit.mjs --check
       - run: node ../../tools/phase3-coverage.mjs --check
+      - run: node ../../tools/phase3-roster-review.mjs --check
       - run: node ../../tools/benchmark.mjs --legacy --check
       - run: node ../../tools/unified-coverage-v36.mjs --check
       - run: bash ../../tools/check-legacy-v40.sh

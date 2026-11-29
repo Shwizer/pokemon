@@ -17,8 +17,8 @@ const near=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-8,`${actual
 test("partial declarations execute only in an explicit audit, and Level 1 stays outside the main roster",()=>{
   const roster=[...byId.values()];
   assert.equal(roster.length,91);
-  assert.equal(roster.filter(p=>coverageLevel(p)===1).length,26);
-  assert.equal(roster.filter(p=>coverageLevel(p)===0).length,65);
+  assert.equal(roster.filter(p=>coverageLevel(p)===1).length,31);
+  assert.equal(roster.filter(p=>coverageLevel(p)===0).length,60);
   assert.equal(roster.filter(p=>combatKit(p.id)).length,91);
   assert.equal(benchmarkRoster(roster).length,0);
   assert.equal(eligibleProfiles(roster).length,18);
@@ -105,4 +105,101 @@ test("supported PRO and type auras alter only matching recipients and use battle
   const full=damage(battle.config,char,target,component,0);
   char.hp=.49*char.maxHp;
   near(damage(battle.config,char,target,component,0),full*1.4);
+});
+
+test("Synthesis uses current combat ledger and only buffs its own side for three protected turns",()=>{
+  const b=expansionBattle(["source-25-04","miraidon","koraidon"]);
+  const [owner,ally,,enemy]=b.units;
+  const before=[owner,ally,enemy].map(unit=>unit.stats.current.dam);
+  b.cast(owner,owner.skills[0],enemy);
+  for (const [index,unit] of [owner,ally].entries()) {
+    assert.ok(Math.abs(unit.stats.current.dam-before[index]-unit.stats.initial.dam*.3)<1e-8);
+    b.dispel(unit,true);
+    assert.ok(unit.stats.has("synthesis"));
+    unit.stats.turn=3;
+    unit.expire();
+    assert.ok(unit.stats.has("synthesis"));
+    unit.stats.turn=4;
+    unit.expire();
+    assert.ok(!unit.stats.has("synthesis"));
+  }
+  assert.equal(ally.stats.factors("typeDamage"),1);
+  assert.equal(enemy.stats.current.dam,before[2]);
+});
+
+function expansionBattle(ids,variant) {
+  const enemies=["zacian","zamazenta","eternatus"].map(id=>byId.get(id));
+  const b=new Battle([ids.map(id=>byId.get(id)),enemies],{profile:"reference-v41",trace:true,
+    config:{phase2:true,allowPartial:true,crit:"off",breakthrough:{hp:20},...(variant?{variants:variant}:{})}});
+  return b;
+}
+
+test("Guardian and Giant Guard add a separate Harvest component only on documented avoidance states",()=>{
+  const b=expansionBattle(["source-25-66","source-25-67","source-25-08"]);
+  const [koko,lele,,airborne,diving,shadow]=b.units;
+  b.status(airborne,airborne,"airborne",1,"fixture");
+  b.status(diving,diving,"diving",1,"fixture");
+  b.status(shadow,shadow,"shadow-force",1,"fixture");
+  const choose=(u,t)=>{b.cast(u,u.skills[0],t);return b.casts.at(-1);};
+  const cast=choose(koko,airborne);
+  for (const target of cast.targets.filter(row=>row.target!==shadow.id)) {
+    assert.deepEqual(target.components.map(row=>row.component),["normal","hp-self","harvest"]);
+    assert.ok(Math.abs(target.components[2].incoming-target.maxHp*.2)<1e-8);
+  }
+  assert.equal(cast.targets.find(row=>row.target===shadow.id).components.length,0);
+  const giant=choose(lele,diving).targets[0];
+  assert.deepEqual(giant.components.map(row=>row.component),["normal","hp-self","harvest","harvest"]);
+  assert.ok(Math.abs(giant.components[2].incoming-giant.maxHp*.1)<1e-8);
+  diving.statuses.delete("diving");
+  assert.equal(choose(lele,diving).targets[0].components.length,3);
+});
+
+test("Pheromosa protected power stacks respect individual caps and elemental Dark Mewtwo branches stay distinct",()=>{
+  const dark="source-25-64";
+  const b=expansionBattle(["source-25-58",dark,"source-25-08"],{["0:"+dark]:dark+"-bt-2-2"});
+  const [bug,mewtwo,,foe]=b.units;
+  const [ice,kick]=bug.skills;
+  for (let i=0;i<6;i++) b.cast(bug,ice,foe);
+  assert.equal(bug.stats.sum("power"),1);
+  for (let i=0;i<4;i++) b.cast(bug,kick,foe);
+  b.dispel(bug,true);
+  assert.ok(Math.abs(bug.stats.sum("power")-1.6)<1e-8);
+  bug.stats.turn=6;
+  bug.expire();
+  assert.equal(bug.stats.sum("power"),0);
+  b.cast(mewtwo,mewtwo.skills[0],foe);
+  assert.equal(mewtwo.stats.factors("element:Ác"),0);
+  assert.equal(mewtwo.stats.factors("element:Hồn"),1);
+  mewtwo.stats.turn=3;
+  mewtwo.expire();
+  assert.equal(mewtwo.stats.factors("element:Ác"),1);
+});
+
+test("Closed Moon and Sunburst affect each other, the owner and no unrelated ally",()=>{
+  const profiles=["source-25-44","source-25-50","source-25-43"].map(id=>byId.get(id));
+  const friends=profiles.map(profile=>new Unit(profile,0,{phase2:true,allowPartial:true,scale:{},breakthrough:{}}));
+  const [lunala,solgaleo,latios]=friends;
+  const outsider=new Unit(profiles[1],1,{phase2:true,allowPartial:true,scale:{},breakthrough:{}});
+  const b={allies:unit=>friends.filter(friend=>friend.side===unit.side),enemies:()=>[outsider]};
+  for (const owner of friends) applyEffects(owner.mechanics,"opening",{battle:b,owner});
+  near(lunala.stats.current.dam,lunala.stats.initial.dam*1.15);
+  near(lunala.stats.current.def,lunala.stats.initial.def*1.15);
+  near(solgaleo.stats.current.dam,solgaleo.stats.initial.dam*1.36);
+  near(solgaleo.stats.current.def,solgaleo.stats.initial.def*1.15);
+  near(lunala.stats.factors("damage"),1.30);
+  near(solgaleo.stats.factors("damage"),1.30);
+  near(latios.stats.factors("damage"),1);
+  near(outsider.stats.factors("damage"),1);
+});
+
+test("Tapu Bulu uses the breakthrough values and gives opening rage only to Grass allies",()=>{
+  const friends=["source-25-68","source-25-18","source-25-58"].map(id=>
+    new Unit(byId.get(id),0,{phase2:true,allowPartial:true,scale:{},breakthrough:{}}));
+  const [bulu,kartana,bug]=friends;
+  applyEffects(bulu.mechanics,"opening",{battle:{allies:()=>friends},owner:bulu});
+  near(bulu.stats.current.dam,bulu.stats.initial.dam*1.2);
+  near(bulu.maxHp,bulu.stats.initial.hp*1.45);
+  near(kartana.maxHp,kartana.stats.initial.hp*1.2);
+  near(bug.maxHp,bug.stats.initial.hp*1.2);
+  assert.deepEqual([bulu.rage,kartana.rage,bug.rage],[50,50,0]);
 });

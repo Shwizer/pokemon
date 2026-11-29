@@ -3252,6 +3252,27 @@
             "status": "DOCUMENTED"
           }
         }
+      ],
+      "effects": [
+        {
+          "id": "nightmare-core",
+          "source": {
+            "document": "breakthrough",
+            "section": "7",
+            "line": 240,
+            "version": "1.0",
+            "updated": "2026-11-28",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "crit": 0.08,
+            "speed": 0.08
+          }
+        }
       ]
     },
     {
@@ -3293,6 +3314,46 @@
             "status": "DOCUMENTED"
           }
         }
+      ],
+      "effects": [
+        {
+          "id": "spell-of-unown-core",
+          "source": {
+            "section": "21",
+            "line": 868,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "dam": 0.2,
+            "critChance": 0.2
+          }
+        },
+        {
+          "id": "unknown-totem-guardian",
+          "source": {
+            "section": "21",
+            "line": 865,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "allies",
+          "op": "modifier",
+          "values": {
+            "speed": 0.1
+          },
+          "duration": 3
+        }
       ]
     },
     {
@@ -3332,6 +3393,27 @@
             "updated": "2026-11-28",
             "document": "base",
             "status": "DOCUMENTED"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "id": "wildfire-core",
+          "source": {
+            "section": "25.1",
+            "line": 1101,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "dam": 0.08,
+            "speed": 0.08
           }
         }
       ]
@@ -3395,6 +3477,24 @@
           "values": {
             "crit": 0.05
           }
+        },
+        {
+          "id": "blacephalon-beast-core",
+          "source": {
+            "section": "25.2",
+            "line": 1113,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "crit": 0.05
+          }
         }
       ]
     },
@@ -3421,12 +3521,74 @@
             "status": "DOCUMENTED"
           }
         }
+      ],
+      "effects": [
+        {
+          "id": "buzzwole-flight-reduction",
+          "source": {
+            "section": "25.3",
+            "line": 1129,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "element:Bay": -0.5
+          }
+        }
       ]
     },
     {
       "id": "source-25-04",
       "availability": "partial",
-      "moves": [],
+      "moves": [
+        {
+          "source": {
+            "section": "25.4",
+            "line": 1136,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "source-25-04-2",
+            "name": "Synthesis",
+            "parts": [],
+            "cd": 3,
+            "aoe": true
+          },
+          "effects": [
+            {
+              "id": "synthesis",
+              "verification": "documented",
+              "at": "after-cast",
+              "scope": "allies",
+              "op": "modifier",
+              "values": {
+                "dam": 0.3,
+                "crit": 0.3,
+                "typeDamage": 0.3
+              },
+              "duration": 3,
+              "protected": true,
+              "source": {
+                "section": "25.4",
+                "line": 1136,
+                "version": "1.9",
+                "updated": "2026-11-28",
+                "document": "base",
+                "status": "DOCUMENTED"
+              }
+            }
+          ]
+        }
+      ],
       "bindings": [
         {
           "sourceId": "source-25-04-7",
@@ -3437,6 +3599,12 @@
           "sourceId": "source-25-04-8",
           "kind": "effect",
           "id": "pro:reload-iii:0"
+        },
+        {
+          "sourceId": "source-25-04-2",
+          "kind": "move",
+          "id": "source-25-04-2",
+          "complete": true
         }
       ],
       "pros": [
@@ -3501,6 +3669,27 @@
             "updated": "2026-11-28",
             "document": "base",
             "status": "DOCUMENTED"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "id": "kenshin-core",
+          "source": {
+            "section": "25.5",
+            "line": 1147,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "dam": 0.08,
+            "speed": 0.08
           }
         }
       ]
@@ -3836,6 +4025,27 @@
             "status": "DOCUMENTED"
           }
         }
+      ],
+      "effects": [
+        {
+          "id": "ingenious-girl-core",
+          "source": {
+            "section": "25.17",
+            "line": 1285,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "dam": 0.05,
+            "speed": 0.05
+          }
+        }
       ]
     },
     {
@@ -3877,6 +4087,26 @@
             "status": "DOCUMENTED"
           }
         }
+      ],
+      "effects": [
+        {
+          "id": "kartana-fire-reduction",
+          "source": {
+            "section": "25.18",
+            "line": 1301,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "element:Lửa": -0.5
+          }
+        }
       ]
     },
     {
@@ -3900,6 +4130,29 @@
             "updated": "2026-11-28",
             "document": "base",
             "status": "DOCUMENTED"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "id": "poseidon-core",
+          "source": {
+            "section": "25.19",
+            "line": 1307,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "crit": 0.1,
+            "def": 0.1,
+            "arm": 0.1,
+            "speed": 0.1
           }
         }
       ]
@@ -4113,6 +4366,46 @@
             "updated": "2026-11-28",
             "document": "base",
             "status": "DOCUMENTED"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "id": "technician-core",
+          "source": {
+            "document": "breakthrough",
+            "section": "16",
+            "line": 481,
+            "version": "1.0",
+            "updated": "2026-11-28",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "dam": 0.15
+          }
+        },
+        {
+          "id": "role-play",
+          "source": {
+            "section": "25.22",
+            "line": 1342,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "dam": 0.15,
+            "element:Siêu": -0.3,
+            "element:Yêu": -0.3
           }
         }
       ]
@@ -4798,6 +5091,27 @@
             "status": "DOCUMENTED"
           }
         }
+      ],
+      "effects": [
+        {
+          "id": "ancient-earth-core",
+          "source": {
+            "section": "25.35",
+            "line": 1471,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "dam": 0.1,
+            "critChance": 0.1
+          }
+        }
       ]
     },
     {
@@ -4864,6 +5178,26 @@
             "status": "DOCUMENTED"
           }
         }
+      ],
+      "effects": [
+        {
+          "id": "battle-bond-core",
+          "source": {
+            "section": "25.37",
+            "line": 1489,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "crit": 0.05
+          }
+        }
       ]
     },
     {
@@ -4914,6 +5248,26 @@
             "status": "DOCUMENTED"
           }
         }
+      ],
+      "effects": [
+        {
+          "id": "impartial-core",
+          "source": {
+            "section": "25.40",
+            "line": 1518,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "crit": 0.05
+          }
+        }
       ]
     },
     {
@@ -4937,6 +5291,27 @@
             "updated": "2026-11-28",
             "document": "base",
             "status": "DOCUMENTED"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "id": "water-overlord-core",
+          "source": {
+            "section": "25.41",
+            "line": 1527,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "crit": 0.05,
+            "arm": 0.05
           }
         }
       ]
@@ -5147,6 +5522,86 @@
             "status": "DOCUMENTED"
           }
         }
+      ],
+      "effects": [
+        {
+          "id": "shadow-shield-core",
+          "source": {
+            "section": "25.44",
+            "line": 1555,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "crit": 0.05
+          }
+        },
+        {
+          "id": "lunar-ghost-reduction",
+          "source": {
+            "section": "25.44",
+            "line": 1558,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "element:Hồn": -0.5
+          }
+        },
+        {
+          "id": "closed-moon-self",
+          "source": {
+            "section": "25.44",
+            "line": 1558,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "crit": 0.15,
+            "dam": 0.15
+          }
+        },
+        {
+          "id": "closed-moon-partner",
+          "source": {
+            "section": "25.44",
+            "line": 1558,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "other-allies",
+          "op": "modifier",
+          "values": {
+            "crit": 0.15,
+            "dam": 0.15,
+            "damage": 0.3
+          },
+          "condition": {
+            "profileId": "source-25-50"
+          }
+        }
       ]
     },
     {
@@ -5211,6 +5666,27 @@
             "updated": "2026-11-28",
             "document": "base",
             "status": "DOCUMENTED"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "id": "ancient-ocean-core",
+          "source": {
+            "section": "25.46",
+            "line": 1573,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "crit": 0.1,
+            "critChance": 0.1
           }
         }
       ]
@@ -5279,6 +5755,27 @@
             "status": "DOCUMENTED"
           }
         }
+      ],
+      "effects": [
+        {
+          "id": "turboblaze-core",
+          "source": {
+            "section": "25.48",
+            "line": 1593,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "crit": 0.05,
+            "speed": 0.05
+          }
+        }
       ]
     },
     {
@@ -5318,6 +5815,27 @@
             "updated": "2026-11-28",
             "document": "base",
             "status": "DOCUMENTED"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "id": "run-away-core",
+          "source": {
+            "section": "25.49",
+            "line": 1603,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "crit": 0.05,
+            "speed": 0.05
           }
         }
       ]
@@ -5375,6 +5893,103 @@
             "updated": "2026-11-28",
             "document": "base",
             "status": "DOCUMENTED"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "id": "full-metal-body-core",
+          "source": {
+            "section": "25.50",
+            "line": 1612,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "dam": 0.05
+          }
+        },
+        {
+          "id": "full-metal-body-speed",
+          "source": {
+            "section": "25.50",
+            "line": 1612,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "speed": 0.3
+          },
+          "duration": 2
+        },
+        {
+          "id": "full-metal-body-immunity",
+          "source": {
+            "section": "25.50",
+            "line": 1612,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "immunity",
+          "immunity": "holy-body"
+        },
+        {
+          "id": "sunburst-self",
+          "source": {
+            "section": "25.50",
+            "line": 1615,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "arm": 0.15,
+            "def": 0.15
+          }
+        },
+        {
+          "id": "sunburst-partner",
+          "source": {
+            "section": "25.50",
+            "line": 1615,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "other-allies",
+          "op": "modifier",
+          "values": {
+            "arm": 0.15,
+            "def": 0.15,
+            "damage": 0.3
+          },
+          "condition": {
+            "profileId": "source-25-44"
           }
         }
       ]
@@ -5594,6 +6209,27 @@
             "status": "DOCUMENTED"
           }
         }
+      ],
+      "effects": [
+        {
+          "id": "teravolt-core",
+          "source": {
+            "section": "25.55",
+            "line": 1663,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "dam": 0.05,
+            "speed": 0.05
+          }
+        }
       ]
     },
     {
@@ -5633,6 +6269,26 @@
             "updated": "2026-11-28",
             "document": "base",
             "status": "DOCUMENTED"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "id": "illusion-core",
+          "source": {
+            "section": "25.56",
+            "line": 1673,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "crit": 0.05
           }
         }
       ]
@@ -5687,7 +6343,110 @@
     {
       "id": "source-25-58",
       "availability": "partial",
-      "moves": [],
+      "moves": [
+        {
+          "source": {
+            "document": "breakthrough",
+            "section": "17",
+            "line": 514,
+            "version": "1.0",
+            "updated": "2026-11-28",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "source-25-58-bt-1-1",
+            "name": "Ice Beam",
+            "parts": [
+              {
+                "kind": "normal",
+                "attack": "crit",
+                "power": 90,
+                "element": "Băng"
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "diving",
+              "burrowed"
+            ]
+          },
+          "effects": [
+            {
+              "id": "ice-beam-power",
+              "verification": "documented",
+              "at": "after-cast",
+              "scope": "self",
+              "op": "modifier",
+              "values": {
+                "power": 0.2
+              },
+              "duration": 5,
+              "stack": {
+                "mode": "independent",
+                "max": 5
+              },
+              "protected": true,
+              "source": {
+                "document": "breakthrough",
+                "section": "17",
+                "line": 514,
+                "version": "1.0",
+                "updated": "2026-11-28",
+                "status": "DOCUMENTED"
+              }
+            }
+          ]
+        },
+        {
+          "source": {
+            "section": "25.58",
+            "line": 1697,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "source-25-58-4",
+            "name": "Invisible Kick",
+            "parts": [
+              {
+                "kind": "normal",
+                "attack": "crit",
+                "power": 90,
+                "element": "Đánh",
+                "neutralIf": "Hồn"
+              }
+            ]
+          },
+          "effects": [
+            {
+              "id": "invisible-kick-power",
+              "verification": "documented",
+              "at": "after-cast",
+              "scope": "self",
+              "op": "modifier",
+              "values": {
+                "power": 0.2
+              },
+              "duration": 5,
+              "stack": {
+                "mode": "independent",
+                "max": 3
+              },
+              "protected": true,
+              "source": {
+                "section": "25.58",
+                "line": 1697,
+                "version": "1.9",
+                "updated": "2026-11-28",
+                "document": "base",
+                "status": "DOCUMENTED"
+              }
+            }
+          ]
+        }
+      ],
       "pros": [
         {
           "id": "moonblast-iii",
@@ -5720,6 +6479,40 @@
             "updated": "2026-11-28",
             "document": "base",
             "status": "DOCUMENTED"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "sourceId": "source-25-58-bt-1-1",
+          "kind": "move",
+          "id": "source-25-58-bt-1-1",
+          "complete": true
+        },
+        {
+          "sourceId": "source-25-58-4",
+          "kind": "move",
+          "id": "source-25-58-4",
+          "complete": true
+        }
+      ],
+      "effects": [
+        {
+          "id": "pheromosa-beast-core",
+          "source": {
+            "document": "breakthrough",
+            "section": "17",
+            "line": 513,
+            "version": "1.0",
+            "updated": "2026-11-28",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "crit": 0.05
           }
         }
       ]
@@ -5983,6 +6776,27 @@
             "status": "DOCUMENTED"
           }
         }
+      ],
+      "effects": [
+        {
+          "id": "raikou-king-core",
+          "source": {
+            "document": "breakthrough",
+            "section": "12",
+            "line": 378,
+            "version": "1.0",
+            "updated": "2026-11-28",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "crit": 0.05,
+            "speed": 0.05
+          }
+        }
       ]
     },
     {
@@ -6023,6 +6837,26 @@
             "status": "DOCUMENTED"
           }
         }
+      ],
+      "effects": [
+        {
+          "id": "delta-stream-core",
+          "source": {
+            "document": "breakthrough",
+            "section": "1",
+            "line": 48,
+            "version": "1.0",
+            "updated": "2026-11-28",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "crit": 0.05
+          }
+        }
       ]
     },
     {
@@ -6053,7 +6887,51 @@
     {
       "id": "source-25-64",
       "availability": "partial",
-      "moves": [],
+      "moves": [
+        {
+          "source": {
+            "document": "breakthrough",
+            "section": "6",
+            "line": 208,
+            "version": "1.0",
+            "updated": "2026-11-28",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "source-25-64-bt-2-1",
+            "name": "Shadow Ball",
+            "parts": [
+              {
+                "kind": "normal",
+                "attack": "dam",
+                "power": 90,
+                "element": "Hồn"
+              }
+            ]
+          },
+          "effects": [
+            {
+              "id": "source-25-64-bt-2-1-immunity",
+              "verification": "documented",
+              "at": "after-cast",
+              "scope": "self",
+              "op": "modifier",
+              "values": {
+                "element:Hồn": -1
+              },
+              "duration": 2,
+              "source": {
+                "document": "breakthrough",
+                "section": "6",
+                "line": 208,
+                "version": "1.0",
+                "updated": "2026-11-28",
+                "status": "DOCUMENTED"
+              }
+            }
+          ]
+        }
+      ],
       "pros": [
         {
           "id": "holy-body",
@@ -6077,12 +6955,214 @@
             "status": "DOCUMENTED"
           }
         }
+      ],
+      "bindings": [
+        {
+          "sourceId": "source-25-64-bt-2-1",
+          "kind": "move",
+          "id": "source-25-64-bt-2-1",
+          "complete": true
+        },
+        {
+          "sourceId": "source-25-64-bt-2-2",
+          "kind": "move",
+          "id": "source-25-64-bt-2-2",
+          "complete": true
+        },
+        {
+          "sourceId": "source-25-64-bt-2-3",
+          "kind": "move",
+          "id": "source-25-64-bt-2-3",
+          "complete": true
+        }
+      ],
+      "variants": [
+        {
+          "replaces": "source-25-64-bt-2-1",
+          "move": {
+            "source": {
+              "document": "breakthrough",
+              "section": "6",
+              "line": 209,
+              "version": "1.0",
+              "updated": "2026-11-28",
+              "status": "DOCUMENTED"
+            },
+            "skill": {
+              "id": "source-25-64-bt-2-2",
+              "name": "Night Daze",
+              "parts": [
+                {
+                  "kind": "normal",
+                  "attack": "dam",
+                  "power": 90,
+                  "element": "Ác"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "id": "source-25-64-bt-2-2-immunity",
+                "verification": "documented",
+                "at": "after-cast",
+                "scope": "self",
+                "op": "modifier",
+                "values": {
+                  "element:Ác": -1
+                },
+                "duration": 2,
+                "source": {
+                  "document": "breakthrough",
+                  "section": "6",
+                  "line": 209,
+                  "version": "1.0",
+                  "updated": "2026-11-28",
+                  "status": "DOCUMENTED"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "replaces": "source-25-64-bt-2-1",
+          "move": {
+            "source": {
+              "document": "breakthrough",
+              "section": "6",
+              "line": 210,
+              "version": "1.0",
+              "updated": "2026-11-28",
+              "status": "DOCUMENTED"
+            },
+            "skill": {
+              "id": "source-25-64-bt-2-3",
+              "name": "Dark Power",
+              "parts": [
+                {
+                  "kind": "normal",
+                  "attack": "dam",
+                  "power": 90,
+                  "element": "Yêu"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "id": "source-25-64-bt-2-3-immunity",
+                "verification": "documented",
+                "at": "after-cast",
+                "scope": "self",
+                "op": "modifier",
+                "values": {
+                  "element:Yêu": -1
+                },
+                "duration": 2,
+                "source": {
+                  "document": "breakthrough",
+                  "section": "6",
+                  "line": 210,
+                  "version": "1.0",
+                  "updated": "2026-11-28",
+                  "status": "DOCUMENTED"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "effects": [
+        {
+          "id": "shadow-core",
+          "source": {
+            "document": "breakthrough",
+            "section": "6",
+            "line": 204,
+            "version": "1.0",
+            "updated": "2026-11-28",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "dam": 0.1
+          }
+        },
+        {
+          "id": "shadow-weakness-aura",
+          "source": {
+            "document": "breakthrough",
+            "section": "6",
+            "line": 204,
+            "version": "1.0",
+            "updated": "2026-11-28",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "allies",
+          "op": "modifier",
+          "values": {
+            "typeDamage": 0.5
+          }
+        }
       ]
     },
     {
       "id": "source-25-66",
       "availability": "partial",
-      "moves": [],
+      "moves": [
+        {
+          "source": {
+            "section": "25.66",
+            "line": 1775,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "source-25-66-2",
+            "name": "Guardian",
+            "parts": [
+              {
+                "kind": "normal",
+                "attack": "dam",
+                "power": 50,
+                "element": "Yêu"
+              },
+              {
+                "kind": "hp-self",
+                "attack": "dam",
+                "power": 0,
+                "element": "Yêu",
+                "ratio": 0.15,
+                "pierce": true
+              },
+              {
+                "kind": "harvest",
+                "attack": "dam",
+                "power": 0,
+                "element": "",
+                "ratio": 0.2,
+                "targetAvoidance": [
+                  "airborne",
+                  "diving",
+                  "burrowed"
+                ]
+              }
+            ],
+            "cd": 2,
+            "aoe": true,
+            "reaches": [
+              "airborne",
+              "diving",
+              "burrowed"
+            ]
+          }
+        }
+      ],
       "bindings": [
         {
           "sourceId": "source-25-66-6",
@@ -6093,6 +7173,12 @@
           "sourceId": "source-25-66-7",
           "kind": "effect",
           "id": "pro:friend-guard-ii:0"
+        },
+        {
+          "sourceId": "source-25-66-2",
+          "kind": "move",
+          "id": "source-25-66-2",
+          "complete": true
         }
       ],
       "pros": [
@@ -6116,6 +7202,26 @@
             "updated": "2026-11-28",
             "document": "base",
             "status": "DOCUMENTED"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "id": "landorus-thunder-core",
+          "source": {
+            "section": "25.66",
+            "line": 1774,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "speed": 0.25
           }
         }
       ]
@@ -6143,6 +7249,64 @@
             "status": "DOCUMENTED"
           }
         }
+      ],
+      "effects": [
+        {
+          "id": "earth-wood-core",
+          "source": {
+            "document": "breakthrough",
+            "section": "5",
+            "line": 171,
+            "version": "1.0",
+            "updated": "2026-11-28",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "dam": 0.2,
+            "hp": 0.25
+          }
+        },
+        {
+          "id": "earth-wood-team-hp",
+          "source": {
+            "document": "breakthrough",
+            "section": "5",
+            "line": 171,
+            "version": "1.0",
+            "updated": "2026-11-28",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "allies",
+          "op": "modifier",
+          "values": {
+            "hp": 0.2
+          }
+        },
+        {
+          "id": "earth-wood-grass-rage",
+          "source": {
+            "document": "breakthrough",
+            "section": "5",
+            "line": 171,
+            "version": "1.0",
+            "updated": "2026-11-28",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "allies",
+          "op": "gain-rage",
+          "amount": 50,
+          "condition": {
+            "bodyType": "Cỏ"
+          }
+        }
       ]
     },
     {
@@ -6159,6 +7323,26 @@
             "updated": "2026-11-28",
             "document": "base",
             "status": "DOCUMENTED"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "id": "victory-star-core",
+          "source": {
+            "section": "25.70",
+            "line": 1815,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "crit": 0.05
           }
         }
       ]
@@ -6283,6 +7467,26 @@
             "status": "DOCUMENTED"
           }
         }
+      ],
+      "effects": [
+        {
+          "id": "xurkitree-beast-core",
+          "source": {
+            "section": "25.72",
+            "line": 1833,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "crit": 0.05
+          }
+        }
       ]
     },
     {
@@ -6310,6 +7514,27 @@
             "updated": "2026-11-28",
             "document": "base",
             "status": "DOCUMENTED"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "id": "dark-aura-core",
+          "source": {
+            "document": "breakthrough",
+            "section": "9",
+            "line": 293,
+            "version": "1.0",
+            "updated": "2026-11-28",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "dam": 0.1,
+            "speed": 0.1
           }
         }
       ]
@@ -6564,6 +7789,24 @@
           "condition": {
             "bodyType": "Yêu"
           }
+        },
+        {
+          "id": "fairy-aura-core",
+          "source": {
+            "document": "breakthrough",
+            "section": "3",
+            "line": 107,
+            "version": "1.0",
+            "updated": "2026-11-28",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "crit": 0.05
+          }
         }
       ]
     },
@@ -6616,7 +7859,63 @@
     {
       "id": "source-25-67",
       "availability": "partial",
-      "moves": [],
+      "moves": [
+        {
+          "source": {
+            "section": "25.67",
+            "line": 1784,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "source-25-67-2",
+            "name": "Giant Guard",
+            "parts": [
+              {
+                "kind": "normal",
+                "attack": "crit",
+                "power": 50,
+                "element": "Yêu"
+              },
+              {
+                "kind": "hp-self",
+                "attack": "crit",
+                "power": 0,
+                "element": "Yêu",
+                "ratio": 0.2,
+                "pierce": true
+              },
+              {
+                "kind": "harvest",
+                "attack": "crit",
+                "power": 0,
+                "element": "",
+                "ratio": 0.1
+              },
+              {
+                "kind": "harvest",
+                "attack": "crit",
+                "power": 0,
+                "element": "",
+                "ratio": 0.1,
+                "targetAvoidance": [
+                  "airborne",
+                  "diving",
+                  "burrowed"
+                ]
+              }
+            ],
+            "cd": 2,
+            "reaches": [
+              "airborne",
+              "diving",
+              "burrowed"
+            ]
+          }
+        }
+      ],
       "effects": [
         {
           "source": {
@@ -6655,6 +7954,32 @@
           "values": {
             "crit": 0.08
           }
+        },
+        {
+          "id": "land-god-super-core",
+          "source": {
+            "section": "25.67",
+            "line": 1783,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "verification": "documented",
+          "at": "opening",
+          "scope": "self",
+          "op": "modifier",
+          "values": {
+            "crit": 0.08
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "sourceId": "source-25-67-2",
+          "kind": "move",
+          "id": "source-25-67-2",
+          "complete": true
         }
       ]
     },

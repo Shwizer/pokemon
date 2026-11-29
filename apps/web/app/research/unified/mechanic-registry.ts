@@ -125,6 +125,7 @@ export function applyEffects(effects:readonly Effect[]|undefined,at:Point,contex
   for (const effect of ordered) for (const unit of recipients(effect.scope,context)) {
     const condition=effect.condition;
     if (condition&&(condition.hpBelow!==undefined&&!(unit.hp<condition.hpBelow*unit.maxHp)||
+      condition.profileId!==undefined&&unit.id!==condition.profileId||
       condition.bodyType!==undefined&&!unit.types.includes(condition.bodyType)||
       condition.bodyTypes!==undefined&&!condition.bodyTypes.some(type=>unit.types.includes(type))||
       condition.ownKo!==undefined&&condition.ownKo!==!!context.ownKo||
