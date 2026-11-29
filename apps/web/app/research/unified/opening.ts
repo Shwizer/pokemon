@@ -1,3 +1,4 @@
+import { applyEffects, type MechanicBattle } from "./mechanic-registry.ts";
 import type { Config } from "./config.ts";
 import { buff, convert, Unit } from "./unit.ts";
 
@@ -14,7 +15,8 @@ export const necroIds:readonly string[]=teamIds.necrozma;
 const elements=["Lửa","Đất","Đánh","∞"] as const;
 const draconic=["Băng","Rồng","Yêu"] as const;
 const combatStats={dam:.3,crit:.3,def:.3,arm:.3};
-export function opening(team:Unit[],config:Config) {
+export function opening(team:Unit[],config:Config,battle?:MechanicBattle) {
+  if (battle) for (const owner of team) if (owner.mechanics) applyEffects(owner.mechanics,"opening",{battle,owner});
   const find=(id:string)=>team.find(u=>u.id===id);
   const [mira,kora,arch]=teamIds.paldea.map(find);
   const [zyg,flare]=teamIds.zygarde.map(find);
@@ -22,16 +24,6 @@ export function opening(team:Unit[],config:Config) {
   const [zac,zam,eter]=teamIds.galar.map(find);
   const [arceus,mesprit,hooh]=teamIds.arceus.map(find);
   const [mega,sun,moon]=teamIds.necrozma.map(find);
-  const deoxys=config.phase2&&find("source-25-08");
-  if (deoxys) {
-    buff(deoxys,deoxys,{rule:"Base §25.8",key:"pressure",values:{crit:.03,def:.03,arm:.03,speed:.03}});
-    buff(deoxys,deoxys,{rule:"Base §25.8",key:"moonblast-iii",values:{crit:.15}});
-    buff(deoxys,deoxys,{rule:"Base §25.8",key:"wonder-room",values:{damage:.3,"element:Ác":-.35}});
-    deoxys.stats.holyBody=true;
-    for (const key of ["holy-body","levitate"]) {
-      deoxys.statuses.set(key,{rule:"Base §25.8",source:deoxys.key,expires:Infinity,protected:true});
-    }
-  }
   if (arch) {
     buff(arch,arch,{rule:"P5",key:"firm",values:{hp:.1,def:.3,arm:.3,"element:Điện":-1}});
     for (const target of team.filter(u=>u.types.includes("Rồng"))) {

@@ -1,3 +1,4 @@
+import { researchModel } from "./research-model.ts";
 import type { Config } from "./config";
 
 const pvp = "PvP v2.0";
@@ -17,7 +18,7 @@ export const mechanicProfiles = {
     assumptions:"Giữ cơ chế checkpoint và tách RNG theo ngữ cảnh. F₀=150, r=25%, k=7/15. Áp mức giảm Bền/Né đã ghi cho đúng một nguồn Cộng hưởng. Xác suất Né thường và bonus bạo kích cao chưa lượng hoá.",
     affected:[], config:{randomMode:"paired"}},
   "defense-200": {label:"Phòng thủ · F₀=200", status:"source-hypothesis", source:pvp+" §10 G10",
-    assumptions:"Đổi F₀ và giữ k cố định để đo riêng ảnh hưởng phòng thủ.", affected:["G10.01"], config:{f0:200,damageK:7/15}},
+    assumptions:"Đổi F₀ và giữ k cố định để đo riêng ảnh hưởng phòng thủ.", affected:["G10.01"], config:{f0:200,damageK:researchModel.k}},
   "coefficient-060": {label:"Sát thương · k=0,6", status:"source-hypothesis", source:pvp+" §10 G10",
     assumptions:"Dùng k=0,6. Giữ F₀=150.", affected:["G10.01"], config:{damageK:.6}},
   "g10-source": {label:"Sát thương · G10 nguồn", status:"source-hypothesis", source:pvp+" §10 G10",

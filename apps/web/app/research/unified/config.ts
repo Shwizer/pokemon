@@ -1,3 +1,4 @@
+import { researchModel } from "./research-model.ts";
 import type { Factors } from "./stats";
 import type { GearBySlot } from "./equipment.ts";
 export const UNIFIED_VERSION="3.6.0-diagnostic";
@@ -25,7 +26,7 @@ export type Config = {
   phase2?:boolean;
 };
 export const defaults:Readonly<Config>=Object.freeze({
-  f0:150,r:.25,maxActions:300,scale:Object.freeze({}),breakthrough:Object.freeze({}),
+  f0:researchModel.f0,r:researchModel.r,maxActions:300,scale:Object.freeze({}),breakthrough:Object.freeze({}),
   randomMode:"legacy",rounding:"fractional",royaleChance:.4,koraDef:.5,zamDefense:.25,rageHpFraction:.9,
   friendlyBindExpiry:"together",overclockChanceMode:"points",critResistMode:"subtract",resonantPenalty:"legacy",thresholdTiming:"after-component",hpComponentUsesDefense:true,consecutiveFocus:true,flashSelfDamage:"hp-loss",
   tie:"seeded",crit:"random",conversion:"anchored",copySmashing:false,openingSmashingSpeed:true,paldeaRoyale:true,cosmicBuffTurns:2,

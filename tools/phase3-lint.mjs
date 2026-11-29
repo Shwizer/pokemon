@@ -4,8 +4,19 @@ import ts from "../apps/web/node_modules/typescript/lib/typescript.js";
 
 const root=new URL("../apps/web/app/research/unified/",import.meta.url);
 const registryNames=new Set();
+const allowedOldEffects=new Set(["cosmic","calm-mind"]);
 for (const file of readdirSync(root).filter(name=>name.endsWith(".ts"))) {
   const source=ts.createSourceFile(file,readFileSync(new URL(file,root),"utf8"),ts.ScriptTarget.Latest,true);
+  const content=source.getFullText();
+  if (file==="skills.ts") {
+    assert.doesNotMatch(content,/\b(specs|phase2Specs|accuracyBySkill|releaseCorrections)\b/,"Nguồn định nghĩa cũ còn trong skills");
+  }
+  if (file==="battle.ts") {
+    for (const effect of allowedOldEffects) {
+      const lines=content.split("\n").filter(line=>line.includes(`effect==="${effect}"`));
+      for (const line of lines) assert.match(line,/score|rageRoar|count|policy/,`Logic cũ trùng registry: ${effect}`);
+    }
+  }
   function visit(node) {
     if (ts.isPropertyAccessExpression(node)&&node.name.text==="stats"&&
         ts.isIdentifier(node.expression)&&["profile","p","sourceProfile"].includes(node.expression.text)) {

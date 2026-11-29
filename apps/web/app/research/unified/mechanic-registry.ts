@@ -1,3 +1,4 @@
+import { customDeclarations } from "./mechanic-contract.ts";
 import type { Battle } from "./battle.ts";
 import type { Basis, Effect, Point, Scope } from "./combat-schema.ts";
 import { GAUGE_THRESHOLD } from "./scheduler.ts";
@@ -32,9 +33,8 @@ export function applyImmunity(unit:Unit,immunity:Immunity,rule:string) {
 
 // Complex callbacks use the same primitives and deterministic event context as simple operations.
 type Custom = {at:Point; source:string; run:(effect:Effect,unit:Unit,context:Context)=>void};
-export const customHandlers=new Map<string,Custom>([["cosmic",{
-  at:"after-cast",source:"PvP v2.0 GA4 · hồ sơ nền v1.9 §10",
-  run:(_effect,unit,{battle})=>{
+const callbacks={
+  cosmic:(_effect,unit,{battle})=>{
     unit.counters.set("cosmic",0);
     for (const ally of battle.allies(unit)) {
       buff(ally,unit,{rule:"GA4",key:"cosmic",values:{dam:.25,crit:.25},duration:battle.config.cosmicBuffTurns,
@@ -44,10 +44,10 @@ export const customHandlers=new Map<string,Custom>([["cosmic",{
     for (const foe of battle.enemies(unit)) battle.debuff(unit,foe,"stat-lock",2,"GA4");
     battle.queue.push(unit);
   },
-}]]);
-export const registeredCustom=new Set(customHandlers.keys());
-export const registeredRoles=new Set<string>();
-export const skillHandlers=new Set<string>();
+} satisfies Record<keyof typeof customDeclarations,Custom["run"]>;
+export const customHandlers=new Map<string,Custom>((Object.keys(customDeclarations) as (keyof typeof customDeclarations)[])
+  .map(id=>[id,{...customDeclarations[id],run:callbacks[id]}]));
+export { registeredCustom, registeredRoles, skillHandlers } from "./mechanic-contract.ts";
 const operations={
   modifier:(effect,unit,{owner},rule)=>{
     if (effect.op!=="modifier") return;

@@ -14,7 +14,7 @@ export type Skill = {
   id:string; name:string; parts:Component[]; artifact?:ArtifactTechnique;
   ult?:boolean; aoe?:boolean; guard?:"pass"|"clear"; shield?:"pass"|"clear"|"both"; cd?:number;
   effect?:string; crit?:number; critChance?:number; keepsSleep?:boolean; guaranteed?:boolean;
-  accuracy?:number; reaches?:readonly Avoidance[]; bypassLevitate?:boolean;
+  accuracy?:number; reaches?:readonly Avoidance[]; bypassLevitate?:boolean; effects?:readonly Effect[];
 };
 export type Point="opening"|"turn-start"|"turn-end"|"before-cast"|"after-cast"|"after-target"|"incoming-component"|"ko";
 export type Scope="self"|"target"|"allies"|"other-allies"|"opponents";
@@ -69,7 +69,7 @@ const bool=(value:unknown)=>typeof value==="boolean";
 const stats=["hp","dam","crit","def","arm","speed"];
 const modifiers=[...stats,"damage","reduction","typeReduction","typeDamage","typeBonus","critChance","critFactor",
   "critResist","tenacity","critEvasion","healing","power","accuracy","evasion"];
-const elements=["","∞","Thường","Lửa","Nước","Điện","Cỏ","Băng","Đánh","Độc","Đất","Bay","Siêu","Sâu","Nham","Hồn","Rồng","Ác","Thép","Yêu"];
+const elements=["","không hệ","Không thuộc tính","Đá","∞","Thường","Lửa","Nước","Điện","Cỏ","Băng","Đánh","Độc","Đất","Bay","Siêu","Sâu","Nham","Hồn","Rồng","Ác","Thép","Yêu"];
 const boundaries=["airborne","burrowed","diving","shadow-force"];
 const kinds=["normal","hp-self","hp-target","harvest","true","reflect","dot"];
 const points=["opening","turn-start","turn-end","before-cast","after-cast","after-target","incoming-component","ko"];
@@ -107,7 +107,7 @@ export function validateSkill(value:unknown,label:string,knownCustom:ReadonlySet
   if (owns(row,"accuracy")) requireSchema(finite(row.accuracy,0,1),label+".accuracy");
   for (const key of ["crit","critChance"]) if (owns(row,key)) requireSchema(finite(row[key],0),label+"."+key);
 }
-export function validateEffects(value:unknown,label:string,custom:ReadonlySet<string>):asserts value is Effect[] {
+export function validateEffects(value:unknown,label:string,custom:ReadonlyMap<string,Point>):asserts value is Effect[] {
   const ops={
     modifier:["values","protected"],heal:["amount","basis"],"hp-loss":["amount","basis"],shield:["amount","basis","protected"],
     "gain-rage":["amount"],"action-gauge":["amount"],guard:["amount"],revive:["amount"],reflect:["amount"],
@@ -187,7 +187,7 @@ export function validateEffects(value:unknown,label:string,custom:ReadonlySet<st
         requireSchema(literal(row.from,stats)&&literal(row.to,stats)&&finite(row.ratio,0),path+".from/to/ratio");
         break;
       case "custom":
-        requireSchema(typeof row.handler==="string"&&custom.has(row.handler),path+".handler chưa đăng ký");
+        requireSchema(typeof row.handler==="string"&&custom.get(row.handler)===row.at,path+".handler chưa đăng ký");
         break;
     }
     if (row.verification!=="blocked") {
@@ -202,7 +202,7 @@ export function validateEffects(value:unknown,label:string,custom:ReadonlySet<st
   }
 }
 
-export function validateCombatCatalog(value:unknown,custom:ReadonlySet<string>,roles:ReadonlySet<string>):CombatCatalog {
+export function validateCombatCatalog(value:unknown,skillNames:ReadonlySet<string>,roles:ReadonlySet<string>,custom:ReadonlyMap<string,Point>):CombatCatalog {
   const root=object(value,"catalog");
   exact(root,["version","kits"],"catalog");
   requireSchema(root.version===combatSchemaVersion&&Array.isArray(root.kits),"version/kits");
@@ -224,14 +224,14 @@ export function validateCombatCatalog(value:unknown,custom:ReadonlySet<string>,r
       const row=object(value,label);
       exact(row,["source","skill","corrected","effects"],label);
       source(row.source,label+".source");
-      validateSkill(row.skill,label+".skill",custom);
+      validateSkill(row.skill,label+".skill",skillNames);
       const skill=row.skill;
       requireSchema(!globalMoves.has(skill.id),label+".skill.id bị trùng");
       globalMoves.add(skill.id);
       if (owns(row,"corrected")) {
         const corrected=object(row.corrected,label+".corrected");
         requireSchema(!owns(corrected,"name")&&!owns(corrected,"id"),label+".corrected không được đổi danh tính");
-        validateSkill({...skill,...corrected},label+".corrected",custom);
+        validateSkill({...skill,...corrected},label+".corrected",skillNames);
       }
       if (owns(row,"effects")) validateEffects(row.effects,label+".effects",custom);
     }

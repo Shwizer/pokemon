@@ -12,7 +12,7 @@ const shape={id:"test",source,verification:"documented",at:"after-cast",scope:"s
 const effect=(op,patch)=>({...shape,id:op,op,...patch});
 const move={source,skill:{id:"fixture",name:"Fixture",parts:[{kind:"normal",attack:"crit",power:50,element:"Siêu"}]}};
 const doc=patch=>({version:1,kits:[{id:"deoxys",availability:"reference",moves:[move],...patch}]});
-const validate=input=>validateCombatCatalog(input,new Set([...skillHandlers,...registeredCustom]),registeredRoles);
+const validate=input=>validateCombatCatalog(input,skillHandlers,registeredRoles,registeredCustom);
 const fresh=()=>new Battle([teamIds.galar.map(id=>byId.get(id)),teamIds.paldea.map(id=>byId.get(id))],{seed:77});
 
 test("schema rejects invalid components, source, duplicate IDs, custom names and unsupported clocks",()=>{
@@ -28,6 +28,7 @@ test("schema rejects invalid components, source, duplicate IDs, custom names and
     doc({effects:[effect("status",{status:"valid",chance:1.1})]}),
     doc({effects:[effect("modifier",{values:{dam:.1},stack:{mode:"unknown"}})]}),
     doc({effects:[effect("custom",{handler:"no-such-mechanic"})]}),
+    doc({effects:[effect("custom",{handler:"cosmic",at:"before-cast"})]}),
   ];
   for (const sample of invalid) assert.throws(()=>validate(sample),/Combat schema/);
 });

@@ -8,6 +8,7 @@ import { beginEquipmentTurn, endEquipmentTurn, equipmentCritGrowth, equipmentDef
 import { galarIds, guardian, necroIds, opening, teamIds } from "./opening.ts";
 import { historicalProfile, mechanicProfiles, profileConfig, type ProfileId } from "./profiles.ts";
 import { schedule } from "./scheduler.ts";
+import { applyEffects } from "./mechanic-registry.ts";
 import { special, type Component, type Skill } from "./skills.ts";
 import type { LedgerEvent, Modifier } from "./stats.ts";
 import { buff, Unit, type Side } from "./unit.ts";
@@ -94,7 +95,7 @@ export class Battle {
     if (this.trace) this.log("initialization",{units:this.units.map(u=>this.state(u))});
     if (this.units.some(u=>!u.skills.length)) throw new Error("Hồ sơ chưa có bộ kỹ năng trong cấu hình Unified này.");
     this.resonance=[0,1].map(side=>this.units.filter(u=>u.side===side&&u.resonant).length);
-    for (const side of [0,1]) opening(this.units.filter(u=>u.side===side),this.config);
+    for (const side of [0,1]) opening(this.units.filter(u=>u.side===side),this.config,this);
     if (this.gearActive) openEquipment(this.units,(event,unit)=>this.decision("gear-opening",event,unit.key)());
     for (const flare of this.units.filter(u=>u.id==="zygarde-flare")) {
       for (const target of this.enemies(flare).filter(u=>u.types.includes("Ác")||u.types.includes("Yêu"))) {
@@ -235,7 +236,7 @@ export class Battle {
     return true;
   }
   private thresholds() {
-    for (const u of this.units.filter(v=>v.alive&&necroIds.includes(v.id))) {
+    for (const u of this.units.filter(v=>v.alive&&v.traits?.includes("prism-form"))) {
       const sun=this.find(u,"necrozma-sun"), moon=this.find(u,"necrozma-moon");
       if (!sun||!moon||sun.hp>=.5*sun.maxHp||moon.hp>=.5*moon.maxHp) continue;
       if (u!==moon&&(u.passiveCooldowns.get("dusk")??0)<=u.turn) {
@@ -254,8 +255,9 @@ export class Battle {
     if (a!==t) a.gain(50,"G6:ko",t.key);
     if (this.gearActive&&a.side!==t.side&&a.alive) growOnEquipmentKo(a);
     this.log("ko",{source:a.key,target:t.key,skill:skill?.id,cause:skill?"skill-component":"secondary-or-cost"});
+    if (a.mechanics) applyEffects(a.mechanics,"ko",{battle:this,owner:a,target:t,ownKo:a.side!==t.side,key:skill?.id});
     for (const u of this.units.filter(v=>v.alive)) {
-      if (u.id==="eternatus"||u.id==="mega-necrozma") u.cooldowns.clear();
+      if (u.traits?.includes("ko-reset")) u.cooldowns.clear();
       if (u.id==="miraidon") {
         const n=u.bump("miraidon-ko");
         buff(u,u,{rule:"P5",key:"miraidon-ko",values:{crit:.2*n,speed:.2*n},trigger:"ko",protected:true});
@@ -325,6 +327,10 @@ export class Battle {
       this.log("revive",{target:t.key,hp:t.hp});
     } else if (!t.alive) this.onKo(a,t,skill);
     if (!direct&&!this.benchmark) this.globals.push(record);
+    if (direct&&a!==t&&incoming>0&&t.mechanics?.some(effect=>effect.at==="incoming-component")) {
+      const key=(skill?.id??c.kind)+":"+t.bump("schema-incoming-sequence");
+      applyEffects(t.mechanics,"incoming-component",{battle:this,owner:t,target:a,loss,key});
+    }
     const reflected=t.reflect||(t.has("swipe-reflect") ? .6 : 0);
     if (direct&&a!==t&&loss>0&&reflected&&a.alive&&c.kind!=="true") {
       const reflect=special("reflect",loss*reflected);
@@ -354,6 +360,7 @@ export class Battle {
   sacrifice(unit:Unit,amount:number) {return this.hit(unit,unit,amount,special("true",amount),undefined,false);}
   start(u:Unit) {
     if (u.gear) beginEquipmentTurn(u,(target,amount)=>this.heal(target,amount));
+    if (u.mechanics) applyEffects(u.mechanics,"turn-start",{battle:this,owner:u});
     const foes=this.enemies(u);
     const allies=this.allies(u);
     const id=u.id;
@@ -389,18 +396,18 @@ export class Battle {
         this.bind(u,target);
       }
     }
-    if (u.types.includes("Rồng")) for (const arch of allies.filter(v=>v.id==="archaludon"&&v!==u)) {
+    if (u.types.includes("Rồng")) for (const arch of allies.filter(v=>v.traits?.includes("firm-growth")&&v!==u)) {
       const n=arch.bump("firm-growth");
       buff(arch,arch,{rule:"P5",key:"firm-growth",values:{crit:.1*n,speed:.1*n},
         trigger:"allied-dragon-turn",status:"assumption"});
     }
-    if (u.turn===1&&u.types.includes("Rồng")) for (const unova of this.units.filter(v=>v.alive&&v.id==="unova-kyurem")) {
+    if (u.turn===1&&u.types.includes("Rồng")) for (const unova of this.units.filter(v=>v.alive&&v.traits?.includes("ice-field-origin"))) {
       if (unova.count("dragon-turn")<5) {
         const n=unova.bump("dragon-turn");
         buff(unova,u,{rule:"U6",key:"dragon-turn-"+n,values:{dam:.15,crit:.15},duration:5,trigger:"first-dragon-turn"});
       }
     }
-    if (id==="unova-kyurem") {
+    if (u.traits?.includes("ice-field-origin")) {
       if (u.turn===1&&!this.snow) {
         this.snow=true;
         for (const target of this.units.filter(v=>v.types.includes("Băng"))) {
@@ -410,7 +417,7 @@ export class Battle {
       }
       this.crystal(u);
     }
-    if (blackWhite.includes(id)) {
+    if (u.traits?.includes("kyurem-twin")) {
       const partner=this.find(u,blackWhite.find(value=>value!==id)!);
       if (u.turn===4) {
         if (partner?.alive) this.status(u,u,"debuff-immune",Infinity,"U4",true);
@@ -421,9 +428,9 @@ export class Battle {
         this.debuff(u,target,"freeze",1,"U1");
       }
     }
-    if (id==="miraidon"||id==="koraidon") {
+    if (u.traits?.includes("paldea-royale")) {
       for (const foe of foes) foe.statuses.delete("spotlight");
-      const pair=allies.filter(v=>teamIds.paldea.slice(0,2).some(member=>member===v.id));
+      const pair=allies.filter(v=>v.traits?.includes("paldea-royale"));
       if (id==="miraidon") for (const target of pair) {
         const n=Math.min(3,target.bump("dragon-field"));
         buff(target,u,{rule:"P5",key:"dragon-field",values:{crit:.25*n,damage:.18*n},scope:"paldea-pair",trigger:"start"});
@@ -433,12 +440,12 @@ export class Battle {
         buff(target,u,{rule:"P5",key:"dragon-power",values:{def:.25*n,arm:.25*n,reduction:-.18*n},scope:"paldea-pair",trigger:"start"});
       }
     }
-    if (galarIds.includes(id)) {
+    if (u.traits?.includes("galar-king")) {
       for (const foe of foes) foe.statuses.delete("spotlight");
       this.galarStart(u);
     }
     const moon=this.find(u,"necrozma-moon");
-    if (moon&&necroIds.includes(id)) for (const target of foes) this.debuff(u,target,"stat-lock",1,"N7");
+    if (moon&&u.traits?.includes("prism-form")) for (const target of foes) this.debuff(u,target,"stat-lock",1,"N7");
     if (id==="mega-necrozma") {
       for (const v of allies.filter(x=>x.types.includes("Rồng"))) {
         this.applyField(u,v,"N10","neuroforce",{power:1},3,"dragon-allies");
@@ -691,16 +698,14 @@ export class Battle {
     return {parts,multiplier,ultimateBeing};
   }
   private postTarget(u:Unit,t:Unit,s:Skill,old:{source:Unit;expires:number}[]) {
-    if (["stun","electro-drift","zacian-impact","zamazenta-impact"].includes(s.effect??"")) this.debuff(u,t,"stun",1,"G5");
+    if (s.effects) applyEffects(s.effects,"after-target",{battle:this,owner:u,target:t,key:s.id});
     if (s.effect==="electro-drift") t.marks.set("electro-drift-"+u.side,1);
     if (s.id==="koraidon-7") t.marks.set("collision-"+u.side,1);
-    if (s.effect==="wild-charge"||s.effect==="moonblast") this.debuff(u,t,"vulnerability",1,u.id==="miraidon"?"P3":"GA5");
     if (s.effect==="surge") {
       if (this.profile===historicalProfile) this.dispel(t,true);
       this.debuff(u,t,"rage-lock",3,"P3");
       if (t.marks.has("hit-by-"+u.side+":koraidon")) this.debuff(u,t,"bleeding",3,"P3");
     }
-    if (s.effect==="bite") this.debuff(u,t,"rage-lock",3,"GA5");
     if (s.effect==="bite"&&t.marks.has("hit-by-"+u.side+":zamazenta")) this.debuff(u,t,"bleeding",3,"GA5");
     if (s.effect==="crunch"||s.effect==="koraidon-outrage") {
       this.debuff(u,t,"extra-lock",3,u.id==="koraidon"?"P2":"GA7");
@@ -771,7 +776,6 @@ export class Battle {
       this.photon.set(t,[...old,{source:u,expires:t.turn+4}]);
       this.log("photon-stack",{actor:u.key,target:t.key,count:old.length+1,expires:t.turn+4});
     }
-    if (s.effect==="drain") t.gain(-20,"Mesprit:Thần Lực",u.key);
     if (s.effect==="weaken"||s.effect==="farewell") {
       const recipient=this.routeDebuff(u,t,"AR8");
       if (recipient) {
@@ -781,27 +785,15 @@ export class Battle {
       }
     }
   }
-  private postCast(u:Unit,s:Skill,record:CastRecord) {
+  private postCast(u:Unit,s:Skill,record:CastRecord,target:Unit) {
     const effect=s.effect;
-    if (effect==="calm-mind") {
-      buff(u,u,{rule:"Base §25.8",key:"calm-mind",values:{crit:.3,def:.3,arm:.3},duration:4,trigger:"cast"});
-    }
     const harmed=record.targets.some(t=>t.components.some(c=>c.incoming>0));
     const ended=record.targets.some(t=>t.ko);
     const loss=record.targets.reduce((n,t)=>n+t.components.reduce((sum,c)=>sum+c.loss,0),0);
+    if (s.effects) applyEffects(s.effects,"after-cast",{battle:this,owner:u,target,loss,ownKo:ended,key:s.id});
     if (s.parts.length) {
       u.gain(30,"G6:attack");
       if (u.id==="eternatus") u.bump("cosmic");
-    }
-    if (effect==="cosmic") {
-      u.counters.set("cosmic",0);
-      for (const v of this.allies(u)) {
-        buff(v,u,{rule:"GA4",key:"cosmic",values:{dam:.25,crit:.25},duration:this.config.cosmicBuffTurns,
-          scope:"team",trigger:"third-attack-unlock",protected:true,status:"assumption"});
-        v.gain(40,"GA4:cosmic",u.key);
-      }
-      for (const v of this.enemies(u)) this.debuff(u,v,"stat-lock",2,"GA4");
-      this.queue.push(u);
     }
     if (effect==="birth") {
       const first=!u.has("primal-used");
@@ -835,7 +827,7 @@ export class Battle {
       buff(target,u,{rule:"P8",key:effect,values:effect==="dragon-claw"?{crit:.25*n,damage:.25*n}:{def:.3*n,arm:.3*n},
         scope:"paldea-pair",trigger:"cast"});
     }
-    if (u.id==="miraidon"||u.id==="koraidon") {
+    if (u.traits?.includes("paldea-royale")) {
       const partner=this.partner(u);
       if (s.parts.length&&partner?.alive&&(u.passiveCooldowns.get("royale")??0)<=u.turn) {
         u.passiveCooldowns.set("royale",u.turn+4);
@@ -928,7 +920,7 @@ export class Battle {
       buff(target,u,{rule:"GA2",key:effect,values:effect==="veteran-sword"?{dam:.25*n,damage:.25*n}:{def:.25*n,arm:.25*n},
         scope:"galar-trio",trigger:"veteran-cast"});
     }
-    if (s.ult&&galarIds.includes(u.id)) {
+    if (s.ult&&u.traits?.includes("galar-king")) {
       const zac=this.find(u,"zacian"), zam=this.find(u,"zamazenta");
       if (u===zam||u.id==="eternatus"&&zam) {
         for (const target of zac?this.allies(u):[u]) guardian(target,u,Boolean(zac));
@@ -1010,15 +1002,13 @@ export class Battle {
           trigger:"before-cast",protected:true});
       }
     }
-    if (s.effect==="electro-drift"||s.effect==="zacian-impact") {
-      const spell=s.effect==="electro-drift"?"crit":"dam";
-      buff(u,u,{rule:s.effect==="electro-drift"?"P3":"GA5",key:s.effect,values:{[spell]:.3},duration:2,trigger:"before-cast"});
-    }
+
   }
   private resolveCast(u:Unit,s:Skill,target:Unit) {
     if (s.ult) this.payUltimate(u,s);
     if (s.cd) u.cooldowns.set(s.id,u.turn+s.cd+1);
     this.beforeCast(u,s);
+    if (s.effects) applyEffects(s.effects,"before-cast",{battle:this,owner:u,target,key:s.id});
     const targets=this.targetList(u,s,target);
     const primary=targets.map(unit=>({unit,collateral:false}));
     const extra=s.effect==="flare-core"&&this.find(u,"zygarde")
@@ -1134,7 +1124,7 @@ export class Battle {
     else if (this.actions===1&&record.offensive&&!this.firstAttack) {
       this.firstAttack={side:record.side,kos:new Set(record.targets.filter(target=>target.ko).map(target=>target.target)).size};
     }
-    if (u.alive) this.postCast(u,s,record);
+    if (u.alive) this.postCast(u,s,record,target);
     if (u.alive&&u.gear) equipmentCritGrowth(u,criticalComponents);
     if (u.alive&&s.artifact) finishArtifactCast(u,s,record.targets.some(t=>t.ko));
     this.last=u;
@@ -1175,9 +1165,7 @@ export class Battle {
       if (choice) this.cast(actor,choice.skill,choice.target);
       else this.log("skipped",{actor:actor.key,reason:"unavailable"});
     }
-    if (actor.id==="source-25-15") this.heal(actor,.1*actor.maxHp);
-    if (actor.id==="source-25-24") this.heal(actor,.15*actor.maxHp);
-    if (actor.id==="source-25-08"&&actor.alive) this.sacrifice(actor,.06*actor.maxHp);
+    if (actor.mechanics) applyEffects(actor.mechanics,"turn-end",{battle:this,owner:actor});
     if (actor.gear) endEquipmentTurn(actor,(unit,amount)=>this.heal(unit,amount));
     this.last=actor;
     return true;

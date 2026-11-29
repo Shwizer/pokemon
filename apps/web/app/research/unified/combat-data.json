@@ -1,0 +1,3233 @@
+{
+  "version": 1,
+  "kits": [
+    {
+      "id": "miraidon",
+      "availability": "historical",
+      "moves": [
+        {
+          "source": {
+            "section": "11",
+            "line": 363,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "miraidon-3",
+            "name": "Dragon Surge",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 105,
+                "element": "Rồng",
+                "attack": "crit"
+              },
+              {
+                "kind": "harvest",
+                "ratio": 0.35,
+                "attack": "crit",
+                "element": "",
+                "power": 0
+              }
+            ],
+            "shield": "both",
+            "effect": "surge"
+          }
+        },
+        {
+          "source": {
+            "section": "11",
+            "line": 364,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "miraidon-4",
+            "name": "Wild Charge",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 105,
+                "element": "Điện",
+                "attack": "crit"
+              },
+              {
+                "kind": "harvest",
+                "ratio": 0.35,
+                "attack": "crit",
+                "element": "",
+                "power": 0
+              }
+            ],
+            "effect": "wild-charge"
+          },
+          "effects": [
+            {
+              "id": "expose",
+              "at": "after-target",
+              "scope": "target",
+              "verification": "documented",
+              "rule": "P3",
+              "source": {
+                "section": "11",
+                "line": 364,
+                "version": "1.9",
+                "updated": "2026-11-28",
+                "document": "base",
+                "status": "DOCUMENTED"
+              },
+              "op": "debuff",
+              "status": "vulnerability",
+              "duration": 1
+            }
+          ]
+        },
+        {
+          "source": {
+            "section": "11",
+            "line": 365,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "miraidon-5",
+            "name": "Shock Wave",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 105,
+                "element": "Điện",
+                "attack": "crit",
+                "pierce": true,
+                "neutralIf": "Đất"
+              },
+              {
+                "kind": "harvest",
+                "ratio": 0.35,
+                "attack": "crit",
+                "element": "",
+                "power": 0
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "diving",
+              "burrowed"
+            ],
+            "guaranteed": true,
+            "guard": "clear",
+            "effect": "shock-wave"
+          }
+        },
+        {
+          "source": {
+            "section": "11",
+            "line": 366,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "miraidon-6",
+            "name": "Electro Drift",
+            "aoe": true,
+            "ult": true,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 190,
+                "element": "Rồng",
+                "attack": "crit",
+                "minimumIf": "Yêu"
+              },
+              {
+                "kind": "harvest",
+                "ratio": 0.35,
+                "attack": "crit",
+                "element": "",
+                "power": 0
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "diving",
+              "shadow-force"
+            ],
+            "guard": "clear",
+            "effect": "electro-drift"
+          },
+          "effects": [
+            {
+              "id": "opening-stun",
+              "at": "after-target",
+              "scope": "target",
+              "verification": "documented",
+              "rule": "G5",
+              "source": {
+                "section": "11",
+                "line": 366,
+                "version": "1.9",
+                "updated": "2026-11-28",
+                "document": "base",
+                "status": "DOCUMENTED"
+              },
+              "op": "debuff",
+              "status": "stun",
+              "duration": 1
+            },
+            {
+              "id": "electro-drift",
+              "at": "before-cast",
+              "scope": "self",
+              "verification": "documented",
+              "rule": "P3",
+              "source": {
+                "section": "11",
+                "line": 366,
+                "version": "1.9",
+                "updated": "2026-11-28",
+                "document": "base",
+                "status": "DOCUMENTED"
+              },
+              "op": "modifier",
+              "values": {
+                "crit": 0.3
+              },
+              "duration": 2
+            }
+          ]
+        },
+        {
+          "source": {
+            "section": "11",
+            "line": 367,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "miraidon-7",
+            "name": "Dynamax Dragon Claw",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 50,
+                "element": "∞",
+                "attack": "crit"
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "diving",
+              "shadow-force"
+            ],
+            "guard": "clear",
+            "effect": "dragon-claw"
+          }
+        }
+      ],
+      "traits": [
+        "paldea-royale",
+        "adaptability"
+      ]
+    },
+    {
+      "id": "koraidon",
+      "availability": "historical",
+      "moves": [
+        {
+          "source": {
+            "section": "12",
+            "line": 400,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "koraidon-4",
+            "name": "Outrage",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 105,
+                "element": "Lửa",
+                "attack": "dam",
+                "pierce": false
+              },
+              {
+                "kind": "normal",
+                "power": 105,
+                "element": "Lửa",
+                "attack": "crit",
+                "pierce": false
+              }
+            ],
+            "shield": "both",
+            "effect": "koraidon-outrage"
+          }
+        },
+        {
+          "source": {
+            "section": "12",
+            "line": 401,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "koraidon-5",
+            "name": "Ancient Power",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 105,
+                "element": "Đánh",
+                "attack": "dam",
+                "formula": "koraidon",
+                "neutralIf": "Hồn"
+              },
+              {
+                "kind": "normal",
+                "power": 105,
+                "element": "Đánh",
+                "attack": "crit",
+                "neutralIf": "Hồn"
+              }
+            ],
+            "effect": "ancient-power"
+          }
+        },
+        {
+          "source": {
+            "section": "12",
+            "line": 402,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "koraidon-6",
+            "name": "Broken Light Waves",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 130,
+                "element": "Rồng",
+                "attack": "dam",
+                "formula": "koraidon"
+              },
+              {
+                "kind": "normal",
+                "power": 130,
+                "element": "Rồng",
+                "attack": "crit"
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "diving",
+              "shadow-force"
+            ],
+            "guard": "clear",
+            "effect": "broken-waves"
+          }
+        },
+        {
+          "source": {
+            "section": "12",
+            "line": 403,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "koraidon-7",
+            "name": "Collision Course",
+            "aoe": true,
+            "ult": true,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 190,
+                "element": "Đánh",
+                "attack": "dam",
+                "formula": "koraidon",
+                "minimumIf": "Hồn"
+              },
+              {
+                "kind": "normal",
+                "power": 190,
+                "element": "Đánh",
+                "attack": "crit",
+                "formula": "dam"
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "diving",
+              "shadow-force"
+            ],
+            "guard": "clear",
+            "effect": "stun"
+          },
+          "effects": [
+            {
+              "id": "opening-stun",
+              "at": "after-target",
+              "scope": "target",
+              "verification": "documented",
+              "rule": "G5",
+              "source": {
+                "section": "12",
+                "line": 403,
+                "version": "1.9",
+                "updated": "2026-11-28",
+                "document": "base",
+                "status": "DOCUMENTED"
+              },
+              "op": "debuff",
+              "status": "stun",
+              "duration": 1
+            }
+          ]
+        },
+        {
+          "source": {
+            "section": "12",
+            "line": 404,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "koraidon-8",
+            "name": "Dragon Dance Fierce Tail",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 50,
+                "element": "∞",
+                "attack": "dam"
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "diving",
+              "shadow-force"
+            ],
+            "guard": "clear",
+            "effect": "fierce-tail"
+          }
+        }
+      ],
+      "traits": [
+        "paldea-royale",
+        "adaptability"
+      ]
+    },
+    {
+      "id": "archaludon",
+      "availability": "historical",
+      "moves": [
+        {
+          "source": {
+            "section": "13",
+            "line": 440,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "archaludon-5",
+            "name": "Electro Shot",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 80,
+                "element": "Điện",
+                "attack": "crit"
+              },
+              {
+                "kind": "harvest",
+                "ratio": 0.15,
+                "attack": "crit",
+                "element": "",
+                "power": 0
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "shadow-force"
+            ]
+          }
+        },
+        {
+          "source": {
+            "section": "13",
+            "line": 441,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "archaludon-6",
+            "name": "Dragon Cheer",
+            "aoe": true,
+            "ult": false,
+            "cd": 3,
+            "parts": [],
+            "effect": "cheer"
+          }
+        },
+        {
+          "source": {
+            "section": "13",
+            "line": 442,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "archaludon-7",
+            "name": "Breaking Swipe",
+            "aoe": true,
+            "ult": false,
+            "cd": 3,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 70,
+                "element": "Rồng",
+                "attack": "crit"
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "shadow-force"
+            ],
+            "effect": "swipe"
+          }
+        },
+        {
+          "source": {
+            "section": "13",
+            "line": 443,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "archaludon-8",
+            "name": "Flash Cannon",
+            "aoe": false,
+            "ult": true,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 180,
+                "element": "Thép",
+                "attack": "crit"
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "shadow-force"
+            ],
+            "effect": "flash"
+          }
+        },
+        {
+          "source": {
+            "section": "13",
+            "line": 444,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "archaludon-9",
+            "name": "G-Max Depletion",
+            "aoe": false,
+            "ult": false,
+            "cd": 2,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 80,
+                "element": "Rồng",
+                "attack": "crit"
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "diving",
+              "shadow-force"
+            ],
+            "effect": "depletion"
+          }
+        }
+      ],
+      "traits": [
+        "firm-growth"
+      ]
+    },
+    {
+      "id": "zygarde-flare",
+      "availability": "historical",
+      "moves": [
+        {
+          "source": {
+            "section": "22",
+            "line": 919,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "zygarde-flare-10",
+            "name": "Prison Light",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 150,
+                "element": "Rồng",
+                "attack": "crit"
+              }
+            ],
+            "guard": "clear",
+            "effect": "prison"
+          }
+        },
+        {
+          "source": {
+            "section": "22",
+            "line": 920,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "zygarde-flare-11",
+            "name": "Order Arrow",
+            "aoe": true,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 100,
+                "element": "Đất",
+                "attack": "crit",
+                "neutralIf": "Bay"
+              }
+            ],
+            "bypassLevitate": true,
+            "shield": "both",
+            "effect": "order"
+          }
+        },
+        {
+          "source": {
+            "section": "22",
+            "line": 921,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "zygarde-flare-12",
+            "name": "Thousand Waves",
+            "aoe": true,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 80,
+                "element": "Đất",
+                "attack": "crit",
+                "neutralIf": "Bay"
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "diving"
+            ],
+            "bypassLevitate": true,
+            "guard": "pass",
+            "effect": "waves"
+          }
+        },
+        {
+          "source": {
+            "section": "22",
+            "line": 922,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "zygarde-flare-13",
+            "name": "Core Enforcer",
+            "aoe": false,
+            "ult": true,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 200,
+                "element": "Đất",
+                "attack": "crit",
+                "neutralIf": "Bay"
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "diving"
+            ],
+            "bypassLevitate": true,
+            "guard": "clear",
+            "effect": "flare-core"
+          }
+        },
+        {
+          "source": {
+            "section": "22",
+            "line": 923,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "zygarde-flare-14",
+            "name": "Dragon Pulse",
+            "aoe": false,
+            "ult": false,
+            "cd": 5,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 20,
+                "element": "Rồng",
+                "attack": "crit"
+              }
+            ],
+            "effect": "flare-pulse"
+          }
+        }
+      ]
+    },
+    {
+      "id": "zygarde",
+      "availability": "historical",
+      "moves": [
+        {
+          "source": {
+            "document": "breakthrough",
+            "section": "14",
+            "line": 432,
+            "version": "1.0",
+            "updated": "2026-11-28",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "zygarde-bt-1-1",
+            "name": "Thousand Arrows",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 95,
+                "element": "Đất",
+                "attack": "dam",
+                "neutralIf": "Bay"
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "diving",
+              "shadow-force"
+            ],
+            "effect": "clean-enemy"
+          }
+        },
+        {
+          "source": {
+            "document": "breakthrough",
+            "section": "14",
+            "line": 433,
+            "version": "1.0",
+            "updated": "2026-11-28",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "zygarde-bt-2-1",
+            "name": "Thousand Waves",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 100,
+                "element": "Đất",
+                "attack": "dam",
+                "neutralIf": "Bay"
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "diving",
+              "shadow-force"
+            ],
+            "bypassLevitate": true,
+            "crit": 2,
+            "critChance": 1
+          }
+        },
+        {
+          "source": {
+            "document": "breakthrough",
+            "section": "14",
+            "line": 435,
+            "version": "1.0",
+            "updated": "2026-11-28",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "zygarde-bt-3-2",
+            "name": "Glare",
+            "aoe": true,
+            "ult": false,
+            "cd": 1,
+            "parts": [],
+            "effect": "glare"
+          }
+        },
+        {
+          "source": {
+            "document": "breakthrough",
+            "section": "14",
+            "line": 436,
+            "version": "1.0",
+            "updated": "2026-11-28",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "zygarde-bt-4-1",
+            "name": "Core Enforcer",
+            "aoe": false,
+            "ult": true,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 180,
+                "element": "Đất",
+                "attack": "dam",
+                "neutralIf": "Bay"
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "diving",
+              "shadow-force"
+            ],
+            "shield": "clear",
+            "effect": "zygarde-core"
+          }
+        }
+      ],
+      "variants": [
+        {
+          "replaces": "zygarde-bt-3-2",
+          "move": {
+            "source": {
+              "document": "breakthrough",
+              "section": "14",
+              "line": 434,
+              "version": "1.0",
+              "updated": "2026-11-28",
+              "status": "DOCUMENTED"
+            },
+            "skill": {
+              "id": "zygarde-bt-3-1",
+              "name": "Revelation Dance",
+              "aoe": false,
+              "ult": false,
+              "cd": 0,
+              "parts": [
+                {
+                  "kind": "normal",
+                  "power": 110,
+                  "element": "Thường",
+                  "attack": "dam"
+                }
+              ],
+              "effect": "revelation-dance"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "unova-kyurem",
+      "availability": "historical",
+      "moves": [
+        {
+          "source": {
+            "section": "7",
+            "line": 213,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "unova-kyurem-4",
+            "name": "Volt Flame",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 90,
+                "element": "",
+                "attack": "dam",
+                "bonusType": "Điện"
+              },
+              {
+                "kind": "normal",
+                "power": 90,
+                "element": "",
+                "attack": "crit",
+                "bonusType": "Lửa"
+              }
+            ],
+            "effect": "volt-flame"
+          }
+        },
+        {
+          "source": {
+            "section": "7",
+            "line": 214,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "unova-kyurem-5",
+            "name": "Outrage Blade",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 80,
+                "element": "Rồng",
+                "attack": "dam",
+                "pierce": false,
+                "neutralIf": "Yêu"
+              },
+              {
+                "kind": "normal",
+                "power": 80,
+                "element": "Rồng",
+                "attack": "crit",
+                "pierce": false,
+                "neutralIf": "Yêu"
+              }
+            ],
+            "guard": "pass",
+            "critChance": 0.5,
+            "effect": "outrage-blade"
+          }
+        },
+        {
+          "source": {
+            "section": "7",
+            "line": 215,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "unova-kyurem-6",
+            "name": "Sheer Frozen",
+            "aoe": true,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 60,
+                "element": "Băng",
+                "attack": "dam",
+                "pierce": false
+              },
+              {
+                "kind": "normal",
+                "power": 60,
+                "element": "Băng",
+                "attack": "crit",
+                "pierce": false
+              }
+            ],
+            "guard": "clear",
+            "effect": "sheer"
+          }
+        },
+        {
+          "source": {
+            "section": "7",
+            "line": 216,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "unova-kyurem-7",
+            "name": "0 Degree·Glaciate",
+            "aoe": true,
+            "ult": true,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 100,
+                "element": "Băng",
+                "attack": "dam",
+                "pierce": false
+              },
+              {
+                "kind": "normal",
+                "power": 100,
+                "element": "Băng",
+                "attack": "crit",
+                "pierce": false
+              },
+              {
+                "kind": "hp-self",
+                "ratio": 0.2,
+                "attack": "dam",
+                "element": "Băng",
+                "power": 0,
+                "pierce": true
+              },
+              {
+                "kind": "hp-self",
+                "ratio": 0.2,
+                "attack": "crit",
+                "element": "Băng",
+                "power": 0,
+                "pierce": true
+              }
+            ],
+            "guard": "clear",
+            "effect": "zero"
+          }
+        }
+      ],
+      "traits": [
+        "ice-field-origin"
+      ]
+    },
+    {
+      "id": "zacian",
+      "availability": "historical",
+      "moves": [
+        {
+          "source": {
+            "section": "8",
+            "line": 252,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "zacian-3",
+            "name": "Bite",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 105,
+                "element": "Ác",
+                "attack": "dam"
+              }
+            ],
+            "shield": "both",
+            "effect": "bite"
+          },
+          "effects": [
+            {
+              "id": "bite-rage-lock",
+              "at": "after-target",
+              "scope": "target",
+              "verification": "documented",
+              "rule": "GA5",
+              "source": {
+                "section": "8",
+                "line": 252,
+                "version": "1.9",
+                "updated": "2026-11-28",
+                "document": "base",
+                "status": "DOCUMENTED"
+              },
+              "op": "debuff",
+              "status": "rage-lock",
+              "duration": 3
+            }
+          ]
+        },
+        {
+          "source": {
+            "section": "8",
+            "line": 253,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "zacian-4",
+            "name": "Moonblast",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 105,
+                "element": "Yêu",
+                "attack": "dam"
+              }
+            ],
+            "effect": "moonblast"
+          },
+          "effects": [
+            {
+              "id": "expose",
+              "at": "after-target",
+              "scope": "target",
+              "verification": "documented",
+              "rule": "GA5",
+              "source": {
+                "section": "8",
+                "line": 253,
+                "version": "1.9",
+                "updated": "2026-11-28",
+                "document": "base",
+                "status": "DOCUMENTED"
+              },
+              "op": "debuff",
+              "status": "vulnerability",
+              "duration": 1
+            }
+          ]
+        },
+        {
+          "source": {
+            "section": "8",
+            "line": 254,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "zacian-5",
+            "name": "Sacred Sword",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 105,
+                "element": "Đánh",
+                "attack": "dam",
+                "pierce": true,
+                "neutralIf": "Hồn"
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "diving",
+              "burrowed"
+            ],
+            "accuracy": 1,
+            "guard": "clear",
+            "effect": "sacred-sword"
+          }
+        },
+        {
+          "source": {
+            "section": "8",
+            "line": 255,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "zacian-6",
+            "name": "Giga Impact",
+            "aoe": false,
+            "ult": true,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 190,
+                "element": "Yêu",
+                "attack": "dam"
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "diving",
+              "shadow-force"
+            ],
+            "guard": "clear",
+            "effect": "zacian-impact"
+          },
+          "effects": [
+            {
+              "id": "opening-stun",
+              "at": "after-target",
+              "scope": "target",
+              "verification": "documented",
+              "rule": "G5",
+              "source": {
+                "section": "8",
+                "line": 255,
+                "version": "1.9",
+                "updated": "2026-11-28",
+                "document": "base",
+                "status": "DOCUMENTED"
+              },
+              "op": "debuff",
+              "status": "stun",
+              "duration": 1
+            },
+            {
+              "id": "zacian-impact",
+              "at": "before-cast",
+              "scope": "self",
+              "verification": "documented",
+              "rule": "GA5",
+              "source": {
+                "section": "8",
+                "line": 255,
+                "version": "1.9",
+                "updated": "2026-11-28",
+                "document": "base",
+                "status": "DOCUMENTED"
+              },
+              "op": "modifier",
+              "values": {
+                "dam": 0.3
+              },
+              "duration": 2
+            }
+          ]
+        },
+        {
+          "source": {
+            "section": "8",
+            "line": 257,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "zacian-8",
+            "name": "Veteran Soldier – Sword",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 50,
+                "element": "không hệ",
+                "attack": "dam"
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "diving",
+              "shadow-force"
+            ],
+            "guard": "clear",
+            "effect": "veteran-sword"
+          }
+        }
+      ],
+      "traits": [
+        "galar-king",
+        "adaptability"
+      ]
+    },
+    {
+      "id": "zamazenta",
+      "availability": "historical",
+      "moves": [
+        {
+          "source": {
+            "section": "9",
+            "line": 286,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "zamazenta-3",
+            "name": "Crunch",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 105,
+                "element": "Ác",
+                "attack": "dam",
+                "formula": "zamazenta"
+              }
+            ],
+            "shield": "both",
+            "effect": "crunch"
+          }
+        },
+        {
+          "source": {
+            "section": "9",
+            "line": 287,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "zamazenta-4",
+            "name": "Close Combat",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 105,
+                "element": "Đánh",
+                "attack": "dam",
+                "formula": "zamazenta",
+                "neutralIf": "Hồn"
+              }
+            ],
+            "effect": "close"
+          }
+        },
+        {
+          "source": {
+            "section": "9",
+            "line": 288,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "zamazenta-5",
+            "name": "Steel Beam",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 130,
+                "element": "Thép",
+                "attack": "dam",
+                "formula": "zamazenta"
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "diving",
+              "shadow-force"
+            ],
+            "guard": "clear",
+            "effect": "steel-beam"
+          }
+        },
+        {
+          "source": {
+            "section": "9",
+            "line": 289,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "zamazenta-6",
+            "name": "Giga Impact",
+            "aoe": false,
+            "ult": true,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 190,
+                "element": "Đánh",
+                "attack": "dam",
+                "formula": "zamazenta",
+                "minimumIf": "Hồn"
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "diving",
+              "shadow-force"
+            ],
+            "guard": "clear",
+            "effect": "zamazenta-impact"
+          },
+          "effects": [
+            {
+              "id": "opening-stun",
+              "at": "after-target",
+              "scope": "target",
+              "verification": "documented",
+              "rule": "G5",
+              "source": {
+                "section": "9",
+                "line": 289,
+                "version": "1.9",
+                "updated": "2026-11-28",
+                "document": "base",
+                "status": "DOCUMENTED"
+              },
+              "op": "debuff",
+              "status": "stun",
+              "duration": 1
+            }
+          ]
+        },
+        {
+          "source": {
+            "section": "9",
+            "line": 291,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "zamazenta-8",
+            "name": "Veteran Soldier – Shield",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 50,
+                "element": "không hệ",
+                "attack": "dam"
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "diving",
+              "shadow-force"
+            ],
+            "guard": "clear",
+            "effect": "veteran-shield"
+          }
+        }
+      ],
+      "traits": [
+        "galar-king"
+      ]
+    },
+    {
+      "id": "eternatus",
+      "availability": "historical",
+      "moves": [
+        {
+          "source": {
+            "section": "10",
+            "line": 319,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "eternatus-1",
+            "name": "Eternabeam",
+            "aoe": false,
+            "ult": false,
+            "cd": 3,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 50,
+                "element": "Lửa",
+                "attack": "dam",
+                "pierce": false
+              },
+              {
+                "kind": "normal",
+                "power": 50,
+                "element": "Lửa",
+                "attack": "crit",
+                "pierce": false
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "diving",
+              "shadow-force"
+            ],
+            "guaranteed": true,
+            "guard": "clear",
+            "shield": "both",
+            "effect": "eternabeam"
+          }
+        },
+        {
+          "source": {
+            "section": "10",
+            "line": 320,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "eternatus-2",
+            "name": "Cross Poison",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 60,
+                "element": "Độc",
+                "attack": "dam",
+                "pierce": false
+              },
+              {
+                "kind": "normal",
+                "power": 60,
+                "element": "Độc",
+                "attack": "crit",
+                "pierce": false
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "diving",
+              "shadow-force"
+            ],
+            "guaranteed": true,
+            "guard": "clear",
+            "shield": "both"
+          }
+        },
+        {
+          "source": {
+            "section": "10",
+            "line": 321,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "eternatus-3",
+            "name": "Dragon Pulse",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 60,
+                "element": "Rồng",
+                "attack": "dam",
+                "pierce": false
+              },
+              {
+                "kind": "normal",
+                "power": 60,
+                "element": "Rồng",
+                "attack": "crit",
+                "pierce": false
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "diving",
+              "shadow-force"
+            ],
+            "guaranteed": true,
+            "guard": "clear",
+            "shield": "both"
+          }
+        },
+        {
+          "source": {
+            "section": "10",
+            "line": 322,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "eternatus-4",
+            "name": "Dynamax Cannon",
+            "aoe": false,
+            "ult": true,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 100,
+                "element": "Rồng",
+                "attack": "dam",
+                "pierce": false,
+                "fixedType": 2
+              },
+              {
+                "kind": "normal",
+                "power": 100,
+                "element": "Rồng",
+                "attack": "crit",
+                "pierce": false,
+                "fixedType": 2
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "diving",
+              "shadow-force"
+            ],
+            "guaranteed": true,
+            "guard": "clear",
+            "shield": "both"
+          }
+        },
+        {
+          "source": {
+            "section": "10",
+            "line": 324,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "eternatus-6",
+            "name": "Cosmic Power",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [],
+            "effect": "cosmic"
+          },
+          "effects": [
+            {
+              "id": "cosmic",
+              "at": "after-cast",
+              "scope": "self",
+              "verification": "model",
+              "source": {
+                "section": "10",
+                "line": 324,
+                "version": "1.9",
+                "updated": "2026-11-28",
+                "document": "base",
+                "status": "DOCUMENTED"
+              },
+              "op": "custom",
+              "handler": "cosmic"
+            }
+          ]
+        }
+      ],
+      "traits": [
+        "galar-king",
+        "ko-reset"
+      ]
+    },
+    {
+      "id": "arceus",
+      "availability": "historical",
+      "moves": [
+        {
+          "source": {
+            "section": "4.2",
+            "line": 128,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "arceus-2",
+            "name": "Realm of Origin",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 80,
+                "element": "∞",
+                "attack": "dam",
+                "pierce": false
+              },
+              {
+                "kind": "normal",
+                "power": 80,
+                "element": "∞",
+                "attack": "crit",
+                "pierce": false
+              }
+            ],
+            "guard": "clear",
+            "effect": "realm"
+          }
+        },
+        {
+          "source": {
+            "section": "4.2",
+            "line": 129,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "arceus-3",
+            "name": "Primal Birth",
+            "aoe": false,
+            "ult": false,
+            "cd": 4,
+            "parts": [],
+            "effect": "birth"
+          }
+        },
+        {
+          "source": {
+            "section": "4.2",
+            "line": 130,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "arceus-4",
+            "name": "Azure Flute",
+            "aoe": true,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 50,
+                "element": "∞",
+                "attack": "dam",
+                "pierce": false
+              },
+              {
+                "kind": "normal",
+                "power": 50,
+                "element": "∞",
+                "attack": "crit",
+                "pierce": false
+              }
+            ],
+            "guard": "clear",
+            "effect": "azure-flute"
+          }
+        },
+        {
+          "source": {
+            "section": "4.2",
+            "line": 131,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "arceus-5",
+            "name": "Hư Vô (Void)",
+            "aoe": true,
+            "ult": true,
+            "cd": 2,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 100,
+                "element": "∞",
+                "attack": "dam",
+                "pierce": true
+              },
+              {
+                "kind": "normal",
+                "power": 100,
+                "element": "∞",
+                "attack": "crit",
+                "pierce": true
+              }
+            ],
+            "guard": "clear",
+            "effect": "void"
+          }
+        },
+        {
+          "source": {
+            "section": "4.2",
+            "line": 143,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "arceus-10",
+            "name": "Perish Song",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 15,
+                "element": "",
+                "attack": "dam",
+                "pierce": false
+              },
+              {
+                "kind": "normal",
+                "power": 15,
+                "element": "",
+                "attack": "crit",
+                "pierce": false
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "diving",
+              "shadow-force"
+            ],
+            "guard": "clear",
+            "effect": "perish"
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-25-24",
+      "availability": "historical",
+      "moves": [
+        {
+          "source": {
+            "section": "25.24",
+            "line": 1360,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "source-25-24-2",
+            "name": "Nũng Nịu",
+            "aoe": true,
+            "ult": false,
+            "cd": 3,
+            "parts": [],
+            "effect": "weaken"
+          }
+        },
+        {
+          "source": {
+            "section": "25.24",
+            "line": 1360,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "source-25-24-3",
+            "name": "Phòng Thủ",
+            "aoe": true,
+            "ult": false,
+            "cd": 4,
+            "parts": [],
+            "effect": "defend"
+          }
+        },
+        {
+          "source": {
+            "section": "25.24",
+            "line": 1360,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "source-25-24-4",
+            "name": "Thần Lực",
+            "aoe": true,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 100,
+                "element": "Siêu",
+                "attack": "crit",
+                "formula": "mesprit"
+              }
+            ],
+            "effect": "drain"
+          },
+          "effects": [
+            {
+              "id": "mesprit-drain",
+              "at": "after-target",
+              "scope": "target",
+              "verification": "documented",
+              "rule": "Mesprit:Thần Lực",
+              "source": {
+                "section": "25.24",
+                "line": 1360,
+                "version": "1.9",
+                "updated": "2026-11-28",
+                "document": "base",
+                "status": "DOCUMENTED"
+              },
+              "op": "gain-rage",
+              "amount": -20
+            }
+          ]
+        },
+        {
+          "source": {
+            "section": "25.24",
+            "line": 1361,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "INFERRED"
+          },
+          "skill": {
+            "id": "source-25-24-5",
+            "name": "Món Quà Chia Tay",
+            "aoe": true,
+            "ult": true,
+            "cd": 0,
+            "parts": [],
+            "effect": "farewell"
+          }
+        },
+        {
+          "source": {
+            "section": "25.24",
+            "line": 1363,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "source-25-24-10",
+            "name": "Chém Tâm Linh",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 20,
+                "element": "Siêu",
+                "attack": "crit"
+              },
+              {
+                "kind": "harvest",
+                "ratio": 0.5,
+                "attack": "crit",
+                "element": "",
+                "power": 0
+              }
+            ],
+            "guard": "clear",
+            "effect": "mesprit-cost"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "id": "personal-regeneration",
+          "at": "turn-end",
+          "scope": "self",
+          "verification": "documented",
+          "source": {
+            "document": "base",
+            "section": "25.24",
+            "line": 1359,
+            "version": "1.9",
+            "status": "DOCUMENTED"
+          },
+          "op": "heal",
+          "amount": 0.15,
+          "basis": "own-max-hp"
+        }
+      ]
+    },
+    {
+      "id": "source-25-15",
+      "availability": "historical",
+      "moves": [
+        {
+          "source": {
+            "document": "breakthrough",
+            "section": "8",
+            "line": 269,
+            "version": "1.0",
+            "updated": "2026-11-28",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "source-25-15-bt-1-2",
+            "name": "Aeroblast",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 140,
+                "element": "Bay",
+                "attack": "dam"
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "diving"
+            ],
+            "guaranteed": true,
+            "effect": "aeroblast"
+          }
+        },
+        {
+          "source": {
+            "section": "25.15",
+            "line": 1266,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "source-25-15-3",
+            "name": "Safeguard",
+            "aoe": true,
+            "ult": false,
+            "cd": 3,
+            "parts": [],
+            "effect": "safeguard"
+          }
+        },
+        {
+          "source": {
+            "document": "breakthrough",
+            "section": "8",
+            "line": 271,
+            "version": "1.0",
+            "updated": "2026-11-28",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "source-25-15-bt-3-1",
+            "name": "Flamethrower",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 105,
+                "element": "Lửa",
+                "attack": "dam"
+              }
+            ],
+            "reaches": [
+              "airborne"
+            ],
+            "effect": "flamethrower"
+          }
+        },
+        {
+          "source": {
+            "document": "breakthrough",
+            "section": "8",
+            "line": 273,
+            "version": "1.0",
+            "updated": "2026-11-28",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "source-25-15-bt-4-2",
+            "name": "Sacred Fire",
+            "aoe": false,
+            "ult": true,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 130,
+                "element": "Lửa",
+                "attack": "dam"
+              }
+            ],
+            "effect": "sacred"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "id": "personal-regeneration",
+          "at": "turn-end",
+          "scope": "self",
+          "verification": "documented",
+          "source": {
+            "document": "base",
+            "section": "25.15",
+            "line": 1262,
+            "version": "1.9",
+            "status": "DOCUMENTED"
+          },
+          "op": "heal",
+          "amount": 0.1,
+          "basis": "own-max-hp"
+        }
+      ]
+    },
+    {
+      "id": "mega-necrozma",
+      "availability": "historical",
+      "moves": [
+        {
+          "source": {
+            "section": "27",
+            "line": 1880,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "mega-necrozma-2",
+            "name": "Outrage",
+            "aoe": false,
+            "ult": false,
+            "cd": 3,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 50,
+                "element": "Rồng",
+                "attack": "dam",
+                "pierce": false
+              },
+              {
+                "kind": "normal",
+                "power": 50,
+                "element": "Rồng",
+                "attack": "crit",
+                "pierce": false
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "shadow-force"
+            ],
+            "guaranteed": true,
+            "guard": "clear",
+            "shield": "both",
+            "effect": "necro-seal"
+          }
+        },
+        {
+          "source": {
+            "section": "27",
+            "line": 1881,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "mega-necrozma-3",
+            "name": "Moongeist Beam",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 55,
+                "element": "Hồn",
+                "attack": "dam",
+                "weaknessBonus": 2
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "shadow-force"
+            ],
+            "guaranteed": true,
+            "guard": "clear",
+            "shield": "both"
+          },
+          "corrected": {
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 55,
+                "element": "Hồn",
+                "attack": "dam",
+                "pierce": false,
+                "weaknessBonus": 2
+              },
+              {
+                "kind": "normal",
+                "power": 55,
+                "element": "Hồn",
+                "attack": "crit",
+                "pierce": false,
+                "weaknessBonus": 2
+              }
+            ]
+          }
+        },
+        {
+          "source": {
+            "section": "27",
+            "line": 1882,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "mega-necrozma-4",
+            "name": "Sunsteel Strike",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 60,
+                "element": "Thép",
+                "attack": "dam"
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "shadow-force"
+            ],
+            "guaranteed": true,
+            "guard": "clear",
+            "shield": "both"
+          },
+          "corrected": {
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 60,
+                "element": "Thép",
+                "attack": "dam",
+                "pierce": false
+              },
+              {
+                "kind": "normal",
+                "power": 60,
+                "element": "Thép",
+                "attack": "crit",
+                "pierce": false
+              }
+            ]
+          }
+        },
+        {
+          "source": {
+            "section": "27",
+            "line": 1883,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "mega-necrozma-5",
+            "name": "Light That Burns the Sky — Nộ dự kiến",
+            "aoe": false,
+            "ult": true,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 100,
+                "element": "Siêu",
+                "attack": "dam",
+                "pierce": false
+              },
+              {
+                "kind": "normal",
+                "power": 100,
+                "element": "Siêu",
+                "attack": "crit",
+                "pierce": false
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "shadow-force"
+            ],
+            "guaranteed": true,
+            "guard": "clear",
+            "shield": "both"
+          },
+          "corrected": {
+            "effect": "necro-ultimate"
+          }
+        }
+      ],
+      "traits": [
+        "prism-form",
+        "ko-reset"
+      ]
+    },
+    {
+      "id": "necrozma-sun",
+      "availability": "historical",
+      "moves": [
+        {
+          "source": {
+            "section": "28",
+            "line": 1900,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "necrozma-sun-2",
+            "name": "Photon Geyser",
+            "aoe": true,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 50,
+                "element": "",
+                "attack": "dam"
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "shadow-force"
+            ],
+            "guaranteed": true,
+            "guard": "clear",
+            "shield": "both",
+            "effect": "photon"
+          }
+        },
+        {
+          "source": {
+            "section": "28",
+            "line": 1901,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "necrozma-sun-3",
+            "name": "Mirror Light",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 70,
+                "element": "Thép",
+                "attack": "dam"
+              }
+            ],
+            "guaranteed": true,
+            "guard": "clear",
+            "shield": "both",
+            "effect": "necro-afflicted"
+          }
+        },
+        {
+          "source": {
+            "section": "28",
+            "line": 1902,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "necrozma-sun-4",
+            "name": "Psycho Cut",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 55,
+                "element": "",
+                "attack": "dam"
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "shadow-force"
+            ],
+            "guaranteed": true,
+            "guard": "clear",
+            "shield": "both",
+            "effect": "psycho"
+          }
+        },
+        {
+          "source": {
+            "section": "28",
+            "line": 1903,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "necrozma-sun-5",
+            "name": "Searing Sunraze Smash — Nộ (đã xác nhận)",
+            "aoe": false,
+            "ult": true,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 150,
+                "element": "Thép",
+                "attack": "dam"
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "shadow-force"
+            ],
+            "guaranteed": true,
+            "guard": "clear",
+            "shield": "both",
+            "effect": "purge"
+          }
+        }
+      ],
+      "traits": [
+        "prism-form"
+      ]
+    },
+    {
+      "id": "necrozma-moon",
+      "availability": "historical",
+      "moves": [
+        {
+          "source": {
+            "section": "29",
+            "line": 1921,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "necrozma-moon-2",
+            "name": "Photon Geyser",
+            "aoe": true,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 50,
+                "element": "",
+                "attack": "crit"
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "shadow-force"
+            ],
+            "guaranteed": true,
+            "guard": "clear",
+            "shield": "both",
+            "effect": "photon"
+          }
+        },
+        {
+          "source": {
+            "section": "29",
+            "line": 1922,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "necrozma-moon-3",
+            "name": "Shadow Claw",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 70,
+                "element": "Hồn",
+                "attack": "crit"
+              }
+            ],
+            "guaranteed": true,
+            "guard": "clear",
+            "shield": "both",
+            "effect": "purge"
+          }
+        },
+        {
+          "source": {
+            "section": "29",
+            "line": 1923,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "necrozma-moon-4",
+            "name": "Psycho Cut",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 55,
+                "element": "",
+                "attack": "crit"
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "shadow-force"
+            ],
+            "guaranteed": true,
+            "guard": "clear",
+            "shield": "both",
+            "effect": "psycho"
+          }
+        },
+        {
+          "source": {
+            "section": "29",
+            "line": 1924,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "necrozma-moon-5",
+            "name": "Menacing Moonraze Maelstrom — Nộ dự kiến",
+            "aoe": false,
+            "ult": true,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 150,
+                "element": "Hồn",
+                "attack": "crit"
+              }
+            ],
+            "reaches": [
+              "airborne",
+              "burrowed",
+              "shadow-force"
+            ],
+            "guaranteed": true,
+            "guard": "clear",
+            "shield": "both",
+            "effect": "necro-afflicted"
+          }
+        }
+      ],
+      "traits": [
+        "prism-form"
+      ]
+    },
+    {
+      "id": "white-kyurem",
+      "availability": "historical",
+      "moves": [
+        {
+          "source": {
+            "section": "5",
+            "line": 160,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "white-kyurem-2",
+            "name": "Dragon Roar",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 100,
+                "element": "Rồng",
+                "attack": "crit"
+              }
+            ],
+            "crit": 2,
+            "effect": "roar"
+          }
+        },
+        {
+          "source": {
+            "section": "5",
+            "line": 161,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "white-kyurem-3",
+            "name": "Glaciate",
+            "aoe": true,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 50,
+                "element": "Băng",
+                "attack": "crit"
+              }
+            ],
+            "crit": 2,
+            "effect": "kyurem-glaciate"
+          }
+        },
+        {
+          "source": {
+            "section": "5",
+            "line": 162,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "white-kyurem-4",
+            "name": "Fusion Flare",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 90,
+                "element": "Lửa",
+                "attack": "crit"
+              }
+            ],
+            "effect": "fusion"
+          }
+        },
+        {
+          "source": {
+            "section": "5",
+            "line": 163,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "white-kyurem-5",
+            "name": "Ice Burn",
+            "aoe": true,
+            "ult": true,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 80,
+                "element": "Băng",
+                "attack": "crit"
+              }
+            ],
+            "crit": 2,
+            "effect": "kyurem-ult"
+          }
+        },
+        {
+          "source": {
+            "section": "5",
+            "line": 168,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "white-kyurem-10",
+            "name": "Infinite Red",
+            "aoe": true,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 10,
+                "element": "Lửa",
+                "attack": "crit"
+              },
+              {
+                "kind": "normal",
+                "power": 10,
+                "element": "Lửa",
+                "attack": "crit"
+              }
+            ],
+            "effect": "kyurem-infinite"
+          }
+        }
+      ],
+      "traits": [
+        "kyurem-twin"
+      ]
+    },
+    {
+      "id": "black-kyurem",
+      "availability": "historical",
+      "moves": [
+        {
+          "source": {
+            "section": "6",
+            "line": 178,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "black-kyurem-2",
+            "name": "Dragon Roar",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 100,
+                "element": "Rồng",
+                "attack": "dam"
+              }
+            ],
+            "crit": 2,
+            "effect": "roar"
+          }
+        },
+        {
+          "source": {
+            "section": "6",
+            "line": 179,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "black-kyurem-3",
+            "name": "Glaciate",
+            "aoe": true,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 50,
+                "element": "Băng",
+                "attack": "dam"
+              }
+            ],
+            "crit": 2,
+            "effect": "kyurem-glaciate"
+          }
+        },
+        {
+          "source": {
+            "section": "6",
+            "line": 180,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "black-kyurem-4",
+            "name": "Fusion Bolt",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 90,
+                "element": "Điện",
+                "attack": "dam"
+              }
+            ],
+            "effect": "fusion"
+          }
+        },
+        {
+          "source": {
+            "section": "6",
+            "line": 181,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "black-kyurem-5",
+            "name": "Freeze Shock",
+            "aoe": true,
+            "ult": true,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 90,
+                "element": "Băng",
+                "attack": "dam"
+              }
+            ],
+            "crit": 2,
+            "effect": "kyurem-ult"
+          }
+        },
+        {
+          "source": {
+            "section": "6",
+            "line": 186,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "black-kyurem-10",
+            "name": "Infinite Blue",
+            "aoe": true,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 10,
+                "element": "Điện",
+                "attack": "dam"
+              },
+              {
+                "kind": "normal",
+                "power": 10,
+                "element": "Điện",
+                "attack": "dam"
+              }
+            ],
+            "effect": "kyurem-infinite"
+          }
+        }
+      ],
+      "traits": [
+        "kyurem-twin"
+      ]
+    },
+    {
+      "id": "source-25-08",
+      "availability": "reference",
+      "moves": [
+        {
+          "source": {
+            "section": "25.8",
+            "line": 1184,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "source-25-08-2",
+            "name": "Moongeist Beam",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 90,
+                "element": "Hồn",
+                "attack": "crit"
+              }
+            ]
+          }
+        },
+        {
+          "source": {
+            "section": "25.8",
+            "line": 1185,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "source-25-08-3",
+            "name": "Calm Mind",
+            "aoe": false,
+            "ult": false,
+            "cd": 3,
+            "parts": [],
+            "effect": "calm-mind"
+          },
+          "effects": [
+            {
+              "id": "calm-mind",
+              "at": "after-cast",
+              "scope": "self",
+              "verification": "documented",
+              "rule": "Base §25.8",
+              "source": {
+                "document": "base",
+                "section": "25.8",
+                "line": 1185,
+                "version": "1.9",
+                "status": "DOCUMENTED"
+              },
+              "op": "modifier",
+              "values": {
+                "crit": 0.3,
+                "def": 0.3,
+                "arm": 0.3
+              },
+              "duration": 4,
+              "ledgerTrigger": "cast"
+            }
+          ]
+        },
+        {
+          "source": {
+            "section": "25.8",
+            "line": 1186,
+            "version": "1.9",
+            "updated": "2026-11-28",
+            "document": "base",
+            "status": "DOCUMENTED"
+          },
+          "skill": {
+            "id": "source-25-08-4",
+            "name": "Psybeam",
+            "aoe": false,
+            "ult": false,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 90,
+                "element": "Siêu",
+                "attack": "crit"
+              }
+            ]
+          }
+        },
+        {
+          "source": {
+            "document": "base",
+            "section": "25.8",
+            "line": 1187,
+            "version": "1.9",
+            "status": "INFERRED"
+          },
+          "skill": {
+            "id": "source-25-08-giga-impact",
+            "name": "Giga Impact",
+            "aoe": false,
+            "ult": true,
+            "cd": 0,
+            "parts": [
+              {
+                "kind": "normal",
+                "power": 250,
+                "element": "Thường",
+                "attack": "crit"
+              }
+            ]
+          }
+        }
+      ],
+      "effects": [
+        {
+          "id": "pressure",
+          "at": "opening",
+          "scope": "self",
+          "verification": "documented",
+          "rule": "Base §25.8",
+          "source": {
+            "document": "base",
+            "section": "25.8",
+            "line": 1183,
+            "version": "1.9",
+            "status": "DOCUMENTED"
+          },
+          "op": "modifier",
+          "values": {
+            "crit": 0.03,
+            "def": 0.03,
+            "arm": 0.03,
+            "speed": 0.03
+          }
+        },
+        {
+          "id": "moonblast-iii",
+          "at": "opening",
+          "scope": "self",
+          "verification": "documented",
+          "rule": "Base §25.8",
+          "source": {
+            "document": "base",
+            "section": "25.8",
+            "line": 1188,
+            "version": "1.9",
+            "status": "DOCUMENTED"
+          },
+          "op": "modifier",
+          "values": {
+            "crit": 0.15
+          }
+        },
+        {
+          "id": "wonder-room",
+          "at": "opening",
+          "scope": "self",
+          "verification": "documented",
+          "rule": "Base §25.8",
+          "source": {
+            "document": "base",
+            "section": "25.8",
+            "line": 1188,
+            "version": "1.9",
+            "status": "DOCUMENTED"
+          },
+          "op": "modifier",
+          "values": {
+            "damage": 0.3,
+            "element:Ác": -0.35
+          }
+        },
+        {
+          "id": "holy-body",
+          "at": "opening",
+          "scope": "self",
+          "verification": "documented",
+          "rule": "Base §25.8",
+          "source": {
+            "document": "base",
+            "section": "25.8",
+            "line": 1188,
+            "version": "1.9",
+            "status": "DOCUMENTED"
+          },
+          "op": "immunity",
+          "immunity": "holy-body"
+        },
+        {
+          "id": "levitate",
+          "at": "opening",
+          "scope": "self",
+          "verification": "documented",
+          "rule": "Base §25.8",
+          "source": {
+            "document": "base",
+            "section": "25.8",
+            "line": 1188,
+            "version": "1.9",
+            "status": "DOCUMENTED"
+          },
+          "op": "immunity",
+          "immunity": "levitate"
+        },
+        {
+          "id": "moonblast-recoil",
+          "at": "turn-end",
+          "scope": "self",
+          "verification": "documented",
+          "rule": "Base §25.8",
+          "source": {
+            "document": "base",
+            "section": "25.8",
+            "line": 1188,
+            "version": "1.9",
+            "status": "DOCUMENTED"
+          },
+          "op": "hp-loss",
+          "amount": 0.06,
+          "basis": "own-max-hp"
+        }
+      ]
+    }
+  ]
+}
