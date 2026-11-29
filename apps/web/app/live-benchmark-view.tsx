@@ -14,7 +14,7 @@ const percent=(wins:number,total:number)=>`${number(total?100*wins/total:0)}%`;
 const duration=(seconds:number)=>`${Math.floor(seconds/60)} phút ${Math.floor(seconds%60)} giây`;
 
 export function LiveBenchmarkView({data,onCatalog}:{data:Catalog;onCatalog:(data:Catalog)=>void}) {
-  const {roster,setup,error:loadError,replaceSaved}=useLiveSetup(data);
+  const {roster,referenceOnly,researchReady,setup,error:loadError,replaceSaved}=useLiveSetup(data);
   const [checkpoint,setCheckpoint]=useState<LiveCheckpoint>();
   const [loaded,setLoaded]=useState(false);
   const [gamesPerPair,setGames]=useState(DEFAULT_PAIR_GAMES);
@@ -114,6 +114,7 @@ export function LiveBenchmarkView({data,onCatalog}:{data:Catalog;onCatalog:(data
     <section className="panel pad">
       <p><strong>Unified {LIVE_ENGINE}</strong> · {roster.length} Pokémon đủ điều kiện · {teamCount} đội · {number(pairs)} cặp</p>
       <p>{mode==="custom"?"Giải đấu tùy chỉnh":"Toàn Pokédex đủ điều kiện"} · AI Chiến thuật</p>
+      {referenceOnly&&<p className="notice">Đối chứng cấu hình Phase 2 · {roster.length} dạng Level 1. Benchmark chính chờ đủ hồ sơ Level 2 ({researchReady} hiện có).</p>}
       <p className="muted">Kết quả mô phỏng tham chiếu. Độ chính xác game còn chờ nghiệm thu.</p>
       <p className="muted">{data.profiles.filter(p=>!p.archiveOnly).length-roster.length} dạng chưa có triển khai combat dùng được. <a href="#team">Xem coverage và đội hình</a></p>
       <details><summary>Giới hạn của mô phỏng</summary><ul className="readable">{LIVE_LIMITS.map(note=><li key={note}>{note}</li>)}</ul></details>

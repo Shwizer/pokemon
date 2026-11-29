@@ -1,8 +1,9 @@
+import type { Effect } from "./combat-schema.ts";
 import type { Profile, Stat } from "../../data";
 import { normalizeElement } from "../type-chart.ts";
 import type { Config } from "./config.ts";
 import { artifactSkill, validateGear, type GearBuild } from "./equipment.ts";
-import { skillKit } from "./skills.ts";
+import { combatKit, skillKit } from "./skills.ts";
 import { BattleStats, initialBattleStats, statKeys, type LedgerEvent, type Modifier } from "./stats.ts";
 
 export type Side = 0|1;
@@ -17,6 +18,8 @@ export class Unit {
   readonly stats:BattleStats;
   readonly skills:ReturnType<typeof skillKit>;
   readonly gear?:GearBuild;
+  readonly mechanics?:readonly Effect[];
+  readonly traits?:readonly string[];
   hp:number;
   private rageValue=0;
   private observe?: (event:string,detail:Record<string,unknown>)=>void;
@@ -54,7 +57,10 @@ export class Unit {
     const breakthrough=factor===1?config.breakthrough:
       Object.fromEntries(statKeys.map(stat=>[stat,(config.breakthrough[stat]??1)*factor]));
     this.stats=new BattleStats(this.key,initialBattleStats(profile.stats,config.scale,breakthrough),config.scale,ledger);
-    this.skills=skillKit(profile,config.variants?.[this.key],config.sourceCorrections,config.phase2);
+    const kit=combatKit(this.id);
+    this.mechanics=kit?.effects;
+    this.traits=kit?.traits;
+    this.skills=skillKit(profile,config.variants?.[this.key],config.sourceCorrections,config.phase2,config.allowPartial);
     const unlocked=artifactSkill(this.gear);
     if (unlocked) this.skills.push(unlocked);
     this.hp=this.maxHp;

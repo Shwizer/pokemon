@@ -10,7 +10,7 @@ import { teamSynergies, typedAssists } from "./research/unified/team-synergy";
 import { loadCatalog, saveLiveTeams } from "./storage";
 
 export function LiveTeamView({data,onCatalog}:{data:Catalog;onCatalog:(data:Catalog)=>void}) {
-  const {roster,setup,error:loadError}=useLiveSetup(data);
+  const {roster,referenceOnly,setup,error:loadError}=useLiveSetup(data);
   const [teams,setTeams]=useState<LiveTeam[]>();
   const [savedHash,setSavedHash]=useState("");
   const [mode,setMode]=useState<TournamentMode>("dex");
@@ -69,7 +69,7 @@ export function LiveTeamView({data,onCatalog}:{data:Catalog;onCatalog:(data:Cata
   return <>
     <header className="page-heading"><h1>Quản lý đội hình</h1><p>Chốt đội 3v3 để dùng trong benchmark.</p></header>
     <section className="panel pad">
-      <p><strong>{roster.length} dạng đủ điều kiện mô phỏng tham chiếu</strong> · {excluded.length} dạng chưa thực thi</p>
+      <p><strong>{roster.length} dạng {referenceOnly?"trong đối chứng Phase 2":"đủ điều kiện benchmark chính"}</strong> · {excluded.length} dạng chưa thực thi</p>
       <details><summary>Các dạng chưa đủ coverage</summary><ul className="readable">
         {excluded.map(profile=><li key={profile.id}><a href={`#dex/${profile.id}`}>{profile.name}</a> · {eligibility(profile)}</li>)}
       </ul></details>

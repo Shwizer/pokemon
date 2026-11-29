@@ -63,6 +63,7 @@ async function run() {
 
     await page.getByRole("link",{name:"Benchmark & Ranking",exact:true}).click();
     await page.getByText("Chưa benchmark.",{exact:true}).waitFor();
+    await page.getByText(/Đối chứng cấu hình Phase 2 · 18 dạng Level 1/).waitFor();
     assert.equal(await page.getByRole("table").count(),0);
     const start=page.getByRole("button",{name:"Chạy Benchmark",exact:true});
     const progress=page.getByRole("progressbar",{name:"Tiến độ benchmark"});

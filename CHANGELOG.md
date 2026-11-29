@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.1.0-live.3
+
+- Chuyển 18 bộ tham chiếu sang schema đã validate và registry dùng chung. Tái lập 360 trận theo trace và 30.000 trận đối chứng.
+- Thêm một phần nội tại/PRO cho 73 dạng và 12 ô chủ động của 8 dạng. Benchmark chính yêu cầu Level 2.
+- Kiểm toán Necrozma theo trace và ghim runner Playwright Ubuntu 24.04 LTS. [Báo cáo Phase 3](reports/combat-phase3/REPORT.md)
+
 ## 4.1.0-live.2
 
 - Thêm Deoxys CH vào Unified Live và công bố bảng coverage theo từng hồ sơ. Thêm build đạo cụ, khuếch đại và hai ô kỹ năng ACT đã đủ dữ liệu cơ sở. Tách Bền, Kháng bạo và Né bạo.

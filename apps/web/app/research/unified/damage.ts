@@ -52,13 +52,13 @@ export function damage(config:Config,a:Unit,t:Unit,c:Component,resonance:number,
   const typeDefense=t.stats.factors("typeReduction");
   if (type>1) type=1+(type-1)*typeDefense*typeOffense;
   const stab=c.element==="∞"?1:sameType(c.element,a.has("dragon-type")?["Rồng"]:a.types);
-  const adaptability=stab>1&&["miraidon","koraidon","zacian"].includes(a.id)?1.2:1;
+  const adaptability=stab>1&&a.traits?.includes("adaptability")?1.2:1;
   const resonant=resonantFactor(resonance,t.resonant);
-  const offenseBuffs=a.stats.factors("damage");
+  const offenseBuffs=a.stats.factors("damage")*(a.traits?.includes("berserk")&&a.hp<a.maxHp*.5?1.4:1);
   const vulnerability=t.has("vulnerability")?1.5:1;
   const mitigation=t.stats.factors("reduction");
   const elementalMitigation=t.stats.factors(`element:${c.element}`);
-  const strongest=a.id==="unova-kyurem"&&c.element==="Rồng"?1.5:1;
+  const strongest=a.traits?.includes("ice-field-origin")&&c.element==="Rồng"?1.5:1;
   const typeBonus=c.bonusType&&effectiveTypes.includes(c.bonusType)?2:1;
   const total=raw*defenseFactor*type*stab*adaptability*resonant*critical*multiplier*
     offenseBuffs*vulnerability*mitigation*elementalMitigation*strongest*typeBonus;

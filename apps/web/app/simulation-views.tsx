@@ -10,6 +10,7 @@ import { traceSources } from "./research/unified/batch";
 import { mechanicProfiles, referenceProfile } from "./research/unified/profiles";
 import { teamIds } from "./research/unified/opening";
 import { variantChoices } from "./research/unified/skills";
+import { researchModel } from "./research/unified/research-model";
 import { GearFields } from "./gear-fields";
 import { artifactTechniques, type ArtifactTechnique, type GearBySlot } from "./research/unified/equipment";
 
@@ -34,7 +35,7 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
       const actorKeys=[left,right].flatMap((team,side)=>team.map(id=>`${side}:${id}`));
       const selectedVariants=Object.fromEntries(actorKeys.filter(key=>variants[key]!==undefined).map(key=>[key,variants[key]]));
       const selectedGear=Object.fromEntries(actorKeys.filter(key=>gear[key]!==undefined).map(key=>[key,gear[key]]));
-      const request:RunRequest={left,right,count:1,seed,scale:7/15,strategy:"balanced",profile:LIVE_PROFILE,
+      const request:RunRequest={left,right,count:1,seed,scale:researchModel.k,strategy:"balanced",profile:LIVE_PROFILE,
         variants:selectedVariants,gear:selectedGear,openingSide,mode:"diagnostic"};
       const task=prepareRun(data,request);
       const bytes=crypto.getRandomValues(new Uint32Array(4));
