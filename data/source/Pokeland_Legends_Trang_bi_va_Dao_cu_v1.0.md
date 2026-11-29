@@ -401,7 +401,8 @@ Vẫn áp dụng giới hạn 1 đạo cụ/pet và tối đa 1 bộ khuếch đ
 - Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
 - **Fierce Dragon Scale 2 sao:** Nếu là Koraidon Bá Chủ Cộng Hưởng đeo đạo cụ này, khi chiến đấu DEF và ARM của Koraidon Bá Chủ Cộng Hưởng +36%, tất cả pet phe ta miễn giảm sát thương +20%. Nhận thêm kỹ năng Dragon Flame.
 - **Phòng Ngự-C:** Tăng 30% DEF và ARM cho bản thân.
-- Ghi chú kiểm toán: Giữ nguyên cụm “Bá Chủ Cộng Hưởng” và “miễn giảm sát thương”; chưa tự gán dạng hay diễn giải cơ chế; chưa có nội dung Dragon Flame.
+- USER_CONFIRMED (P03): “miễn giảm sát thương +20%” nghĩa là giảm 20% sát thương phải nhận của tất cả pet phe ta. Dragon Flame đã có mô tả tại mục 3.15.
+- Ghi chú kiểm toán: Chưa xác nhận riêng phạm vi dạng đủ điều kiện P21; giữ nguyên nhãn nguồn.
 
 #### ITEM-17 — Power-Storage Dragon Claw 2 sao
 
@@ -409,7 +410,8 @@ Vẫn áp dụng giới hạn 1 đạo cụ/pet và tối đa 1 bộ khuếch đ
 - Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
 - **Power-Storage Dragon Claw 2 sao:** Nếu là Miraidon Bá Chủ Cộng Hưởng đeo đạo cụ này, khi chiến đấu Miraidon Bá Chủ Cộng Hưởng +36% CRIT, +24% SPEED. Nhận thêm kỹ năng Dragon Explosion.
 - **Đánh Mạnh-C:** Tăng 16% DAM và CRIT.
-- Ghi chú kiểm toán: Giữ nguyên cụm “Bá Chủ Cộng Hưởng”; chưa có nội dung Dragon Explosion.
+- USER_CONFIRMED (P04): Đã cung cấp Dragon Explosion tại mục 3.15.
+- Ghi chú kiểm toán: Chưa xác nhận Dragon Explosion có đồng nhất với Dragon Blast trong hồ sơ nền hay không; chưa chốt phạm vi dạng P22.
 
 #### ITEM-18 — Grassy Seed 2 Sao
 
@@ -468,7 +470,8 @@ Nguồn: văn bản người dùng cung cấp ngày 29/11/2026 (DOCUMENTED_USER_
 - Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
 - **Lõi Lửa ★★:** Nếu Pokémon mang vật phẩm này là Zygarde Lửa Cộng Hưởng, tăng 50% uy lực kỹ năng của bản thân, khi có Zygarde trên chiến trường, bản thân và nó đều tăng thêm 50% uy lực kỹ năng (hiệu ứng không thể bị giải trừ).
 - **Hạt Nhân Tụ Hợp II:** Zygarde Lửa Cộng Hưởng trong trận đấu có thêm các đặc tính: Long Ngữ III, Quá Tự Tin III.
-- Ghi chú kiểm toán: Zygarde Lửa là cách gọi trong mô tả nguồn của Zygarde Flare. Chưa xác nhận Zygarde phải cùng phe hay chỉ cần trên chiến trường, cách kết hợp hai mức +50% và thời điểm mất/giữ buff khi Zygarde rời trận.
+- USER_CONFIRMED (P05): Khi đi cùng Zygarde, Flare nhận tổng +100% uy lực, Zygarde nhận +50% uy lực. Buff giữ lại khi Zygarde chết.
+- Ghi chú kiểm toán: Zygarde Lửa là cách gọi trong nguồn của Zygarde Flare. Không tự mở rộng điều kiện hiệp đồng sang Zygarde đối phương.
 
 #### ITEM-21 — Bảng Đá Huyền Thoại ★★
 
@@ -476,7 +479,8 @@ Nguồn: văn bản người dùng cung cấp ngày 29/11/2026 (DOCUMENTED_USER_
 - Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
 - **Bảng Đá Huyền Thoại ★★:** Nếu Pokémon mang vật phẩm này là Arceus Sáng Thế Cộng Hưởng, thì sức mạnh kỹ năng của Arceus Sáng Thế Cộng Hưởng sẽ tăng 50%, Khi có bất kỳ Arceus nào trên chiến trường, bản thân và Arceus đó đều nhận được hiệu ứng tăng gấp đôi chỉ số, đồng thời trong 3 hiệp sau khi hành động có thể hành động lại (hiệu ứng không thể bị giải trừ).
 - **Bảo Vệ-C:** Khi bị tấn công, có 50% tỉ lệ tăng 40% DEF & ARM cho bản thân, kéo dài 2 hiệp.
-- Ghi chú kiểm toán: Chưa xác nhận điều kiện có Arceus khác, cùng phe hay khác phe, cách xử lý nhiều Arceus, phạm vi chỉ số gấp đôi, số lượt hành động lại và thời điểm bắt đầu 3 hiệp. Không thay đổi quy tắc đội hình hiện hành hoặc tự đưa Arceus lưu trữ trở lại.
+- USER_CONFIRMED (P02): Arceus thứ hai có thể cùng phe hoặc đối phương. Cả hai được gấp đôi toàn bộ 6 chỉ số trong trận; trong 3 hiệp đầu, mỗi hiệp được hành động 2 lần khi thỏa điều kiện.
+- Ghi chú kiểm toán: Chưa rõ nhiều hơn hai Arceus, thứ tự nhân chỉ số, xử lý HP hiện tại khi gấp đôi HP tối đa và bộ đếm hiệp phụ so với quy tắc hành động liên tục. Không thay đổi quy tắc đội hình hiện hành hoặc tự đưa Arceus lưu trữ trở lại.
 
 #### ITEM-22 — Nguồn Thiên Thạch Cộng Hưởng ★★
 
@@ -618,7 +622,8 @@ Nguồn: văn bản người dùng cung cấp trong cuộc trò chuyện (DOCUME
 - Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
 - **Darkess Robe 2 Stars:** Nếu đeo đạo cụ này cho Marshadow Bá Chủ, mỗi lần hành động có 60% tỉ lệ hút tất cả buff có lợi của phe địch, và xóa tất vả hiệu quả xấu của bản thân.
 - **Thần Tốc-T:** Khi vào trận, 40% tỉ lệ tăng 100% SPEED cho pet, kéo dài 1 hiệp.
-- Ghi chú kiểm toán: Giữ tên Darkess Robe và lỗi chữ nguồn. Chưa xác nhận hút buff là lấy/chuyển/sao chép, cách xử lý buff không thể giải trừ, điều kiện xóa debuff và phạm vi xác suất 60%.
+- USER_CONFIRMED (P09): Hút buff là cướp toàn bộ buff có thể xóa của địch về bản thân. Xóa debuff bản thân cũng phụ thuộc xác suất 60%.
+- Ghi chú kiểm toán: Chưa xác nhận một lần tung xác suất chung hay hai lần độc lập; không cướp buff không thể xóa.
 
 #### ITEM-35 — Bóng Điện 2 Sao-Cộng Hưởng
 
@@ -634,7 +639,8 @@ Nguồn: văn bản người dùng cung cấp trong cuộc trò chuyện (DOCUME
 - Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
 - **Phun Vàng Lỏng 2 Stars:** Nếu đeo đạo cụ này cho Melmetal Dynamax, Melmetal Dynamax có thể tiến hành Gigantamax.
 - **Đánh Mạnh-T:** Tăng 12% DAM và CRIT.
-- Ghi chú kiểm toán: Nhãn Bá Chủ, hiệu ứng yêu cầu Dynamax. Chưa có cơ chế, chỉ số và kỹ năng Gigantamax; không tự tạo dạng mới.
+- USER_CONFIRMED (P06): Hồ sơ Melmetal đã gửi trước đây thực tế là dạng Gigantamax. Không tự tạo thêm dạng mới, không áp thêm hệ số tăng chỉ số hoặc kỹ năng biến hình lên hồ sơ đó.
+- Ghi chú kiểm toán: Nhãn Bá Chủ, hiệu ứng yêu cầu Dynamax. Chưa sửa tên hồ sơ nền/catalog trong lần cập nhật tài liệu này.
 
 #### ITEM-37 — Set Water Punch 2 sao
 
@@ -642,7 +648,8 @@ Nguồn: văn bản người dùng cung cấp trong cuộc trò chuyện (DOCUME
 - Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
 - **Set Water Punch 2 Stars:** Nếu đeo đạo cụ này cho Pummel Urshifu, Pummel Urshifu Bá Chủ có thể tiến hành Gigantamax. Ban đầu nhận 3 tầng hiệu quả Pummel Urshifu, mỗi lần thả skill hệ nước có 50% tỉ lệ nhận thêm 1 tầng hiệu quả Punmel Urshif.
 - **Thần Tốc-T:** Khi vào trận, 40% tỉ lệ tăng 100% SPEED cho pet, kéo dài 1 hiệp.
-- Ghi chú kiểm toán: Giữ hai cách viết Pummel Urshifu/Punmel Urshif theo nguồn; không tạo hiệu ứng khác chỉ do lỗi tên. Chưa xác nhận hiệu ứng/trần tầng, phạm vi kích hoạt và cơ chế Gigantamax.
+- USER_CONFIRMED (P07): Giữ giới hạn 5 tầng Pummel như hồ sơ nền.
+- Ghi chú kiểm toán: Giữ hai cách viết Pummel Urshifu/Punmel Urshif theo nguồn; không tạo hiệu ứng khác chỉ do lỗi tên. Chưa có nội dung Gigantamax riêng và chưa chốt tương tác nguồn tích tầng của đạo cụ với Seamless X.
 
 #### ITEM-38 — Armor Steel Blade 2 sao
 
@@ -650,7 +657,8 @@ Nguồn: văn bản người dùng cung cấp trong cuộc trò chuyện (DOCUME
 - Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
 - **Armor Steel Blade 2 sao:** Nếu đeo đạo cụ này là Corviknight Bá Chủ hoặc Corviknight-Dynamax, khi chiến đấu giảm sát thương cho tất cả pet phe ta tăng 28%, sát thương gây ra tăng 28%, sau khi pet phe ta đánh DAM ra bạo kích, sẽ nhận được hiệu quả hút HP 60%, duy trì 2 hiệp.
 - **Pressure II:** Corviknight khi chiến đấu sở hữu thêm PRO: Double Hit III, Moxie III.
-- Ghi chú kiểm toán: Nhãn Bá Chủ, mô tả thêm Dynamax. Chưa xác nhận phạm vi người hưởng hút HP, loại sát thương và cách đếm lần bạo kích, làm mới/cộng dồn buff; không tự chuyển DAM thành CRIT hay tăng uy lực.
+- USER_CONFIRMED (P08, phần chắc chắn): Toàn đội luôn giảm 28% ST nhận và tăng 28% ST gây ra.
+- Ghi chú kiểm toán: Người dùng viết “chỉ pet đó nhận hút HP 60%?” với dấu hỏi; giữ là phương án cần xác nhận, chưa chốt người hưởng hút HP. Nhãn Bá Chủ, mô tả thêm Dynamax; chưa rõ cách đếm lần bạo kích DAM, làm mới/cộng dồn buff.
 
 ### 3.13. Kỹ năng phụ bổ sung — đợt 3
 
@@ -679,11 +687,35 @@ Nguồn: văn bản người dùng cung cấp trong cuộc trò chuyện (DOCUME
 - Chỉ số: HP +129.740 | DAM +27.164 | CRIT +17.164 | DEF +26.552 | ARM +16.552 | Speed +6.100.
 - **Energy Storage Core 2 sao:** Nếu pet trang bị đạo cụ đeo này là Eternatus, thì trong hoàn cảnh không dynamax, hiệu quả có hiệu lực với thuộc tính bất kỳ của tất cả pet phe ta. Đồng thời uy lực skill tăng 44%.
 - **Powered Core II:** Eternatus khi chiến đấu sở hữu thêm PRO: Double Hit III, Draco Limit III.
-- Ghi chú kiểm toán: Đối chiếu hồ sơ nền v1.9 mục 10: Eternamax đầu lượt cấp +100% ST, +50% DEF/ARM, giảm 90% phần ST khắc hệ nhận cho đồng minh Yêu/Đánh trong 3 lượt; đầu lượt cấp +100% ST khắc hệ 1 lượt cho toàn phe. Cần xác nhận đạo cụ mở rộng nhóm hiệu ứng nào sang mọi hệ, “hoàn cảnh không dynamax” nghĩa là gì, và +44% uy lực áp dụng cho riêng Eternatus hay toàn đội. Dynamax Origin ghi hiệu ứng chuyển hệ và kỹ năng thêm của đạo cụ không có hiệu lực; chưa xác nhận tương tác với Powered Core II.
+- USER_CONFIRMED (P01): Mở rộng hiệu ứng Eternamax vốn dành cho hệ Yêu/Đánh sang tất cả hệ đồng minh; bỏ qua cụm dịch tối nghĩa “hoàn cảnh không dynamax”, không đặt điều kiện cấm Dynamax. +44% uy lực chỉ dành cho Eternatus.
+- Đối chiếu hồ sơ nền v1.9 mục 10: nhóm hiệu ứng mở rộng gồm +100% ST, +50% DEF/ARM, giảm 90% phần ST khắc hệ nhận trong 3 lượt; giữ điều kiện và quy tắc không cộng dồn với sân đấu khác. +100% ST khắc hệ đầu lượt trong 1 lượt vốn đã áp dụng toàn phe, không nhân đôi do đạo cụ.
+- Ghi chú kiểm toán: Dynamax Origin ghi hiệu ứng chuyển hệ và kỹ năng thêm của đạo cụ không có hiệu lực; chưa xác nhận tương tác cụ thể với PRO của Powered Core II.
 
 | ID | Kỹ năng phụ | PRO theo nguồn | Đạo cụ nguồn |
 |---|---|---|---|
 | EXSK-16 | Powered Core II | Double Hit III, Draco Limit III. | ITEM-39 |
+
+### 3.15. Kỹ năng chủ động mở khóa bằng đạo cụ — cặp Miraidon/Koraidon
+
+Nguồn: mô tả văn bản do người dùng cung cấp khi trả lời P03/P04 (DOCUMENTED_USER_TEXT). Đây là kỹ năng cấp thêm từ đạo cụ, không tự thay thế 3 skill chính, Nộ hoặc kỹ năng phụ Dynamax gốc. Chưa xác nhận vị trí ô, cách chọn kỹ năng và quan hệ tên với kỹ năng cũ.
+
+#### ACT-01 — Dragon Explosion (Miraidon)
+
+- Đạo cụ mở khóa: ITEM-17 — Power-Storage Dragon Claw.
+- Lv.1 | Hệ Rồng | Phạm vi Quần thể | Uy lực 120 | CRIT | CD không ghi.
+- Bỏ qua và xóa Hồn Hộ Vệ, bỏ qua phòng thủ của đối phương, gây ra sát thương hệ Rồng CRIT, sau khi tiêu diệt sức hành động của bản thân tăng mạnh (Sau khi tăng sức hành động sẽ nhanh chóng hành động ở lượt tiếp theo).
+- Đối với pet bị kỹ năng Dragon Flame của Koraidon đánh trúng gây thêm 100% sát thương.
+- Kỹ năng này có thể đánh trúng pet đang bay, lặn, khoan đất và ở trạng thái Shadow Force.
+- Tăng mạnh lực hành động theo quy ước PvP G4 đã chốt (ước lượng mô hình 40%, không phải số chính thức); không tự đặt CD. Chưa rõ dấu hiệp đồng tồn tại bao lâu, được tiêu hao hay không, và Dragon Explosion có phải Dragon Blast trong hồ sơ nền.
+
+#### ACT-02 — Dragon Flame (Koraidon)
+
+- Đạo cụ mở khóa: ITEM-16 — Fierce Dragon Scale.
+- Lv.1 | Hệ Rồng | Phạm vi Quần thể | Uy lực 120 | DAM | CD 3 hiệp.
+- Bỏ qua và xóa Hồn Hộ Vệ, bỏ qua phòng thủ của kẻ địch, căn cứ theo phòng thủ và tấn công DAM của bản thân gây ra sát thương hệ Rồng DAM, khiến cho bền của mục tiêu giảm 20%, sát thương phải chịu tăng 30%.
+- Đối với pet bị kỹ năng Dragon Explosion của Miraidon đánh trúng thì gây thêm 100% sát thương.
+- Kỹ năng này có thể đánh trúng pet đang bay, lặn, khoan đất và ở trạng thái Shadow Force.
+- Chưa ghi thời hạn, khả năng cộng dồn/xóa của hai debuff và dấu hiệp đồng. Công thức dựa DAM/DEF chưa có số chính thức; có thể tham chiếu mô hình P2 của PvP v2.0 (không phải công thức game), không tự xác nhận áp dụng đồng nhất. Không suy ra xuyên/xóa khiên thông thường từ Hồn Hộ Vệ.
 
 ## 4. Những điểm chưa xác nhận để tích hợp mô phỏng
 
@@ -707,20 +739,22 @@ Nguồn: văn bản người dùng cung cấp trong cuộc trò chuyện (DOCUME
 | IT8 | Bộ khuếch đại 2 sao | Đã xác nhận nghĩa Kháng bạo, Né bạo, đơn vị 15% và kỹ năng –T thuộc đạo cụ. Còn thiếu công thức xác suất, thứ tự xử lý Kháng bạo/Né bạo/Bền/Né thường và kiểm tra chỉ số kèm Truyền đã bao gồm khuếch đại hay chưa. |
 | IT9 | Đạo cụ dành riêng | Đối chiếu dạng đủ điều kiện với nhãn và mô tả nguồn; đặc biệt Armarouge/Ceruledge và cụm Bá Chủ Cộng Hưởng của Koraidon/Miraidon. |
 | IT10 | Kyurem | Cơ sở hồi 40% HP, thời điểm kích hoạt chu kỳ 3 hiệp, Đổi Chế Độ và tương tác với nội tại gốc. |
-| IT11 | Kỹ năng/PRO bổ sung | Nội dung Dragon Flame, Dragon Explosion, PRO và cấp chưa ghi; cơ chế cấp kỹ năng, tránh cộng trùng PRO. |
-| IT12 | Hỗ trợ đội | Cách tính “miễn giảm sát thương +20%”; Grassy Seed và Độc Tố Thần Kinh có áp dụng cho người đeo đủ hệ, thời hạn và cách cộng dồn. |
+| IT11 | Kỹ năng/PRO bổ sung | Đã nhận Dragon Flame và Dragon Explosion; còn thiếu định nghĩa PRO, cấp chưa ghi, quy tắc cộng trùng PRO, quan hệ Dragon Explosion/Dragon Blast, cách sử dụng kỹ năng cấp thêm. |
+| IT12 | Hỗ trợ đội | Đã chốt Fierce Dragon Scale giảm 20% ST nhận toàn đội; Grassy Seed và Độc Tố Thần Kinh còn cần xác nhận người đeo tự hưởng, thời hạn và cộng dồn. |
 | IT13 | Che Chở-T | Số lần kích hoạt, thời hạn, CD, làm mới/cộng dồn hộ thuẫn khi HP dưới 50%. |
-| IT14 | Lõi Lửa / Bảng Đá Huyền Thoại | Phạm vi điều kiện đồng đội/đối thủ, có cần Pokémon khác bản thân, cộng dồn uy lực, gấp đôi chỉ số, số lần hành động lại trong 3 hiệp và thời điểm buff mất hoặc giữ. |
+| IT14 | Lõi Lửa / Bảng Đá Huyền Thoại | Đã chốt Flare +100%, Zygarde +50%, giữ buff sau Zygarde chết; Arceus thứ hai cùng/khác phe, gấp đôi 6 chỉ số, 2 hành động mỗi hiệp trong 3 hiệp đầu. Còn thiếu xử lý nhiều Arceus, bộ đếm hiệp phụ, HP hiện tại và thứ tự nhân chỉ số. |
 | IT15 | Rayquaza / Mewtwo X / Zygarde / Lugia | Phạm vi dạng được dùng đạo cụ; đếm lần bạo kích, trần cộng dồn +8% uy lực và ý nghĩa nhân đôi hiệu quả Silver Wing. |
 | IT16 | Round Flash | Tên Ball Lightning, Echo Zeraora, mã định dạng lỗi C:EDFF00FF>44%, phạm vi tăng uy lực và sát thương khắc chế; cấp Levitate. |
 | IT17 | Lustrous Orb | Cơ sở HP, thời điểm, thời hạn và cộng dồn khiên 30%; phạm vi dạng Palkia hợp lệ. |
 | IT18 | Dark Mewtwo / Dialga / Giratina / Bóng Điện | Phạm vi dạng đủ điều kiện, nhất là nhãn bỏ trống của Đá C.H vụn nát và nhãn Pichu so với hệ Pikachu. Phạm vi hút HP 15% của Adamant Orb và Hồn Bạch Kim. |
 | IT19 | Kén Hủy Diệt | CD 5 hiệp theo pet hay mục tiêu, cơ chế tick độc 10% HP tối đa, thời hạn và cộng dồn giảm trị liệu 48%. |
-| IT20 | Darkess Robe | Hút buff là lấy hay sao chép, ngoại lệ buff không thể xóa, xác suất 60% có bao gồm xóa debuff hay không. |
-| IT21 | Melmetal / Pummel Urshifu | Cơ chế Gigantamax, điều kiện dạng, hiệu ứng và trần tầng Pummel Urshifu; chưa có dữ liệu để triển khai. |
-| IT22 | Armor Steel Blade | Cơ sở giảm/tăng sát thương 28% toàn đội, đối tượng nhận hút HP 60% khi bạo kích DAM, cách cộng dồn và thời hạn. |
+| IT20 | Darkess Robe | Đã chốt cướp toàn bộ buff có thể xóa và xóa debuff phụ thuộc 60%; chưa rõ một lần xét chung hay hai lần độc lập. |
+| IT21 | Melmetal / Pummel Urshifu | Melmetal hồ sơ đã gửi là Gigantamax; không tự tăng thêm sức mạnh. Pummel giữ tối đa 5 tầng; còn thiếu nội dung Gigantamax riêng và tương tác với Seamless X. |
+| IT22 | Armor Steel Blade | Đã chốt toàn đội luôn giảm ST nhận 28%, tăng ST gây ra 28%; đối tượng nhận hút HP 60% còn chờ xác nhận do câu trả lời có dấu hỏi. |
 
-| IT23 | Eternatus — Energy Storage Core | Hiệu quả mở rộng mọi hệ (đối chiếu Eternamax), điều kiện không Dynamax, đối tượng hưởng +44% uy lực, tương tác Powered Core II với Dynamax Origin. |
+| IT23 | Eternatus — Energy Storage Core | Đã chốt mở rộng Eternamax cho mọi hệ đồng minh, bỏ qua cụm không Dynamax, +44% uy lực chỉ bản thân. Còn thiếu tương tác Powered Core II với Dynamax Origin. |
+
+| IT24 | Dragon Flame / Dragon Explosion | CD Explosion chưa ghi, thời hạn và tiêu hao dấu hiệp đồng +100% ST, thời hạn và cộng dồn debuff Bền −20%/ST nhận +30% của Flame, ô kỹ năng cấp thêm. |
 
 ## 5. Nhật ký
 
@@ -741,3 +775,5 @@ Nguồn: văn bản người dùng cung cấp trong cuộc trò chuyện (DOCUME
 - v1.0 (đợt 3 đạo cụ dành riêng): thêm ITEM-29–ITEM-38, 10 đạo cụ, 5 định nghĩa kỹ năng phụ mới (1 –T, 4 riêng); dùng lại 5 liên kết kỹ năng phụ đã có. Tổng 38 đạo cụ (11 phổ thông, 27 dành riêng), 26 định nghĩa kỹ năng phụ (8 –T, 3 –C, 15 riêng), 5 bộ khuếch đại, 7 set. Nhóm A có 14 đạo cụ, nhóm B có 24. Nguồn văn bản; chưa tích hợp Combat Engine.
 
 - v1.0 (kết thúc đợt thu thập đạo cụ): thêm ITEM-39 và EXSK-16. Tổng 39 đạo cụ (11 phổ thông, 28 dành riêng), 27 định nghĩa kỹ năng phụ (8 –T, 3 –C, 16 riêng), 5 bộ khuếch đại, 7 set. Nhóm A có 14, nhóm B có 25 đạo cụ. Người dùng xác nhận hết danh sách đợt này. Chờ giải đáp cơ chế và PRO; chưa tích hợp Combat Engine.
+
+- v1.0 (xác nhận P01–P09): cập nhật cơ chế Eternatus, Arceus, Koraidon, Miraidon, Zygarde Flare, Melmetal, Pummel Urshifu, Corviknight và Marshadow; thêm ACT-01/ACT-02 Dragon Explosion và Dragon Flame. P08 phần đối tượng hút HP còn dấu hỏi; giữ các điểm chưa trả lời. Không sửa hồ sơ nền/catalog hoặc Combat Engine.
