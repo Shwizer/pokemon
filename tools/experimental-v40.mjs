@@ -13,7 +13,7 @@ const catalog=readFileSync(new URL("../apps/web/public/catalog/2.0.json",import.
 const data=JSON.parse(catalog);
 const body=analyzeProfiles(data.profiles,Array.from({length:size},(_,i)=>i));
 const report={engine:EXPERIMENTAL_VERSION,catalogSha256:createHash("sha256").update(catalog).digest("hex"),...body};
-const output=new URL("../apps/web/public/catalog/experimental-ranking-v4.json",import.meta.url);
+const output=new URL("../reports/archive/catalog/experimental-ranking-v4.json",import.meta.url);
 function publish(path,content) {
   if (values.check) {
     if (!readFileSync(path).equals(Buffer.from(content))) throw new Error(`Artifact differs: ${path.pathname}`);

@@ -6,7 +6,7 @@ import {buildRosterModel, ROSTER_MODEL_VERSION, rosterAssumptions} from "../apps
 import {createLineups} from "./roster.mjs";
 
 const catalog = new URL("../apps/web/public/catalog/2.0.json", import.meta.url);
-const output = new URL("../apps/web/public/catalog/team-benchmark.json", import.meta.url);
+const output = new URL("../reports/archive/catalog/team-benchmark.json", import.meta.url);
 const snapshot = readFileSync(catalog);
 const data = JSON.parse(snapshot);
 const {values} = parseArgs({options:{

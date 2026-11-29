@@ -28,7 +28,7 @@ jobs:
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
       - run: npm ci
-      - run: node --test ../../tests/engine.mjs ../../tests/unified.mjs ../../tests/experimental.mjs ../../tests/research-release.mjs ../../tests/round-robin.mjs ../../tests/catalog-teams.mjs
+      - run: node --test ../../tests/engine.mjs ../../tests/unified.mjs ../../tests/experimental.mjs ../../tests/research-release.mjs ../../tests/round-robin.mjs ../../tests/catalog-teams.mjs ../../tests/live-benchmark.mjs
       - run: node ../../tools/benchmark.mjs --legacy --check
       - run: node ../../tools/unified-coverage-v36.mjs --check
       - run: bash ../../tools/check-legacy-v40.sh

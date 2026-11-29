@@ -1,5 +1,7 @@
 # Phân đội toàn Pokédex
 
+Tài liệu lưu trữ của v4.1. Bảng đang hoạt động dùng Unified live. [Báo cáo hiện hành](../combat-live/REPORT.md)
+
 Mở **Phân đội** trong menu chính. Bảng gợi ý có 31 đội, phủ đủ 91 dạng hiện hành. Mỗi Pokémon có đúng một đội chính. Cả 30 đội đầu dùng Pokémon chưa có đội. Đội 31 dùng Pokémon còn lại và mượn đúng hai thành viên, mức tối thiểu để đủ 3v3.
 
 ## Quy tắc chọn
@@ -29,12 +31,12 @@ Cơ chế nhận buff kiểm tra hệ cơ thể của đồng minh. Tăng sát t
 | Melmetal · Overlord Armor Mewtwo · WarGreymon X | Magnetic Storm hỗ trợ hai đồng minh hệ Thép. | [Melmetal](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1350) |
 | Giratina · Marshadow · Vua Tháp Pha Lê | Ominous Wind hỗ trợ hai đồng minh hệ Hồn. | [Giratina](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L1231) |
 
-23 đội có ít nhất một buff đúng hệ. Tái lập bằng `node tools/catalog-teams.mjs` và kiểm tra bằng `node tools/catalog-teams.mjs --check`. [Danh sách đủ 31 đội](../../apps/web/public/catalog/catalog-teams-v41.json)
+23 đội có ít nhất một buff đúng hệ. Tái lập bằng `node tools/catalog-teams.mjs` và kiểm tra bằng `node tools/catalog-teams.mjs --check`. [Danh sách đủ 31 đội](../../reports/archive/catalog/catalog-teams-v41.json)
 
 ## Xếp hạng theo điểm vòng tròn
 
 Mở **Xếp hạng đội hình** từ menu chính hoặc từ trang **Phân đội**. **Chạy lại benchmark** tải Pokédex hiện hành, ghép lại tất cả đội rồi chạy vòng tròn trong Web Worker. Kết quả mới thay bảng điểm trong trình duyệt và được dùng khi mở lại cùng roster. Khi dữ liệu đã có Pokémon mới, bấm chạy lại để tính cả đội của Pokémon đó.
 
-Mỗi cặp chạy 12 seed từ 1000 đến 1011. Mỗi seed đấu hai lượt đảo phe. AI Cân bằng dùng cùng hệ số sát thương 0,6 cho mọi đội. Thắng 3 điểm, hòa 1 điểm, thua 0 điểm. Đội bằng điểm đồng hạng. Bản xác nhận v1.1 có 31 đội từ 91 Pokémon, 465 cặp và 11.160 trận. Miraidon · Koraidon · Archaludon dẫn đầu với 2.118 điểm. [Bảng điểm và kết quả từng cặp](../../apps/web/public/catalog/catalog-league-v1.json)
+Mỗi cặp chạy 12 seed từ 1000 đến 1011. Mỗi seed đấu hai lượt đảo phe. AI Cân bằng dùng cùng hệ số sát thương 0,6 cho mọi đội. Thắng 3 điểm, hòa 1 điểm, thua 0 điểm. Đội bằng điểm đồng hạng. Bản xác nhận v1.1 có 31 đội từ 91 Pokémon, 465 cặp và 11.160 trận. Miraidon · Koraidon · Archaludon dẫn đầu với 2.118 điểm. [Bảng điểm và kết quả từng cặp](../../reports/archive/catalog/catalog-league-v1.json)
 
 Bảng điểm dùng mô hình nghiên cứu roster-1.0 với hệ cơ thể từ bước phân đội. Mô hình mô phỏng uy lực và tương khắc, còn các buff, nội tại đội, thời tiết và hồi sinh mới được mô phỏng một phần. Cổng xếp hạng chính thức vẫn theo tiêu chí nghiệm thu độ chính xác game. Bảng mặc định được tạo bằng `node tools/catalog-league.mjs` và tái lập bằng `node tools/catalog-league.mjs --check`.

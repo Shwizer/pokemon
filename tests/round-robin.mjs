@@ -49,7 +49,7 @@ test("round-robin plays every pair in both directions and attributes the winner 
 });
 
 test("published league covers every supported lineup and all match and score totals balance",()=>{
-  const artifact=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/round-robin-v41.json",import.meta.url)));
+  const artifact=JSON.parse(readFileSync(new URL("../reports/archive/catalog/round-robin-v41.json",import.meta.url)));
   const expected=researchTeams(supportedRoster(catalog.profiles)).map(ids=>lineup(ids)).map(teamKey).sort();
   assert.deepEqual(artifact.standings.map(row=>teamKey(row.ids)).sort(),expected);
   assert.equal(artifact.catalogSha256,createHash("sha256").update(bytes).digest("hex"));
@@ -86,7 +86,7 @@ test("team assignment skips reused Pokémon while a fresh team exists",()=>{
 });
 
 test("published standings allocate 17 Pokémon across six teams with just one borrowed slot",()=>{
-  const artifact=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/round-robin-v41.json",import.meta.url)));
+  const artifact=JSON.parse(readFileSync(new URL("../reports/archive/catalog/round-robin-v41.json",import.meta.url)));
   const selected=assignRankedTeams(artifact.standings);
   assert.equal(selected.length,6);
   assert.equal(new Set(selected.flatMap(row=>row.team.ids)).size,17);
@@ -102,7 +102,7 @@ test("published standings allocate 17 Pokémon across six teams with just one bo
 });
 
 test("synergy assignment keeps the Necrozma trio and both named Dragon cores with one loan",()=>{
-  const league=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/round-robin-v41.json",import.meta.url)));
+  const league=JSON.parse(readFileSync(new URL("../reports/archive/catalog/round-robin-v41.json",import.meta.url)));
   const plan=assignSynergyTeams(league.standings);
   assert.equal(plan.length,6);
   assert.equal(new Set(plan.flatMap(row=>row.team.ids)).size,17);

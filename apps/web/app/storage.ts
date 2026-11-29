@@ -1,19 +1,20 @@
-import { catalogUrl, Catalog, Issue, Job, stats } from "./data";
+import { catalogUrl, equipmentHashUrl, Catalog, Job } from "./data";
 import { applyProfileConfirmation } from "./profile-confirmations";
-import { assumptions, engineProfiles, ENGINE_VERSION } from "./research/engine";
+import { eligibleProfiles, LIVE_ENGINE, LIVE_LIMITS } from "./research/unified/live-model";
+import { skillKit } from "./research/unified/skills";
+import { accumulateBatch, type LeagueBatch, type LiveCheckpoint } from "./research/unified/live-bench";
+import type { LiveTeam } from "./research/unified/live-model";
 
 type Review = {id:string; state:"OPEN"|"REVIEWED"; note:string; revision:number};
-export type Change = {id:string; entity:"audit"; entity_id:string; version:string; created_at:string;
-  previous:Review | null; current:Review};
 type Loadout = {id:string; choices:Record<string, string>};
 
 let dbPromise: Promise<IDBDatabase> | undefined;
 function database() {
   dbPromise ??= new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open("pokeland-legends-lab", 1);
+    const request = indexedDB.open("pokeland-legends-lab", 2);
     request.onupgradeneeded = () => {
-      for (const name of ["jobs", "reviews", "history", "loadouts"]) {
-        request.result.createObjectStore(name, {keyPath:"id"});
+      for (const name of ["jobs", "reviews", "history", "loadouts","live"]) {
+        if (!request.result.objectStoreNames.contains(name)) request.result.createObjectStore(name, {keyPath:"id"});
       }
     };
     request.onsuccess = () => {
@@ -49,10 +50,13 @@ async function write<T>(stores: string[], perform: (tx:IDBTransaction, done:(val
 let basePromise: Promise<Omit<Catalog,"battles"|"engine">> | undefined;
 export async function loadCatalog(fresh=false): Promise<Catalog> {
   if (!basePromise||fresh) {
-    const pending=fetch(catalogUrl,{cache:fresh?"no-cache":"default"}).then(async response => {
+    const options={cache:fresh?"no-cache":"default"} as const;
+    const pending=Promise.all([fetch(catalogUrl,options),fetch(equipmentHashUrl,options)]).then(async ([response,equipment])=>{
       if (!response.ok) throw new Error(`Không thể tải dữ liệu hồ sơ (${response.status}).`);
       const snapshot:Omit<Catalog,"battles"|"engine">=await response.json();
-      return {...snapshot,profiles:snapshot.profiles.map(applyProfileConfirmation)};
+      const equipmentSha256=equipment.ok?(await equipment.text()).trim():"";
+      if (!/^[0-9a-f]{64}$/.test(equipmentSha256)) throw new Error("Không tải được phiên bản tài liệu trang bị.");
+      return {...snapshot,equipmentSha256,profiles:snapshot.profiles.map(applyProfileConfirmation)};
     });
     basePromise=pending;
     void pending.catch(()=>{if (basePromise===pending) basePromise=undefined;});
@@ -65,7 +69,11 @@ export async function loadCatalog(fresh=false): Promise<Catalog> {
     // Static data is still usable if browser storage is unavailable.
   }
   const lookup = new Map(reviews.map(r=>[r.id,r]));
-  return {...doc, engine:{version:ENGINE_VERSION, assumptions, profiles:engineProfiles},
+  const profiles=Object.fromEntries(eligibleProfiles(doc.profiles).map(profile=>{
+    const kit=skillKit(profile,undefined,true);
+    return [profile.id,{source:profile.source.section,moves:kit.map(skill=>skill.name)}];
+  }));
+  return {...doc, engine:{version:LIVE_ENGINE, assumptions:[...LIVE_LIMITS],profiles},
     issues:doc.issues.map(issue=>{
       const saved = lookup.get(`${doc.documents.base.version}:${issue.id}`);
       return {...issue, note:saved?.note??null, revision:saved?.revision??0,
@@ -74,35 +82,38 @@ export async function loadCatalog(fresh=false): Promise<Catalog> {
     battles:jobs.filter(j=>j.status==="COMPLETED").reduce((acc, j)=>acc+j.completed,0)};
 }
 
-export function reviewIssue(version: string, baseVersion:string, issue: Issue, state: Review["state"], note: string) {
-  const reviewNote = note.trim();
-  if (!reviewNote || reviewNote.length > 1000 || issue.state === "RESOLVED") {
-    return Promise.reject(new Error("Chỉ lưu vấn đề đang mở hoặc đã duyệt và lý do từ 1–1.000 ký tự."));
-  }
-  const id = `${baseVersion}:${issue.id}`;
-  return write<Review>(["reviews","history"], (tx, done, fail) => {
-    const reviews = tx.objectStore("reviews");
-    const lookup = reviews.get(id);
-    lookup.onsuccess = () => {
-      const previous = lookup.result as Review | undefined;
-      if ((previous?.revision ?? 0) !== issue.revision) {
-        fail(new Error("Phiên bản đã thay đổi. Tải lại dữ liệu."));
-        return;
-      }
-      const current = {id, state, note:reviewNote, revision:issue.revision + 1};
-      reviews.put(current);
-      const change: Change = {id:`${id}:${current.revision}`, entity:"audit", entity_id:issue.id,
-        version, created_at:new Date().toISOString(), previous:previous??null, current};
-      tx.objectStore("history").put(change);
-      done(current);
+export type SavedTeams={id:"teams"; dataHash:string; engine:string; teams:LiveTeam[]};
+export function readLiveTeams() {return read<SavedTeams|undefined>("live","teams");}
+export function readLiveCheckpoint() {return read<LiveCheckpoint|undefined>("live","benchmark");}
+export function saveLiveTeams(value:SavedTeams) {
+  return write<void>(["live"],tx=>{tx.objectStore("live").put(value);});
+}
+export function saveLiveCheckpoint(value:LiveCheckpoint) {
+  return write<void>(["live"],tx=>{tx.objectStore("live").put(value);});
+}
+export function discardLiveCheckpoint(runId:string) {
+  return write<void>(["live"],tx=>{
+    const store=tx.objectStore("live");
+    const request=store.get("benchmark");
+    request.onsuccess=()=>{if (request.result?.runId===runId) store.delete("benchmark");};
+  });
+}
+export function commitLiveBatch(runId:string,batch:LeagueBatch,activeMs:number) {
+  return write<LiveCheckpoint>(["live"],(tx,done,fail)=>{
+    const store=tx.objectStore("live");
+    const request=store.get("benchmark");
+    request.onsuccess=()=>{
+      const value=request.result as LiveCheckpoint|undefined;
+      if (!value||value.runId!==runId) {fail(new Error("Checkpoint đã bị thay thế hoặc đã hủy."));return;}
+      try {
+        const result=accumulateBatch(value,batch,activeMs);
+        store.put(result);
+        done(result);
+      } catch (error) {fail(error instanceof Error?error:new Error(String(error)));}
     };
   });
 }
 
-export async function history() {
-  const rows = await read<Change[]>("history");
-  return rows.sort((a,b)=>b.created_at.localeCompare(a.created_at));
-}
 export async function listJobs() {
   const rows = await read<Job[]>("jobs");
   return rows.sort((a,b)=>b.created_at.localeCompare(a.created_at)).slice(0,50);
@@ -129,20 +140,6 @@ export function selectBranch(profile:string, slot:string, branch:string) {
     };
   });
 }
-export function download(name:string, contents:string, type:string) {
-  const url = URL.createObjectURL(new Blob([contents], {type}));
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = name;
-  anchor.click();
-  setTimeout(()=>URL.revokeObjectURL(url), 1000);
-}
-export function exportCsv(data:Catalog) {
-  const header = ["id","name","stage",...stats.map(([key])=>key),"bst","source_line"];
-  const rows = data.profiles.map(p=>[p.id,p.name,p.stage,...stats.map(([key])=>p.stats[key]),p.bst,p.statsSource.line]);
-  download("pokeland-profiles.csv",[header,...rows].map(row=>row.map(v=>`"${String(v??"").replaceAll('"','""')}"`).join(",")).join("\n"),"text/csv;charset=utf-8");
-}
-
 /** Import completed results from the legacy JSON format without overwriting local runs. */
 export async function importLegacyReplays(file:File) {
   if (file.size > 32 * 1024 * 1024) throw new Error("Tệp vượt giới hạn 32 MB.");

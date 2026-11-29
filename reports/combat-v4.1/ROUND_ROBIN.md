@@ -1,5 +1,7 @@
 # Benchmark vòng tròn toàn bộ đội
 
+Tài liệu lưu trữ của v4.1. Bảng đang hoạt động dùng Unified live. [Báo cáo hiện hành](../combat-live/REPORT.md)
+
 Trong Lab, mở **Xếp hạng thử nghiệm → Vòng tròn toàn bộ đội**. Mặc định mở phân đội ưu tiên bổ trợ. Chọn **Toàn bộ tổ hợp** để xem hạng vòng tròn, số trận, thắng, hòa, thua và điểm của 680 đội. Các kết quả sáu đội mốc và thay thành viên nằm trong **Các nghiên cứu đối chứng**.
 
 - Toàn bộ 680 tổ hợp 3v3 hợp lệ từ 17 dạng đã hỗ trợ. Mỗi đội gặp 679 đối thủ, hai trận mỗi cặp và đảo bên ở trận thứ hai. Tổng cộng 230.860 cặp, 461.720 trận và 1.358 trận mỗi đội.
@@ -15,7 +17,7 @@ Trong Lab, mở **Xếp hạng thử nghiệm → Vòng tròn toàn bộ đội*
 | 4 | Miraidon · Koraidon · Archaludon | 1.334 | 0 | 24 | 4.002 |
 | 644 | Mega Necrozma · Necrozma Nhật thực · Necrozma Nguyệt thực | 133 | 0 | 1.225 | 399 |
 
-Kiểm tra lại bảng mặc định bằng `node tools/round-robin.mjs --check`. Để thử hồ sơ hoặc seed khác, ghi vào tệp riêng, ví dụ `node tools/round-robin.mjs --profile release-g10 --seed 42 --out /tmp/round-robin-g10.json`. Tệp bảng có mã băm catalog, cài đặt, số trận và kết quả đủ 680 đội. [Bảng điểm JSON](../../apps/web/public/catalog/round-robin-v41.json)
+Kiểm tra lại bảng mặc định bằng `node tools/round-robin.mjs --check`. Để thử hồ sơ hoặc seed khác, ghi vào tệp riêng, ví dụ `node tools/round-robin.mjs --profile release-g10 --seed 42 --out /tmp/round-robin-g10.json`. Tệp bảng có mã băm catalog, cài đặt, số trận và kết quả đủ 680 đội. [Bảng điểm JSON](../../reports/archive/catalog/round-robin-v41.json)
 
 
 ## Phân đội chỉ theo điểm
@@ -62,4 +64,4 @@ Giữ vị trí và hai thành viên đầu như ghi trong từng mẫu. Mỗi t
 
 Điểm 3.990 của đội Miraidon–Koraidon–Mega là kết quả của cả đội. Khi giữ nguyên cặp đó và đổi riêng thành viên thứ ba, Mega kém hơn Archaludon trong mẫu này. Mega vẫn có Neuroforce hỗ trợ đồng minh hệ Rồng. Tam Thần giữ các tương tác riêng của Mega, Nhật và Nguyệt. Khi chỉ xét thắng, mẫu thay Mega bằng Arceus có kết quả cao hơn. Quy tắc ưu tiên bổ trợ giữ Tam Thần để sử dụng đầy đủ bộ cơ chế, đồng thời bảng **Chỉ theo điểm** vẫn cho phép chọn theo mục tiêu thắng.
 
-Kiểm tra lại bằng `node tools/team-synergy-audit.mjs --check`. Phần đối chứng có trong bảng phân đội của Lab. [Dữ liệu đối chứng](../../apps/web/public/catalog/team-synergy-audit-v41.json) · [Quy tắc PvP](../../data/source/Pokeland_Legends_Co_che_PvP_v2.0.md) · [Hồ sơ Zygarde Flare](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L895)
+Kiểm tra lại bằng `node tools/team-synergy-audit.mjs --check`. Phần đối chứng có trong bảng phân đội của Lab. [Dữ liệu đối chứng](../../reports/archive/catalog/team-synergy-audit-v41.json) · [Quy tắc PvP](../../data/source/Pokeland_Legends_Co_che_PvP_v2.0.md) · [Hồ sơ Zygarde Flare](../../data/source/Pokeland_Legends_Ho_so_Pokemon_v1.9.md#L895)

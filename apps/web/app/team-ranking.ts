@@ -40,23 +40,6 @@ export function historicalMatches(body:string) {
   return Array.from(scenarios,([id,matches])=>({id,matches}));
 }
 
-export type BenchmarkLineup = {id:string;name:string;ids:string[];reused:string[]};
-export type TeamBenchmark = {
-  sourceVersion:string;sourceSha256:string;mechanicsSha256:string;engineVersion:string;modelVersion:string;
-  profileCount:number;repeatCount:number;seed:number;countPerPair:number;assumptions:string[];
-  lineups:BenchmarkLineup[];
-  scenarios:{id:string;scale:number;strategy:string;matches:BenchmarkMatch[]}[];
-};
-
-let cached:Promise<TeamBenchmark>|undefined;
-export function loadTeamBenchmark(url:string) {
-  cached ??= fetch(url).then(response=>{
-    if (!response.ok) throw new Error("Không tải được benchmark đội hình.");
-    return response.json() as Promise<TeamBenchmark>;
-  }).catch(error=>{cached=undefined;throw error;});
-  return cached;
-}
-
 /** Add equally sized scenarios while preserving the matchup orientation. */
 export function aggregateMatches(scenarios:{matches:BenchmarkMatch[]}[]) {
   const combined = new Map<string,BenchmarkMatch>();

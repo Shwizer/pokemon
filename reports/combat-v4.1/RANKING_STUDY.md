@@ -1,6 +1,8 @@
 # Xếp hạng và đội hình thử nghiệm v4.1
 
-Bộ dữ liệu có **1.060.992 trận** giữa các cấu hình nghiên cứu. Bảng ứng dụng trình bày thứ hạng riêng của từng cấu hình cùng khoảng từ các profile đã thử. Tất cả đội và matchup đều được đánh dấu thiếu dữ liệu xác minh trong game. [Dữ liệu tái lập](../../apps/web/public/catalog/research-ranking-v41.json)
+Tài liệu lưu trữ của v4.1. Bảng đang hoạt động dùng Unified live. [Báo cáo hiện hành](../combat-live/REPORT.md)
+
+Bộ dữ liệu có **1.060.992 trận** giữa các cấu hình nghiên cứu. Bảng ứng dụng trình bày thứ hạng riêng của từng cấu hình cùng khoảng từ các profile đã thử. Tất cả đội và matchup đều được đánh dấu thiếu dữ liệu xác minh trong game. [Dữ liệu tái lập](../../reports/archive/catalog/research-ranking-v41.json)
 
 | Khảo sát | Đội | Seed | Phạm vi |
 |---|---:|---:|---|

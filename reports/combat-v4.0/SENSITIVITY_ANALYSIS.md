@@ -57,4 +57,4 @@ Bốn profile không đổi bên thắng trong mẫu. Một số cơ chế ít c
 
 Hai chiều này khớp hướng nhận xét thực chiến định tính trong cấu hình đang dùng. Các con số là kết quả mô phỏng dưới sáu roster cố định và ba AI, không dùng làm tần suất game. Phân tích không hiệu chỉnh Speed hay sát thương để đạt các con số trên.
 
-[JSON kết quả](../../apps/web/public/catalog/experimental-ranking-v4.json) · [Trace mở màn](opening-comparison.ndjson.gz) · [Đối chiếu profile](MECHANIC_PROFILES.md) · [Mẫu kiểm thực chiến](GAME_VALIDATION_PROTOCOL.md)
+[JSON kết quả](../../reports/archive/catalog/experimental-ranking-v4.json) · [Trace mở màn](opening-comparison.ndjson.gz) · [Đối chiếu profile](MECHANIC_PROFILES.md) · [Mẫu kiểm thực chiến](GAME_VALIDATION_PROTOCOL.md)

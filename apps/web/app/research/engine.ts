@@ -18,16 +18,8 @@ const moves: Record<string, Move[]> = registry.moves;
 export const engineProfiles = Object.fromEntries(Object.entries(moves).map(([id, set]) => [
   id, {source: registry.sections[id as keyof typeof registry.sections], moves: set.map(m => m.name)},
 ]));
-export const blockedPairs = [["source-25-01", "source-25-05"]];
-
-export function teamProblem(team: Profile[]) {
-  const ids = new Set(team.map(p => p.id));
-  if (team.length > 3) return "Mỗi đội tối đa ba Pokémon.";
-  if (team.length !== ids.size) return "Một dạng chỉ xuất hiện một lần mỗi đội.";
-  if (team.some(p => p.archiveOnly)) return "Phân đội hiện hành chỉ dùng Arceus Sáng Thế CH Dynamax.";
-  if (blockedPairs.some(pair => pair.every(id => ids.has(id)))) return "Ceruledge và Armarouge không thể chung đội.";
-  return null;
-}
+import { teamProblem } from "./team-constraints.ts";
+export { teamProblem, blockedPairs } from "./team-constraints.ts";
 export function validateTeams(left: Profile[], right: Profile[], mode: RunRequest["mode"]) {
   if (mode === "strict") throw new Error("Strict Mode bị chặn: thiếu công thức sát thương cơ sở và tương tác hệ đã xác minh.");
   if (left.length !== right.length || left.length < 1 || left.length > 3) throw new Error("Chọn hai đội cùng kích thước từ 1 đến 3.");

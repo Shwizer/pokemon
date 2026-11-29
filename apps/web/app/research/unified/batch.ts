@@ -4,6 +4,7 @@ import { UNIFIED_VERSION, type Policy } from "./config.ts";
 import { requireDiagnostic } from "./gate.ts";
 import { EXPERIMENTAL_VERSION, RESEARCH_RELEASE, isReleaseProfile, historicalProfile, mechanicProfiles, profileId, type ProfileId } from "./profiles.ts";
 import { supportedIds } from "./skills.ts";
+import { LIVE_ENGINE, LIVE_LIMITS, LIVE_PROFILE, liveBattleOptions, eligibility } from "./live-model.ts";
 
 export const diagnosticNotes=[
   "Diagnostic 3v3 · coverage còn thiếu, kết quả chỉ phục vụ kiểm tra cơ chế.",
@@ -31,18 +32,21 @@ export function wilson(success:number,total:number,z=1.959963984540054) {
   const radius=z*Math.sqrt(p*(1-p)/total+z*z/(4*total*total))/denominator;
   return [Math.max(0,center-radius),Math.min(1,center+radius)];
 }
-export function runUnifiedBatch(profiles:Profile[],version:string,request:RunRequest,progress:(completed:number)=>void):RunResult {
-  const teams=diagnosticTeams(profiles,request);
+export function runUnifiedBatch(profiles:Profile[],version:string,request:RunRequest,progress:(completed:number)=>void,live=false):RunResult {
+  const checked=diagnosticTeams(profiles,request);
+  if (live&&checked.flat().some(profile=>eligibility(profile))) throw new Error("Có Pokémon chưa đủ điều kiện mô phỏng.");
+  const sort=(team:Profile[])=>[...team].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+  const teams=live?[sort(checked[0]),sort(checked[1])] as const:checked;
   if (!Number.isInteger(request.count)||request.count<1||request.count>1000||
     !Number.isInteger(request.seed)||request.seed<0||request.seed+request.count-1>0xffffffff) {
     throw new Error("Dùng 1–1000 trận và seed hợp lệ trong phạm vi 32 bit.");
   }
   const actorKeys=new Set(teams.flatMap((team,side)=>team.map(p=>side+":"+p.id)));
   for (const key of [...Object.keys(request.builds??{}),...Object.keys(request.variants??{})]) if (!actorKeys.has(key)) throw new Error("Đầu tư và nhánh chỉ áp dụng cho Pokémon đang chọn.");
-  const selected=profileId(request.profile??historicalProfile);
-  const compare=request.compareProfile===undefined?undefined:profileId(request.compareProfile);
+  const selected=live?LIVE_PROFILE:profileId(request.profile??historicalProfile);
+  const compare=live||request.compareProfile===undefined?undefined:profileId(request.compareProfile);
   if (compare===selected) throw new Error("Chọn hai hồ sơ khác nhau để đối chiếu.");
-  const first=runProfile(teams,version,request,selected,progress);
+  const first=runProfile(teams,version,request,selected,progress,0,live);
   const base={...first.summary,...(request.profile?{profile:selected}:{})};
   if (!compare) return base;
   const second=runProfile(teams,version,request,compare,progress,request.count);
@@ -67,7 +71,7 @@ export const traceSources=[
   {kind:"Đột phá và nhánh skill được chọn", rule:"Hồ sơ Đột phá v1.0", doc:"breakthrough", section:14, line:435},
 ] as const;
 function runProfile(teams:ReturnType<typeof diagnosticTeams>,version:string,request:RunRequest,selected:ProfileId,
-  progress:(completed:number)=>void,offset=0) {
+  progress:(completed:number)=>void,offset=0,live=false) {
   const policies=[policy(request.strategy),policy(request.rightStrategy??request.strategy)] as const;
   const winners:string[]=[];
   const counts={left:0,right:0,draw:0};
@@ -79,7 +83,8 @@ function runProfile(teams:ReturnType<typeof diagnosticTeams>,version:string,requ
   const example:SimulationSummary["example"]={winner:"draw",events:[]};
   let actions=0;
   for (let trial=0;trial<request.count;trial++) {
-    const battle=new Battle(teams,{profile:selected,seed:request.seed+trial,policies,trace:trial===0,
+    const battle=new Battle(teams,{...(live?{...liveBattleOptions(request.seed+trial,true,request.openingSide),trace:trial===0}
+      :{profile:selected,seed:request.seed+trial,policies,trace:trial===0}),
       config:{builds:request.builds,variants:request.variants,accuracy:request.calibration?.accuracy,highCritBonus:request.calibration?.highCritBonus}});
     const outcome=battle.run();
     actions+=outcome.actions;
@@ -94,7 +99,7 @@ function runProfile(teams:ReturnType<typeof diagnosticTeams>,version:string,requ
     }
     if (trial===0) {
       example.winner=outcome.winner;
-      if (request.profile||request.compareProfile) {
+      if (live||request.profile||request.compareProfile) {
         example.trace=outcome.events;
         example.ledger=outcome.ledger;
       }
@@ -120,11 +125,11 @@ function runProfile(teams:ReturnType<typeof diagnosticTeams>,version:string,requ
   }
   for (const summary of Object.values(totals)) for (const stat of Object.keys(summary)) summary[stat]/=request.count;
   const metadata=mechanicProfiles[selected];
-  const assumptions=request.profile||request.compareProfile?
+  const assumptions=live?[metadata.assumptions,...LIVE_LIMITS]:request.profile||request.compareProfile?
     [metadata.label+" · "+metadata.source,metadata.assumptions,...modelLimits,
       ...(request.calibration?["Đang dùng tham số Chính xác/Né hoặc bạo kích do người chạy nhập để đối chứng."]:[]),
       ...(Object.values(request.variants??{}).includes("zygarde-bt-3-1")?["Revelation Dance dùng 50% Nộ hiện có, áp lên địch còn sống sau khi trúng. Đột phá v1.0, §14."]:[])]:diagnosticNotes;
   const summary:SimulationSummary={counts,actionsMean:actions/request.count,leftWinInterval:wilson(counts.left,request.count),
-    assumptions,example,dataVersion:version,engineVersion:selected===historicalProfile?UNIFIED_VERSION:isReleaseProfile(selected)?RESEARCH_RELEASE:EXPERIMENTAL_VERSION,meanTotals:totals};
+    assumptions,example,dataVersion:version,engineVersion:live?LIVE_ENGINE:selected===historicalProfile?UNIFIED_VERSION:isReleaseProfile(selected)?RESEARCH_RELEASE:EXPERIMENTAL_VERSION,meanTotals:totals};
   return {summary,winners};
 }

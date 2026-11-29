@@ -8,8 +8,8 @@ import { catalogLeagueSettings, catalogRosterKey } from "../apps/web/app/researc
 import { teamProblem } from "../apps/web/app/research/engine.ts";
 
 const catalog=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/2.0.json",import.meta.url)));
-const snapshot=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/catalog-teams-v41.json",import.meta.url)));
-const league=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/catalog-league-v1.json",import.meta.url)));
+const snapshot=JSON.parse(readFileSync(new URL("../reports/archive/catalog/catalog-teams-v41.json",import.meta.url)));
+const league=JSON.parse(readFileSync(new URL("../reports/archive/catalog/catalog-league-v1.json",import.meta.url)));
 const byId=new Map(catalog.profiles.map(p=>[p.id,p]));
 const home=(id)=>snapshot.teams.find(team=>team.ids.includes(id)&&!team.borrowed.some(member=>member.id===id));
 

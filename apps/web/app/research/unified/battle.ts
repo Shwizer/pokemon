@@ -20,7 +20,8 @@ type TargetRecord = {
 export type CastRecord = {action:number; side:Side; skill:string; actor:string; aoe:boolean; offensive:boolean; targets:TargetRecord[]};
 export type TraceEvent = {eventId:number; action:number; time:number; event:string; [key:string]:unknown};
 type CastResolution = {actor:Unit; skill:Skill; immediateTurn:boolean; delayedMarks:Map<Unit,Unit>};
-type Options = {profile?:ProfileId; config?:Partial<Config>; seed?:number; policies?:readonly [Policy,Policy]; trace?:boolean; collectOpening?:boolean};
+type Options = {profile?:ProfileId; config?:Partial<Config>; seed?:number; policies?:readonly [Policy,Policy];
+  trace?:boolean; collectOpening?:boolean; benchmark?:boolean; openingSide?:Side};
 const four={dam:.15,crit:.15,def:.15,arm:.15};
 const blackWhite=["black-kyurem","white-kyurem"];
 const disable=["stun","freeze","sleep"];
@@ -48,6 +49,11 @@ export class Battle {
   readonly trace:boolean;
   readonly openingActors:Unit[]=[];
   private readonly collectOpening:boolean;
+  private readonly benchmark:boolean;
+  private readonly openingSide?:Side;
+  private firstAttack?:{side:Side;kos:number};
+  firstActor?:Unit;
+  openingTie=false;
   readonly queue:Unit[]=[];
   readonly focus=new Map<Unit,Map<Unit,number>>();
   readonly photon=new Map<Unit,{source:Unit; expires:number}[]>();
@@ -68,8 +74,10 @@ export class Battle {
     this.random=generator(this.seed);
     this.scheduleRandom=this.config.randomMode==="paired"?contextualGenerator(this.seed,["schedule-tie"]):()=>this.random();
     this.policies=options.policies??["aggressive","tactical"];
-    this.trace=options.trace??false;
+    this.benchmark=options.benchmark??false;
+    this.trace=!this.benchmark&&(options.trace??false);
     this.collectOpening=options.collectOpening??false;
+    this.openingSide=options.openingSide;
     if (this.profile!==historicalProfile) {
       const metadata=mechanicProfiles[this.profile];
       this.log("mechanic-profile",{profile:this.profile,source:metadata.source,assumptions:metadata.assumptions,config:this.config});
@@ -78,7 +86,7 @@ export class Battle {
       actor:event.source,action:this.actions,time:this.time}):undefined;
     const observe=this.trace?(event:string,detail:Record<string,unknown>)=>this.log(event,detail):undefined;
     this.units=profiles.flatMap((team,i)=>team.map(profile=>new Unit(profile,i as Side,this.config,ledger,observe)));
-    this.log("initialization",{units:this.units.map(u=>this.state(u))});
+    if (this.trace) this.log("initialization",{units:this.units.map(u=>this.state(u))});
     if (this.units.some(u=>!u.skills.length)) throw new Error("Diagnostic v3.6 chỉ hỗ trợ 17 hồ sơ trong sáu đội.");
     this.resonance=[0,1].map(side=>this.units.filter(u=>u.side===side&&u.resonant).length);
     for (const side of [0,1]) opening(this.units.filter(u=>u.side===side),this.config);
@@ -89,7 +97,7 @@ export class Battle {
       }
     }
     for (const unit of this.units.filter(u=>u.id==="zygarde-flare")) this.bind(unit,unit);
-    this.log("setup",{units:this.units.map(u=>this.state(u)),resonance:this.resonance});
+    if (this.trace) this.log("setup",{units:this.units.map(u=>this.state(u)),resonance:this.resonance});
   }
   allies(unit:Unit,alive=true) {return this.units.filter(u=>u.side===unit.side&&(!alive||u.alive));}
   enemies(unit:Unit) {return this.units.filter(u=>u.side!==unit.side&&u.alive);}
@@ -285,7 +293,7 @@ export class Battle {
     const loss=Math.max(0,before-t.hp);
     const after=t.hp;
     const record={component:c.kind,incoming,afterHeavy,absorbed,before,after,loss,ko:!t.alive&&!t.revive};
-    this.log("damage",{source:a.key,target:t.key,skill:skill?.id,...record,shieldBefore,shieldAfter:shield?.amount??0,
+    if (this.trace) this.log("damage",{source:a.key,target:t.key,skill:skill?.id,...record,shieldBefore,shieldAfter:shield?.amount??0,
       heavyArmor:t.has("heavy"),protectedShield:shield?.protected??false});
     if (a!==t) {
       const gain=100*loss/(this.config.rageHpFraction*t.maxHp);
@@ -308,7 +316,7 @@ export class Battle {
       t.revive=0;
       this.log("revive",{target:t.key,hp:t.hp});
     } else if (!t.alive) this.onKo(a,t,skill);
-    if (!direct) this.globals.push(record);
+    if (!direct&&!this.benchmark) this.globals.push(record);
     const reflected=t.reflect||(t.has("swipe-reflect") ? .6 : 0);
     if (direct&&a!==t&&loss>0&&reflected&&a.alive&&c.kind!=="true") {
       const reflect=special("reflect",loss*reflected);
@@ -971,7 +979,7 @@ export class Battle {
       ?this.enemies(u).map(unit=>({unit,collateral:true})):[];
     const record:CastRecord={action:this.actions,side:u.side,skill:s.id,actor:u.id,aoe:Boolean(s.aoe)||targets.length>1||extra.length>0,
       offensive:s.parts.length>0,targets:[]};
-    this.log("cast",{actor:u.key,skill:s.id,targets:s.parts.length?[...new Set([...primary,...extra].map(v=>v.unit.key))]:[],state:this.state(u),aoe:record.aoe});
+    if (this.trace) this.log("cast",{actor:u.key,skill:s.id,targets:s.parts.length?[...new Set([...primary,...extra].map(v=>v.unit.key))]:[],state:this.state(u),aoe:record.aoe});
     const contacted=new Set<Unit>();
     const chains=this.focus.get(u)??new Map<Unit,number>();
     const nextChains=new Map<Unit,number>();
@@ -986,21 +994,21 @@ export class Battle {
         components:[],ko:false,blocked:false,fullHpKo:false};
       if (parts.length) {
         record.targets.push(row);
-        const alreadyCounted=record.targets.some(previous=>previous!==row&&previous.target===t.id);
-        row.castsBeforeKo=t.received.length+(alreadyCounted?0:1);
+        const alreadyCounted=!this.benchmark&&record.targets.some(previous=>previous!==row&&previous.target===t.id);
+        if (!this.benchmark) row.castsBeforeKo=t.received.length+(alreadyCounted?0:1);
         const bonus=s.effect==="volt-flame"&&this.find(u,"black-kyurem")?2:0;
         const resonancePenalty=resonantDefenseFactor(this.config,this.resonance[u.side],t.resonant);
         const hit=accuracy(s,u,t,this.decision("accuracy",u.key,u.turn,s.id,t.key,row.phase),this.config.accuracy,bonus,resonancePenalty);
-        this.log("accuracy",{actor:u.key,target:t.key,skill:s.id,...hit});
+        if (this.trace) this.log("accuracy",{actor:u.key,target:t.key,skill:s.id,...hit});
         if (!hit.hit) {
-          if (!alreadyCounted) t.received.push({action:this.actions,skill:s.id,parts:0,loss:0});
+          if (!this.benchmark&&!alreadyCounted) t.received.push({action:this.actions,skill:s.id,parts:0,loss:0});
           continue;
         }
         if (t.guard) t.marks.set("guardian-ever",1);
         if (t.guard&&!s.guard) {
           t.guard--;
           row.blocked=true;
-          if (!alreadyCounted) t.received.push({action:this.actions,skill:s.id,parts:0,loss:0});
+          if (!this.benchmark&&!alreadyCounted) t.received.push({action:this.actions,skill:s.id,parts:0,loss:0});
           this.log("guardian",{actor:u.key,target:t.key,skill:s.id});
           continue;
         }
@@ -1032,10 +1040,12 @@ export class Battle {
         row.hpAfter=t.hp;
         row.ko=!t.alive;
         row.fullHpKo=row.ko&&row.hpBefore>=row.maxHp-1e-9;
-        const targetLoss=row.components.reduce((sum,c)=>sum+c.loss,0);
-        const previous=alreadyCounted?t.received.at(-1):undefined;
-        if (previous) {previous.parts+=row.components.length;previous.loss+=targetLoss;}
-        else t.received.push({action:this.actions,skill:s.id,parts:row.components.length,loss:targetLoss});
+        if (!this.benchmark) {
+          const targetLoss=row.components.reduce((sum,c)=>sum+c.loss,0);
+          const previous=alreadyCounted?t.received.at(-1):undefined;
+          if (previous) {previous.parts+=row.components.length;previous.loss+=targetLoss;}
+          else t.received.push({action:this.actions,skill:s.id,parts:row.components.length,loss:targetLoss});
+        }
         if (row.components.some(part=>part.incoming>0)) {
           if (!collateral) contacted.add(t);
           nextChains.set(t,Math.min(3,chain+1));
@@ -1055,7 +1065,10 @@ export class Battle {
       }
     }
     if (s.parts.length) this.focus.set(u,this.config.consecutiveFocus?nextChains:new Map([...chains,...nextChains]));
-    this.casts.push(record);
+    if (!this.benchmark) this.casts.push(record);
+    else if (this.actions===1&&record.offensive&&!this.firstAttack) {
+      this.firstAttack={side:record.side,kos:new Set(record.targets.filter(target=>target.ko).map(target=>target.target)).size};
+    }
     if (u.alive) this.postCast(u,s,record);
     this.last=u;
     return record;
@@ -1070,17 +1083,19 @@ export class Battle {
     }
     const extra=Boolean(actor);
     if (!actor) {
-      const scheduled=schedule(alive,this.scheduleRandom,this.config.tie);
+      const scheduled=schedule(alive,this.scheduleRandom,this.config.tie,this.actions===0?this.openingSide:undefined);
       if (!scheduled) return false;
       actor=scheduled.actor;
       this.time+=scheduled.elapsed;
+      if (scheduled.openingTie) this.openingTie=true;
     }
+    this.firstActor??=actor;
     this.actions++;
     if (this.collectOpening&&this.openingActors.length<6) this.openingActors.push(actor);
     actor.stats.turn++;
     actor.expire();
     if (this.bindLayers.get(actor)?.some(layer=>layer.expires<=actor.turn)) this.refreshBind(actor);
-    this.log("scheduled",{actor:actor.key,extra,state:this.state(actor),gauges:alive.map(u=>[u.key,u.gauge])});
+    if (this.trace) this.log("scheduled",{actor:actor.key,extra,state:this.state(actor),gauges:alive.map(u=>[u.key,u.gauge])});
     const disabled=this.start(actor);
     for (const burn of actor.burns) {
       if (!actor.alive) break;
@@ -1105,10 +1120,10 @@ export class Battle {
     const winner=timeout||!alive.length?"draw":alive[0].side===0?"left":"right";
     const endReason=timeout?(this.actions>=this.config.maxActions?"action-limit":"no-eligible-actor"):
       alive.length?"elimination":"mutual-ko";
-    const attack=this.casts.find(c=>c.action===1&&c.offensive);
+    const attack=this.benchmark?this.firstAttack:this.casts.find(c=>c.action===1&&c.offensive);
     const firstWipe=Boolean(attack&&this.actions===1&&winner===(attack.side===0?"left":"right")&&
-      new Set(attack.targets.filter(t=>t.ko).map(t=>t.target)).size===3);
-    this.log("battle-end",{winner,timeout,endReason,firstWipe,units:this.units.map(u=>this.state(u))});
+      ("kos" in attack?attack.kos:new Set(attack.targets.filter(t=>t.ko).map(t=>t.target)).size)===3);
+    if (this.trace) this.log("battle-end",{winner,timeout,endReason,firstWipe,units:this.units.map(u=>this.state(u))});
     return {winner,timeout,endReason,actions:this.actions,firstWipe,casts:this.casts,events:this.events,ledger:this.ledger,incidental:this.globals} as const;
   }
 }

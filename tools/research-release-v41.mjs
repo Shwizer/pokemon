@@ -8,7 +8,7 @@ const catalog=readFileSync(new URL("../apps/web/public/catalog/2.0.json",import.
 const started=performance.now();
 const report=buildReleaseStudy(JSON.parse(catalog).profiles,undefined,console.error);
 const body=JSON.stringify({...report,catalogSha256:createHash("sha256").update(catalog).digest("hex")})+"\n";
-const output=new URL("../apps/web/public/catalog/research-ranking-v41.json",import.meta.url);
+const output=new URL("../reports/archive/catalog/research-ranking-v41.json",import.meta.url);
 if (values.check) {
   if (readFileSync(output,"utf8")!==body) throw new Error("Research ranking differs from snapshot.");
 } else writeFileSync(output,body);

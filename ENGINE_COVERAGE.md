@@ -1,5 +1,8 @@
-# Độ bao phủ engine v0.3.0
+# Độ bao phủ engine
 
+Unified live dùng 17 dạng có bộ kỹ năng thực thi một phần. 74 dạng còn lại trong Pokédex hiện hành được loại khỏi mô phỏng và benchmark, có lý do trên web. Cơ chế đủ trong game chưa được chứng minh. Trang bị, đạo cụ, khuếch đại và các xác nhận mới về Bền, Kháng bạo, Né bạo còn thiếu triển khai. [Phạm vi Live Benchmark](reports/combat-live/REPORT.md)
+
+## Các mốc lịch sử
 
 Unified Mechanics v3.6 phục vụ diagnostic cho 17 hồ sơ. Xem [đối chiếu 68 mã và các hiệu ứng còn thiếu](reports/combat-v3.6/COVERAGE.md), [giả định](ASSUMPTIONS.md) và [kết quả nghiệm thu](reports/combat-v3.6/REPORT.md).
 
