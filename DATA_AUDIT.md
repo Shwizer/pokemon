@@ -3,7 +3,7 @@
 - Phụ lục PvP v2.0 có 12 mục và 68 mã tra cứu. G4/G6 là xác nhận một phần, G10/P2/GA7 là mô hình, Z7 là suy luận.
 - N1 cập nhật BST của Mega/Nhật thực/Nguyệt thực lần lượt thành 1109/958/958. Tra được chỉ số v1.9 từ hồ sơ. N5 xác nhận khóa Tuyệt Kỹ 3 hiệp và N6 sửa Photon Geyser Nguyệt thực sang CRIT.
 - Sáu đội tham chiếu đã đối chiếu BST và số dạng Cộng hưởng từ từng hồ sơ. Earth Devil và Ocean Devil được tra bằng tên loài mà chúng mô phỏng; hệ cơ thể cụ thể giữ theo mức chứng cứ.
-- Dữ liệu hiện hành áp dụng 10 xác nhận hệ ngày 29/11/2026, gồm Quái vật lòng đất (Earth Devil) hệ Đất/Lửa và Bậc thầy ảo ảnh (Master of Illusions) hệ Ác/Độc. [Bản ghi v1.0](apps/web/app/profile-confirmations.ts)
+- Dữ liệu hiện hành áp dụng 10 xác nhận hệ ngày 29/11/2026, gồm Quái vật lòng đất (Earth Devil) hệ Đất/Lửa và Bậc thầy ảo ảnh (Master of Illusions) hệ Ác/Độc. [Bản ghi v1.1](apps/web/app/profile-confirmations.ts)
 
 ## Hồ sơ nền và Đột phá
 
@@ -13,3 +13,10 @@
 - Ví dụ xác nhận ưu tiên gồm Dark Mewtwo X hệ Hồn/Ác, Foul Play tính hệ Thường, Throat Chop hệ Ác, Crushing Claw không thuộc tính, Dark Plot gây Harvest lên toàn địch. Thu Hồi được nhận diện là Harvest.
 - Dialga, Ho-Oh, Zygarde và Dark Mewtwo X nhận bộ đột phá đúng dạng. Các biến thể Primal Dialga, Dark Ho-Oh, Zygarde Flare và Mewtwo X thường có hồ sơ riêng.
 - Các mô tả xác suất, điều kiện, thứ tự hiệu ứng và cơ chế chưa thực thi vẫn có thể tra cứu theo dòng nguồn. Benchmark mục 19 là dữ liệu lịch sử.
+
+## Xác nhận bổ sung 29/11/2026 — v1.1
+
+- Ocean Devil → Quái vật biển cả (Nước/Băng); Shadow Lugia (Ác/Bay); Primal Dialga (Rồng/Ác); Armor Mewtwo (Siêu/Thép); Groudon Bá Chủ (Đất/Lửa).
+- Mewtwo X (Siêu/Đánh), Mewtwo Y (Siêu), Kyogre (Nước), Charizard X (Lửa/Rồng), Zoroark (Ác) được xác nhận đúng hệ tham chiếu.
+- Spell of the Unown → Vua Tháp Pha Lê (Lửa/Hồn), dạng Entei độc lập với Entei CH Dynamax; giữ ID `unown`, giữ tên cũ làm bí danh nhưng không dùng Entei làm bí danh độc lập. Hồn Tâm, Crystal Onix, Lusamine Nihilego, Pummel Urshifu giữ nguyên tên.
+- 53 hồ sơ có hệ trực tiếp sau xác nhận; 38 còn lại chỉ dùng hệ gốc tham chiếu ở bộ phân đội. Dữ liệu nguồn và chỉ số giữ nguyên.
