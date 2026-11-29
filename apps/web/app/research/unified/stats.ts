@@ -39,6 +39,7 @@ export class BattleStats {
   turn=0;
   locked=false;
   immuneDecrease=false;
+  holyBody=false;
   immuneCritDecrease=false;
   immuneDamDecrease=false;
 
@@ -88,7 +89,8 @@ export class BattleStats {
     const m:Modifier={...fields,order:fields.group?this.order++:undefined,target:this.target,duration:expires===null?null:duration!,expires};
     const before=this.record?this.measure(m.stat):0;
     if (once&&this.used.has(key)) {this.log(m,"duplicate",key,before);return false;}
-    if (fields.amount<0&&(this.immuneDecrease&&statKeys.includes(fields.stat as Stat)||
+    const immuneAttribute=(this.immuneDecrease||this.holyBody&&fields.stat!=="hp")&&statKeys.includes(fields.stat as Stat);
+    if (fields.amount<0&&(immuneAttribute||
         this.immuneCritDecrease&&fields.stat==="crit"||this.immuneDamDecrease&&fields.stat==="dam")) {
       this.log(m,"blocked",key,before);return false;
     }

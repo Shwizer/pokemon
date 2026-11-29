@@ -29,8 +29,8 @@ export function openEquipment(units:Unit[],decision:Decision) {
         break;
       case "ITEM-12":
       case "ITEM-13":
-        u.statuses.set("stat-immune",{rule:"PRO-01",source:u.key,expires:Infinity,protected:true});
-        u.stats.immuneDecrease=true;
+        u.statuses.set("holy-body",{rule:"PRO-01",source:u.key,expires:Infinity,protected:true});
+        u.stats.holyBody=true;
         break;
       case "ITEM-16":
       case "ITEM-41":

@@ -27,7 +27,8 @@ export function opening(team:Unit[],config:Config) {
     buff(deoxys,deoxys,{rule:"Base §25.8",key:"pressure",values:{crit:.03,def:.03,arm:.03,speed:.03}});
     buff(deoxys,deoxys,{rule:"Base §25.8",key:"moonblast-iii",values:{crit:.15}});
     buff(deoxys,deoxys,{rule:"Base §25.8",key:"wonder-room",values:{damage:.3,"element:Ác":-.35}});
-    for (const key of ["stat-immune","levitate"]) {
+    deoxys.stats.holyBody=true;
+    for (const key of ["holy-body","levitate"]) {
       deoxys.statuses.set(key,{rule:"Base §25.8",source:deoxys.key,expires:Infinity,protected:true});
     }
   }

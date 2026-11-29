@@ -111,6 +111,8 @@ for (const [id,item,stat] of [["black-kyurem","ITEM-12","dam"],["white-kyurem","
     equal(holder.stats.normalized(stat),holder.stats.initial[stat]*1.4);
     buff(holder,bare,{rule:"test",key:"down",values:{[stat]:-.5}});
     equal(holder.stats.normalized(stat),holder.stats.initial[stat]*1.4);
+    buff(holder,bare,{rule:"test",key:"hp-down",values:{hp:-.2}});
+    equal(holder.maxHp,holder.stats.initial.hp*.8);
     beginEquipmentTurn(bare,()=>{throw new Error("unequipped");});
   });
 }
@@ -315,7 +317,7 @@ test("Deoxys uses its four sourced slots, opening PRO, duration, recoil and Deta
   const [a]=battle.units;
   assert.deepEqual(a.skills.map(move=>move.name),["Moongeist Beam","Calm Mind","Psybeam","Giga Impact"]);
   equal(a.stats.normalized("crit"),a.stats.initial.crit*1.18);
-  assert.ok(a.has("levitate")&&a.stats.immuneDecrease);
+  assert.ok(a.has("levitate")&&a.stats.holyBody);
   equal(a.stats.factors("element:Ác"),.65);
   const [enemy]=battle.enemies(a);
   turn(a,1);
