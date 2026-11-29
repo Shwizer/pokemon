@@ -2,7 +2,7 @@
 
 **Phiên bản 1.0 — 29/11/2026**
 
-Nguồn: 7 ảnh giao diện thưởng đủ bộ và kỹ năng của bộ, 11 ảnh đạo cụ đeo và kỹ năng –T, 5 ảnh bộ khuếch đại 2 sao và văn bản về 17 đạo cụ dành riêng do người dùng cung cấp ngày 29/11/2026. Nội dung ghi lại mô tả trong game và quy ước người dùng; chưa kiểm thử thực chiến. Tài liệu độc lập với hồ sơ Pokémon và cơ chế PvP.
+Nguồn: 7 ảnh giao diện thưởng đủ bộ và kỹ năng của bộ, 11 ảnh đạo cụ đeo và kỹ năng –T, 5 ảnh bộ khuếch đại 2 sao và văn bản về 27 đạo cụ dành riêng do người dùng cung cấp ngày 29/11/2026. Nội dung ghi lại mô tả trong game và quy ước người dùng; chưa kiểm thử thực chiến. Tài liệu độc lập với hồ sơ Pokémon và cơ chế PvP.
 
 ## 1. Quy ước
 
@@ -176,8 +176,8 @@ USER_CONFIRMED: xác suất phát động đòn phụ của Sấm Sét (50%) và
 
 | Nhóm chỉ số | HP | DAM | CRIT | DEF | ARM | SPEED |
 |---|---:|---:|---:|---:|---:|---:|
-| A (10 đạo cụ phổ thông 2 sao Cộng Hưởng và Lustrous Orb mục 3.10) | +131.785 | +27.618 | +17.618 | +26.878 | +16.878 | +6.121 |
-| B (Nam Châm 2 sao và 16 đạo cụ dành riêng mục 3.8, 3.10) | +129.740 | +27.164 | +17.164 | +26.552 | +16.552 | +6.100 |
+| A (10 đạo cụ phổ thông 2 sao Cộng Hưởng và 4 đạo cụ dành riêng mục 3.10, 3.12) | +131.785 | +27.618 | +17.618 | +26.878 | +16.878 | +6.121 |
+| B (Nam Châm 2 sao và 23 đạo cụ dành riêng mục 3.8, 3.10, 3.12) | +129.740 | +27.164 | +17.164 | +26.552 | +16.552 | +6.100 |
 
 ### 3.3. Danh mục đạo cụ phổ thông
 
@@ -550,6 +550,120 @@ Nguồn: văn bản người dùng cung cấp ngày 29/11/2026 (DOCUMENTED_USER_
 
 Bảo Vệ-C khác Bảo Vệ–T (40% so với 30% DEF/ARM, cùng xác suất 50%, 2 hiệp). Phòng Ngự-T khác Phòng Ngự-C (20% so với 30% DEF/ARM). Không gộp hai kỹ năng khác cấp hoặc tự coi cùng một nhóm PRO là hiệu ứng giống nhau khi tên khác; cần đối chiếu định nghĩa gốc. Pulse không ghi hậu tố II, không tự thêm cấp.
 
+### 3.12. Đạo cụ dành riêng cho Pokémon — đợt 3
+
+Nguồn: văn bản người dùng cung cấp trong cuộc trò chuyện (DOCUMENTED_USER_TEXT; chưa có ảnh riêng để đối chiếu). Cả 10 đạo cụ đều ★★ (tối đa) • Truyền Cấp 30. Adamant Orb, Hồn Bạch Kim và Bóng Điện thuộc nhóm A; 7 đạo cụ còn lại thuộc nhóm B. Giữ nguyên nhãn và mô tả hiệu ứng, ghi riêng các điểm mâu thuẫn hoặc thiếu dữ liệu.
+
+| Nhóm | HP | DAM | CRIT | DEF | ARM | SPEED |
+|---|---:|---:|---:|---:|---:|---:|
+| A (ITEM-30, ITEM-33, ITEM-35) | +131.785 | +27.618 | +17.618 | +26.878 | +16.878 | +6.121 |
+| B (ITEM-29, ITEM-31–32, ITEM-34, ITEM-36–38) | +129.740 | +27.164 | +17.164 | +26.552 | +16.552 | +6.100 |
+
+| ID | Đạo cụ | Dành riêng (nhãn nguồn) | Nhóm chỉ số | Kỹ năng phụ |
+|---|---|---|---|---|
+| ITEM-29 | Đá C.H vụn nát 2 sao | Không ghi (mô tả nêu Dark Mewtwo) | B | DAM trung cấp (EXSK-12) |
+| ITEM-30 | Adamant Orb 2 Sao-Cộng Hưởng | Dialga | A | Phòng Ngự-T (TSK-07) |
+| ITEM-31 | Custap Berry 2 sao | MewtwoY cộng hưởng | B | Gene II (EXSK-13) |
+| ITEM-32 | Kén Hủy Diệt 2 sao | Yveltal cộng hưởng | B | Kiên Định II (EXSK-14) |
+| ITEM-33 | Hồn Bạch Kim 2 Sao-Cộng Hưởng | Giratina | A | Phòng Ngự-T (TSK-07) |
+| ITEM-34 | Darkess Robe 2 sao | Marshadow-Bá chủ | B | Thần Tốc-T (TSK-05) |
+| ITEM-35 | Bóng Điện 2 Sao-Cộng Hưởng | Pichu | A | Chuẩn-T (TSK-08) |
+| ITEM-36 | Blow Liquid Gold 2 sao | Melmetal bá chủ | B | Đánh Mạnh-T (TSK-02) |
+| ITEM-37 | Set Water Punch 2 sao | Urshifu bá chủ (Pummel) | B | Thần Tốc-T (TSK-05) |
+| ITEM-38 | Armor Steel Blade 2 sao | Corviknight Bá Chủ | B | Pressure II (EXSK-15) |
+
+#### ITEM-29 — Đá C.H vụn nát 2 sao
+
+- Dành riêng (nhãn nguồn): Không ghi (mô tả nêu Dark Mewtwo).
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
+- **Vụn Đá Cộng Hưởng 2 sao:** Nếu pokemon đeo đạo cụ này là Dark Mewtwo, thì uy lực skill và sát thương khắc chế tạo ra tăng 44%.
+- **DAM trung cấp:** Tăng 15% DAM.
+- Ghi chú kiểm toán: Nhãn dành riêng bị bỏ trống. Chỉ xác định Dark Mewtwo theo mô tả; chưa xác nhận dạng cụ thể, không tự gán Dark Mewtwo X.
+
+#### ITEM-30 — Adamant Orb 2 Sao-Cộng Hưởng
+
+- Dành riêng (nhãn nguồn): Dialga.
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm A.
+- **Adamant Orb 2 Sao-Cộng Hưởng:** Trân châu quý, nếu đeo cho Dialga, Dialga-Bá Chủ uy lực skill sẽ tăng 52%, tấn công gây ra sát thương chuyển hóa 15% thành trị HP.
+- **Phòng Ngự-T:** Tăng 20% DEF và ARM cho bản thân.
+- Ghi chú kiểm toán: Giữ cả Dialga và Dialga-Bá Chủ trong mô tả; không tự mở rộng sang Primal Dialga. Chưa rõ loại sát thương được chuyển thành HP.
+
+#### ITEM-31 — Custap Berry 2 sao
+
+- Dành riêng (nhãn nguồn): MewtwoY cộng hưởng.
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
+- **Custap Berry 2 sao:** Nếu đeo đạo cụ này cho MewtwoY cộng hưởng, thì tỉ lệ bạo kích của MewtwoY cộng hưởng tăng 21%, ST Bạo Kích tăng thêm 55%.
+- **Gene II:** Trong chiến đấu, MewtwoY cộng hưởng có thêm PRO: Speed Boost III, Long Ngữ III.
+- Ghi chú kiểm toán: Không gộp với các dạng Mewtwo khác.
+
+#### ITEM-32 — Kén Hủy Diệt 2 sao
+
+- Dành riêng (nhãn nguồn): Yveltal cộng hưởng.
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
+- **Kén Hủy Diệt 2 sao:** Nếu đeo cho Yveltal cộng hưởng, uy lực skill tăng 48%, Khiến kẻ địch tấn công bản thân mình bị trúng độc, mỗi hiệp mất 10% trị HP tối đa, hiệu quả duy trì 3 hiệp, chờ 5 hiệp, và giảm 48% hiệu quả trị liệu của tất cả pet phe địch.
+- **Kiên Định II:** Trong chiến đấu, Yveltal cộng hưởng có thêm PRO: Speed Boost III, Machamp III.
+- Ghi chú kiểm toán: Giữ cụm chờ 5 hiệp; chưa xác nhận CD toàn cục hay theo từng mục tiêu, thời điểm tick độc, cách cộng dồn/làm mới và thời hạn giảm trị liệu.
+
+#### ITEM-33 — Hồn Bạch Kim 2 Sao-Cộng Hưởng
+
+- Dành riêng (nhãn nguồn): Giratina.
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm A.
+- **Hồn Bạch Kim 2 Sao-Cộng Hưởng:** Trân châu phát sáng, nếu đeo cho Giratina sẽ tăng 50% DAM và CRIT, tấn công gây ra sát thương chuyển hóa 15% thành trị HP.
+- **Phòng Ngự-T:** Tăng 20% DEF và ARM cho bản thân.
+- Ghi chú kiểm toán: Tăng chỉ số DAM/CRIT, không phải uy lực kỹ năng. Chưa xác nhận phạm vi dạng Giratina và loại sát thương được chuyển thành HP.
+
+#### ITEM-34 — Darkess Robe 2 sao
+
+- Dành riêng (nhãn nguồn): Marshadow-Bá chủ.
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
+- **Darkess Robe 2 Stars:** Nếu đeo đạo cụ này cho Marshadow Bá Chủ, mỗi lần hành động có 60% tỉ lệ hút tất cả buff có lợi của phe địch, và xóa tất vả hiệu quả xấu của bản thân.
+- **Thần Tốc-T:** Khi vào trận, 40% tỉ lệ tăng 100% SPEED cho pet, kéo dài 1 hiệp.
+- Ghi chú kiểm toán: Giữ tên Darkess Robe và lỗi chữ nguồn. Chưa xác nhận hút buff là lấy/chuyển/sao chép, cách xử lý buff không thể giải trừ, điều kiện xóa debuff và phạm vi xác suất 60%.
+
+#### ITEM-35 — Bóng Điện 2 Sao-Cộng Hưởng
+
+- Dành riêng (nhãn nguồn): Pichu.
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm A.
+- **Bóng Điện 2 Sao-Cộng Hưởng:** Nếu đeo cho hệ Pikachu uy lực skill sẽ tăng 52%, sát thương khắc chế gây ra tăng 100%.
+- **Chuẩn-T:** Tăng 15% Trúng.
+- Ghi chú kiểm toán: Nhãn Pichu, hiệu ứng ghi hệ Pikachu; chưa xác nhận phạm vi họ tiến hóa, không tự gán cho toàn bộ pet hệ Điện.
+
+#### ITEM-36 — Blow Liquid Gold 2 sao
+
+- Dành riêng (nhãn nguồn): Melmetal bá chủ.
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
+- **Phun Vàng Lỏng 2 Stars:** Nếu đeo đạo cụ này cho Melmetal Dynamax, Melmetal Dynamax có thể tiến hành Gigantamax.
+- **Đánh Mạnh-T:** Tăng 12% DAM và CRIT.
+- Ghi chú kiểm toán: Nhãn Bá Chủ, hiệu ứng yêu cầu Dynamax. Chưa có cơ chế, chỉ số và kỹ năng Gigantamax; không tự tạo dạng mới.
+
+#### ITEM-37 — Set Water Punch 2 sao
+
+- Dành riêng (nhãn nguồn): Urshifu bá chủ (Pummel).
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
+- **Set Water Punch 2 Stars:** Nếu đeo đạo cụ này cho Pummel Urshifu, Pummel Urshifu Bá Chủ có thể tiến hành Gigantamax. Ban đầu nhận 3 tầng hiệu quả Pummel Urshifu, mỗi lần thả skill hệ nước có 50% tỉ lệ nhận thêm 1 tầng hiệu quả Punmel Urshif.
+- **Thần Tốc-T:** Khi vào trận, 40% tỉ lệ tăng 100% SPEED cho pet, kéo dài 1 hiệp.
+- Ghi chú kiểm toán: Giữ hai cách viết Pummel Urshifu/Punmel Urshif theo nguồn; không tạo hiệu ứng khác chỉ do lỗi tên. Chưa xác nhận hiệu ứng/trần tầng, phạm vi kích hoạt và cơ chế Gigantamax.
+
+#### ITEM-38 — Armor Steel Blade 2 sao
+
+- Dành riêng (nhãn nguồn): Corviknight Bá Chủ.
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
+- **Armor Steel Blade 2 sao:** Nếu đeo đạo cụ này là Corviknight Bá Chủ hoặc Corviknight-Dynamax, khi chiến đấu giảm sát thương cho tất cả pet phe ta tăng 28%, sát thương gây ra tăng 28%, sau khi pet phe ta đánh DAM ra bạo kích, sẽ nhận được hiệu quả hút HP 60%, duy trì 2 hiệp.
+- **Pressure II:** Corviknight khi chiến đấu sở hữu thêm PRO: Double Hit III, Moxie III.
+- Ghi chú kiểm toán: Nhãn Bá Chủ, mô tả thêm Dynamax. Chưa xác nhận phạm vi người hưởng hút HP, loại sát thương và cách đếm lần bạo kích, làm mới/cộng dồn buff; không tự chuyển DAM thành CRIT hay tăng uy lực.
+
+### 3.13. Kỹ năng phụ bổ sung — đợt 3
+
+| ID | Kỹ năng | Hiệu ứng hoặc PRO theo nguồn | Đạo cụ nguồn |
+|---|---|---|---|
+| EXSK-12 | DAM trung cấp | Tăng 15% DAM. | ITEM-29 |
+| EXSK-13 | Gene II | Speed Boost III, Long Ngữ III. | ITEM-31 |
+| EXSK-14 | Kiên Định II | Speed Boost III, Machamp III. | ITEM-32 |
+| TSK-08 | Chuẩn-T | Tăng 15% Trúng. | ITEM-35 |
+| EXSK-15 | Pressure II | Double Hit III, Moxie III. | ITEM-38 |
+
+Các kỹ năng phụ đã có được dùng lại, không tạo định nghĩa mới: Phòng Ngự-T (TSK-07) cho ITEM-30 và ITEM-33, Thần Tốc-T (TSK-05) cho ITEM-34 và ITEM-37, Đánh Mạnh-T (TSK-02) cho ITEM-36. DAM trung cấp không ghi hậu tố II, –T hoặc –C; ID EXSK-12 chỉ là mã nội bộ cho kỹ năng phụ riêng, không gán cấp II. Kiên Định II của Yveltal không đồng nhất với kỹ năng Kiên Định của set Sen Đỏ.
+
 ## 4. Những điểm chưa xác nhận để tích hợp mô phỏng
 
 | Mã | Phạm vi | Điểm cần làm rõ |
@@ -575,11 +689,16 @@ Bảo Vệ-C khác Bảo Vệ–T (40% so với 30% DEF/ARM, cùng xác suất 5
 | IT11 | Kỹ năng/PRO bổ sung | Nội dung Dragon Flame, Dragon Explosion, PRO và cấp chưa ghi; cơ chế cấp kỹ năng, tránh cộng trùng PRO. |
 | IT12 | Hỗ trợ đội | Cách tính “miễn giảm sát thương +20%”; Grassy Seed và Độc Tố Thần Kinh có áp dụng cho người đeo đủ hệ, thời hạn và cách cộng dồn. |
 | IT13 | Che Chở-T | Số lần kích hoạt, thời hạn, CD, làm mới/cộng dồn hộ thuẫn khi HP dưới 50%. |
-
 | IT14 | Lõi Lửa / Bảng Đá Huyền Thoại | Phạm vi điều kiện đồng đội/đối thủ, có cần Pokémon khác bản thân, cộng dồn uy lực, gấp đôi chỉ số, số lần hành động lại trong 3 hiệp và thời điểm buff mất hoặc giữ. |
 | IT15 | Rayquaza / Mewtwo X / Zygarde / Lugia | Phạm vi dạng được dùng đạo cụ; đếm lần bạo kích, trần cộng dồn +8% uy lực và ý nghĩa nhân đôi hiệu quả Silver Wing. |
 | IT16 | Round Flash | Tên Ball Lightning, Echo Zeraora, mã định dạng lỗi C:EDFF00FF>44%, phạm vi tăng uy lực và sát thương khắc chế; cấp Levitate. |
 | IT17 | Lustrous Orb | Cơ sở HP, thời điểm, thời hạn và cộng dồn khiên 30%; phạm vi dạng Palkia hợp lệ. |
+
+| IT18 | Dark Mewtwo / Dialga / Giratina / Bóng Điện | Phạm vi dạng đủ điều kiện, nhất là nhãn bỏ trống của Đá C.H vụn nát và nhãn Pichu so với hệ Pikachu. Phạm vi hút HP 15% của Adamant Orb và Hồn Bạch Kim. |
+| IT19 | Kén Hủy Diệt | CD 5 hiệp theo pet hay mục tiêu, cơ chế tick độc 10% HP tối đa, thời hạn và cộng dồn giảm trị liệu 48%. |
+| IT20 | Darkess Robe | Hút buff là lấy hay sao chép, ngoại lệ buff không thể xóa, xác suất 60% có bao gồm xóa debuff hay không. |
+| IT21 | Melmetal / Pummel Urshifu | Cơ chế Gigantamax, điều kiện dạng, hiệu ứng và trần tầng Pummel Urshifu; chưa có dữ liệu để triển khai. |
+| IT22 | Armor Steel Blade | Cơ sở giảm/tăng sát thương 28% toàn đội, đối tượng nhận hút HP 60% khi bạo kích DAM, cách cộng dồn và thời hạn. |
 
 ## 5. Nhật ký
 
@@ -596,3 +715,5 @@ Bảo Vệ-C khác Bảo Vệ–T (40% so với 30% DEF/ARM, cùng xác suất 5
 - v1.0 (đợt 1 đạo cụ dành riêng ngày 29/11/2026): thêm ITEM-12–ITEM-19, 8 đạo cụ dành riêng, 7 định nghĩa kỹ năng phụ mới (1 –T, 2 –C, 4 kỹ năng riêng cấp II). Tổng 19 đạo cụ, 12 định nghĩa kỹ năng phụ, 5 bộ khuếch đại, 7 set. Nguồn văn bản, chưa tích hợp engine; còn các đợt đạo cụ dành riêng tiếp theo.
 
 - v1.0 (đợt 2 đạo cụ dành riêng ngày 29/11/2026): thêm ITEM-20–ITEM-28, 9 đạo cụ và 9 định nghĩa kỹ năng phụ mới (1 –T, 1 –C, 7 kỹ năng riêng, trong đó Pulse không ghi cấp II). Tổng 28 đạo cụ (11 phổ thông, 17 dành riêng), 21 định nghĩa kỹ năng phụ (7 –T, 3 –C, 11 riêng), 5 bộ khuếch đại, 7 set. Giữ nguyên nguồn văn bản, chưa tích hợp engine.
+
+- v1.0 (đợt 3 đạo cụ dành riêng): thêm ITEM-29–ITEM-38, 10 đạo cụ, 5 định nghĩa kỹ năng phụ mới (1 –T, 4 riêng); dùng lại 5 liên kết kỹ năng phụ đã có. Tổng 38 đạo cụ (11 phổ thông, 27 dành riêng), 26 định nghĩa kỹ năng phụ (8 –T, 3 –C, 15 riêng), 5 bộ khuếch đại, 7 set. Nhóm A có 14 đạo cụ, nhóm B có 24. Nguồn văn bản; chưa tích hợp Combat Engine.
