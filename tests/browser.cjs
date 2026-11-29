@@ -63,7 +63,10 @@ async function run() {
 
     await page.getByRole("link",{name:"Benchmark & Ranking",exact:true}).click();
     await page.getByText("Chưa benchmark.",{exact:true}).waitFor();
-    await page.getByText(/Đối chứng cấu hình Phase 2 · 18 dạng Level 1/).waitFor();
+    await page.getByText("Giải tham chiếu · 18 dạng Level 1",{exact:true}).waitFor();
+    await page.getByText(/Benchmark chính đang khóa.*0 hiện có/).waitFor();
+    await page.getByText(/reference-v41.*F₀ = 150, r = 25%, k = 7\/15.*chưa xác minh/).waitFor();
+    await page.getByText(/Nộ theo mô hình.*hai trận đảo phe/).waitFor();
     assert.equal(await page.getByRole("table").count(),0);
     const start=page.getByRole("button",{name:"Chạy Benchmark",exact:true});
     const progress=page.getByRole("progressbar",{name:"Tiến độ benchmark"});
