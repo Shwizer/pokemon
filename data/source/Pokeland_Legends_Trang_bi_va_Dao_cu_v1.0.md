@@ -2,7 +2,7 @@
 
 **Phiên bản 1.0 — 29/11/2026**
 
-Nguồn: 7 ảnh giao diện thưởng đủ bộ và kỹ năng của bộ, 11 ảnh đạo cụ đeo và kỹ năng –T, 5 ảnh bộ khuếch đại 2 sao và văn bản về 27 đạo cụ dành riêng do người dùng cung cấp ngày 29/11/2026. Nội dung ghi lại mô tả trong game và quy ước người dùng; chưa kiểm thử thực chiến. Tài liệu độc lập với hồ sơ Pokémon và cơ chế PvP.
+Nguồn: 7 ảnh giao diện thưởng đủ bộ và kỹ năng của bộ, 11 ảnh đạo cụ đeo và kỹ năng –T, 5 ảnh bộ khuếch đại 2 sao và văn bản về 28 đạo cụ dành riêng do người dùng cung cấp ngày 29/11/2026. Nội dung ghi lại mô tả trong game và quy ước người dùng; chưa kiểm thử thực chiến. Tài liệu độc lập với hồ sơ Pokémon và cơ chế PvP.
 
 ## 1. Quy ước
 
@@ -177,7 +177,7 @@ USER_CONFIRMED: xác suất phát động đòn phụ của Sấm Sét (50%) và
 | Nhóm chỉ số | HP | DAM | CRIT | DEF | ARM | SPEED |
 |---|---:|---:|---:|---:|---:|---:|
 | A (10 đạo cụ phổ thông 2 sao Cộng Hưởng và 4 đạo cụ dành riêng mục 3.10, 3.12) | +131.785 | +27.618 | +17.618 | +26.878 | +16.878 | +6.121 |
-| B (Nam Châm 2 sao và 23 đạo cụ dành riêng mục 3.8, 3.10, 3.12) | +129.740 | +27.164 | +17.164 | +26.552 | +16.552 | +6.100 |
+| B (Nam Châm 2 sao và 24 đạo cụ dành riêng mục 3.8, 3.10, 3.12, 3.14) | +129.740 | +27.164 | +17.164 | +26.552 | +16.552 | +6.100 |
 
 ### 3.3. Danh mục đạo cụ phổ thông
 
@@ -664,6 +664,27 @@ Nguồn: văn bản người dùng cung cấp trong cuộc trò chuyện (DOCUME
 
 Các kỹ năng phụ đã có được dùng lại, không tạo định nghĩa mới: Phòng Ngự-T (TSK-07) cho ITEM-30 và ITEM-33, Thần Tốc-T (TSK-05) cho ITEM-34 và ITEM-37, Đánh Mạnh-T (TSK-02) cho ITEM-36. DAM trung cấp không ghi hậu tố II, –T hoặc –C; ID EXSK-12 chỉ là mã nội bộ cho kỹ năng phụ riêng, không gán cấp II. Kiên Định II của Yveltal không đồng nhất với kỹ năng Kiên Định của set Sen Đỏ.
 
+### 3.14. Đạo cụ dành riêng cho Pokémon — đợt cuối
+
+Nguồn: văn bản người dùng cung cấp trong cuộc trò chuyện (DOCUMENTED_USER_TEXT). Người dùng xác nhận đã gửi hết danh sách của đợt thu thập này; không suy ra danh sách bao phủ mọi vật phẩm trong game.
+
+| ID | Đạo cụ | Dành riêng (nhãn nguồn) | Nhóm chỉ số | Kỹ năng phụ |
+|---|---|---|---|---|
+| ITEM-39 | Energy Storage Core 2 sao | Eternatus | B | Powered Core II (EXSK-16) |
+
+#### ITEM-39 — Energy Storage Core 2 sao
+
+- Dành riêng (nhãn nguồn): Eternatus.
+- Cấp: ★★ (tối đa) • Truyền Cấp 30; chỉ số nhóm B.
+- Chỉ số: HP +129.740 | DAM +27.164 | CRIT +17.164 | DEF +26.552 | ARM +16.552 | Speed +6.100.
+- **Energy Storage Core 2 sao:** Nếu pet trang bị đạo cụ đeo này là Eternatus, thì trong hoàn cảnh không dynamax, hiệu quả có hiệu lực với thuộc tính bất kỳ của tất cả pet phe ta. Đồng thời uy lực skill tăng 44%.
+- **Powered Core II:** Eternatus khi chiến đấu sở hữu thêm PRO: Double Hit III, Draco Limit III.
+- Ghi chú kiểm toán: Đối chiếu hồ sơ nền v1.9 mục 10: Eternamax đầu lượt cấp +100% ST, +50% DEF/ARM, giảm 90% phần ST khắc hệ nhận cho đồng minh Yêu/Đánh trong 3 lượt; đầu lượt cấp +100% ST khắc hệ 1 lượt cho toàn phe. Cần xác nhận đạo cụ mở rộng nhóm hiệu ứng nào sang mọi hệ, “hoàn cảnh không dynamax” nghĩa là gì, và +44% uy lực áp dụng cho riêng Eternatus hay toàn đội. Dynamax Origin ghi hiệu ứng chuyển hệ và kỹ năng thêm của đạo cụ không có hiệu lực; chưa xác nhận tương tác với Powered Core II.
+
+| ID | Kỹ năng phụ | PRO theo nguồn | Đạo cụ nguồn |
+|---|---|---|---|
+| EXSK-16 | Powered Core II | Double Hit III, Draco Limit III. | ITEM-39 |
+
 ## 4. Những điểm chưa xác nhận để tích hợp mô phỏng
 
 | Mã | Phạm vi | Điểm cần làm rõ |
@@ -693,12 +714,13 @@ Các kỹ năng phụ đã có được dùng lại, không tạo định nghĩa
 | IT15 | Rayquaza / Mewtwo X / Zygarde / Lugia | Phạm vi dạng được dùng đạo cụ; đếm lần bạo kích, trần cộng dồn +8% uy lực và ý nghĩa nhân đôi hiệu quả Silver Wing. |
 | IT16 | Round Flash | Tên Ball Lightning, Echo Zeraora, mã định dạng lỗi C:EDFF00FF>44%, phạm vi tăng uy lực và sát thương khắc chế; cấp Levitate. |
 | IT17 | Lustrous Orb | Cơ sở HP, thời điểm, thời hạn và cộng dồn khiên 30%; phạm vi dạng Palkia hợp lệ. |
-
 | IT18 | Dark Mewtwo / Dialga / Giratina / Bóng Điện | Phạm vi dạng đủ điều kiện, nhất là nhãn bỏ trống của Đá C.H vụn nát và nhãn Pichu so với hệ Pikachu. Phạm vi hút HP 15% của Adamant Orb và Hồn Bạch Kim. |
 | IT19 | Kén Hủy Diệt | CD 5 hiệp theo pet hay mục tiêu, cơ chế tick độc 10% HP tối đa, thời hạn và cộng dồn giảm trị liệu 48%. |
 | IT20 | Darkess Robe | Hút buff là lấy hay sao chép, ngoại lệ buff không thể xóa, xác suất 60% có bao gồm xóa debuff hay không. |
 | IT21 | Melmetal / Pummel Urshifu | Cơ chế Gigantamax, điều kiện dạng, hiệu ứng và trần tầng Pummel Urshifu; chưa có dữ liệu để triển khai. |
 | IT22 | Armor Steel Blade | Cơ sở giảm/tăng sát thương 28% toàn đội, đối tượng nhận hút HP 60% khi bạo kích DAM, cách cộng dồn và thời hạn. |
+
+| IT23 | Eternatus — Energy Storage Core | Hiệu quả mở rộng mọi hệ (đối chiếu Eternamax), điều kiện không Dynamax, đối tượng hưởng +44% uy lực, tương tác Powered Core II với Dynamax Origin. |
 
 ## 5. Nhật ký
 
@@ -717,3 +739,5 @@ Các kỹ năng phụ đã có được dùng lại, không tạo định nghĩa
 - v1.0 (đợt 2 đạo cụ dành riêng ngày 29/11/2026): thêm ITEM-20–ITEM-28, 9 đạo cụ và 9 định nghĩa kỹ năng phụ mới (1 –T, 1 –C, 7 kỹ năng riêng, trong đó Pulse không ghi cấp II). Tổng 28 đạo cụ (11 phổ thông, 17 dành riêng), 21 định nghĩa kỹ năng phụ (7 –T, 3 –C, 11 riêng), 5 bộ khuếch đại, 7 set. Giữ nguyên nguồn văn bản, chưa tích hợp engine.
 
 - v1.0 (đợt 3 đạo cụ dành riêng): thêm ITEM-29–ITEM-38, 10 đạo cụ, 5 định nghĩa kỹ năng phụ mới (1 –T, 4 riêng); dùng lại 5 liên kết kỹ năng phụ đã có. Tổng 38 đạo cụ (11 phổ thông, 27 dành riêng), 26 định nghĩa kỹ năng phụ (8 –T, 3 –C, 15 riêng), 5 bộ khuếch đại, 7 set. Nhóm A có 14 đạo cụ, nhóm B có 24. Nguồn văn bản; chưa tích hợp Combat Engine.
+
+- v1.0 (kết thúc đợt thu thập đạo cụ): thêm ITEM-39 và EXSK-16. Tổng 39 đạo cụ (11 phổ thông, 28 dành riêng), 27 định nghĩa kỹ năng phụ (8 –T, 3 –C, 16 riêng), 5 bộ khuếch đại, 7 set. Nhóm A có 14, nhóm B có 25 đạo cụ. Người dùng xác nhận hết danh sách đợt này. Chờ giải đáp cơ chế và PRO; chưa tích hợp Combat Engine.
