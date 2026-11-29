@@ -1,3 +1,4 @@
+import { planEffects } from "./mechanic-registry.ts";
 import type { Effect } from "./combat-schema.ts";
 import type { Profile, Stat } from "../../data";
 import { normalizeElement } from "../type-chart.ts";
@@ -18,6 +19,7 @@ export class Unit {
   readonly stats:BattleStats;
   readonly skills:ReturnType<typeof skillKit>;
   readonly gear?:GearBuild;
+  readonly mechanicsByPoint?: ReturnType<typeof planEffects>;
   readonly mechanics?:readonly Effect[];
   readonly traits?:readonly string[];
   hp:number;
@@ -43,7 +45,7 @@ export class Unit {
   get alive() {return this.hp>0;}
   get maxHp() {return this.stats.normalized("hp");}
   constructor(profile:Profile, side:Side, config:Config, ledger?: (event:LedgerEvent)=>void,
-    observe?: (event:string,detail:Record<string,unknown>)=>void) {
+    observe?: (event:string,detail:Record<string,unknown>)=>void,benchmark=false) {
     this.observe=observe;
     this.side=side;
     this.id=profile.id;
@@ -59,8 +61,9 @@ export class Unit {
     this.stats=new BattleStats(this.key,initialBattleStats(profile.stats,config.scale,breakthrough),config.scale,ledger);
     const kit=combatKit(this.id);
     this.mechanics=kit?.effects;
+    this.mechanicsByPoint=this.mechanics?planEffects(this.mechanics):undefined;
     this.traits=kit?.traits;
-    this.skills=skillKit(profile,config.variants?.[this.key],config.sourceCorrections,config.phase2,config.allowPartial);
+    this.skills=skillKit(profile,config.variants?.[this.key],config.sourceCorrections,config.phase2,config.allowPartial,benchmark);
     const unlocked=artifactSkill(this.gear);
     if (unlocked) this.skills.push(unlocked);
     this.hp=this.maxHp;

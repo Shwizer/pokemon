@@ -31,6 +31,35 @@ async function run() {
     await page.goto(origin);
     await page.getByRole("heading",{name:"Pokeland Legends Lab"}).waitFor();
     await page.getByRole("link",{name:"Pokédex",exact:true}).click();
+    const dexTable=page.locator(".table-wrap table");
+    await dexTable.locator("tbody tr").first().waitFor();
+    const sortHeaders=dexTable.locator("thead th");
+    assert.equal(await sortHeaders.nth(0).getAttribute("aria-sort"),"ascending");
+    const names=()=>dexTable.locator("tbody tr .profileName").allTextContents();
+    const initialNames=await names();
+    assert.deepEqual(initialNames,[...initialNames].sort((a,b)=>a.localeCompare(b,"vi")));
+    for (const [key,label,index] of [["hp","HP",2],["dam","DAM",3],["crit","CRIT",4],["def","DEF",5],["arm","ARM",6],["speed","Speed",7],["bst","BST",8]]) {
+      const button=dexTable.getByRole("button",{name:"Sắp xếp theo "+label,exact:true});
+      for (const direction of ["descending","ascending"]) {
+        await button.click();
+        assert.equal(await sortHeaders.nth(index).getAttribute("aria-sort"),direction);
+        assert.equal(await page.getByLabel("Sắp xếp",{exact:true}).inputValue(),key);
+        const cells=await dexTable.locator(`tbody tr td:nth-child(${index+1})`).allTextContents();
+        const values=cells.filter(s=>s.trim()!=="—").map(Number);
+        assert.ok(values.length>1);
+        assert.deepEqual(values,[...values].sort((a,b)=>direction==="ascending"?a-b:b-a));
+        const missing=cells.indexOf("—");
+        if(missing>=0)assert.ok(cells.slice(missing).every(s=>s==="—"));
+      }
+    }
+    await page.getByLabel("Sắp xếp",{exact:true}).selectOption("hp");
+    assert.equal(await sortHeaders.nth(2).getAttribute("aria-sort"),"descending");
+    await dexTable.getByRole("button",{name:"Sắp xếp theo Pokémon",exact:true}).click();
+    assert.equal(await sortHeaders.nth(0).getAttribute("aria-sort"),"ascending");
+    assert.deepEqual(await names(),initialNames);
+    await dexTable.getByRole("button",{name:"Sắp xếp theo Pokémon",exact:true}).click();
+    assert.equal(await sortHeaders.nth(0).getAttribute("aria-sort"),"descending");
+    assert.deepEqual(await names(),[...initialNames].sort((a,b)=>b.localeCompare(a,"vi")));
     await page.goto(origin+"/#dex/source-25-46");
     await page.getByRole("heading",{name:"Quái vật biển cả",exact:true}).waitFor();
     await page.getByText("Chưa có bộ kỹ năng trong Unified",{exact:true}).waitFor();
@@ -63,7 +92,10 @@ async function run() {
 
     await page.getByRole("link",{name:"Benchmark & Ranking",exact:true}).click();
     await page.getByText("Chưa benchmark.",{exact:true}).waitFor();
-    await page.getByText(/Đối chứng cấu hình Phase 2 · 18 dạng Level 1/).waitFor();
+    await page.getByText("Giải tham chiếu · 18 dạng Level 1",{exact:true}).waitFor();
+    await page.getByText(/Benchmark chính đang khóa.*0 hiện có/).waitFor();
+    await page.getByText(/reference-v41.*F₀ = 150, r = 25%, k = 7\/15.*chưa xác minh/).waitFor();
+    await page.getByText(/Nộ theo mô hình.*hai trận đảo phe/).waitFor();
     assert.equal(await page.getByRole("table").count(),0);
     const start=page.getByRole("button",{name:"Chạy Benchmark",exact:true});
     const progress=page.getByRole("progressbar",{name:"Tiến độ benchmark"});

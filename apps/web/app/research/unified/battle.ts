@@ -1,3 +1,4 @@
+import { researchParameters } from "./research-model.ts";
 import type { Profile } from "../../data";
 import { configuration, contextualGenerator, criticalChance, generator, resonantDefenseFactor, type Config, type Policy } from "./config.ts";
 import { accuracy, avoidanceStates } from "./accuracy.ts";
@@ -8,7 +9,7 @@ import { beginEquipmentTurn, endEquipmentTurn, equipmentCritGrowth, equipmentDef
 import { galarIds, guardian, necroIds, opening, teamIds } from "./opening.ts";
 import { historicalProfile, mechanicProfiles, profileConfig, type ProfileId } from "./profiles.ts";
 import { schedule } from "./scheduler.ts";
-import { applyEffects } from "./mechanic-registry.ts";
+import { applyPlannedEffects, applyEffects } from "./mechanic-registry.ts";
 import { special, type Component, type Skill } from "./skills.ts";
 import type { LedgerEvent, Modifier } from "./stats.ts";
 import { buff, Unit, type Side } from "./unit.ts";
@@ -90,7 +91,7 @@ export class Battle {
     const ledger=this.trace?(event:LedgerEvent)=>this.ledger.push({...event,eventId:++this.eventId,
       actor:event.source,action:this.actions,time:this.time}):undefined;
     const observe=this.trace?(event:string,detail:Record<string,unknown>)=>this.log(event,detail):undefined;
-    this.units=profiles.flatMap((team,i)=>team.map(profile=>new Unit(profile,i as Side,this.config,ledger,observe)));
+    this.units=profiles.flatMap((team,i)=>team.map(profile=>new Unit(profile,i as Side,this.config,ledger,observe,this.benchmark)));
     this.gearActive=this.units.some(unit=>Boolean(unit.gear));
     if (this.trace) this.log("initialization",{units:this.units.map(u=>this.state(u))});
     if (this.units.some(u=>!u.skills.length)) throw new Error("Hồ sơ chưa có bộ kỹ năng trong cấu hình Unified này.");
@@ -255,9 +256,9 @@ export class Battle {
     if (a!==t) a.gain(50,"G6:ko",t.key);
     if (this.gearActive&&a.side!==t.side&&a.alive) growOnEquipmentKo(a);
     this.log("ko",{source:a.key,target:t.key,skill:skill?.id,cause:skill?"skill-component":"secondary-or-cost"});
-    if (a.mechanics) applyEffects(a.mechanics,"ko",{battle:this,owner:a,target:t,ownKo:a.side!==t.side,key:skill?.id});
+    if (a.mechanicsByPoint?.ko) applyPlannedEffects(a.mechanicsByPoint.ko,{battle:this,owner:a,target:t,ownKo:a.side!==t.side,key:skill?.id});
     for (const u of this.units.filter(v=>v.alive)) {
-      if (u.mechanics?.some(effect=>effect.at==="battle-ko")) applyEffects(u.mechanics,"battle-ko",{battle:this,owner:u,target:t,key:t.key});
+      if (u.mechanicsByPoint?.["battle-ko"]) applyPlannedEffects(u.mechanicsByPoint["battle-ko"],{battle:this,owner:u,target:t,key:t.key});
       if (u.traits?.includes("ko-reset")) u.cooldowns.clear();
       if (u.id==="miraidon") {
         const n=u.bump("miraidon-ko");
@@ -328,9 +329,9 @@ export class Battle {
       this.log("revive",{target:t.key,hp:t.hp});
     } else if (!t.alive) this.onKo(a,t,skill);
     if (!direct&&!this.benchmark) this.globals.push(record);
-    if (direct&&a!==t&&incoming>0&&t.mechanics?.some(effect=>effect.at==="incoming-component")) {
+    if (direct&&a!==t&&incoming>0&&t.mechanicsByPoint?.["incoming-component"]) {
       const key=(skill?.id??c.kind)+":"+t.bump("schema-incoming-sequence");
-      applyEffects(t.mechanics,"incoming-component",{battle:this,owner:t,target:a,loss,key});
+      applyPlannedEffects(t.mechanicsByPoint["incoming-component"],{battle:this,owner:t,target:a,loss,key});
     }
     const reflected=t.reflect||(t.has("swipe-reflect") ? .6 : 0);
     if (direct&&a!==t&&loss>0&&reflected&&a.alive&&c.kind!=="true") {
@@ -361,7 +362,7 @@ export class Battle {
   sacrifice(unit:Unit,amount:number) {return this.hit(unit,unit,amount,special("true",amount),undefined,false);}
   start(u:Unit) {
     if (u.gear) beginEquipmentTurn(u,(target,amount)=>this.heal(target,amount));
-    if (u.mechanics) applyEffects(u.mechanics,"turn-start",{battle:this,owner:u});
+    if (u.mechanicsByPoint?.["turn-start"]) applyPlannedEffects(u.mechanicsByPoint["turn-start"],{battle:this,owner:u});
     const foes=this.enemies(u);
     const allies=this.allies(u);
     const id=u.id;
@@ -383,9 +384,9 @@ export class Battle {
       if (u.turn===1) {
         this.queue.push(u);
       }
-      if ((u.turn-1)%10===0||this.decision("ash",u.key,u.turn)()<.2) {
+      if ((u.turn-1)%researchParameters.afterglow.period===0||this.decision("ash",u.key,u.turn)()<researchParameters.afterglow.chance) {
         this.ash(u,2);
-        u.revive=.3;
+        u.revive=researchParameters.afterglow.revive;
       }
     }
     if (id==="zygarde-flare") {
@@ -399,7 +400,7 @@ export class Battle {
     }
     if (u.types.includes("Rồng")) for (const arch of allies.filter(v=>v.traits?.includes("firm-growth")&&v!==u)) {
       const n=arch.bump("firm-growth");
-      buff(arch,arch,{rule:"P5",key:"firm-growth",values:{crit:.1*n,speed:.1*n},
+      buff(arch,arch,{rule:"P5",key:"firm-growth",values:{crit:researchParameters.archaludonDragonGrowth.crit*n,speed:researchParameters.archaludonDragonGrowth.speed*n},
         trigger:"allied-dragon-turn",status:"assumption"});
     }
     if (u.turn===1&&u.types.includes("Rồng")) for (const unova of this.units.filter(v=>v.alive&&v.traits?.includes("ice-field-origin"))) {
@@ -527,7 +528,7 @@ export class Battle {
   available(u:Unit) {
     return u.skills.filter(s=>(u.cooldowns.get(s.id)??0)<=u.turn&&!this.skillLocked(u,s)&&
       (!s.ult||u.rage>=100||this.mesprit(u))&&
-      (s.effect!=="cosmic"||u.count("cosmic")>=3));
+      (s.effect!=="cosmic"||u.count("cosmic")>=researchParameters.cosmicUnlockAttacks));
   }
   targetList(u:Unit,s:Skill,target:Unit) {
     const rageRoar=s.effect==="roar"&&this.last?.side===u.side&&blackWhite.includes(this.last.id)&&this.last!==u;
@@ -648,6 +649,10 @@ export class Battle {
   private componentContext(u:Unit,t:Unit,s:Skill,chain:number,oldPhoton:number,binds:number,primary=true) {
     let multiplier=1;
     const parts=primary?[...s.parts]:s.parts.filter(part=>!part.primaryOnly);
+    for (let i=parts.length-1;i>=0;i--) {
+      const avoidance=parts[i].targetAvoidance;
+      if (avoidance&&!avoidance.some(state=>t.has(state))) parts.splice(i,1);
+    }
     if (s.artifact) multiplier*=artifactBonus(u.side,s.artifact,t.marks);
     if (u.id==="miraidon"||u.id==="zacian"||u.id==="eternatus"&&this.find(u,"zacian")) multiplier*=1+.6*chain;
     const ultimateBeing=this.arceusMarks.get(u)===t;
@@ -912,7 +917,7 @@ export class Battle {
       this.status(u,v,"immortal-window",1,"AR12",true);
     }
     if (effect==="sacred") this.ash(u,50);
-    if (effect==="aeroblast"&&u.alive) this.sacrifice(u,.22*u.hp);
+    if (effect==="aeroblast"&&u.alive) this.sacrifice(u,researchParameters.aeroblastHpCost*u.hp);
     if (effect==="close") for (const target of this.allies(u)) {
       buff(target,u,{rule:"GA7",key:"close-speed",values:{speed:.5},duration:1,scope:"team",trigger:"cast"});
     }
@@ -936,13 +941,13 @@ export class Battle {
     if (s.ult&&u.id==="zacian"&&this.config.copySmashing&&this.config.smashingRefresh==="zacian") {
       const copy=this.find(u,"eternatus"), zam=this.find(u,"zamazenta");
       if (copy?.alive&&zam) for (const target of this.allies(u)) buff(target,copy,{rule:"GA2",key:"smashing-copy",
-        values:{speed:.5,damage:.5},duration:1,scope:"team",protected:true,trigger:"zacian-ultimate",status:"assumption"});
+        values:{speed:researchParameters.inheritedSmashing.speed,damage:researchParameters.inheritedSmashing.damage},duration:researchParameters.inheritedSmashing.duration,scope:"team",protected:true,trigger:"zacian-ultimate",status:"assumption"});
     }
     if (harmed&&u.id==="archaludon") this.staticCollector(u);
     if (harmed) {
       const arch=this.units.find(v=>v.side!==u.side&&v.id==="archaludon"&&v.alive);
       if (arch) for (const fellow of this.allies(arch)) buff(fellow,arch,{rule:"P5",key:"firm-defense",
-        values:{def:.1,arm:.1},duration:1,scope:"team",trigger:"enemy-attack",status:"assumption"});
+        values:{def:researchParameters.chargeRetaliation.def,arm:researchParameters.chargeRetaliation.arm},duration:researchParameters.chargeRetaliation.duration,scope:"team",trigger:"enemy-attack",status:"assumption"});
     }
   }
   private staticCollector(arch:Unit) {
@@ -1061,7 +1066,7 @@ export class Battle {
           if (!u.alive||!t.alive) break;
           const normal=part.kind==="normal";
           const linkedCrit=s.effect==="volt-flame"&&this.find(u,"white-kyurem")?2:0;
-          const rate=.1+(s.critChance??0)+linkedCrit+u.stats.sum("critChance")+(this.config.highCritBonus?.[s.id]??0);
+          const rate=researchParameters.baseCritChance+(s.critChance??0)+linkedCrit+u.stats.sum("critChance")+(this.config.highCritBonus?.[s.id]??0);
           const resist=t.stats.sum("critResist")*resonancePenalty;
           const chance=criticalChance(this.config,rate,resist);
           const rolledCrit=this.config.crit==="random"&&(normal||part.kind==="hp-self"||part.kind==="hp-target")&&
@@ -1072,7 +1077,7 @@ export class Battle {
             row.components.push({component:part.kind,incoming:0,afterHeavy:0,absorbed:0,before:t.hp,after:t.hp,loss:0,ko:false});
             continue;
           }
-          const crit=rolledCrit?(s.crit??2.5)*u.stats.factors("critFactor"):1;
+          const crit=rolledCrit?(s.crit??researchParameters.baseCriticalMultiplier)*u.stats.factors("critFactor"):1;
           const ice=s.effect==="zero"&&normal&&u.glut.length>=3?2.5:1;
           const audit=this.trace?(details:Record<string,unknown>)=>this.log("damage-calculation",{
             actor:u.key,target:t.key,skill:s.id,phase:row.phase,componentIndex:row.components.length+1,
@@ -1166,7 +1171,7 @@ export class Battle {
       if (choice) this.cast(actor,choice.skill,choice.target);
       else this.log("skipped",{actor:actor.key,reason:"unavailable"});
     }
-    if (actor.mechanics) applyEffects(actor.mechanics,"turn-end",{battle:this,owner:actor});
+    if (actor.mechanicsByPoint?.["turn-end"]) applyPlannedEffects(actor.mechanicsByPoint["turn-end"],{battle:this,owner:actor});
     if (actor.gear) endEquipmentTurn(actor,(unit,amount)=>this.heal(unit,amount));
     this.last=actor;
     return true;

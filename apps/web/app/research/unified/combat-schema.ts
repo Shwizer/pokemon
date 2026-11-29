@@ -1,3 +1,4 @@
+import { researchParameters } from "./research-model.ts";
 import type { Ref } from "../../data";
 import type { Avoidance } from "./accuracy.ts";
 import type { ArtifactTechnique } from "./equipment.ts";
@@ -10,6 +11,7 @@ export type Component = {
   attack:"dam"|"crit"; power:number; element:string; pierce?:boolean; primaryOnly?:boolean;
   ratio?:number; bonusType?:string; weaknessBonus?:number; formula?:"koraidon"|"zamazenta"|"dam"|"mesprit";
   fixedType?:number; neutralIf?:string; minimumIf?:string;
+  targetAvoidance?:readonly Avoidance[];
 };
 export type Skill = {
   id:string; name:string; parts:Component[]; artifact?:ArtifactTechnique;
@@ -22,7 +24,7 @@ export type Scope="self"|"target"|"allies"|"other-allies"|"opponents";
 export type Clock="owner-turn"|"global-round";
 export type Basis="own-max-hp"|"target-max-hp"|"hp-lost";
 export type Verification="documented"|"confirmed"|"model"|"blocked";
-type Condition={hpBelow?:number; bodyType?:string; bodyTypes?:readonly string[]; ownKo?:boolean; targetAlive?:boolean; requires?:string; excludes?:string};
+type Condition={hpBelow?:number; profileId?:string; bodyType?:string; bodyTypes?:readonly string[]; ownKo?:boolean; targetAlive?:boolean; requires?:string; excludes?:string};
 type Trigger = {
   at:Point; scope:Scope; chance?:number; condition?:Condition; order?:number;
   duration?:number; clock?:Clock; stack?:{mode:"replace"|"independent";max?:number};
@@ -47,7 +49,7 @@ export type CombatKit={
   variants?:readonly {replaces:string; move:CombatMove}[];
   effects?:readonly Effect[];
   traits?:readonly string[];
-  bindings?: readonly {sourceId:string; kind:"move"|"effect"|"trait"; id:string}[];
+  bindings?: readonly {sourceId:string; kind:"move"|"effect"|"trait"; id:string; complete?:true}[];
   pros?:readonly {id:string;source:CombatSource}[];
 };
 export type CombatCatalog={version:typeof combatSchemaVersion;kits:readonly CombatKit[]};
@@ -86,13 +88,20 @@ function source(value:unknown,label:string) {
   requireSchema(typeof s.section==="string"&&s.section.length&&finite(s.line,1)&&Number.isInteger(s.line),label+".line/section");
   requireSchema(typeof s.version==="string"&&s.version.length&&typeof s.status==="string"&&s.status.length,label+".version/status");
 }
+function resolveModelPower(row:Dict):Dict {
+  if (!Array.isArray(row.parts)) return row;
+  return {...row,parts:row.parts.map(part=>typeof part?.power==="string"&&part.power==="sunsteelSpecialPower"
+    ?{...part,power:researchParameters.sunsteelSpecialPower}:part)};
+}
 function component(value:unknown,label:string) {
   const c=object(value,label);
-  exact(c,["kind","attack","power","element","pierce","primaryOnly","ratio","bonusType","weaknessBonus","formula","fixedType","neutralIf","minimumIf"],label);
+  exact(c,["kind","attack","power","element","pierce","primaryOnly","ratio","bonusType","weaknessBonus","formula","fixedType","neutralIf","minimumIf","targetAvoidance"],label);
   requireSchema(literal(c.kind,kinds)&&literal(c.attack,["dam","crit"])&&literal(c.element,elements),label+".kind/attack/element");
   requireSchema(finite(c.power,0),label+".power");
   if (c.kind!=="normal") requireSchema(finite(c.ratio,0),label+".ratio");
   for (const key of ["pierce","primaryOnly"]) if (owns(c,key)) requireSchema(bool(c[key]),label+"."+key);
+  if (owns(c,"targetAvoidance")) requireSchema(Array.isArray(c.targetAvoidance)&&c.targetAvoidance.length>0&&
+    c.targetAvoidance.every(state=>literal(state,boundaries)),label+".targetAvoidance");
   if (owns(c,"formula")) requireSchema(literal(c.formula,["koraidon","zamazenta","dam","mesprit"]),label+".formula");
   for (const key of ["bonusType","neutralIf","minimumIf"]) if (owns(c,key)) requireSchema(literal(c[key],elements),label+"."+key);
   for (const key of ["fixedType","weaknessBonus"]) if (owns(c,key)) requireSchema(finite(c[key],0),label+"."+key);
@@ -139,8 +148,9 @@ export function validateEffects(value:unknown,label:string,custom:ReadonlyMap<st
     if (owns(row,"granularity")) requireSchema(literal(row.granularity,["component","hit","target","cast","owner-turn","global-round"]),path+".granularity");
     if (owns(row,"condition")) {
       const condition=object(row.condition,path+".condition");
-      exact(condition,["hpBelow","bodyType","bodyTypes","ownKo","targetAlive","requires","excludes"],path+".condition");
+      exact(condition,["hpBelow","profileId","bodyType","bodyTypes","ownKo","targetAlive","requires","excludes"],path+".condition");
       if (owns(condition,"hpBelow")) requireSchema(finite(condition.hpBelow,0,1),path+".condition.hpBelow");
+      if (owns(condition,"profileId")) requireSchema(identifier(condition.profileId),path+".condition.profileId");
       if (owns(condition,"bodyType")) requireSchema(literal(condition.bodyType,elements),path+".condition.bodyType");
       if (owns(condition,"bodyTypes")) requireSchema(!owns(condition,"bodyType")&&Array.isArray(condition.bodyTypes)&&
         condition.bodyTypes.length&&condition.bodyTypes.every(type=>literal(type,elements)),path+".condition.bodyTypes");
@@ -269,30 +279,36 @@ export function validateCombatCatalog(value:unknown,skillNames:ReadonlySet<strin
       const row=object(value,label);
       exact(row,["source","skill","corrected","effects"],label);
       source(row.source,label+".source");
-      validateSkill(row.skill,label+".skill",skillNames);
-      const skill=row.skill;
+      const skill=resolveModelPower(object(row.skill,label+".skill"));
+      validateSkill(skill,label+".skill",skillNames);
+      const compiledSkill={...skill,parts:skill.parts.map(part=>Object.freeze({...part}))};
+      let corrected:Partial<Skill>|undefined;
       requireSchema(!globalMoves.has(skill.id),label+".skill.id bị trùng");
       globalMoves.add(skill.id);
       skillIds.add(skill.id);
       if (owns(row,"corrected")) {
-        const corrected=object(row.corrected,label+".corrected");
-        requireSchema(!owns(corrected,"name")&&!owns(corrected,"id"),label+".corrected không được đổi danh tính");
-        validateSkill({...skill,...corrected},label+".corrected",skillNames);
+        const patch=resolveModelPower(object(row.corrected,label+".corrected"));
+        requireSchema(!owns(patch,"name")&&!owns(patch,"id"),label+".corrected không được đổi danh tính");
+        validateSkill({...skill,...patch},label+".corrected",skillNames);
+        corrected=owns(patch,"parts")?{...patch,parts:(patch.parts as Component[]).map(part=>Object.freeze({...part}))}:patch;
       }
       if (owns(row,"effects")) {
         const effects=row.effects;
         validateEffects(effects,label+".effects",custom);
         for (const effect of effects) if (effect.verification!=="blocked") effectIds.add(effect.id);
       }
+      return {...row as CombatMove,skill:compiledSkill,
+        ...(Array.isArray(row.effects)?{effects:Object.freeze([...row.effects])}:{}),...(corrected?{corrected}:{})};
     }
-    kit.moves.forEach((row,i)=>move(row,`${id}.moves[${i}]`));
+    const moves=kit.moves.map((row,i)=>move(row,`${id}.moves[${i}]`));
+    const variants: {replaces:string;move:CombatMove}[]=[];
     if (owns(kit,"variants")) {
       requireSchema(Array.isArray(kit.variants),id+".variants");
       for (const candidate of kit.variants) {
         const variant=object(candidate,id+".variant");
         exact(variant,["replaces","move"],id+".variant");
-        requireSchema(kit.moves.some((v:CombatMove)=>v.skill.id===variant.replaces),id+".variant.replaces");
-        move(variant.move,id+".variant.move");
+        requireSchema(typeof variant.replaces==="string"&&moves.some(v=>v.skill.id===variant.replaces),id+".variant.replaces");
+        variants.push({replaces:variant.replaces,move:move(variant.move,id+".variant.move")});
       }
     }
     if (owns(kit,"bindings")||kit.availability==="research") {
@@ -302,7 +318,8 @@ export function validateCombatCatalog(value:unknown,skillNames:ReadonlySet<strin
       for (const [index,value] of rows.entries()) {
         const path=id+".bindings["+index+"]";
         const row=object(value,path);
-        exact(row,["sourceId","kind","id"],path);
+        exact(row,["sourceId","kind","id","complete"],path);
+        if (owns(row,"complete")) requireSchema(row.kind==="move"&&row.complete===true,path+".complete");
         requireSchema(typeof row.sourceId==="string"&&identifier(row.sourceId)&&!ids.has(row.sourceId),path+".sourceId");
         ids.add(row.sourceId);
         requireSchema(typeof row.id==="string"&&
@@ -310,7 +327,7 @@ export function validateCombatCatalog(value:unknown,skillNames:ReadonlySet<strin
             row.kind==="trait"&&allTraits.has(row.id)),path+".id chưa ánh xạ");
       }
     }
-    compiled.push({...kit as CombatKit,...(allEffects.length?{effects:allEffects}:{}),
+    compiled.push({...kit as CombatKit,moves,...(variants.length?{variants}:{}),...(allEffects.length?{effects:Object.freeze(allEffects)}:{}),
       ...(allTraits.size?{traits:[...allTraits]}:{})});
   }
   return {version:combatSchemaVersion,kits:compiled};

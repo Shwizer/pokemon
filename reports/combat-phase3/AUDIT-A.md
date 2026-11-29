@@ -1,0 +1,8 @@
+# Phase 3 bổ sung · Cổng A
+
+| Mục | Tại 9cacde6 | Kiểm tra và xử lý |
+|---|---|---|
+| A1 · Base Stats | Có, phạm vi lint hẹp | Test thu hồi Base Stats sau khởi tạo vẫn giữ. Lint dùng bộ kiểm tra kiểu TypeScript để kiểm tra alias, truy cập theo khóa và destructuring. Self-test chèn ba cách đọc sai và yêu cầu bắt đủ. [Lint](../../tools/phase3-lint.mjs) · [Test trạng thái](../../tests/combat-schema.mjs) |
+| A2 · Handler trùng và đường code cũ | Có, CI có lệnh, bằng chứng chạy từ xa đang chờ mục F | Quét tên handler trùng, biểu thức thực thi trùng trong registry, nhánh gọi cũ của cơ chế đã chuyển và vị trí engine lịch sử. Self-test cố tình chèn một handler alias và một nhánh cũ. Bộ quét kiểm tra các mẫu này và các cơ chế đã đăng ký. Phát hiện tương đương ngữ nghĩa giữa hai thuật toán viết khác nhau vẫn cần rà mã. [Lint](../../tools/phase3-lint.mjs) · [Workflow](../../.github/workflows/checks.yml) |
+| A3 · Tham số nghiên cứu | Có F₀/r/k. Chưa tập trung đầy đủ | Gom mặc định mô hình Unified, hệ số đang đối chứng, hồ sơ thử độ nhạy và giả định đạo cụ vào một tệp có phiên bản/trạng thái. CRIT phụ Sunsteel lấy khóa tham số từ khai báo dữ liệu. Các giá trị giữ nguyên. Luật cố định đã xác nhận và thông số của optimizer thuộc phạm vi cấu hình riêng. [Tham số](../../apps/web/app/research/unified/research-model.ts) |
+| A4 · Nguồn kỹ năng cũ | Các bảng specs và phase2Specs đã xóa. Engine/registry v1 phục vụ snapshot vẫn ở cây app | Đã chuyển engine và dữ liệu kỹ năng v1 khỏi cây web sang khu đối chứng lịch sử. Unified Live tiếp tục lấy kit từ combat-data.json và kỹ năng riêng từ đạo cụ. Lệnh snapshot cũ tham chiếu bản lịch sử đã cách ly. [Nguồn Live](../../apps/web/app/research/unified/skills.ts) · [Đối chứng lịch sử](../../tools/archive/roster-v1/README.md) |

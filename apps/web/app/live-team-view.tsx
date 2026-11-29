@@ -1,5 +1,6 @@
 "use client";
 
+import { displayPokemonName, displayCombatText } from "./display-terms";
 import { useEffect, useRef, useState } from "react";
 import type { Catalog } from "./data";
 import { useLiveSetup } from "./live-setup";
@@ -71,7 +72,7 @@ export function LiveTeamView({data,onCatalog}:{data:Catalog;onCatalog:(data:Cata
     <section className="panel pad">
       <p><strong>{roster.length} dạng {referenceOnly?"trong đối chứng Phase 2":"đủ điều kiện benchmark chính"}</strong> · {excluded.length} dạng chưa thực thi</p>
       <details><summary>Các dạng chưa đủ coverage</summary><ul className="readable">
-        {excluded.map(profile=><li key={profile.id}><a href={`#dex/${profile.id}`}>{profile.name}</a> · {eligibility(profile)}</li>)}
+        {excluded.map(profile=><li key={profile.id}><a href={`#dex/${profile.id}`}>{displayPokemonName(profile.name)}</a> · {eligibility(profile)}</li>)}
       </ul></details>
       <label className="field spaced">Chế độ giải<select value={mode} disabled={busy||!setup||!teams} onChange={e=>{
         setMode(e.target.value==="custom"?"custom":"dex");setStatus("");setError("");
@@ -115,7 +116,7 @@ export function LiveTeamView({data,onCatalog}:{data:Catalog;onCatalog:(data:Cata
             }}>
               <option value="">Chọn Pokémon</option>
               {id&&!available.has(id)&&<option value={id}>{id} · Chưa đủ điều kiện</option>}
-              {roster.filter(p=>p.id===id||!team.members.includes(p.id)).map(profile=><option key={profile.id} value={profile.id}>{profile.name}</option>)}
+              {roster.filter(p=>p.id===id||!team.members.includes(p.id)).map(profile=><option key={profile.id} value={profile.id}>{displayPokemonName(profile.name)}</option>)}
             </select></label>
             {id&&<details><summary>Đạo cụ và khuếch đại</summary>
               <GearFields profile={id} build={team.gear?.[id]} disabled={busy} onChange={build=>{
@@ -131,8 +132,8 @@ export function LiveTeamView({data,onCatalog}:{data:Catalog;onCatalog:(data:Cata
             {borrowed[i]&&<p className="roster-loan">Mượn từ {borrowed[i]}</p>}
           </li>)}</ol>
           {(links.length>0||assists.length>0)&&<details><summary>Hiệp đồng có trong hồ sơ</summary><ul className="readable">
-            {links.map(link=><li key={link.rules}>{link.rules} · {link.effect}</li>)}
-            {assists.map(link=><li key={link.rule}>{link.rule} · {link.effect}</li>)}</ul></details>}
+            {links.map(link=><li key={link.rules}>{link.rules} · {displayCombatText(link.effect)}</li>)}
+            {assists.map(link=><li key={link.rule}>{link.rule} · {displayCombatText(link.effect)}</li>)}</ul></details>}
           <button className="text-button" disabled={busy} onClick={()=>change(teams.filter(row=>row.id!==team.id))}>Xóa đội</button>
         </section>;
       })}</div>

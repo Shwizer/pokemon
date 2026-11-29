@@ -20,6 +20,7 @@ test("schema rejects invalid components, source, duplicate IDs, custom names and
   const invalid=[
     doc({moves:[{...move,skill:{...move.skill,parts:[{...move.skill.parts[0],ratio:20,attack:"hp"}]}}]}),
     doc({moves:[{...move,skill:{...move.skill,unexpected:1}}]}),
+    doc({moves:[{...move,skill:{...move.skill,parts:[{...move.skill.parts[0],targetAvoidance:["stun"]}]}}]}),
     doc({moves:[{...move,source:{...source,line:0}}]}),
     doc({moves:[move,move]}),
     doc({moves:[{...move,skill:{...move.skill,effect:"unknown"}}]}),

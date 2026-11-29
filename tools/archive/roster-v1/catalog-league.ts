@@ -1,4 +1,4 @@
-import { rankTeams, type BenchmarkMatch } from "../team-ranking.ts";
+import { rankTeams, type BenchmarkMatch } from "../../../apps/web/app/team-ranking.ts";
 import { catalogLeagueSettings, catalogRosterKey, type CatalogRoster } from "./catalog-league-config.ts";
 import { catalogTeamPlan } from "./catalog-teams.ts";
 import { MAX_ACTIONS, simulate } from "./engine.ts";

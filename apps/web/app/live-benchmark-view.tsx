@@ -1,11 +1,13 @@
 "use client";
 
+import { displayPokemonName } from "./display-terms";
 import { useEffect, useRef, useState } from "react";
 import { number, type Catalog } from "./data";
 import { useLiveSetup } from "./live-setup";
 import { amplifiers, equipment } from "./research/unified/equipment";
 import { checkpointMatches, leagueResults, makeCheckpoint, MAX_PAIR_GAMES, type LiveCheckpoint } from "./research/unified/live-bench";
 import { DEFAULT_PAIR_GAMES, DEFAULT_SEED, LIVE_ENGINE, LIVE_LIMITS, liveDataHash, lineupKey, prepareLineups } from "./research/unified/live-model";
+import { researchModel } from "./research/unified/research-model";
 import { MAX_WORKERS, startLeaguePool, suggestedWorkers } from "./research/unified/live-pool";
 import { discardLiveCheckpoint, loadCatalog, readLiveCheckpoint, readLiveTeams, saveLiveCheckpoint } from "./storage";
 
@@ -114,7 +116,9 @@ export function LiveBenchmarkView({data,onCatalog}:{data:Catalog;onCatalog:(data
     <section className="panel pad">
       <p><strong>Unified {LIVE_ENGINE}</strong> · {roster.length} Pokémon đủ điều kiện · {teamCount} đội · {number(pairs)} cặp</p>
       <p>{mode==="custom"?"Giải đấu tùy chỉnh":"Toàn Pokédex đủ điều kiện"} · AI Chiến thuật</p>
-      {referenceOnly&&<p className="notice">Đối chứng cấu hình Phase 2 · {roster.length} dạng Level 1. Benchmark chính chờ đủ hồ sơ Level 2 ({researchReady} hiện có).</p>}
+      {referenceOnly&&<p className="notice"><strong>Giải tham chiếu · {roster.length} dạng Level 1</strong>. Benchmark chính đang khóa vì cần hồ sơ Level 2 ({researchReady} hiện có).</p>}
+      <p className="muted">Cấu hình {researchModel.version} · F₀ = {researchModel.f0}, r = {researchModel.r*100}%, k = {researchModel.kLabel} · {researchModel.verification} trong game.</p>
+      {referenceOnly&&<p className="muted">Nộ theo mô hình, xác suất Chính xác/Né thường chưa định lượng. Đạo cụ chỉ áp dụng theo build đã chọn. Mỗi seed chạy hai trận đảo phe.</p>}
       <p className="muted">Kết quả mô phỏng tham chiếu. Độ chính xác game còn chờ nghiệm thu.</p>
       <p className="muted">{data.profiles.filter(p=>!p.archiveOnly).length-roster.length} dạng chưa có triển khai combat dùng được. <a href="#team">Xem coverage và đội hình</a></p>
       <details><summary>Giới hạn của mô phỏng</summary><ul className="readable">{LIVE_LIMITS.map(note=><li key={note}>{note}</li>)}</ul></details>
@@ -157,7 +161,7 @@ function LeagueTables({data,checkpoint,results,selected,select}:{
 }) {
   const teams=checkpoint.teams;
   const lookup=new Map(teams.map(team=>[team.id,team]));
-  const profiles=new Map(data.profiles.map(profile=>[profile.id,profile.name]));
+  const profiles=new Map(data.profiles.map(profile=>[profile.id,displayPokemonName(profile.name)]));
   const matches=new Map(results.matches.flatMap(match=>[
     [JSON.stringify([match.a,match.b]),{...match,wins:match.aWins,losses:match.bWins,first:match.firstA,priority:match.tieA,otherPriority:match.tieB}],
     [JSON.stringify([match.b,match.a]),{...match,wins:match.bWins,losses:match.aWins,first:match.firstB,priority:match.tieB,otherPriority:match.tieA}],

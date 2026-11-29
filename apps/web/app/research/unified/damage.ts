@@ -1,3 +1,4 @@
+import { researchParameters } from "./research-model.ts";
 import { effectiveness, sameType } from "../type-chart.ts";
 import { damageCoefficient, resonantFactor, roundComponent, type Config } from "./config.ts";
 import type { Component } from "./skills.ts";
@@ -10,7 +11,7 @@ function offense(config:Config,a:Unit,t:Unit,c:Component) {
     case "koraidon": return dam+config.koraDef*a.stats.normalized("def");
     case "zamazenta": return dam+config.zamDefense*(a.stats.normalized("def")+a.stats.normalized("arm"));
     case "dam": return dam;
-    case "mesprit": return .5*(t.stats.normalized("dam")+t.stats.normalized("crit"));
+    case "mesprit": return researchParameters.mespritTargetOffense*(t.stats.normalized("dam")+t.stats.normalized("crit"));
     default: return a.stats.normalized(c.attack);
   }
 }

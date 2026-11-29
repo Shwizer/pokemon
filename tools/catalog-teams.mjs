@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { applyProfileConfirmation } from "../apps/web/app/profile-confirmations.ts";
-import { catalogTeamPlan } from "../apps/web/app/research/catalog-teams.ts";
+import { catalogTeamPlan } from "./archive/roster-v1/catalog-teams.ts";
 
 const {values}=parseArgs({options:{check:{type:"boolean"}}});
 const catalog=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/2.0.json",import.meta.url)));

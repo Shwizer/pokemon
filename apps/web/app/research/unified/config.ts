@@ -1,4 +1,4 @@
-import { researchModel } from "./research-model.ts";
+import { researchModel, researchParameters } from "./research-model.ts";
 import type { Factors } from "./stats";
 import type { GearBySlot } from "./equipment.ts";
 export const UNIFIED_VERSION="3.6.0-diagnostic";
@@ -28,9 +28,9 @@ export type Config = {
 };
 export const defaults:Readonly<Config>=Object.freeze({
   f0:researchModel.f0,r:researchModel.r,maxActions:300,scale:Object.freeze({}),breakthrough:Object.freeze({}),
-  randomMode:"legacy",rounding:"fractional",royaleChance:.4,koraDef:.5,zamDefense:.25,rageHpFraction:.9,
+  randomMode:"legacy",rounding:"fractional",royaleChance:researchParameters.royaleChance,koraDef:researchParameters.koraDef,zamDefense:researchParameters.zamDefense,rageHpFraction:researchParameters.rageHpFraction,
   friendlyBindExpiry:"together",overclockChanceMode:"points",critResistMode:"subtract",resonantPenalty:"legacy",thresholdTiming:"after-component",hpComponentUsesDefense:true,consecutiveFocus:true,flashSelfDamage:"hp-loss",
-  tie:"seeded",crit:"random",conversion:"anchored",copySmashing:false,openingSmashingSpeed:true,paldeaRoyale:true,cosmicBuffTurns:2,
+  tie:"seeded",crit:"random",conversion:"anchored",copySmashing:false,openingSmashingSpeed:true,paldeaRoyale:true,cosmicBuffTurns:researchParameters.cosmicBuffTurns,
 });
 export function configuration(patch:Partial<Config>={}) {
   const config:Config={...defaults,...patch};
@@ -77,8 +77,8 @@ export function resonantFactor(sources:number, defenderResonant:boolean) {
 }
 export function resonantDefenseFactor(config:Config,sources:number,defenderResonant:boolean) {
   if (!sources||defenderResonant||config.resonantPenalty==="legacy") return 1;
-  if (config.resonantPenalty==="single") return sources===1?.5:1;
-  return config.resonantPenalty==="multiply"?.5**sources:Math.max(0,1-.5*sources);
+  if (config.resonantPenalty==="single") return sources===1?researchParameters.resonantDefensePenalty:1;
+  return config.resonantPenalty==="multiply"?researchParameters.resonantDefensePenalty**sources:Math.max(0,1-researchParameters.resonantDefensePenalty*sources);
 }
 export function criticalChance(config:Config,rate:number,resist:number) {
   return Math.max(0,Math.min(1,config.critResistMode==="multiply"?rate*Math.max(0,1-resist):rate-resist));

@@ -1,4 +1,4 @@
-import type { Event, Optimization, Profile, RunRequest, RunResult } from "../data";
+import type { Event, Optimization, Profile, RunRequest, RunResult } from "../../../apps/web/app/data";
 import registry from "./moves.json" with { type: "json" };
 
 export const ENGINE_VERSION = "0.3.0";
@@ -18,8 +18,8 @@ const moves: Record<string, Move[]> = registry.moves;
 export const engineProfiles = Object.fromEntries(Object.entries(moves).map(([id, set]) => [
   id, {source: registry.sections[id as keyof typeof registry.sections], moves: set.map(m => m.name)},
 ]));
-import { teamProblem } from "./team-constraints.ts";
-export { teamProblem, blockedPairs } from "./team-constraints.ts";
+import { teamProblem } from "../../../apps/web/app/research/team-constraints.ts";
+export { teamProblem, blockedPairs } from "../../../apps/web/app/research/team-constraints.ts";
 export function validateTeams(left: Profile[], right: Profile[], mode: RunRequest["mode"]) {
   if (mode === "strict") throw new Error("Strict Mode bị chặn: thiếu công thức sát thương cơ sở và tương tác hệ đã xác minh.");
   if (left.length !== right.length || left.length < 1 || left.length > 3) throw new Error("Chọn hai đội cùng kích thước từ 1 đến 3.");

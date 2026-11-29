@@ -1,5 +1,6 @@
 "use client";
 
+import { displayPokemonName, displayCombatText } from "./display-terms";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Play, X } from "lucide-react";
 import { Catalog, equipmentSourceUrl, Job, number, RunRequest, SimulationSummary } from "./data";
@@ -109,14 +110,14 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
         <p className="muted">Khoảng Wilson 95% cho tần suất A thắng · {job.result.leftWinInterval.map(v=>`${number(100*v)}%`).join(" – ")}. Seed {job.request.seed}.</p>
         <div className="table-wrap"><table><thead><tr><th>Thành viên</th><th>Sát thương TB</th><th>Harvest TB</th><th>Nhận TB</th><th>Hành động TB</th></tr></thead>
           <tbody>{Object.entries(job.result.meanTotals).map(([id,s])=><tr key={id}><td>{labelFor(data,id)}</td>{[s.damage,s.harvest,s.received,s.actions].map((value,i)=><td key={i}>{number(value)}</td>)}</tr>)}</tbody></table></div>
-        <ul className="readable">{job.result.assumptions.map(a=><li key={a}>{a}</li>)}</ul>
+        <ul className="readable">{job.result.assumptions.map(a=><li key={a}>{displayCombatText(a)}</li>)}</ul>
         <button className="text-button" onClick={()=>navigate(`replay/${job.id}`)}>Xem replay mẫu <ArrowRight size={16}/></button></>}
     </section>}
   </>;
 }
 function labelFor(data:Catalog,id:string) {
   const [side,,key]=id.split(":");
-  return `${side==="0"?"A":"B"} · ${data.profiles.find(p=>p.id===key)?.name??key}`;
+  return `${side==="0"?"A":"B"} · ${displayPokemonName(data.profiles.find(p=>p.id===key)?.name??key)}`;
 }
 function FullTrace({data,example,step}:{data:Catalog;example:SimulationSummary["example"];step:number}) {
   const [scope,setScope]=useState<"turn"|"all">("turn");
@@ -133,7 +134,7 @@ function FullTrace({data,example,step}:{data:Catalog;example:SimulationSummary["
     <div className="actions"><label className="field">Phạm vi log<select value={scope} onChange={e=>setScope(e.target.value==="all"?"all":"turn")}>
       <option value="turn">Lượt đang xem</option><option value="all">Toàn bộ trận</option>
     </select></label><button className="secondary" onClick={download}>Tải trace JSON</button></div>
-    <ul className="readable">{traceSources.map(row=><li key={row.rule}>{row.kind} · <a href={`#mechanics/${(row.doc==="mechanics"?"pvp-":row.doc==="breakthrough"?"bt-":"")+row.section}/${row.line}`}>{row.rule}</a></li>)}</ul>
+    <ul className="readable">{traceSources.map(row=><li key={row.rule}>{displayCombatText(row.kind)} · <a href={`#mechanics/${(row.doc==="mechanics"?"pvp-":row.doc==="breakthrough"?"bt-":"")+row.section}/${row.line}`}>{row.rule}</a></li>)}</ul>
     <div className="combat-log">{matches.map(event=>{
       const payload=event as Record<string,unknown>;
       const actor=String(payload.actor??payload.source??"").split(":").at(-1);
@@ -144,7 +145,7 @@ function FullTrace({data,example,step}:{data:Catalog;example:SimulationSummary["
       const ref=skill?.source;
       const prefix=ref?.document==="mechanics"?"pvp-":ref?.document==="breakthrough"?"bt-":"";
       return <details className="record" key={event.eventId}><summary>#{event.eventId} · {event.event}
-        {skill?` · ${skill.name}`:artifact?` · ${artifact.name}`:typeof payload.skill==="string"?` · ${payload.skill}`:""}
+        {skill?` · ${displayCombatText(skill.name)}`:artifact?` · ${displayCombatText(artifact.name)}`:typeof payload.skill==="string"?` · ${payload.skill}`:""}
         {typeof payload.rule==="string"?` · ${payload.rule}`:""}</summary>
         {ref&&<a href={`#mechanics/${prefix}${ref.section.split(".")[0]}/${ref.line}`}>Nguồn kỹ năng · dòng {ref.line}</a>}
         {artifact&&<a href={equipmentSourceUrl}>Nguồn đạo cụ · dòng {artifact.line}</a>}
@@ -180,10 +181,10 @@ export function ReplayView({data,id,navigate}:{data:Catalog;id?:string;navigate:
       <label className="field">Chọn lượt<input type="range" min={0} max={events.length-1} value={step} onChange={e=>setStep(Number(e.target.value))}/></label>
       <div className="actions"><button className="secondary" disabled={!step} onClick={()=>setStep(step-1)}><ArrowLeft size={16}/> Trước</button>
       <button className="secondary" disabled={step===events.length-1} onClick={()=>setStep(step+1)}>Tiếp <ArrowRight size={16}/></button></div>
-      <h3>{labelFor(data,event.actor)}</h3><p>{event.move??(event.state==="stunned"?"Bị choáng":"Chờ")} · Nộ {event.rage}%</p>
+      <h3>{labelFor(data,event.actor)}</h3><p>{displayCombatText(event.move??(event.state==="stunned"?"Bị choáng":"Chờ"))} · Nộ {event.rage}%</p>
       {event.targets.map(t=><article className="record pad" key={t.id}><strong>{labelFor(data,t.id)}</strong><p>HP {number(t.hp)} / {t.maxHp}</p>
-        {t.parts.map((part,i)=><p key={i}>{part.kind} · mất {number(part.hpDamage)} HP · khiên hấp thụ {number(part.absorbed)}</p>)}</article>)}
-      <details className="record"><summary><strong>Giả định đang áp dụng</strong></summary><ul className="readable">{summary?.assumptions.map(a=><li key={a}>{a}</li>)}</ul></details>
+        {t.parts.map((part,i)=><p key={i}>{part.kind} · mất {number(part.hpDamage)} HP · Hộ Thuẫn hấp thụ {number(part.absorbed)}</p>)}</article>)}
+      <details className="record"><summary><strong>Giả định đang áp dụng</strong></summary><ul className="readable">{summary?.assumptions.map(a=><li key={a}>{displayCombatText(a)}</li>)}</ul></details>
       {summary&&<FullTrace data={data} example={summary.example} step={event.turn}/>}
     </div>}
   </>;

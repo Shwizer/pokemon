@@ -1,0 +1,865 @@
+{
+  "baselineCommit": "1e9aa72",
+  "preOptimizationCommit": "583d72a",
+  "measuredEngineCommit": "f8dd85d",
+  "environment": {
+    "node": "24.22.3",
+    "platform": "Linux x86_64",
+    "cpu": "AMD EPYC 9V45",
+    "logicalCpusVisible": 5,
+    "cpuQuotaCores": 4,
+    "memoryLimitGiB": 32
+  },
+  "protocol": {
+    "command": "node tools/live-benchmark-perf.mjs --counts 10000 --workers 4 --benchmark-only",
+    "order": "Alternated baseline-first and HEAD-first with sequential 1- and 4-worker measurements in fresh processes.",
+    "gamesPerMeasurement": 10000,
+    "mode": "Benchmark",
+    "seed": 1000,
+    "ai": "contextual",
+    "gear": "none",
+    "includesWorkerStartup": true
+  },
+  "initial": {
+    "baseline": [
+      {
+        "games": 10000,
+        "workers": 1,
+        "mode": "benchmark",
+        "ms": 3701,
+        "gamesPerSecond": 2702,
+        "startupMs": 94,
+        "workerComputeMs": 3573,
+        "maxRssMiB": 181,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      },
+      {
+        "games": 10000,
+        "workers": 4,
+        "mode": "benchmark",
+        "ms": 2345,
+        "gamesPerSecond": 4264,
+        "startupMs": 149,
+        "workerComputeMs": 8516,
+        "maxRssMiB": 408,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      },
+      {
+        "games": 10000,
+        "workers": 1,
+        "mode": "benchmark",
+        "ms": 3537,
+        "gamesPerSecond": 2827,
+        "startupMs": 69,
+        "workerComputeMs": 3439,
+        "maxRssMiB": 176,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      },
+      {
+        "games": 10000,
+        "workers": 4,
+        "mode": "benchmark",
+        "ms": 2223,
+        "gamesPerSecond": 4498,
+        "startupMs": 114,
+        "workerComputeMs": 8206,
+        "maxRssMiB": 409,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      },
+      {
+        "games": 10000,
+        "workers": 1,
+        "mode": "benchmark",
+        "ms": 3295,
+        "gamesPerSecond": 3035,
+        "startupMs": 68,
+        "workerComputeMs": 3198,
+        "maxRssMiB": 177,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      },
+      {
+        "games": 10000,
+        "workers": 4,
+        "mode": "benchmark",
+        "ms": 2429,
+        "gamesPerSecond": 4117,
+        "startupMs": 107,
+        "workerComputeMs": 8852,
+        "maxRssMiB": 403,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      }
+    ],
+    "head": [
+      {
+        "games": 10000,
+        "workers": 1,
+        "mode": "benchmark",
+        "ms": 3749,
+        "gamesPerSecond": 2667,
+        "startupMs": 73,
+        "workerComputeMs": 3641,
+        "maxRssMiB": 181,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      },
+      {
+        "games": 10000,
+        "workers": 4,
+        "mode": "benchmark",
+        "ms": 2284,
+        "gamesPerSecond": 4378,
+        "startupMs": 150,
+        "workerComputeMs": 8255,
+        "maxRssMiB": 394,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      },
+      {
+        "games": 10000,
+        "workers": 1,
+        "mode": "benchmark",
+        "ms": 3873,
+        "gamesPerSecond": 2582,
+        "startupMs": 74,
+        "workerComputeMs": 3762,
+        "maxRssMiB": 181,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      },
+      {
+        "games": 10000,
+        "workers": 4,
+        "mode": "benchmark",
+        "ms": 2213,
+        "gamesPerSecond": 4518,
+        "startupMs": 149,
+        "workerComputeMs": 8070,
+        "maxRssMiB": 403,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      },
+      {
+        "games": 10000,
+        "workers": 1,
+        "mode": "benchmark",
+        "ms": 3475,
+        "gamesPerSecond": 2877,
+        "startupMs": 67,
+        "workerComputeMs": 3377,
+        "maxRssMiB": 181,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      },
+      {
+        "games": 10000,
+        "workers": 4,
+        "mode": "benchmark",
+        "ms": 2548,
+        "gamesPerSecond": 3925,
+        "startupMs": 94,
+        "workerComputeMs": 9340,
+        "maxRssMiB": 398,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      }
+    ],
+    "medians": {
+      "1": {
+        "baselineMedianMs": 3537,
+        "headMedianMs": 3749,
+        "baselineGamesPerSecond": 2827,
+        "headGamesPerSecond": 2667,
+        "throughputDeltaPercent": -5.65,
+        "baselinePeakRssMiB": 181,
+        "headPeakRssMiB": 181
+      },
+      "4": {
+        "baselineMedianMs": 2345,
+        "headMedianMs": 2284,
+        "baselineGamesPerSecond": 4264,
+        "headGamesPerSecond": 4378,
+        "throughputDeltaPercent": 2.67,
+        "baselinePeakRssMiB": 409,
+        "headPeakRssMiB": 403
+      }
+    }
+  },
+  "postOptimization": {
+    "baseline": [
+      {
+        "games": 10000,
+        "workers": 1,
+        "mode": "benchmark",
+        "ms": 3619,
+        "gamesPerSecond": 2763,
+        "startupMs": 99,
+        "workerComputeMs": 3487,
+        "maxRssMiB": 181,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      },
+      {
+        "games": 10000,
+        "workers": 4,
+        "mode": "benchmark",
+        "ms": 2176,
+        "gamesPerSecond": 4595,
+        "startupMs": 102,
+        "workerComputeMs": 8015,
+        "maxRssMiB": 400,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      },
+      {
+        "games": 10000,
+        "workers": 1,
+        "mode": "benchmark",
+        "ms": 3537,
+        "gamesPerSecond": 2827,
+        "startupMs": 69,
+        "workerComputeMs": 3434,
+        "maxRssMiB": 175,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      },
+      {
+        "games": 10000,
+        "workers": 4,
+        "mode": "benchmark",
+        "ms": 2228,
+        "gamesPerSecond": 4489,
+        "startupMs": 184,
+        "workerComputeMs": 7970,
+        "maxRssMiB": 396,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      },
+      {
+        "games": 10000,
+        "workers": 1,
+        "mode": "benchmark",
+        "ms": 3804,
+        "gamesPerSecond": 2629,
+        "startupMs": 77,
+        "workerComputeMs": 3690,
+        "maxRssMiB": 178,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      },
+      {
+        "games": 10000,
+        "workers": 4,
+        "mode": "benchmark",
+        "ms": 2048,
+        "gamesPerSecond": 4884,
+        "startupMs": 120,
+        "workerComputeMs": 7306,
+        "maxRssMiB": 431,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      },
+      {
+        "games": 10000,
+        "workers": 1,
+        "mode": "benchmark",
+        "ms": 3329,
+        "gamesPerSecond": 3004,
+        "startupMs": 65,
+        "workerComputeMs": 3228,
+        "maxRssMiB": 182,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      },
+      {
+        "games": 10000,
+        "workers": 4,
+        "mode": "benchmark",
+        "ms": 2266,
+        "gamesPerSecond": 4412,
+        "startupMs": 130,
+        "workerComputeMs": 8215,
+        "maxRssMiB": 415,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      },
+      {
+        "games": 10000,
+        "workers": 1,
+        "mode": "benchmark",
+        "ms": 3466,
+        "gamesPerSecond": 2885,
+        "startupMs": 81,
+        "workerComputeMs": 3357,
+        "maxRssMiB": 178,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      },
+      {
+        "games": 10000,
+        "workers": 4,
+        "mode": "benchmark",
+        "ms": 2156,
+        "gamesPerSecond": 4638,
+        "startupMs": 97,
+        "workerComputeMs": 7871,
+        "maxRssMiB": 415,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      }
+    ],
+    "head": [
+      {
+        "games": 10000,
+        "workers": 1,
+        "mode": "benchmark",
+        "ms": 3634,
+        "gamesPerSecond": 2752,
+        "startupMs": 77,
+        "workerComputeMs": 3526,
+        "maxRssMiB": 179,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      },
+      {
+        "games": 10000,
+        "workers": 4,
+        "mode": "benchmark",
+        "ms": 2659,
+        "gamesPerSecond": 3761,
+        "startupMs": 167,
+        "workerComputeMs": 9784,
+        "maxRssMiB": 395,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      },
+      {
+        "games": 10000,
+        "workers": 1,
+        "mode": "benchmark",
+        "ms": 3933,
+        "gamesPerSecond": 2543,
+        "startupMs": 81,
+        "workerComputeMs": 3819,
+        "maxRssMiB": 181,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      },
+      {
+        "games": 10000,
+        "workers": 4,
+        "mode": "benchmark",
+        "ms": 2168,
+        "gamesPerSecond": 4612,
+        "startupMs": 147,
+        "workerComputeMs": 7800,
+        "maxRssMiB": 387,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      },
+      {
+        "games": 10000,
+        "workers": 1,
+        "mode": "benchmark",
+        "ms": 3584,
+        "gamesPerSecond": 2790,
+        "startupMs": 125,
+        "workerComputeMs": 3426,
+        "maxRssMiB": 180,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      },
+      {
+        "games": 10000,
+        "workers": 4,
+        "mode": "benchmark",
+        "ms": 2411,
+        "gamesPerSecond": 4148,
+        "startupMs": 179,
+        "workerComputeMs": 8571,
+        "maxRssMiB": 422,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      },
+      {
+        "games": 10000,
+        "workers": 1,
+        "mode": "benchmark",
+        "ms": 3487,
+        "gamesPerSecond": 2867,
+        "startupMs": 83,
+        "workerComputeMs": 3375,
+        "maxRssMiB": 173,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      },
+      {
+        "games": 10000,
+        "workers": 4,
+        "mode": "benchmark",
+        "ms": 2058,
+        "gamesPerSecond": 4859,
+        "startupMs": 106,
+        "workerComputeMs": 7381,
+        "maxRssMiB": 387,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      },
+      {
+        "games": 10000,
+        "workers": 1,
+        "mode": "benchmark",
+        "ms": 3450,
+        "gamesPerSecond": 2899,
+        "startupMs": 67,
+        "workerComputeMs": 3349,
+        "maxRssMiB": 194,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      },
+      {
+        "games": 10000,
+        "workers": 4,
+        "mode": "benchmark",
+        "ms": 2202,
+        "gamesPerSecond": 4542,
+        "startupMs": 132,
+        "workerComputeMs": 7937,
+        "maxRssMiB": 425,
+        "totals": {
+          "aWins": 8696,
+          "bWins": 1304,
+          "draws": 0,
+          "actions": 51818,
+          "timeouts": 0,
+          "firstA": 8600,
+          "firstB": 1400,
+          "tieA": 0,
+          "tieB": 0
+        }
+      }
+    ],
+    "medians": {
+      "1": {
+        "baselineMedianMs": 3537,
+        "headMedianMs": 3584,
+        "baselineGamesPerSecond": 2827,
+        "headGamesPerSecond": 2790,
+        "throughputDeltaPercent": -1.31,
+        "baselinePeakRssMiB": 182,
+        "headPeakRssMiB": 194
+      },
+      "4": {
+        "baselineMedianMs": 2176,
+        "headMedianMs": 2202,
+        "baselineGamesPerSecond": 4596,
+        "headGamesPerSecond": 4541,
+        "throughputDeltaPercent": -1.18,
+        "baselinePeakRssMiB": 431,
+        "headPeakRssMiB": 425
+      }
+    }
+  },
+  "profile": {
+    "sampledWorkerCount": 1,
+    "samples": 3741,
+    "top": [
+      {
+        "function": "apply",
+        "file": "stats.ts",
+        "samples": 573
+      },
+      {
+        "function": "normalized",
+        "file": "stats.ts",
+        "samples": 314
+      },
+      {
+        "function": "contextualChoice",
+        "file": "battle.ts",
+        "samples": 238
+      },
+      {
+        "function": "buff",
+        "file": "unit.ts",
+        "samples": 188
+      },
+      {
+        "function": "get current",
+        "file": "stats.ts",
+        "samples": 151
+      },
+      {
+        "function": "resolveCast",
+        "file": "battle.ts",
+        "samples": 149
+      },
+      {
+        "function": "factors",
+        "file": "stats.ts",
+        "samples": 140
+      },
+      {
+        "function": "damage",
+        "file": "damage.ts",
+        "samples": 139
+      },
+      {
+        "function": "(garbage collector)",
+        "file": "",
+        "samples": 135
+      },
+      {
+        "function": "opening",
+        "file": "opening.ts",
+        "samples": 126
+      },
+      {
+        "function": "(anonymous)",
+        "file": "skills.ts",
+        "samples": 126
+      },
+      {
+        "function": "activeModifiers",
+        "file": "stats.ts",
+        "samples": 122
+      },
+      {
+        "function": "get maxHp",
+        "file": "unit.ts",
+        "samples": 104
+      },
+      {
+        "function": "(anonymous)",
+        "file": "battle.ts",
+        "samples": 90
+      }
+    ],
+    "registry": [
+      {
+        "function": "(anonymous)",
+        "file": "mechanic-registry.ts",
+        "samples": 2
+      },
+      {
+        "function": "applyEffects",
+        "file": "mechanic-registry.ts",
+        "samples": 6
+      },
+      {
+        "function": "recipients",
+        "file": "mechanic-registry.ts",
+        "samples": 2
+      },
+      {
+        "function": "custom",
+        "file": "mechanic-registry.ts",
+        "samples": 3
+      },
+      {
+        "function": "applyImmunity",
+        "file": "mechanic-registry.ts",
+        "samples": 1
+      },
+      {
+        "function": "modify",
+        "file": "mechanic-registry.ts",
+        "samples": 3
+      },
+      {
+        "function": "heal",
+        "file": "mechanic-registry.ts",
+        "samples": 1
+      },
+      {
+        "function": "cosmic",
+        "file": "mechanic-registry.ts",
+        "samples": 1
+      }
+    ]
+  }
+}

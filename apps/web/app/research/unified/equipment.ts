@@ -38,16 +38,8 @@ export type AmplifierId=keyof typeof amplifiers;
 export type GearBuild={item:ItemId; amplifier?:AmplifierId};
 export type GearBySlot=Readonly<Record<string,GearBuild>>;
 
-export const equipmentLimits = {
-  round:{status:"interpretation",source:"EQ8 và đồng hồ lượt cá nhân Unified",value:"owner-turn"},
-  quickClaw:{status:"assumption",source:"D02",value:.5,enabled:false},
-  actionBoost:{status:"assumption",source:"G4 · ACT-01/03",value:.4},
-  tenacity:{status:"unknown",source:"§3.7 · Bền; chưa định lượng công thức sát thương bạo"},
-  pairMark:{status:"interpretation",source:"P28–P29/P37",value:"battle-lifetime"},
-  typedWeakness:{status:"interpretation",source:"D05/IT4",value:"named-elements-only"},
-  retaliationPoison:{status:"unknown",source:"P15/IT19",ratio:.1,duration:3,cooldown:5},
-  highCritical:{status:"unknown",source:"Reference v4.1, hồ sơ nền §25.8",bonus:0},
-} as const;
+// Retain the public gear metadata export for audit and historical tooling.
+export { equipmentLimits } from "./research-model.ts";
 
 export function itemFits(item:ItemId,profile:string) {
   const row=equipment[item];

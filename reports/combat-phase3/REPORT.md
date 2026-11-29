@@ -66,3 +66,77 @@ Optimizer chạy 6.048 trận, sàng lọc 32 phương án và đối chứng 3.
 - Phase 3 đổi định danh checkpoint. Giải từ Phase 2 cần chốt lại và chạy từ cấu hình mới trên trình duyệt. Static export đã xác minh cục bộ. Vercel cần xác minh trên môi trường triển khai.
 
 Lệnh tái lập kiểm thử và đo gồm **node tools/phase3-parity.mjs**, **node tools/phase3-audit.mjs --check**, **node tools/phase3-coverage.mjs --check**, **node tools/phase3-lint.mjs**, **node tools/phase2-benchmark.mjs** với hoặc không có **--fixed**, và **node tools/live-benchmark-perf.mjs --counts 1000,10000 --workers 4**.
+
+## Bổ sung Phase 3 từ 9cacde6
+
+Phần này là kết quả rà soát tiếp theo. Các số đo và phạm vi ở trên được giữ làm lịch sử của lần chạy trước. Thứ tự thực hiện là A → B → C → D → E → F. Các fixture đã đóng băng giữ nguyên.
+
+### A · Kiểm tra tĩnh và nguồn thực thi
+
+| Mục | Kết quả | Bằng chứng |
+|---|---|---|
+| A1 · Bắt đọc Base Stats sau khởi tạo | Có. Có test thu hồi Base Stats và lint dựa trên kiểu TypeScript. Self-test bắt ba đường đọc sai gồm alias khóa, destructuring và đọc trực tiếp qua alias. | [Lint](../../tools/phase3-lint.mjs) · [Test](../../tests/combat-schema.mjs) |
+| A2 · Quét handler trùng và code cũ trong CI | Có. Lint bắt tên và thân handler trùng trong registry, các điểm gọi cũ đã chuyển và import engine lịch sử vào production. CI chạy lint với self-test. Lượt kiểm tra từ xa ở mục F xác nhận lệnh lint của mốc đầu. | [Lint](../../tools/phase3-lint.mjs) · [Workflow](../../.github/workflows/checks.yml) |
+| A3 · Tham số nghiên cứu tập trung có phiên bản | Có. `reference-v41` mang trạng thái “chưa xác minh”. Giữ F₀ = 150, r = 25%, k = 7/15. Trị số mô hình dùng chung, cấu hình thử độ nhạy và giả định trang bị nằm cùng tệp. | [Tham số](../../apps/web/app/research/unified/research-model.ts) |
+| A4 · Xóa nguồn định nghĩa kỹ năng cũ trong app | Có. `specs` và `phase2Specs` đã bị loại khỏi Unified. Web dùng `combat-data.json`. Mã roster-v1 được đưa vào khu lịch sử để chạy kiểm tra các snapshot cũ. | [Khai báo combat](../../apps/web/app/research/unified/combat-data.json) · [Lưu trữ lịch sử](../../tools/archive/roster-v1/README.md) |
+
+Phạm vi kiểm tra trùng bao gồm các mẫu có thể phát hiện tĩnh. Hai thuật toán viết khác nhau nhưng tương đương về ngữ nghĩa vẫn cần rà mã. [Chi tiết trước và sau của các mục A](AUDIT-A.md)
+
+### B · Necrozma chưa có lượt và sát thương độc lập
+
+5.000 trận dùng AI contextual, `reference-v41`, seed gốc 1000, build trống và đảo phe theo fixture vòng tròn. Có 4.000 trận phe Necrozma chưa cast. Cả 4.000 đều có **0** sự kiện `scheduled` của phe Necrozma và kết thúc khi phe đó bị hạ. Có 2.000 trận kết thúc ngay hành động đầu. Trong 1.000 lượt chọn chiêu còn lại, không có lượt nào thiếu ô đã biết hoặc có chiêu hợp lệ bị loại.
+
+| Lý do không cast | Số trận | % trong 4.000 | % trong 5.000 | Trace mẫu |
+|---|---:|---:|---:|---|
+| (a) Phe bị hạ trước lượt hành động | 4.000 | 100% | 80% | Tam Long Paldea seed 2500, Tam Long Unova seed 4500, Vương Giả Galar seed 6000. Cả ba mẫu Necrozma bên phải. |
+| (b) Không đủ Nộ hoặc điều kiện hợp lệ | 0 | 0% | 0% | Tập quan sát có 0 mẫu. |
+| (c) Thiếu triển khai hoặc chặn sai điều kiện | 0 | 0% | 0% | Tập quan sát có 0 mẫu. |
+| (d) Nguyên nhân khác | 0 | 0% | 0% | Tập quan sát có 0 mẫu. |
+
+Ba trace chứa log theo sự kiện, ledger, thứ tự, seed và hash. [Bảng kết quả audit](necrozma-review.json) · [Trace đầy đủ của ba trận](necrozma-no-cast-samples.json)
+
+Bản tính G9/G10 riêng đọc Current Battle Stats ngay trước hit, modifier đang có hiệu lực, khai báo thành phần đã chuẩn hóa và hệ số riêng của cast. Nó tính lại công, thủ, tương khắc, STAB, RNG bạo, cộng hưởng và từng lớp tăng/giảm. Kết quả khớp **17.525/17.525 thành phần ST thường**, với **0** lệch kết quả và **0** lệch theo lớp tại ngưỡng tương đối 10⁻¹⁰. Sai số tuyệt đối lớn nhất khoảng 9,1 × 10⁻¹³. Phạm vi phép tính là kênh thường trong kịch bản build trống. Thời điểm tạo thành phần, hệ số riêng của từng kỹ năng, cách áp modifier và hành vi Bền trong game vẫn cần bằng chứng riêng. [Phép tính](../../tools/phase3-damage-spec.mjs) · [Lệnh tái lập](../../tools/phase3-necrozma-review.mjs)
+
+**Lỗi combat phát hiện có căn cứ và đã sửa trong audit Necrozma: 0.** Không có fixture sát thương hoặc kết quả được cập nhật. Hai đợt ở mục C bổ sung các cơ chế mới cho roster thử nghiệm.
+
+### C · Gate 4 và coverage mới
+
+Cả 65 dạng Level 0 tại `9cacde6` đều còn ít nhất một điểm chặn thực sự ở trạng thái 4–7. **0** dạng chỉ thiếu handler và **0** dạng chỉ chờ ánh xạ. Bảng đã tách ô đột phá hiện hành khỏi ô nền hết hiệu lực. Các điểm chặn gồm ô Nộ chưa xác nhận, hệ số phản ST của Suicune, xác suất bạo của Marshadow, số lượt cấp khi hai nguồn Pheromosa cùng kích hoạt và tỷ lệ khống chế của Tapu Bulu. Từng dạng có điểm chặn đã đối chiếu, mã tra cứu và đường dẫn tới mệnh đề nguồn. [Bảng 65 dạng và bảy trạng thái](ROSTER-LEVEL0.md) · [Chi tiết máy đọc được](roster-level0-review.json) · [Backlog](BACKLOG.md)
+
+- Lô kỹ năng đưa Celebi, Pheromosa, Dark Mewtwo X, Tapu Koko và Tapu Lele lên Level 1. Ánh xạ tám ô/nhánh gồm Synthesis, Ice Beam, Invisible Kick, ba nhánh miễn sát thương theo hệ của Dark Mewtwo X, Guardian và Giant Guard. Điều kiện Harvest đọc trạng thái né của từng mục tiêu. Thiếu CD trong dòng nguồn của các chiêu thường được giữ theo quy ước cấu hình đối chứng, với phạm vi thử nghiệm từng ô.
+- Lô đặc tính và PRO ánh xạ các phần độc lập theo nguồn ưu tiên. Closed Moon và Sunburst cấp đúng buff cho Lunala/Solgaleo và bên nhận tương ứng. Tapu Bulu dùng HP/DAM từ Đột phá và cấp Nộ mở màn đúng cho đồng minh Cỏ. Các hiệu ứng có điểm chặn vẫn mở trong backlog. [Test tương tác và phạm vi](../../tests/combat-expansion.mjs) · [Khai báo và dẫn nguồn](../../apps/web/app/research/unified/combat-data.json)
+
+| Coverage sau rà soát | Số dạng |
+|---|---:|
+| Level 0 · Data Only | 60 |
+| Level 1 · Partial | 31 |
+| Level 2 · Research Ready | 0 |
+| Level 3 · Specification Complete | 0 |
+| Level 4 · Game Validated | 0 |
+
+18 dạng tham chiếu giữ nguyên. 13 dạng khác có chiêu thử nghiệm. Tổng khai báo là **104 ô/nhánh**, **205 hiệu ứng** tính cả PRO đã biên dịch và **15 PRO mẫu**. Bộ công cụ trang bị, đạo cụ và các cổng xác minh đột phá vẫn theo phạm vi Phase 2. [Coverage mới từng dạng](COVERAGE.md) · [Trang bị và đạo cụ](../combat-phase2/MECHANICS.md)
+
+### D · Đo lại 10.000 trận trên cùng máy
+
+Hai cây mã dùng chung máy AMD EPYC 9V45, giới hạn 4 CPU, Node 24.22.3, Benchmark Mode, seed 1000, AI contextual và build trống. Phép đo tính cả thời gian khởi động worker. So sánh thông lượng theo trung vị thời gian của năm lượt chạy luân phiên sau tối ưu.
+
+| Worker | 1e9aa72 | Engine tại f8dd85d | Chênh thông lượng | RSS đỉnh mốc / sau sửa |
+|---|---:|---:|---:|---:|
+| 1 | 3.537 ms · 2.827 trận/s | 3.584 ms · 2.790 trận/s | −1,31% | 182 / 194 MiB |
+| 4 | 2.176 ms · 4.596 trận/s | 2.202 ms · 4.541 trận/s | −1,18% | 431 / 425 MiB |
+
+Lần đo sơ bộ trước tối ưu cho một worker giảm 5,65%. CPU profile worker đo được phần đáng kể ở áp modifier, chuẩn hóa chỉ số và biên dịch kit. Registry lập sẵn danh sách hiệu ứng theo điểm kích hoạt để bỏ lọc/sắp xếp lặp trong lượt và hit. Benchmark dùng lại các thành phần bất biến. Độ lệch sau tối ưu dưới 5% ở cả hai cấu hình. Tổng kết quả mọi phép đo khớp giữa hai commit và hai số worker. Tất cả **360 fixture** Detailed/Benchmark và hash trace/ledger cũng khớp. [Dữ liệu từng phép đo và mẫu CPU](performance-review.json) · [Parity](../../tools/phase3-parity.mjs)
+
+### E · Giải tham chiếu trên web
+
+Ngay trên trang Benchmark & Ranking, giải hiển thị **Giải tham chiếu · 18 dạng Level 1**, benchmark chính đang khóa và số hồ sơ Level 2 là 0. UI ghi rõ `reference-v41`, F₀/r/k, giả định Nộ, thiếu xác suất Chính xác/Né thường, build tùy chọn và hai trận đảo phe mỗi seed. [Giao diện](../../apps/web/app/live-benchmark-view.tsx) · [Kiểm thử trình duyệt](../../tests/browser.cjs)
+
+Optimizer và hai vòng tròn tham chiếu chạy lại đủ **30.000 trận**. Kết quả từng cặp, điểm, thứ hạng, trace mẫu, thứ tự đội và các thông tin cấu hình khớp fixture. Không mở benchmark chính. [Giải roster tham chiếu](reference-dex.json) · [Sáu đội cố định](reference-fixed.json)
+
+### F · CI và kiểm thử
+
+Lượt Checks #64 trên PR #9, commit `9cacde6`, hoàn tất thành công. GitHub hiển thị cả `catalog` và `web` đã qua. Đây là lần chạy trên nhánh được xác minh trước lần bàn giao bổ sung. API Actions trả 403 qua môi trường hiện tại. Trạng thái lấy từ trang Actions HTML thực tế. [Lượt Checks #64](https://github.com/Shwizer/pokemon/actions/runs/46256650300) · [catalog](https://github.com/Shwizer/pokemon/actions/runs/46256650300/job/141326671186) · [web](https://github.com/Shwizer/pokemon/actions/runs/46256650300/job/141326671305)
+
+Bản bổ sung xác minh cục bộ **137/137 Node**, **8/8 Python**, **20/20 Alpha 2** kèm fixture 27.000 trận, checkpoint v3.6 27.000 trận, TypeScript và static build. Chromium qua desktop/mobile tại `/` và `/pokemon/`, mỗi đường dẫn chạy 15.000 trận qua Web Worker, gồm dừng và tiếp tục, một/nhiều worker, phương án fallback, giải custom có trang bị và replay. [Workflow](../../.github/workflows/checks.yml) · [Kịch bản Playwright](../../tests/browser.cjs)
+
+Để xem CI của commit bổ sung trên GitHub, lọc nhánh `feature/live-unified-combat` trong Checks hoặc mở tab Checks của PR #9. Chọn lượt ứng với SHA muốn xác minh. Mở job `catalog` để xem Python và Alpha 2. Mở job `web` để xem lint tự kiểm, parity, hai audit mới, build và bước Playwright trên Ubuntu 24.04. [Checks](https://github.com/Shwizer/pokemon/actions/workflows/checks.yml?query=branch%3Afeature%2Flive-unified-combat) · [PR #9](https://github.com/Shwizer/pokemon/pull/9)

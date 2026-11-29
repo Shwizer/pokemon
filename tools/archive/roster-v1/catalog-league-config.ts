@@ -1,5 +1,5 @@
-import type { Catalog } from "../data";
-import { profileConfirmationSource } from "../profile-confirmations.ts";
+import type { Catalog } from "../../../apps/web/app/data";
+import { profileConfirmationSource } from "../../../apps/web/app/profile-confirmations.ts";
 
 export type CatalogRoster = Pick<Catalog,"version"|"sha256"|"documents"|"profiles"|"teams">;
 
