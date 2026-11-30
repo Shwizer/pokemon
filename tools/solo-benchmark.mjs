@@ -1,0 +1,21 @@
+// Run the same live round robin on Node without producing a precomputed web ranking.
+import {readFileSync} from "node:fs";
+import {applyLiveProfile} from "../apps/web/app/profile-confirmations.ts";
+import {eligibleProfiles,soloTeams,prepareLineups,DEFAULT_PAIR_GAMES,DEFAULT_SEED,LIVE_ENGINE} from "../apps/web/app/research/unified/live-model.ts";
+import {benchmarkRoster} from "../apps/web/app/research/unified/coverage-tier.ts";
+import {scheduleLeague,runLeagueBatch,makeCheckpoint,accumulateBatch,leagueResults} from "../apps/web/app/research/unified/live-bench.ts";
+const data=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/2.0.json",import.meta.url)));
+const profiles=data.profiles.map(applyLiveProfile);
+const ready=benchmarkRoster(profiles);
+const referenceOnly=ready.length<2;
+const roster=referenceOnly?eligibleProfiles(profiles):ready;
+const teams=soloTeams(roster),lineups=prepareLineups(teams,roster,"solo");
+const options={mode:"solo",gamesPerPair:Number(process.argv[2]??DEFAULT_PAIR_GAMES),seed:DEFAULT_SEED};
+const schedule=scheduleLeague(teams.length,options);
+let checkpoint=makeCheckpoint("solo-cli","local-cli",teams,options);
+const start=performance.now();
+for(let i=0;i<schedule.batches;i++)checkpoint=accumulateBatch(checkpoint,runLeagueBatch(schedule,lineups,i),performance.now()-start);
+const result=leagueResults(checkpoint);
+if(!result)throw Error("Incomplete solo league");
+const names=new Map(teams.map(t=>[t.id,t.name]));
+console.log(JSON.stringify({engine:LIVE_ENGINE,referenceOnly,roster:roster.length,games:checkpoint.completed,options,elapsedMs:Math.round(performance.now()-start),standings:result.standings.map(r=>({...r,name:names.get(r.id)}))},null,2));

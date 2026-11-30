@@ -1,3 +1,4 @@
+import { displayPokemonName } from "../../display-terms.ts";
 import { researchModel } from "./research-model.ts";
 import type { Catalog, Profile } from "../../data";
 import { teamProblem } from "../team-constraints.ts";
@@ -21,6 +22,7 @@ export const LIVE_LIMITS = [
 ] as const;
 
 export type TournamentMode="dex"|"custom";
+export type LeagueMode=TournamentMode|"solo";
 export type LiveTeam = {id:string; name:string; members:string[]; locked:boolean; lockedMembers:string[];
   gear?:Record<string,GearBuild>};
 
@@ -48,19 +50,26 @@ export function liveBattleOptions(seed:number, detailed:boolean, openingSide:0|1
     trace:detailed,benchmark:!detailed,config:{phase2:true,gear}} as const;
 }
 
-export function prepareLineups(teams:readonly LiveTeam[], roster:readonly Profile[],mode:TournamentMode="dex") {
-  if (teams.length<2) throw new Error("Cần ít nhất hai đội.");
+export function soloTeams(roster:readonly Profile[]):LiveTeam[] {
+  return [...roster].sort((a,b)=>a.id.localeCompare(b.id)).map(p=>({id:p.id,name:displayPokemonName(p.name),members:[p.id],locked:true,lockedMembers:[p.id]}));
+}
+
+export function prepareLineups(teams:readonly LiveTeam[], roster:readonly Profile[],mode:LeagueMode="dex") {
+  if (teams.length<2) throw new Error("Cần ít nhất hai đối thủ.");
+  const size=mode==="solo"?1:3;
+  if (mode==="solo"&&teams.length!==roster.length) throw new Error("Giải solo cần tất cả Pokémon đủ điều kiện.");
   if (mode==="dex"&&teams.length!==Math.ceil(roster.length/3)) throw new Error("Số đội phải đủ để phân toàn bộ roster đủ điều kiện.");
   if (new Set(teams.map(team=>team.id)).size!==teams.length) throw new Error("Mã đội bị trùng.");
   const byId=new Map(roster.map(p=>[p.id,p]));
   const seen=new Set<string>();
   const homes=new Map<string,string>();
   const lineups=teams.map(team=>{
-    if (!team.name.trim()||team.members.length!==3||team.members.some(id=>!byId.has(id))) {
-      throw new Error(`Đội ${team.name||team.id} cần có tên và đủ ba thành viên dùng được.`);
+    if (!team.name.trim()||team.members.length!==size||team.members.some(id=>!byId.has(id))) {
+      throw new Error(`Đội ${team.name||team.id} cần có tên và đủ ${size} thành viên dùng được.`);
     }
     const ids=[...team.members].sort();
     const gear=team.gear??{};
+    if (mode==="solo"&&Object.keys(gear).length) throw new Error("Giải solo mặc định không sử dụng đạo cụ/khuếch đại.");
     for (const [id,entry] of Object.entries(gear)) {
       if (!ids.includes(id)) throw new Error("Đạo cụ cần thuộc thành viên đang chọn.");
       validateGear(id,entry);
@@ -72,14 +81,17 @@ export function prepareLineups(teams:readonly LiveTeam[], roster:readonly Profil
     if (seen.has(key)) throw new Error("Hai đội có cùng thành viên và cùng build.");
     seen.add(key);
     const borrowed: {id:string;from:string}[]=[];
-    for (const id of mode==="dex"?ids:[]) {
+    for (const id of mode!=="custom"?ids:[]) {
       const from=homes.get(id);
-      if (from!==undefined) borrowed.push({id,from});
+      if (from!==undefined) {
+        if(mode==="solo") throw new Error("Pokémon bị trùng trong giải solo.");
+        borrowed.push({id,from});
+      }
       else homes.set(id,team.id);
     }
     return {id:team.id,name:team.name.trim(),ids,borrowed,profiles,gear};
   });
-  if (mode==="dex"&&homes.size!==roster.length) throw new Error("Mỗi Pokémon đủ điều kiện cần có một đội chính.");
+  if (mode!=="custom"&&homes.size!==roster.length) throw new Error("Mỗi Pokémon đủ điều kiện cần có một đội chính.");
   if (lineups.slice(0,-1).some(team=>team.borrowed.length>0)) throw new Error("Chỉ đội cuối được phép mượn thành viên.");
   return lineups;
 }

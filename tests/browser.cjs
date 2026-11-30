@@ -2,19 +2,19 @@ const assert=require("node:assert/strict");
 const {chromium}=require("playwright");
 
 const origin=process.env.LAB_URL??"http://127.0.0.1:3000";
-async function checkpoint(page) {
-  return page.evaluate(()=>new Promise((resolve,reject)=>{
+async function checkpoint(page,id="benchmark") {
+  return page.evaluate(id=>new Promise((resolve,reject)=>{
     const request=indexedDB.open("pokeland-legends-lab",2);
     request.onerror=()=>reject(request.error);
     request.onsuccess=()=>{
       const db=request.result;
       const tx=db.transaction("live");
-      const read=tx.objectStore("live").get("benchmark");
+      const read=tx.objectStore("live").get(id);
       read.onsuccess=()=>resolve(read.result);
       read.onerror=()=>reject(read.error);
       tx.oncomplete=()=>db.close();
     };
-  }));
+  }),id);
 }
 
 async function run() {
@@ -126,6 +126,29 @@ async function run() {
     assert.equal(await matrix.getByRole("button").count(),30);
     await matrix.getByRole("button").first().click();
     await page.getByText(/Số lần được ưu tiên khi hòa Speed mở màn/).waitFor();
+
+    await page.getByRole("button",{name:"Cá nhân 1v1",exact:true}).click();
+    await page.getByText("Chưa benchmark.",{exact:true}).waitFor();
+    assert.equal(await page.getByLabel("Số trận mỗi cặp").inputValue(),"1000");
+    await page.getByLabel("Số trận mỗi cặp").fill("2");
+    await page.getByLabel("Số worker").fill("2");
+    await start.click();
+    await complete.waitFor({timeout:60000});
+    const solo=await checkpoint(page,"benchmark-solo");
+    assert.equal(solo.completed,306);
+    assert.equal(solo.teams.length,18);
+    assert.ok(solo.teams.every(team=>team.members.length===1));
+    await page.getByRole("heading",{name:"Ranking cá nhân 1v1"}).waitFor();
+    assert.equal(await standings.locator("tbody tr").count(),18);
+    assert.equal((await checkpoint(page)).runId,result.runId);
+    await page.getByRole("button",{name:"Đội hình 3v3",exact:true}).click();
+    await standings.waitFor();
+    assert.equal(await standings.locator("tbody tr").count(),6);
+    await page.getByRole("button",{name:"Cá nhân 1v1",exact:true}).click();
+    await page.getByRole("heading",{name:"Ranking cá nhân 1v1"}).waitFor();
+    assert.equal((await checkpoint(page,"benchmark-solo")).runId,solo.runId);
+    await page.getByRole("button",{name:"Đội hình 3v3",exact:true}).click();
+    await standings.waitFor();
 
     let single;
     for (const workers of ["1","2"]) {

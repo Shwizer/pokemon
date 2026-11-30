@@ -86,7 +86,7 @@ export function startLeaguePool(
             }
             if (data.kind!=="batch") return;
             commits=commits.then(async()=>{
-              current=await commitLiveBatch(start.runId,data.result,start.activeMs+performance.now()-started);
+              current=await commitLiveBatch(start.runId,data.result,start.activeMs+performance.now()-started,start.id);
               const now=performance.now();
               if (now-lastUpdate>=200||current.completed===schedule.games) {observe(current,count);lastUpdate=now;}
             });

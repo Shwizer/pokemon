@@ -84,24 +84,24 @@ export async function loadCatalog(fresh=false): Promise<Catalog> {
 
 export type SavedTeams={id:"teams"; dataHash:string; engine:string; teams:LiveTeam[];mode?:TournamentMode};
 export function readLiveTeams() {return read<SavedTeams|undefined>("live","teams");}
-export function readLiveCheckpoint() {return read<LiveCheckpoint|undefined>("live","benchmark");}
+export function readLiveCheckpoint(id:LiveCheckpoint["id"]="benchmark") {return read<LiveCheckpoint|undefined>("live",id);}
 export function saveLiveTeams(value:SavedTeams) {
   return write<void>(["live"],tx=>{tx.objectStore("live").put(value);});
 }
 export function saveLiveCheckpoint(value:LiveCheckpoint) {
   return write<void>(["live"],tx=>{tx.objectStore("live").put(value);});
 }
-export function discardLiveCheckpoint(runId:string) {
+export function discardLiveCheckpoint(runId:string,id:LiveCheckpoint["id"]="benchmark") {
   return write<void>(["live"],tx=>{
     const store=tx.objectStore("live");
-    const request=store.get("benchmark");
-    request.onsuccess=()=>{if (request.result?.runId===runId) store.delete("benchmark");};
+    const request=store.get(id);
+    request.onsuccess=()=>{if (request.result?.runId===runId) store.delete(id);};
   });
 }
-export function commitLiveBatch(runId:string,batch:LeagueBatch,activeMs:number) {
+export function commitLiveBatch(runId:string,batch:LeagueBatch,activeMs:number,id:LiveCheckpoint["id"]="benchmark") {
   return write<LiveCheckpoint>(["live"],(tx,done,fail)=>{
     const store=tx.objectStore("live");
-    const request=store.get("benchmark");
+    const request=store.get(id);
     request.onsuccess=()=>{
       const value=request.result as LiveCheckpoint|undefined;
       if (!value||value.runId!==runId) {fail(new Error("Checkpoint đã bị thay thế hoặc đã hủy."));return;}
