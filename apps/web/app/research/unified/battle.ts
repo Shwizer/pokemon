@@ -26,7 +26,7 @@ export type CastRecord = {action:number; side:Side; skill:string; actor:string; 
 export type TraceEvent = {eventId:number; action:number; time:number; event:string; [key:string]:unknown};
 type CastResolution = {actor:Unit; skill:Skill; immediateTurn:boolean; delayedMarks:Map<Unit,Unit>};
 type Options = {profile?:ProfileId; config?:Partial<Config>; seed?:number; policies?:readonly [Policy,Policy];
-  trace?:boolean; collectOpening?:boolean; benchmark?:boolean; openingSide?:Side};
+  trace?:boolean; collectOpening?:boolean; benchmark?:boolean; openingSide?:Side; format?:"solo"};
 const four={dam:.15,crit:.15,def:.15,arm:.15};
 const blackWhite=["black-kyurem","white-kyurem"];
 const disable=["stun","freeze","sleep"];
@@ -39,6 +39,7 @@ function positiveModifier(m:Modifier) {
 
 export class Battle {
   readonly units:Unit[];
+  private readonly sideSize:1|3;
   readonly config:Config;
   readonly policies:readonly [Policy,Policy];
   readonly resonance:number[];
@@ -71,8 +72,9 @@ export class Battle {
   snow=false;
   private arceusMarks=new Map<Unit,Unit>();
   constructor(profiles:readonly [Profile[],Profile[]],options:Options={}) {
+    this.sideSize=options.format==="solo"?1:3;
     for (const team of profiles) {
-      if (team.length!==3||new Set(team.map(p=>p.id)).size!==3||team.some(p=>p.archiveOnly)) throw new Error("Mỗi phe cần ba hồ sơ chiến đấu khác nhau.");
+      if (team.length!==this.sideSize||new Set(team.map(p=>p.id)).size!==this.sideSize||team.some(p=>p.archiveOnly)) throw new Error(this.sideSize===1?"Mỗi phe solo cần một hồ sơ chiến đấu.":"Mỗi phe cần ba hồ sơ chiến đấu khác nhau.");
     }
     this.profile=options.profile??historicalProfile;
     this.config=configuration({...profileConfig(this.profile),...options.config});
@@ -1185,7 +1187,7 @@ export class Battle {
       alive.length?"elimination":"mutual-ko";
     const attack=this.benchmark?this.firstAttack:this.casts.find(c=>c.action===1&&c.offensive);
     const firstWipe=Boolean(attack&&this.actions===1&&winner===(attack.side===0?"left":"right")&&
-      ("kos" in attack?attack.kos:new Set(attack.targets.filter(t=>t.ko).map(t=>t.target)).size)===3);
+      ("kos" in attack?attack.kos:new Set(attack.targets.filter(t=>t.ko).map(t=>t.target)).size)===this.sideSize);
     if (this.trace) this.log("battle-end",{winner,timeout,endReason,firstWipe,units:this.units.map(u=>this.state(u))});
     return {winner,timeout,endReason,actions:this.actions,firstWipe,casts:this.casts,events:this.events,ledger:this.ledger,incidental:this.globals} as const;
   }
