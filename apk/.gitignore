@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.apk
+*.obb
+*.zip
+*.dex
+*.so
+output/
+local_output/
+apk_resources/
+nested_resources/
+inventory.json

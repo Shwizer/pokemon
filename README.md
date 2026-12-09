@@ -29,6 +29,10 @@ Có thể đưa `apps/web/out/` lên Vercel hoặc hosting tĩnh. Trình duyệt
 
 Vào **Cài đặt → Replay từ bản v1.8** để nhập replay hoàn tất từ bản sao lưu JSON cũ có trường `dataVersion: "1.8"` và mảng `jobs`.
 
+## APK
+
+[Lab phân tích APK và ghi chú công thức combat](apk/README.md) cho Pokeland World Beta 0.1.4.
+
 ## Cập nhật dữ liệu và kiểm thử
 
 Python 3.12 dùng để tái xuất dữ liệu khi nguồn thay đổi. Các báo cáo cũ nằm trong kho lưu trữ nhà phát triển.
