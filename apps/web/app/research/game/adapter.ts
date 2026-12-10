@@ -1,6 +1,7 @@
 // Chạy hồ sơ của repo trong lõi trận của game (core.ts).
-// - Hồ sơ có PetConfig trong game: chỉ số, hệ, AI và bộ kỹ năng cấp 50 của game (battle-kit.json, game-derived-profiles.json).
-// - Hồ sơ chỉ có trong repo: chỉ số repo quy đổi theo trung vị game/repo (combatBaseline), kỹ năng và hiệu ứng repo viết thành
+// - Chỉ số chính (HP, DAM, CRIT, DEF, ARM, Speed) = round(chỉ số gốc của hồ sơ repo × Đột phá k × U) cho mọi hồ sơ.
+// - Hồ sơ có PetConfig trong game: Hit, Dodge, CritX, Tness, hệ, AI và bộ kỹ năng cấp 50 của game (battle-kit.json).
+// - Hồ sơ chỉ có trong repo: Hit/Dodge/CritX/Tness mặc định (combatBaseline), kỹ năng và hiệu ứng repo viết thành
 //   cấu hình game trong repo-pets.ts.
 // Đội trái là phe công (attacker), đội phải là phe thủ (defender), như PvP của game. Hết giới hạn lượt thì phe thủ thắng (Battle.isAttackerWin).
 import kitData from "../../../../../data/game/2024-09-14/battle-kit.json" with { type: "json" };
@@ -11,12 +12,12 @@ import { Battle, changeIdHP, type Pet, type PetSpec, type Result } from "./core.
 import { KitIndex, type CompactKit } from "./kit.ts";
 import { REPO_ELEMENT, combineHooks, repoPets } from "./repo-pets.ts";
 
-export const GAME_CORE_VERSION = "game-core-2024-09-14.1";
+export const GAME_CORE_VERSION = "game-core-2024-09-14.2";
 export const gameCoreNotes = [
   "Lõi trận theo mã client game 2024-09-14: lập lịch, kỹ năng, hiệu ứng, buff, Nộ, trúng, bạo kích, khắc hệ và AI của game.",
-  "Pet có trong game dùng chỉ số, hệ, AI và kỹ năng cấp 50 của game; nhánh đột phá, đạo cụ và Cộng hưởng của repo không áp dụng.",
+  "Chỉ số vào trận = round(chỉ số gốc hồ sơ × Đột phá k × U), U = HP 1416,05; công (DAM, CRIT) 209,714; thủ (DEF, ARM) 146,161; Speed 55,908. Hit, Dodge, CritX, Tness, hệ, AI và kỹ năng cấp 50 lấy từ game; nhánh kỹ năng đột phá, đạo cụ và Cộng hưởng của repo không áp dụng.",
   "Hết giới hạn lượt của game thì phe phải (phe thủ) thắng, như PvP của game.",
-  "Archaludon (chỉ có trong repo) dùng chỉ số repo quy đổi và kỹ năng repo viết thành cấu hình game; AI tổng hợp theo định dạng game.",
+  "Archaludon (chỉ có trong repo) dùng cùng công thức chỉ số, Hit/Dodge/CritX/Tness mặc định và kỹ năng repo viết thành cấu hình game; AI tổng hợp theo định dạng game.",
 ];
 
 let shared: KitIndex | undefined;
@@ -29,47 +30,67 @@ export function gameKit() {
   return shared;
 }
 
-/** Hệ số phát triển k: giả định mọi con được nuôi như nhau, nhân k vào HP, DAM, CRIT, DEF, ARM của chỉ số nền.
- * Hit, Dodge, CritX, Tness (tỉ lệ) và Speed (nhân đều không đổi thứ tự lượt) giữ nguyên. k = 1 là chỉ số nền. */
-export const GROWTH_RANGE = { min: 1, max: 100 } as const;
-export function checkGrowth(growth: number) {
-  if (!Number.isFinite(growth) || growth < GROWTH_RANGE.min || growth > GROWTH_RANGE.max) throw new Error(`Hệ số phát triển k cần trong khoảng ${GROWTH_RANGE.min}–${GROWTH_RANGE.max}.`);
-  return growth;
+/** Hệ số quy đổi chỉ số hiển thị → chỉ số trong trận của game: HP và Speed có U riêng; DAM và CRIT chung U công;
+ * DEF và ARM chung U thủ. Khớp bình phương tối thiểu trên 37 hồ sơ mà PetConfig 2024 trùng hình dạng với hồ sơ repo v1.9
+ * (mỗi chỉ số lệch ≤ 1,5%; với U chung lệch tối đa 1,04%). Không phụ thuộc BST. Xem REPORT.md#chỉ-số-vào-trận. */
+export const UNIT = { hp: 1416.05, attack: 209.714, defense: 146.161, speed: 55.908 } as const;
+export const DISPLAY_UNIT = { hp: UNIT.hp, dam: UNIT.attack, crit: UNIT.attack, def: UNIT.defense, arm: UNIT.defense, speed: UNIT.speed } as const;
+export const BASE_STATS = ["hp", "dam", "crit", "def", "arm", "speed"] as const;
+export type BaseStat = typeof BASE_STATS[number];
+/** Hệ số Đột phá k của từng chỉ số: số nguyên dương, mặc định 1. */
+export type Breakthrough = Partial<Record<BaseStat, number>>;
+export const BREAKTHROUGH_MAX = 100;
+export function checkBreakthrough(k: Breakthrough = {}) {
+  for (const [stat, value] of Object.entries(k)) {
+    if (!(BASE_STATS as readonly string[]).includes(stat)) throw new Error("Không có chỉ số " + stat);
+    if (!Number.isInteger(value) || value! < 1 || value! > BREAKTHROUGH_MAX) throw new Error(`Đột phá k của ${stat} cần là số nguyên 1–${BREAKTHROUGH_MAX}.`);
+  }
+  return k;
 }
-const grow = (value: number, growth: number) => growth === 1 ? value : Math.round(value * growth);
+/** Chỉ số vào trận (chưa buff) = round(chỉ số gốc hiển thị × k × U). */
+export function battleStats(profile: Profile, k: Breakthrough = {}) {
+  checkBreakthrough(k);
+  return Object.fromEntries(BASE_STATS.map(stat => {
+    const base = profile.stats[stat];
+    if (base === null || !(base > 0)) throw new Error(`${profile.id}: thiếu chỉ số gốc ${stat}`);
+    return [stat, Math.round(base * (k[stat] ?? 1) * DISPLAY_UNIT[stat])];
+  })) as Record<BaseStat, number>;
+}
 
 export type GameUnit = { profile: Profile; spec: PetSpec; source: "game" | "repo" };
 /** Lý do hồ sơ chưa chạy được trong lõi game, hoặc null. */
 export function gameEligibility(profile: Profile) {
   if (profile.archiveOnly) return "Hồ sơ lịch sử";
+  if (BASE_STATS.some(stat => !((profile.stats[stat] ?? 0) > 0))) return "Thiếu chỉ số gốc";
   const game = gameProfile(profile.id);
   if (game) return gameKit().kit.pets[String(game.id)] ? null : "Thiếu PetConfig trong bộ dữ liệu";
   return repoPets[profile.id] ? null : "Chưa có trong game và chưa chuyển sang lõi game";
 }
-export function gameUnit(profile: Profile, growth = 1): GameUnit {
-  checkGrowth(growth);
+/** Pet của lõi game. Chỉ số chính theo `battleStats`; Hit, Dodge, CritX, Tness, hệ, AI và kỹ năng cấp 50 lấy từ game
+ * (pet chỉ có trong repo: giá trị mặc định đã quy đổi, kỹ năng trong repo-pets.ts). */
+export function gameUnit(profile: Profile, k: Breakthrough = {}): GameUnit {
   const reason = gameEligibility(profile);
   if (reason) throw new Error(`${profile.id}: ${reason}`);
+  const st = battleStats(profile, k);
   const game = gameProfile(profile.id);
   if (game) {
     const pet = gameKit().kit.pets[String(game.id)];
     const s = game.stats, types = game.types.map(t => REPO_ELEMENT[t] ?? 1);
     const element = (types[0] ?? 1) + 100 * (types[1] ?? 1);
-    const attrs = [0, grow(s.hp, growth), grow(s.dam, growth), grow(s.crit, growth), grow(s.def, growth), grow(s.arm, growth), s.speed, s.hit, s.dodge, s.critX, s.tness, element, Number(pet.AI_ID), 0];
+    const attrs = [0, st.hp, st.dam, st.crit, st.def, st.arm, st.speed, s.hit, s.dodge, s.critX, s.tness, element, Number(pet.AI_ID), 0];
     for (let i = attrs.length; i <= 18; i++) attrs[i] = 0;
     attrs[19] = 0; attrs[20] = 1;
     return { profile, spec: { attrs, skills: (pet.skills ?? []).map(id => [id, 50] as [number, number]) }, source: "game" };
   }
   const def = repoPets[profile.id];
-  const base = combatBaseline(profile);
-  const st = base.stats, c = base.combat;
-  return { profile, spec: def.spec({ hp: grow(st.hp!, growth), dam: grow(st.dam!, growth), crit: grow(st.crit!, growth), def: grow(st.def!, growth), arm: grow(st.arm!, growth), speed: st.speed!,
-    hit: c.hit, dodge: c.dodge, critX: c.critX, tness: c.tness }), source: "repo" };
+  const c = combatBaseline(profile).combat;
+  return { profile, spec: def.spec({ ...st, hit: c.hit, dodge: c.dodge, critX: c.critX, tness: c.tness }), source: "repo" };
 }
 
 /** Trận 3v3 (hoặc 1v1) trong lõi game. `time` là thời điểm trận, cũng là seed RNG của game. */
-export function gameBattle(left: Profile[], right: Profile[], time: number, growth = 1) {
-  const l = left.map(p => gameUnit(p, growth)), r = right.map(p => gameUnit(p, growth));
+/** `breakthrough`: hệ số Đột phá theo id hồ sơ (áp cho mọi bản sao của hồ sơ đó trong trận). */
+export function gameBattle(left: Profile[], right: Profile[], time: number, breakthrough: Record<string, Breakthrough> = {}) {
+  const l = left.map(p => gameUnit(p, breakthrough[p.id])), r = right.map(p => gameUnit(p, breakthrough[p.id]));
   const battle = new Battle(gameKit(), l.map(u => u.spec), r.map(u => u.spec), time);
   const pets = [...battle.attacker, ...battle.defender];
   const units = [...l, ...r];
@@ -84,8 +105,8 @@ export function gameBattle(left: Profile[], right: Profile[], time: number, grow
 
 export type GameOutcome = { winner: "left" | "right"; actions: number; timeout: boolean };
 export function runGameBattle(left: Profile[], right: Profile[], time: number, limit = 1000,
-  observe?: (battle: Battle, actor: Pet, skillId: number, keys: Map<number, string>) => void, growth = 1): GameOutcome & { battle: Battle; keys: Map<number, string> } {
-  const { battle, keys } = gameBattle(left, right, time, growth);
+  observe?: (battle: Battle, actor: Pet, skillId: number, keys: Map<number, string>) => void, breakthrough: Record<string, Breakthrough> = {}): GameOutcome & { battle: Battle; keys: Map<number, string> } {
+  const { battle, keys } = gameBattle(left, right, time, breakthrough);
   let actions = 0;
   while (actions < limit && battle.getNextAction()) {
     const actor = battle.actorList[0];
@@ -115,6 +136,13 @@ function skillNames(profile: Profile) {
 }
 const repoSkillNames: Record<number, string> = { 970001: "Electro Shot", 970002: "Dragon Cheer", 970003: "Breaking Swipe", 970004: "Flash Cannon", 970005: "G-Max Depletion" };
 
+function breakthroughNotes(team: Profile[], breakthrough: Record<string, Breakthrough>) {
+  const used = team.filter(p => Object.values(breakthrough[p.id] ?? {}).some(v => v !== 1));
+  return [used.length
+    ? "Đột phá k: " + used.map(p => `${p.name} ` + BASE_STATS.filter(s => (breakthrough[p.id]?.[s] ?? 1) !== 1).map(s => `${s.toUpperCase()}×${breakthrough[p.id]![s]}`).join(" ")).join("; ") + "."
+    : "Đột phá k = 1 cho mọi chỉ số."];
+}
+
 /** Batch theo định dạng RunResult của repo; seed + i là thời điểm (seed RNG) của trận thứ i. */
 export function runGameBatch(profiles: Profile[], version: string, request: RunRequest, progress: (completed: number) => void): RunResult {
   const byId = new Map(profiles.map(p => [p.id, p]));
@@ -127,7 +155,8 @@ export function runGameBatch(profiles: Profile[], version: string, request: RunR
     || !Number.isInteger(request.seed) || request.seed < 0 || request.seed + request.count - 1 > 0xffffffff) {
     throw new Error("Dùng 1–1000 trận và seed hợp lệ trong phạm vi 32 bit.");
   }
-  const growth = checkGrowth(request.growth ?? 1);
+  const breakthrough = request.breakthrough ?? {};
+  for (const [id, k] of Object.entries(breakthrough)) { if (!byId.has(id)) throw new Error("Không có hồ sơ " + id); checkBreakthrough(k); }
   const counts = { left: 0, right: 0, draw: 0 };
   const totals: RunResult["meanTotals"] = {};
   for (const [side, list] of [[0, left], [1, right]] as const) for (const p of list) totals[`${side}:0:${p.id}`] = { damage: 0, harvest: 0, received: 0, actions: 0 };
@@ -151,7 +180,7 @@ export function runGameBatch(profiles: Profile[], version: string, request: RunR
       events.push({ turn: battle.actionRound - 1, actor: keyOf.get(actor.toNumber()) ?? String(actor.option),
         rage: Math.round(actor.fightAttr[2] / 10), move: skillId ? names.get(skillId) ?? "#" + skillId : null,
         state: skillId ? null : "không hành động", targets: [...targets.values()] });
-    } : undefined, growth);
+    } : undefined, breakthrough);
     counts[outcome.winner]++;
     actions += outcome.actions;
     if (outcome.timeout) timeouts++;
@@ -167,9 +196,7 @@ export function runGameBatch(profiles: Profile[], version: string, request: RunR
   for (const summary of Object.values(totals)) for (const stat of Object.keys(summary)) summary[stat] /= request.count;
   return {
     counts, actionsMean: actions / request.count, leftWinInterval: wilson(counts.left, request.count),
-    assumptions: [...gameCoreNotes, growth === 1
-      ? "Chỉ số nền (k = 1): PvP thật dùng chỉ số máy chủ tính theo cấp, sao, trang bị; client không có công thức này."
-      : `Hệ số phát triển k = ${growth} (giả định): HP, DAM, CRIT, DEF, ARM của mọi con nhân ${growth}; Hit, Dodge, CritX, Tness, Speed giữ nguyên. Không phải chỉ số thật của máy chủ.`,
+    assumptions: [...gameCoreNotes, ...breakthroughNotes([...left, ...right], breakthrough),
       `Hết giới hạn lượt: ${timeouts}/${request.count} trận.`, "Sát thương trung bình gồm phần vượt quá máu còn lại (thống kê DoDamage/Damage của game)."],
     example, dataVersion: version, engineVersion: GAME_CORE_VERSION, meanTotals: totals,
   };

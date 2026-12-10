@@ -35,8 +35,9 @@ export type RunRequest = {left: string[]; right: string[]; count: number; seed: 
   mode:"research"|"strict"|"diagnostic";
   /** Lõi trận: "game-core" = mã trận của game (research/game), mặc định "unified" = engine của repo. */
   engine?:"unified"|"game-core";
-  /** Lõi game: hệ số phát triển k (giả định, mặc định 1 = chỉ số nền), nhân vào HP, DAM, CRIT, DEF, ARM của mọi con. */
-  growth?:number};
+  /** Lõi game: hệ số Đột phá k (số nguyên dương, mặc định 1) theo id hồ sơ và chỉ số;
+   * chỉ số vào trận = round(chỉ số gốc × k × U). */
+  breakthrough?:Record<string,Partial<Record<"hp"|"dam"|"crit"|"def"|"arm"|"speed",number>>>};
 export type SimulationSummary = {counts: Record<"left" | "right" | "draw", number>; actionsMean: number; leftWinInterval: number[];
   assumptions: string[]; example: {winner: string; events: Event[]; trace?:TraceEvent[]; ledger?:(LedgerEvent & {eventId:number;action:number;time:number})[]}; dataVersion: string; engineVersion: string;
   meanTotals: Record<string, Record<string, number>>};

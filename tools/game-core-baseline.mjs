@@ -68,7 +68,7 @@ Sinh bằng \`node tools/game-core-baseline.mjs\`; kiểm tra lại bằng \`nod
 | Trận kết thúc sau ≤ 2 hành động | ${num(short)} (${pct(short, battles)}%) |
 | Số hành động trung bình | ${summary.meanActions.toString().replace(".", ",")} |
 
-Giới hạn: chỉ số là chỉ số nền PetConfig (cấp kỹ năng 50); trong PvP thật, máy chủ gửi chỉ số đã gồm cấp, sao, trang bị và tính cách, client không có công thức đó. Với chỉ số nền, Hit − Dodge ≥ 1000 nên hiệu ứng luôn trúng, CritX − Tness = 0 nên không bạo kích, và nhiều trận kết thúc bằng một đòn. Bảng này đo kit và AI của game trên chỉ số nền, không phải xếp hạng PvP thực tế.
+Chỉ số vào trận = round(chỉ số gốc của hồ sơ × U), Đột phá k = 1 (xem REPORT.md, mục Chỉ số vào trận). Hit, Dodge, CritX, Tness, hệ, AI và kỹ năng cấp 50 lấy từ game. Chỉ số gốc chưa gồm cấp, sao, trang bị; Hit − Dodge ≥ 1000 nên hiệu ứng luôn trúng và CritX − Tness = 0 nên không bạo kích. Bảng này đo kit và AI của game trên chỉ số gốc, không phải xếp hạng PvP thực tế.
 
 | Hạng | Hồ sơ | Thắng | Tỉ lệ | Khi công | Khi thủ |
 |---:|---|---:|---:|---:|---:|

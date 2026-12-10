@@ -92,10 +92,10 @@ Lỗi tìm ra khi đối chiếu: bảng khắc hệ là mảng (hệ e ở ch�
 
 ## Nối vào Lab
 
-`apps/web/app/research/game/adapter.ts` (`game-core-2024-09-14.1`) đưa hồ sơ của catalog vào lõi trận và là engine mặc định của mục Mô phỏng (chọn ở **Lõi trận**; Unified vẫn còn). Đội A là phe công, đội B là phe thủ. Trận thứ i dùng seed + i. Hết 1.000 hành động thì phe thủ thắng, giống `isAttackerWin` của game, nên không có hòa.
+`apps/web/app/research/game/adapter.ts` (`game-core-2024-09-14.2`) đưa hồ sơ của catalog vào lõi trận và là engine mặc định của mục Mô phỏng (chọn ở **Lõi trận**; Unified vẫn còn). Đội A là phe công, đội B là phe thủ. Trận thứ i dùng seed + i. Hết 1.000 hành động thì phe thủ thắng, giống `isAttackerWin` của game, nên không có hòa.
 
-- Pet có trong game (90 hồ sơ) dùng chỉ số PetConfig, hệ và bộ kỹ năng cấp 50 của game, chọn chiêu bằng AI của game. Đặc tả giống fixture đối chiếu.
-- Archaludon (chỉ có trong repo) thành pet của lõi: chỉ số `combatBaseline` đã quy đổi, hệ Thép/Rồng, 5 kỹ năng và 12 buff tổng hợp (id 970001–970099, 690001–690012, 980001+, AI 99001). Hiệu ứng của repo dùng cơ chế sẵn có của game hoặc móc vào lõi (`CoreHooks`: trước/sau khi ra chiêu, khi mất HP, đầu lượt).
+- Mọi hồ sơ dùng chỉ số vào trận theo [công thức dưới đây](#chỉ-số-vào-trận). Pet có trong game (90 hồ sơ) lấy Hit, Dodge, CritX, Tness, hệ, bộ kỹ năng cấp 50 và AI của game; các trường này giống fixture đối chiếu.
+- Archaludon (chỉ có trong repo) thành pet của lõi: Hit/Dodge/CritX/Tness mặc định của `combatBaseline`, hệ Thép/Rồng, 5 kỹ năng và 12 buff tổng hợp (id 970001–970099, 690001–690012, 980001+, AI 99001). Hiệu ứng của repo dùng cơ chế sẵn có của game hoặc móc vào lõi (`CoreHooks`: trước/sau khi ra chiêu, khi mất HP, đầu lượt).
 
 | Repo | Trong lõi game |
 |---|---|
@@ -115,9 +115,32 @@ Phản đòn của Swipe, sát thương tự gây của Flash, Static Collector,
 
 Kết quả batch: tỉ lệ thắng, khoảng Wilson, số hành động trung bình. Sát thương gây/nhận lấy từ thống kê DoDamage/Damage của game, nên gồm cả phần vượt quá máu còn lại. Replay trận đầu lấy Result HP của game, HP không âm, lượng mất không gồm phần vượt.
 
-Hệ số phát triển k (`growth`, 1–100, mặc định 1) là giả định: nhân k vào HP, DAM, CRIT, DEF, ARM của mọi con; Hit, Dodge, CritX, Tness, Speed giữ nguyên. Lý do có tuỳ chọn: chỉ số PvP thật do máy chủ tính theo cấp, sao, trang bị; client chỉ có chỉ số nền PetConfig. Đo trên 930 trận 1v1 (mỗi hồ sơ thứ 3, seed 0): trận kết thúc sau ≤ 2 hành động là 25,7% ở k = 1, 24,8% ở k = 10, 24,7% ở k = 100. Sát thương gần như tỉ lệ với Công (P4 cộng cố định nhỏ), nên nhân đều gần như không đổi kết quả. Nhân riêng HP thì khác: HP ×2 còn 15,3%, ×5 còn 7,1% (mẫu không có Archaludon, mốc ×1 là 29,9%).
-
 Baseline: [vòng tròn 1v1 91 hồ sơ và 3v3 giữa 6 đội của catalog](BASELINE.md), sinh bằng `node tools/game-core-baseline.mjs` (kiểm tra bằng `--check`).
+
+## Chỉ số vào trận
+
+Chỉ số vào trận (chưa buff) của HP, DAM, CRIT, DEF, ARM, Speed:
+
+`round(chỉ số gốc của hồ sơ × Đột phá k × U)`
+
+- Chỉ số gốc: hồ sơ repo (nền v1.9, chỉ số hiển thị trong game). Ví dụ Speed gốc 100, k = 1: 100 × 55,908 ≈ 5.591.
+- Đột phá k: số nguyên dương, mặc định 1, nhập riêng cho từng chỉ số của từng hồ sơ ở mục Mô phỏng (`RunRequest.breakthrough`). Theo người dùng, k luôn nguyên dương. Dạng nhân của k là quy ước người dùng đưa ra; chưa có dữ liệu game để đối chiếu.
+- U (trong trận ÷ hiển thị): HP 1.416,05 và Speed 55,908 riêng; DAM và CRIT chung U công 209,714; DEF và ARM chung U thủ 146,161.
+- Hit, Dodge, CritX, Tness, hệ, AI, kỹ năng lấy từ game (Archaludon: mặc định của repo).
+
+Cách khớp U: so PetConfig 2024 với hồ sơ v1.9 trên 90 hồ sơ có cả hai. Mỗi hồ sơ được viết thành PetConfig ≈ hồ sơ × U × m (m: hệ số riêng của hồ sơ).
+
+| Nhóm | Số hồ sơ | Ví dụ |
+|---|---:|---|
+| m = 0,99–1,01 | 51 | Unova Kyurem, Dialga, Palkia, Zeraora |
+| m < 0,97 | 31 | Nihilego 0,57, Mesprit 0,59, Arceus Sáng Thế 0,75, Black/White Kyurem 0,86 |
+| m > 1,05 | 8 | Eternatus 1,75, Ceruledge 2,26, Armarouge 2,31, Urshifu 2,42, Darkrai 2,81, Tapu Lele 2,82 |
+
+U là nghiệm bình phương tối thiểu trên 37 hồ sơ có mọi chỉ số lệch ≤ 1,5% so với U ban đầu (trung vị); U công khớp chung DAM và CRIT, U thủ khớp chung DEF và ARM (khớp riêng: DAM 209,70, CRIT 209,727, DEF 146,174, ARM 146,149). Với U chung, mỗi chỉ số của nhóm lệch tối đa 1,04%. Sau quy đổi, m của nhóm này nằm trong 0,993–1,007. m tương quan yếu với BST (−0,45), nhưng biên độ ±0,7% không đáng kể, nên không thêm hệ số theo BST: BST đã nằm trong chỉ số gốc. 5 hồ sơ lệch cả hình dạng (một chỉ số lệch > 25%): Miraidon, Corviknight, WarGreymon X, Overlord Armor Mewtwo, Eternatus. Khả năng PetConfig được ghép với dạng khác; chưa kiểm chứng.
+
+Hệ quả: PetConfig 2024 lệch với hồ sơ v1.9 ở 39 hồ sơ. Vòng 1v1 (90 hồ sơ, 2 seed) với PetConfig xếp đầu Eternatus, Tapu Lele, Urshifu, Ceruledge, Armarouge (nhóm m > 2). Với chỉ số gốc × U, Tapu Lele giảm từ 99% xuống 58% trận thắng, Urshifu từ 97% xuống 57%. Phiên bản `game-core-2024-09-14.2` dùng chỉ số gốc × U. Fixture đối chiếu nguyên trận (`battle-parity.json`) vẫn dùng PetConfig, vì nó kiểm logic trận chứ không kiểm chỉ số.
+
+Đã thử và bỏ: hệ số k nhân đều HP, DAM, CRIT, DEF, ARM (`game-core-2024-09-14.1`). Đo trên 930 trận 1v1: tỉ lệ trận ≤ 2 hành động là 25,7% (k = 1), 24,8% (k = 10), 24,7% (k = 100). Sát thương gần như tỉ lệ với Công, nên nhân đều không đổi kết quả. Đổi riêng từng chỉ số thì có tác dụng: HP ×2 còn 12,9%, CRIT ×5 lên 64,9%. Speed nhân đều không đổi thứ tự lượt.
 
 ## Giả định và giới hạn
 
@@ -136,7 +159,7 @@ Baseline: [vòng tròn 1v1 91 hồ sơ và 3v3 giữa 6 đội của catalog](BA
 - Lõi trận theo game là engine mặc định của Lab (xem [Nối vào Lab](#nối-vào-lab)). Nó chưa áp dụng Cộng hưởng, đạo cụ, Đột phá, biến thể build và lựa chọn bên đi trước của repo. Các cơ chế này vẫn chạy được khi chọn Unified.
 - Lõi trận: game duyệt `attackBack`, `attackedXBuff`, `damageRefelect`, `immune` theo địa chỉ bộ nhớ; bản TS duyệt theo thứ tự chèn. Thứ tự Result trong nhóm đó, và có thể cả diễn biến sau nó, có thể khác game (40/2.000 trận).
 - Lõi trận báo lỗi khi gặp: chọn mục tiêu đã chết, Summon, Trap, biến hình sang PetConfig khác. Kỹ năng Nộ đội, trợ chiến và sân đấu chưa chạy. Kiểm tra tĩnh kit của 90 pet: không có Summon, Xtrap, biến hình sang PetConfig hay chọn mục tiêu đã chết; không có kỹ năng Releaser 4/7 (Nộ đội, trợ chiến, sân đấu). 2.000 trận đối chiếu, 3.000 trận ngẫu nhiên có Archaludon và 41.950 trận baseline không gặp lỗi.
-- Chỉ số là chỉ số nền PetConfig. Trong PvP thật, máy chủ gửi chỉ số đã tính cấp, sao, trang bị và tính cách. Client không có công thức này. `FightModify` chỉ áp khi màn có `RecommendFightPower`, ở đạo quán (`attackerPara[7]`), hoặc khi máy chủ gửi buff chiến trường (`attackerPara[6]`), nên PvP mặc định không áp. Với chỉ số nền, Hit − Dodge ≥ 1000 làm hiệu ứng luôn trúng, CritX − Tness = 0 làm mất bạo kích, và 25,5% trận 1v1 kết thúc sau tối đa 2 hành động.
+- Chỉ số gốc của hồ sơ chưa gồm cấp, sao, trang bị và tính cách. Client không có công thức các phần này; người dùng nhập Đột phá k. `FightModify` chỉ áp khi màn có `RecommendFightPower`, ở đạo quán (`attackerPara[7]`), hoặc khi máy chủ gửi buff chiến trường (`attackerPara[6]`), nên PvP mặc định không áp. Hit − Dodge ≥ 1000 làm hiệu ứng luôn trúng và CritX − Tness = 0 làm mất bạo kích. Với k = 1, 18,1% trận 1v1 kết thúc sau tối đa 2 hành động (PetConfig 2024: 25,5%).
 
 ## Kiểm thử và baseline
 

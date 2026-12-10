@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { gameBattle, gameEligibility, gameUnit, runGameBatch, runGameBattle } from "../apps/web/app/research/game/adapter.ts";
+import { BASE_STATS, DISPLAY_UNIT, battleStats, gameBattle, gameEligibility, gameUnit, runGameBatch, runGameBattle } from "../apps/web/app/research/game/adapter.ts";
 import { Result, Skill, changeIdHP } from "../apps/web/app/research/game/core.ts";
 
 const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url)));
@@ -26,17 +26,21 @@ function drive(left, right, plan, steps = 20, time = 7) {
   return { battle, arch, pets, log, keys };
 }
 
-test("91/91 hồ sơ chạy được trong lõi game; pet có trong game dùng đúng đặc tả của fixture đối chiếu", () => {
+test("91/91 hồ sơ chạy được; pet có trong game giữ Hit/Dodge/CritX/Tness, hệ, AI, kỹ năng của fixture; chỉ số chính = gốc × U", () => {
   assert.deepEqual(catalog.profiles.filter(p => gameEligibility(p)).map(p => p.id), []);
-  let checked = 0;
+  let checked = 0, calibrated = 0;
   for (const [key, [attrs, skills]] of Object.entries(parity.pets)) {
-    const unit = gameUnit(by(key));
+    const unit = gameUnit(by(key)), fixture = attrs.split(",").map(Number);
     assert.equal(unit.source, "game");
-    assert.deepEqual(unit.spec.attrs.slice(1, 14), attrs.split(",").map(Number), key);
+    assert.deepEqual(unit.spec.attrs.slice(7, 14), fixture.slice(6, 13), key);
+    assert.deepEqual(unit.spec.attrs.slice(1, 7), BASE_STATS.map(s => Math.round(by(key).stats[s] * DISPLAY_UNIT[s])), key);
     assert.deepEqual(unit.spec.skills.map(s => s[0]), skills.split(",").filter(Boolean).map(Number), key);
+    if (BASE_STATS.every((_, i) => Math.abs(unit.spec.attrs[i + 1] / fixture[i] - 1) <= 0.015)) calibrated++;
     checked++;
   }
   assert.equal(checked, 90);
+  // U được khớp trên nhóm này (báo cáo: 37 hồ sơ); PetConfig 2024 của các hồ sơ còn lại lệch với hồ sơ v1.9.
+  assert.equal(calibrated, 37);
   assert.equal(gameUnit(by("archaludon")).source, "repo");
 });
 
@@ -56,16 +60,29 @@ test("đội trộn: 600 trận ngẫu nhiên có Archaludon kết thúc, không
   assert.equal(ended, 600);
 });
 
+// Thứ tự hành động phụ thuộc chỉ số; dò seed (thời điểm trận) 1–40 và lấy kịch bản đầu tiên thỏa điều kiện.
+function scenario(make) {
+  for (let time = 1; time <= 40; time++) { const found = make(time); if (found) return found; }
+  assert.fail("không tìm thấy kịch bản trong seed 1–40");
+}
+
 test("Archaludon: Cheer cho Giáp nặng (tối đa 25% HP mỗi đòn) cho đồng minh Rồng và khiêu khích; Firm Growth khi đồng minh Rồng tới lượt", () => {
-  const { battle, arch, log } = drive(["archaludon", "miraidon", "koraidon"], ["zamazenta", "zacian", "arceus"], [S.cheer], 3);
-  assert.equal(log[0].skill, S.cheer);
-  const castBuffs = log[0].results.filter(r => r.changeId % 1e8 === 8000000 + B.heavy).map(r => r.targetId);
+  const { battle, arch, log, c, hit } = scenario(time => {
+    const run = drive(["archaludon", "miraidon", "koraidon"], ["zamazenta", "zacian", "arceus"], [S.cheer], 8, time);
+    const c = run.log.findIndex(l => l.actor === run.arch);
+    if (c < 0 || run.log[c].skill !== S.cheer) return null;
+    const next = run.log.findIndex((l, j) => j > c && l.actor === run.arch);
+    const window = run.log.slice(c + 1, next < 0 ? undefined : next);
+    const hit = window.find(l => run.battle.defender.includes(l.actor) && l.loss[0] > 0);
+    const miraTurn = window.some(l => l.actor === run.battle.attacker[1]);
+    return hit && miraTurn ? { ...run, c, hit } : null;
+  });
+  const castBuffs = log[c].results.filter(r => r.changeId % 1e8 === 8000000 + B.heavy).map(r => r.targetId);
   assert.equal(castBuffs.length, 3, "Giáp nặng cho 3 con hệ Rồng");
-  assert.ok(arch.bufferList.some(rv => rv.effect.id === B.spotlight));
+  assert.ok(log[c].results.some(r => r.targetId === arch.toNumber() && r.changeId % 1e8 === 8000000 + B.spotlight), "khiêu khích lên chính Archaludon");
   const mira = battle.attacker[1];
   assert.ok(arch.bufferList.some(rv => rv.effect.id === B.growthCrit), "Miraidon (Rồng) tới lượt → Archaludon +CRIT");
   // Charge: địch đánh Archaludon mất máu trước lượt kế của nó → đồng minh Rồng +20% CRIT mỗi thành phần.
-  const hit = log.find(l => battle.defender.includes(l.actor) && l.loss[0] > 0);
   assert.ok(hit, "có đòn địch trúng Archaludon trong cửa sổ Charge");
   const stacks = mira.bufferList.filter(rv => rv.effect.id === B.chargeCrit).length;
   assert.ok(stacks >= 1);
@@ -92,38 +109,43 @@ test("Archaludon: Depletion cho hành động liền sau và giữ hồi chiêu 
 });
 
 test("Archaludon: Swipe phản 60% máu đã mất về kẻ đánh", () => {
-  const { battle, arch, pets, log } = drive(["archaludon", "miraidon", "koraidon"], ["zacian", "zamazenta", "eternatus"], [S.swipe], 12, 1);
-  const swipe = log.findIndex(l => l.actor === arch && l.skill === S.swipe);
-  const hit = log.findIndex((l, j) => j > swipe && pets.indexOf(l.actor) >= 3 && l.loss[0] > 0);
+  const { battle, pets, log, swipe, hit } = scenario(time => {
+    const run = drive(["archaludon", "miraidon", "koraidon"], ["mega-necrozma", "necrozma-sun", "necrozma-moon"], [S.swipe], 12, time);
+    const swipe = run.log.findIndex(l => l.actor === run.arch && l.skill === S.swipe);
+    const hit = swipe < 0 ? -1 : run.log.findIndex((l, j) => j > swipe && run.pets.indexOf(l.actor) >= 3 && l.loss[0] > 0);
+    return hit > swipe && swipe >= 0 ? { ...run, swipe, hit } : null;
+  });
   assert.ok(swipe >= 0 && hit > swipe, "có đòn địch trúng Archaludon sau Swipe");
   const attacker = pets.indexOf(log[hit].actor);
   const reflect = log[hit].results.filter(r => r.targetId === log[hit].actor.toNumber() && r.changeId === changeIdHP).map(r => -r.changeValue);
   assert.ok(reflect.length >= 1);
-  assert.equal(reflect.at(-1), Math.floor(log[hit].loss[0] * 0.6 * (log[hit].actor.damageDerate[62] ?? 1)), "phản 60% máu mất");
+  // Đòn lan có thể kích phản đòn khác (kit game của đồng minh); phản đòn của Archaludon là một trong các Result HP lên kẻ đánh.
+  assert.ok(reflect.includes(Math.floor(log[hit].loss[0] * 0.6 * (log[hit].actor.damageDerate[62] ?? 1))), "phản 60% máu mất: " + reflect.join(","));
+  assert.equal(reflect.reduce((a, b) => a + b, 0), log[hit].loss[attacker], "tổng phản đòn = máu kẻ đánh mất");
   assert.ok(attacker >= 3);
   assert.ok(battle.isEnd() || log.length === 12);
 });
 
 test("Archaludon: Flash Cannon tự mất máu bằng sát thương gây ra, buff +100% sát thương cho đồng minh Rồng; buff hết khi Rồng cùng phe tung chiêu sát thương", () => {
-  const { battle, keys } = gameBattle(["archaludon", "miraidon", "koraidon"].map(by), ["white-kyurem", "black-kyurem", "unova-kyurem"].map(by), 1);
-  const arch = battle.attacker[0], pets = [...battle.attacker, ...battle.defender];
-  arch.fightAttr[2] = 1000;
-  let flashed = false;
-  for (let n = 0; n < 30 && battle.getNextAction() && !flashed; n++) {
-    const actor = battle.actorList[0], before = pets.map(p => p.fightAttr[1]);
-    battle.doAction(actor === arch ? S.flash : 0);
-    const loss = pets.map((p, i) => before[i] - p.fightAttr[1]);
-    if (actor === arch && battle.action.skillId === S.flash) {
-      flashed = true;
-      const dealt = loss.slice(3).reduce((a, b) => a + b, 0);
-      assert.ok(dealt > 0);
-      assert.equal(loss[0], dealt, keys.get(actor.toNumber()));
+  const { battle, loss, allies } = scenario(time => {
+    const { battle } = gameBattle(["archaludon", "miraidon", "koraidon"].map(by), ["white-kyurem", "black-kyurem", "unova-kyurem"].map(by), time);
+    const arch = battle.attacker[0], pets = [...battle.attacker, ...battle.defender];
+    arch.fightAttr[2] = 1000;
+    for (let n = 0; n < 30 && battle.getNextAction(); n++) {
+      const actor = battle.actorList[0], before = pets.map(p => p.fightAttr[1]);
+      battle.doAction(actor === arch ? S.flash : 0);
+      if (actor !== arch) continue;
+      if (battle.action.skillId !== S.flash) return null;
+      const loss = pets.map((p, i) => before[i] - p.fightAttr[1]);
       const allies = battle.attacker.slice(1).filter(p => p.isAlive());
-      assert.ok(allies.length > 0);
-      for (const p of allies) assert.equal(p.bufferList.filter(rv => rv.effect.id === B.flash).length, 1);
+      return loss.slice(3).some(x => x > 0) && allies.length ? { battle, loss, allies } : null;
     }
-  }
-  assert.ok(flashed);
+    return null;
+  });
+  const dealt = loss.slice(3).reduce((a, b) => a + b, 0);
+  assert.ok(dealt > 0);
+  assert.equal(loss[0], dealt);
+  for (const p of allies) assert.equal(p.bufferList.filter(rv => rv.effect.id === B.flash).length, 1);
   // Một con Rồng cùng phe tung chiêu sát thương (gọi trực tiếp điểm gắn sau khi tung chiêu) → buff Flash bị gỡ.
   const koraidon = battle.attacker[2], skill = koraidon.skillActive.find(s => s.config.SkillEffectType === 1);
   battle.hooks.beforeCast(koraidon, skill);
@@ -142,18 +164,20 @@ test("batch lõi game trả RunResult: tổng thắng đúng số trận, khoả
   assert.match(result.engineVersion, /^game-core-/);
 });
 
-test("Hệ số phát triển k nhân HP, DAM, CRIT, DEF, ARM; giữ Speed, Hit, Dodge, CritX, Tness; ngoài 1–100 thì báo lỗi", () => {
+test("Đột phá k: số nguyên dương theo từng chỉ số, chỉ số vào trận = round(gốc × k × U); giá trị sai thì báo lỗi", () => {
   for (const id of ["zacian", "archaludon"]) {
-    const base = gameUnit(by(id)).spec.attrs, grown = gameUnit(by(id), 3).spec.attrs;
-    for (const i of [1, 2, 3, 4, 5]) assert.equal(grown[i], Math.round(base[i] * 3), `${id} attr ${i}`);
-    for (const i of [6, 7, 8, 9, 10, 11, 12]) assert.equal(grown[i], base[i], `${id} attr ${i}`);
+    const base = gameUnit(by(id)).spec.attrs, grown = gameUnit(by(id), { speed: 2, crit: 3 }).spec.attrs;
+    assert.equal(grown[6], Math.round(by(id).stats.speed * 2 * DISPLAY_UNIT.speed));
+    assert.equal(grown[3], Math.round(by(id).stats.crit * 3 * DISPLAY_UNIT.crit));
+    for (const i of [1, 2, 4, 5, 7, 8, 9, 10, 11, 12]) assert.equal(grown[i], base[i], `${id} attr ${i}`);
   }
-  assert.throws(() => gameUnit(by("zacian"), 0.5));
-  assert.throws(() => gameUnit(by("zacian"), 101));
+  assert.equal(battleStats({ id: "x", stats: { hp: 1, dam: 1, crit: 1, def: 1, arm: 1, speed: 100 } }, { speed: 1 }).speed, 5591);
+  for (const bad of [{ speed: 0 }, { speed: 1.5 }, { speed: -1 }, { luck: 2 }, { hp: 101 }]) assert.throws(() => gameUnit(by("zacian"), bad), JSON.stringify(bad));
   const request = { left: ["zacian"], right: ["koraidon"], count: 3, seed: 1, scale: 1, strategy: "balanced", mode: "diagnostic", engine: "game-core" };
   const one = runGameBatch(catalog.profiles, "2.0", request, () => {});
-  const k2 = runGameBatch(catalog.profiles, "2.0", { ...request, growth: 2 }, () => {});
-  assert.ok(one.assumptions.some(a => a.startsWith("Chỉ số nền (k = 1)")));
-  assert.ok(k2.assumptions.some(a => a.startsWith("Hệ số phát triển k = 2")));
-  assert.throws(() => runGameBatch(catalog.profiles, "2.0", { ...request, growth: 0 }, () => {}));
+  const k2 = runGameBatch(catalog.profiles, "2.0", { ...request, breakthrough: { zacian: { speed: 2 } } }, () => {});
+  assert.ok(one.assumptions.includes("Đột phá k = 1 cho mọi chỉ số."));
+  assert.ok(k2.assumptions.some(a => a.startsWith("Đột phá k: ") && a.includes("SPEED×2")));
+  assert.throws(() => runGameBatch(catalog.profiles, "2.0", { ...request, breakthrough: { zacian: { hp: 0 } } }, () => {}));
+  assert.throws(() => runGameBatch(catalog.profiles, "2.0", { ...request, breakthrough: { "khong-co": { hp: 2 } } }, () => {}));
 });
