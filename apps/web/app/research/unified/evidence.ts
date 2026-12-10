@@ -1,4 +1,5 @@
-import { configuration, criticalChance, damageCoefficient, regularDamage, resonantDefenseFactor, resonantFactor, roundComponent } from "./config.ts";
+import { configuration, criticalChance, gameBaseDamage, resonantDefenseFactor, resonantFactor } from "./config.ts";
+import { gameRules } from "./research-model.ts";
 import { wilson } from "./batch.ts";
 import { experimentalProfiles, profileConfig, releaseProfiles } from "./profiles.ts";
 
@@ -64,23 +65,16 @@ export function importGameEvidence(payload:unknown) {
     let predict:(id:typeof experimentalProfiles[number])=>number|string|null;
     if (type==="damage") {
       observation=number(observed.damage,"damage");
-      const form=choice(input.formula,"formula",["regular","koraidon","zamazenta","hp-component"] as const);
-      const attack=form==="hp-component"?0:number(input.attack,"attack");
-      const defense=number(input.defense,"defense");
-      const power=form==="hp-component"?0:number(input.power,"power");
+      // Công thức game: max(Công − Thủ, Công/10) × P3 + P4; "self-stat" dùng chỉ số của chính người đánh, không trừ phòng thủ.
+      const form=choice(input.formula,"formula",["regular","self-stat"] as const);
+      const attack=number(input.attack,"attack");
+      const defense=form==="self-stat"?0:number(input.defense,"defense");
+      const power=input.power===undefined?null:number(input.power,"power");
+      const scale=input.scale===undefined?(power===null?null:power*gameRules.powerScale):number(input.scale,"scale",0,1000);
+      const flat=input.flat===undefined?(power===null?null:power*gameRules.powerFlat):number(input.flat,"flat",0,1e9);
+      if (scale===null||flat===null) throw new Error("Cần scale và flat (P3/P4) hoặc power.");
       const postFactor=number(input.postFactor,"postFactor",0,1000);
-      const hpBase=form==="hp-component"?number(input.hpBase,"hpBase"):0;
-      const ownDef=form==="koraidon"||form==="zamazenta"?number(input.ownDef,"ownDef"):0;
-      const ownArm=form==="zamazenta"?number(input.ownArm,"ownArm"):0;
-      predict=id=>{
-        const c=configuration(profileConfig(id));
-        let offense=attack;
-        if (form==="koraidon") offense+=c.koraDef*ownDef;
-        if (form==="zamazenta") offense+=c.zamDefense*(ownDef+ownArm);
-        const raw=form==="hp-component"?hpBase*(c.hpComponentUsesDefense?c.f0/(c.f0+defense):1):
-          regularDamage(damageCoefficient(c),power,offense,c.f0,defense);
-        return roundComponent(c,raw*postFactor);
-      };
+      predict=()=>Math.floor(gameBaseDamage(attack,defense,scale,flat,form==="self-stat"?0:gameRules.defenseFloor)*postFactor);
     } else if (type==="resonant-ratio") {
       observation=number(observed.ratio,"ratio",0,100);
       const sources=integer(input.sources,"sources",0,3);
@@ -103,7 +97,7 @@ export function importGameEvidence(payload:unknown) {
           const config=configuration(profileConfig(id));
           if (rate===null||defense===null) return null;
           const adjusted=defense*resonantDefenseFactor(config,sources,immune);
-          return type==="accuracy"?Math.max(0,Math.min(1,rate-adjusted)):criticalChance(config,rate,adjusted);
+          return type==="accuracy"?Math.max(0,Math.min(1,rate-adjusted)):criticalChance(rate,adjusted);
         };
       }
     } else if (type==="mark") {

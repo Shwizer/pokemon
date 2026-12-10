@@ -1,5 +1,7 @@
 # Kiểm thử
 
+Kiểm thử engine game-2024-09-14: 13 tệp `tests/*.mjs`, `python -m unittest`, typecheck và build đạt. Các baseline đã sinh lại và các công cụ lưu trữ được liệt kê trong [báo cáo](reports/combat-game-2024-09-14/REPORT.md#kiểm-thử-và-baseline). Test so sánh tỉ lệ sát thương có sai số ±1 vì game lấy phần nguyên. `damageFloat:"off"` tắt dao động khi đối chứng.
+
 Xem [Phase 3, parity, audit Necrozma và hiệu năng](reports/combat-phase3/REPORT.md).
 
 Xem [kết quả kiểm thử, vòng tròn và profiling Unified Live Phase 2](reports/combat-phase2/REPORT.md#kiểm-thử-và-tốc-độ). Mốc trước nằm tại [báo cáo Live Combat Benchmark](reports/combat-live/REPORT.md#kiểm-thử-và-vận-hành).

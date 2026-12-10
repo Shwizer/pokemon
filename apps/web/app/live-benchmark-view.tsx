@@ -132,7 +132,7 @@ function BenchmarkLeague({data,onCatalog,solo}:ViewProps&{solo:boolean}) {
       <p><strong>Unified {LIVE_ENGINE}</strong> · {roster.length} Pokémon đủ điều kiện · {teamCount} {solo?"đấu sĩ":"đội"} · {number(pairs)} cặp</p>
       <p>{solo?"Solo toàn roster đủ điều kiện":mode==="custom"?"Giải đấu tùy chỉnh":"Toàn Pokédex đủ điều kiện"} · AI Chiến thuật</p>
       {referenceOnly&&<p className="notice"><strong>Giải tham chiếu · {roster.length} dạng Level 1</strong>. Benchmark chính đang khóa vì cần hồ sơ Level 2 ({researchReady} hiện có).</p>}
-      <p className="muted">Cấu hình {researchModel.version} · F₀ = {researchModel.f0}, r = {researchModel.r*100}%, k = {researchModel.kLabel} · {researchModel.verification} trong game.</p>
+      <p className="muted">Cấu hình {researchModel.version} · luật chung {researchModel.rules} · {researchModel.formula} · {researchModel.verification}.</p>
       {referenceOnly&&<p className="muted">Nộ theo mô hình, xác suất Chính xác/Né thường chưa định lượng. {solo?"Không dùng đạo cụ/khuếch đại.":"Đạo cụ chỉ áp dụng theo build đã chọn."} Mỗi seed chạy hai trận đảo phe.</p>}
       <p className="muted">Kết quả mô phỏng tham chiếu. Độ chính xác game còn chờ nghiệm thu.</p>
       <p className="muted">{data.profiles.filter(p=>!p.archiveOnly).length-roster.length} dạng chưa có triển khai combat dùng được. <a href="#team">Xem coverage và đội hình</a></p>

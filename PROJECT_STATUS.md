@@ -1,5 +1,7 @@
 # Trạng thái Live Combat Benchmark
 
+Logic chung của engine nay theo game (bản Lua 2024-09-14). Phần sau là mốc trước khi thay luật. Xem [báo cáo game-2024-09-14](reports/combat-game-2024-09-14/REPORT.md). Kiểm toán công thức F₀/K chạy tại commit `cfb9d11`.
+
 Web dùng Unified 4.1.0-live.3 cho mô phỏng, tối ưu và vòng tròn. Bảng điểm và ma trận được tính trên thiết bị sau khi hoàn thành benchmark. Xem [báo cáo Phase 3](reports/combat-phase3/REPORT.md).
 
 | Phạm vi | Kết quả |

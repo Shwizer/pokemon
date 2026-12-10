@@ -5,7 +5,7 @@ export { mechanicProfiles } from "./research-model.ts";
 export type ProfileId = keyof typeof mechanicProfiles;
 export const referenceProfile:ProfileId = "reference-v40";
 export const historicalProfile:ProfileId = "legacy-v36";
-export const releaseProfiles=["reference-v41","release-g10","release-timing","release-inheritance"] as const satisfies readonly ProfileId[];
+export const releaseProfiles=["reference-v41","release-timing","release-inheritance"] as const satisfies readonly ProfileId[];
 export type ReleaseProfile=typeof releaseProfiles[number];
 const releaseSet:ReadonlySet<ProfileId>=new Set(releaseProfiles);
 export const isReleaseProfile=(id:ProfileId):id is ReleaseProfile=>releaseSet.has(id);

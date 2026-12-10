@@ -4,6 +4,7 @@ import { once } from "node:events";
 import { createGzip } from "node:zlib";
 import { Battle } from "../apps/web/app/research/unified/battle.ts";
 import { liveBattleOptions } from "../apps/web/app/research/unified/live-model.ts";
+import { combatBaseline } from "../apps/web/app/research/unified/unit.ts";
 import { byId, digest, reportDir, startingCommit } from "./phase3-parity.mjs";
 
 const setup=JSON.parse(readFileSync(new URL("../reports/combat-phase2/benchmark-dex.json",import.meta.url)));
@@ -46,7 +47,7 @@ for (const [index,match] of setup.matches.entries()) {
       if (event.event==="status"&&event.key==="dawn") totals.dawn++;
       if (event.event==="initialization") for (const unit of event.units) {
         const [side,id]=unit.key.split(":");
-        const base=squad[Number(side)].find(profile=>profile.id===id).stats;
+        const base=combatBaseline(squad[Number(side)].find(profile=>profile.id===id)).stats;
         for (const key of ["hp","dam","crit","def","arm","speed"]) {
           totals.initialStatChecks++;
           if (!isNear(unit.initial[key],base[key]*(b.config.scale[key]??1)*(b.config.breakthrough[key]??1))) violation=true;
@@ -62,12 +63,14 @@ for (const [index,match] of setup.matches.entries()) {
       if (event.event!=="damage-calculation") continue;
       if (event.component!=="normal") continue;
       totals.hitChecks++;
-      const {raw,attack,effectivePower,k,f0,defense,defenseFactor,type,stab,adaptability,resonant,critical,
-        multiplier,offenseBuffs,vulnerability,mitigation,elementalMitigation,strongest,typeBonus,result:damage}=event;
-      const expected=raw*defenseFactor*type*stab*adaptability*resonant*critical*multiplier*
-        offenseBuffs*vulnerability*mitigation*elementalMitigation*strongest*typeBonus;
-      if (!isNear(raw,k*effectivePower/100*attack)||!isNear(defenseFactor,f0/(f0+defense))||
-          !isNear(event.rounding==="floor-component"?Math.floor(expected):expected,damage)) violation=true;
+      // Công thức game-2024-09-14: max(Công − Thủ, Công/10) × P3 + P4, rồi các hệ số nhân và lấy phần nguyên.
+      const {raw,attack,defense,basis,scale,flat,condition,type,adaptability,resonant,critical,
+        multiplier,offenseBuffs,vulnerability,mitigation,elementalMitigation,strongest,typeBonus,float,result:damage}=event;
+      const source=basis==="dam-def"||basis==="crit-arm"?Math.max(attack-defense,attack*.1):attack;
+      const expected=raw*condition*type*adaptability*resonant*critical*multiplier*
+        offenseBuffs*vulnerability*mitigation*elementalMitigation*strongest*typeBonus*float;
+      if (!isNear(raw,source*scale+flat)||!isNear(Math.max(0,Math.floor(expected)),damage)) violation=true;
+      const stab=1;
       const [side,id]=String(event.target).split(":");
       const target=squad[Number(side)].find(p=>p.id===id);
       if (target) {

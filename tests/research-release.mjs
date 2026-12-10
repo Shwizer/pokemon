@@ -66,14 +66,19 @@ test("v4.1 optimizer preserves locks and compare is paired for every selected pr
 
 test("v4.1 source corrections restore Moongeist second damage component and ultimate type effect",()=>{
   const old=make("necrozma","arceus",{profile:"reference-v40"});
-  const next=make("necrozma","arceus",{config:{damageK:.002,crit:"off"}});
+  const next=make("necrozma","arceus",{config:{crit:"off"}});
   const [mega]=next.units, opponent=next.units.find(p=>p.id==="source-25-24");
+  opponent.protect(100,Infinity);
   const skill=id=>mega.skills.find(move=>move.id===id);
-  assert.equal(old.units[0].skills.find(move=>move.id==="mega-necrozma-3").parts.length,1);
-  assert.deepEqual(skill("mega-necrozma-3").parts.map(p=>p.attack),["dam","crit"]);
+  // Game 226512 thay cả bản gốc lẫn bản hiệu chỉnh: hai thành phần DAM và hai thành phần CRIT.
+  assert.deepEqual(old.units[0].skills.find(move=>move.id==="mega-necrozma-3").parts.map(p=>p.attack),["dam","dam","crit","crit"]);
+  assert.deepEqual(skill("mega-necrozma-3").parts.map(p=>p.attack),["dam","dam","crit","crit"]);
   next.cast(mega,skill("mega-necrozma-3"),opponent);
-  assert.deepEqual(next.events.filter(e=>e.event==="damage-calculation").map(e=>e.defenseStat),["def","arm"]);
+  assert.deepEqual(next.events.filter(e=>e.event==="damage-calculation").map(e=>e.defenseStat),["def","def","arm","arm"]);
   mega.rage=100;
+  // Với chỉ số game, tuyệt kỹ bỏ qua khiên và đòn trước đã làm mục tiêu mất phần lớn máu; hồi đầy máu
+  // để thành phần thứ nhất không hạ gục (hồi sinh sẽ dừng vòng thành phần) và cả hai thành phần đều được tính.
+  opponent.hp=opponent.maxHp;
   next.cast(mega,skill("mega-necrozma-5"),opponent);
   assert.ok(opponent.has("dragon-type"));
   assert.deepEqual(next.events.filter(e=>e.event==="damage-calculation"&&e.skill==="mega-necrozma-5").map(e=>e.matchup),[2,2]);
@@ -99,7 +104,7 @@ test("v4.1 Prism Armor has two sourced layers and preserves immunity and Dusk/Da
 
 test("v4.1 independent Smashing Blade copy is restricted to the explicit hypothesis",()=>{
   const base=make("galar","arceus");
-  const modeled=make("galar","arceus",{profile:"release-inheritance",config:{damageK:.001,crit:"off"}});
+  const modeled=make("galar","arceus",{profile:"release-inheritance",config:{crit:"off"}});
   const [zac,,eter]=modeled.units;
   for (const actor of modeled.units.slice(0,3)) {
     const baseActor=base.units.find(u=>u.key===actor.key);
@@ -130,8 +135,9 @@ test("v4.1 the release study reports paired replacements to each anchor and sepa
   assert.equal(output.screen.count,254);
   assert.equal(output.controlled.length,252);
   assert.equal(output.synergy.length,3);
-  assert.equal(output.fixed.profiles.length,4);
+  // Game-2024-09-14 bỏ hồ sơ release-g10 (G10 được thay bằng công thức game), còn ba hồ sơ cố định.
+  assert.equal(output.fixed.profiles.length,3);
   assert.ok(output.confirmation.ranges.length<output.screen.ranges.length);
-  assert.ok(output.controlled.every(row=>row.estimates.length===4&&row.estimates.every(e=>e.byOpponent.length===6)));
+  assert.ok(output.controlled.every(row=>row.estimates.length===3&&row.estimates.every(e=>e.byOpponent.length===6)));
   assert.equal(output.fixed.games,540);
 });

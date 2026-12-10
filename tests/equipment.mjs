@@ -72,8 +72,9 @@ test("D05 doubles the advantage term for an included element, with independent p
   let details;
   damage(config,attacker,target,normal,0,1,1,event=>{details=event;});
   assert.equal(details.matchup,2);
-  assert.equal(details.type,3);
-  assert.equal(details.effectivePower,140);
+  // Game getReinforce: tỉ lệ khắc chế 1 + 1 (D05) = 2, nhân vào hệ số khắc hệ 2.
+  assert.equal(details.type,4);
+  assert.equal(details.powerFactor,1.4);
   assert.equal(equipmentPower(attacker,{...normal,element:"Nước"}),undefined);
   assert.equal(equipmentPower(attacker,{...normal,kind:"harvest"}),undefined);
   assert.equal(equipmentPower(unit("miraidon","ITEM-05"),normal),undefined);

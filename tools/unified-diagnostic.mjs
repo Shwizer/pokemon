@@ -5,7 +5,8 @@ import { gzipSync } from "node:zlib";
 import { parseArgs } from "node:util";
 import { Battle } from "../apps/web/app/research/unified/battle.ts";
 import { wilson } from "../apps/web/app/research/unified/batch.ts";
-import { coefficient, defaults, UNIFIED_VERSION } from "../apps/web/app/research/unified/config.ts";
+import { defaults, UNIFIED_VERSION } from "../apps/web/app/research/unified/config.ts";
+import { gameRules } from "../apps/web/app/research/unified/research-model.ts";
 import { requireDiagnostic } from "../apps/web/app/research/unified/gate.ts";
 import { teamIds } from "../apps/web/app/research/unified/opening.ts";
 import { skillKit } from "../apps/web/app/research/unified/skills.ts";
@@ -131,7 +132,7 @@ for (const left of names) for (const right of names.filter(name=>name!==left)) f
 }
 const coverageBytes=readFileSync(new URL("../reports/combat-v3.6/coverage.json",import.meta.url));
 const metadata={
-  mode:values.regression?"diagnostic-regression":"diagnostic-smoke",version:UNIFIED_VERSION,config:defaults,k:coefficient(defaults.f0,defaults.r),
+  mode:values.regression?"diagnostic-regression":"diagnostic-smoke",version:UNIFIED_VERSION,config:defaults,rules:gameRules.version,
   firstSeed:0,lastSeed:n-1,samplesPerPairPolicySide:n,
   catalog:{version:catalog.version,sha256:hash(catalogBytes),sources:catalog.documents},engineSources,
   coverageSha256:hash(coverageBytes),coverage:JSON.parse(coverageBytes).summary,

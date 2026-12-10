@@ -5,6 +5,10 @@ import { liveBattleOptions } from "../apps/web/app/research/unified/live-model.t
 import { byId, digest, reportDir } from "./phase3-parity.mjs";
 import { normalDamageSpec } from "./phase3-damage-spec.mjs";
 
+// Lưu trữ: kiểm toán này đo công thức nghiên cứu F₀/K của engine ≤ v4.1. Engine game-2024-09-14 đã thay công thức đó,
+// nên công cụ chỉ chạy đúng tại commit cfb9d11 (trước khi thay engine). Mã được giữ nguyên để đối chiếu.
+throw new Error("phase3-necrozma-review.mjs là kiểm toán lưu trữ của công thức F₀/K (engine ≤ v4.1). Chạy tại commit cfb9d11: git worktree add ../pokemon-v41 cfb9d11 && cd ../pokemon-v41 && node tools/phase3-necrozma-review.mjs --check");
+
 const setup=JSON.parse(readFileSync(new URL("../reports/combat-phase2/benchmark-dex.json",import.meta.url)));
 const roster=new Map(setup.teams.map(team=>[team.id,team.members.slice().sort().map(id=>byId.get(id))]));
 const teamId=setup.teams.find(team=>team.members.includes("mega-necrozma")).id;

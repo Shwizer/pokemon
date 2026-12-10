@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Lưu trữ: so khớp kết quả v3.6 chỉ đúng với engine ≤ v4.1 (công thức F₀/K). Chạy tại commit cfb9d11.
+echo "check-legacy-v40.sh là kiểm tra lưu trữ của engine ≤ v4.1; chạy tại commit cfb9d11 (git worktree add ../pokemon-v41 cfb9d11)." >&2
+exit 1
 output=$(mktemp -d)
 trap 'rm -rf "$output"' EXIT
 node tools/unified-diagnostic.mjs --diagnostic --out "$output/smoke"

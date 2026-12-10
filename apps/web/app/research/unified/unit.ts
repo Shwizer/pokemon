@@ -4,10 +4,51 @@ import type { Profile, Stat } from "../../data";
 import { normalizeElement } from "../type-chart.ts";
 import type { Config } from "./config.ts";
 import { artifactSkill, validateGear, type GearBuild } from "./equipment.ts";
-import { combatKit, skillKit } from "./skills.ts";
+import { combatKit, skillKit, type Component, type Skill } from "./skills.ts";
+import { gameProfile, gameRules, gameSkill, gameSkillMap } from "./research-model.ts";
+import type { GameAwareComponent } from "./damage.ts";
 import { BattleStats, initialBattleStats, statKeys, type LedgerEvent, type Modifier } from "./stats.ts";
 
 export type Side = 0|1;
+export type CombatAttributes = {hit:number; dodge:number; critX:number; tness:number; source:"game"|"repo-scaled"};
+
+/** Chỉ số khởi tạo: theo PetConfig của game khi có; nếu không, chỉ số dự án × trung vị tỉ lệ game/dự án. */
+export function combatBaseline(profile:Profile) {
+  const game=gameProfile(profile.id);
+  if (game) {
+    const {hit,dodge,critX,tness,...core}=game.stats;
+    return {stats:core as Profile["stats"],types:game.types,combat:{hit,dodge,critX,tness,source:"game"} as CombatAttributes};
+  }
+  const scale=gameRules.repoStatScale;
+  const stats=Object.fromEntries(Object.entries(profile.stats).map(([key,value])=>
+    [key,value===null?null:Math.round(value*scale[key as Stat])])) as Profile["stats"];
+  return {stats,types:profile.types,combat:{...gameRules.repoCombatDefaults,source:"repo-scaled"} as CombatAttributes};
+}
+
+/**
+ * Thay các thành phần sát thương "normal" của kỹ năng đã ghép (chất lượng tốt/khá) bằng thành phần EffectConfig của game.
+ * Giữ các thành phần đặc biệt của dự án (harvest, theo HP, chuẩn…) và các cờ khắc hệ riêng của kỹ năng.
+ */
+export function gameAdaptedSkill(profileId:string,skill:Skill):Skill {
+  const pair=gameSkillMap(profileId).find(row=>row.project===skill.id&&(row.quality==="good"||row.quality==="fair"));
+  const source=pair?.game?gameSkill(profileId,pair.game):undefined;
+  if (!source) return skill;
+  const replaced=(part:Component)=>part.kind==="normal"||part.kind==="hp-self";
+  const normals=skill.parts.filter(part=>part.kind==="normal");
+  const components=source.components.filter(c=>c.target===null||["skill-target","all","current","random"].includes(c.target));
+  if (!components.length||!normals.length) return skill;
+  const template=(attack:Component["attack"])=>{
+    const {formula:_formula,primaryOnly:_primary,...rest}=normals.find(part=>part.attack===attack)??normals[0];
+    return rest;
+  };
+  const converted:Component[]=components.map(game=>({...template(game.type),kind:"normal",attack:game.type,element:source.element,
+    ...(skill.aoe&&game.target!=="all"?{primaryOnly:true}:{}),game} as GameAwareComponent));
+  const slots=skill.parts.flatMap((part,index)=>replaced(part)?[index]:[]);
+  const parts=slots.length===converted.length
+    ?skill.parts.map((part,index)=>replaced(part)?converted[slots.indexOf(index)]:part)
+    :skill.parts.flatMap((part,index)=>index===slots[0]?converted:replaced(part)?[]:[part]);
+  return {...skill,parts,cd:source.cooldown};
+}
 type Status = {rule:string; source:string; expires:number; protected:boolean};
 export class Unit {
   readonly id:string;
@@ -22,6 +63,7 @@ export class Unit {
   readonly mechanicsByPoint?: ReturnType<typeof planEffects>;
   readonly mechanics?:readonly Effect[];
   readonly traits?:readonly string[];
+  readonly combat:CombatAttributes;
   hp:number;
   private rageValue=0;
   private observe?: (event:string,detail:Record<string,unknown>)=>void;
@@ -50,7 +92,9 @@ export class Unit {
     this.side=side;
     this.id=profile.id;
     this.name=profile.name;
-    this.types=profile.types.map(normalizeElement);
+    const baseline=combatBaseline(profile);
+    this.types=baseline.types.map(normalizeElement);
+    this.combat=baseline.combat;
     this.resonant=profile.resonant;
     this.key=side+":"+profile.id;
     const equipped=config.gear?.[this.key];
@@ -58,12 +102,13 @@ export class Unit {
     const factor=config.builds?.[this.key]??1;
     const breakthrough=factor===1?config.breakthrough:
       Object.fromEntries(statKeys.map(stat=>[stat,(config.breakthrough[stat]??1)*factor]));
-    this.stats=new BattleStats(this.key,initialBattleStats(profile.stats,config.scale,breakthrough),config.scale,ledger);
+    this.stats=new BattleStats(this.key,initialBattleStats(baseline.stats,config.scale,breakthrough),config.scale,ledger);
     const kit=combatKit(this.id);
     this.mechanics=kit?.effects;
     this.mechanicsByPoint=this.mechanics?planEffects(this.mechanics):undefined;
     this.traits=kit?.traits;
-    this.skills=skillKit(profile,config.variants?.[this.key],config.sourceCorrections,config.phase2,config.allowPartial,benchmark);
+    this.skills=skillKit(profile,config.variants?.[this.key],config.sourceCorrections,config.phase2,config.allowPartial,benchmark)
+      .map(skill=>gameAdaptedSkill(this.id,skill));
     const unlocked=artifactSkill(this.gear);
     if (unlocked) this.skills.push(unlocked);
     this.hp=this.maxHp;
@@ -71,7 +116,7 @@ export class Unit {
   private changeRage(value:number,reason:string,source=this.key,requested=value-this.rage) {
     if (!Number.isFinite(value)||!Number.isFinite(requested)) throw new RangeError("Nộ không hợp lệ.");
     const before=this.rageValue;
-    this.rageValue=Math.max(0,Math.min(100,value));
+    this.rageValue=Math.max(0,Math.min(gameRules.rage.max,value));
     this.observe?.("rage",{target:this.key,source,reason,before,after:this.rageValue,requested});
   }
   gain(amount:number,reason="gain",source=this.key) {

@@ -1,4 +1,6 @@
-export const GAUGE_THRESHOLD=10_000;
+import { gameRules } from "./research-model.ts";
+/** Game: Max_AP=100000; AP tăng theo Speed, đến Max_AP thì hành động và preAction đặt AP về 0 (không giữ phần dư). */
+export const GAUGE_THRESHOLD=gameRules.maxAp;
 type Actor = {gauge:number;side?:0|1;stats:{normalized:(stat:"speed")=>number}};
 export function schedule<T extends Actor>(alive:T[], random:()=>number, tie:"seeded"|"fixed"="seeded", openingSide?:0|1) {
   const waiting=alive.map(actor=>{
@@ -14,6 +16,6 @@ export function schedule<T extends Actor>(alive:T[], random:()=>number, tie:"see
   if (openingTie) tied=tied.filter(actor=>actor.side===openingSide);
   for (const actor of alive) actor.gauge+=elapsed*actor.stats.normalized("speed");
   const actor=tied[tie==="fixed"||tied.length===1 ? 0:Math.floor(random()*tied.length)];
-  actor.gauge=Math.max(0,actor.gauge-GAUGE_THRESHOLD);
+  actor.gauge=0;
   return {actor,elapsed,openingTie};
 }

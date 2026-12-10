@@ -90,7 +90,8 @@ test("published standings allocate 17 Pokémon across six teams with just one bo
   const selected=assignRankedTeams(artifact.standings);
   assert.equal(selected.length,6);
   assert.equal(new Set(selected.flatMap(row=>row.team.ids)).size,17);
-  assert.deepEqual(selected.map(row=>row.borrowed),[[],[],[],[],[],[{id:"arceus",from:2}]]);
+  // Baseline game-2024-09-14: đội cuối mượn Eternatus từ đội hạng 2.
+  assert.deepEqual(selected.map(row=>row.borrowed),[[],[],[],[],[],[{id:"eternatus",from:2}]]);
   assert.equal(selected[0].team,artifact.standings[0]);
   const used=new Set();
   for (const row of selected) {
@@ -107,7 +108,8 @@ test("synergy assignment keeps the Necrozma trio and both named Dragon cores wit
   assert.equal(plan.length,6);
   assert.equal(new Set(plan.flatMap(row=>row.team.ids)).size,17);
   for (const ids of Object.values(teamIds)) assert.ok(plan.some(row=>teamKey(row.team.ids)===teamKey(ids)));
-  assert.deepEqual(plan.flatMap(row=>row.borrowed),[{id:"archaludon",from:1}]);
+  // Baseline game-2024-09-14: Archaludon được mượn từ đội thứ tư của phương án.
+  assert.deepEqual(plan.flatMap(row=>row.borrowed),[{id:"archaludon",from:3}]);
   const home=plan.flatMap(row=>row.team.ids.filter(id=>!row.borrowed.some(entry=>entry.id===id)));
   assert.equal(home.length,new Set(home).size);
   assert.deepEqual(teamSynergies(["miraidon","koraidon","mega-necrozma"]).map(link=>link.kind),["partial"]);

@@ -1,8 +1,8 @@
-import { researchParameters } from "./research-model.ts";
+import { gameRules, researchParameters } from "./research-model.ts";
 import type { Profile } from "../../data";
 import { configuration, contextualGenerator, criticalChance, generator, resonantDefenseFactor, type Config, type Policy } from "./config.ts";
 import { accuracy, avoidanceStates } from "./accuracy.ts";
-import { damage } from "./damage.ts";
+import { damage, gameSpec } from "./damage.ts";
 import { artifactBonus, artifactMark, artifactTechniques } from "./equipment.ts";
 import { beginEquipmentTurn, endEquipmentTurn, equipmentCritGrowth, equipmentDefense, equipmentLifesteal,
   finishArtifactCast, growOnEquipmentKo, noteArtifactHit, openEquipment } from "./equipment-effects.ts";
@@ -30,7 +30,7 @@ type Options = {profile?:ProfileId; config?:Partial<Config>; seed?:number; polic
 const four={dam:.15,crit:.15,def:.15,arm:.15};
 const blackWhite=["black-kyurem","white-kyurem"];
 const disable=["stun","freeze","sleep"];
-const positiveStatuses=["snow","dawn","charge","heavy","spotlight","immortal","immortal-window","swipe-reflect"];
+const positiveStatuses=["snow","dawn","charge","heavy","spotlight","immortal","immortal-window","swipe-reflect","mystery-lifesteal"];
 const separateStates=["levitate",...avoidanceStates];
 const buffTheftEffects=new Set(["bite","crunch","surge","koraidon-outrage","volt-flame"]);
 function positiveModifier(m:Modifier) {
@@ -255,7 +255,7 @@ export class Battle {
     }
   }
   private onKo(a:Unit,t:Unit,skill?:Skill) {
-    if (a!==t) a.gain(50,"G6:ko",t.key);
+    if (a!==t) a.gain(gameRules.rage.ko,"game:ko",t.key);
     if (this.gearActive&&a.side!==t.side&&a.alive) growOnEquipmentKo(a);
     this.log("ko",{source:a.key,target:t.key,skill:skill?.id,cause:skill?"skill-component":"secondary-or-cost"});
     if (a.mechanicsByPoint?.ko) applyPlannedEffects(a.mechanicsByPoint.ko,{battle:this,owner:a,target:t,ownKo:a.side!==t.side,key:skill?.id});
@@ -309,10 +309,8 @@ export class Battle {
     const record={component:c.kind,incoming,afterHeavy,absorbed,before,after,loss,ko:!t.alive&&!t.revive};
     if (this.trace) this.log("damage",{source:a.key,target:t.key,skill:skill?.id,...record,shieldBefore,shieldAfter:shield?.amount??0,
       heavyArmor:t.has("heavy"),protectedShield:shield?.protected??false});
-    if (a!==t) {
-      const gain=100*loss/(this.config.rageHpFraction*t.maxHp);
-      t.gain(this.profile===historicalProfile?gain:Math.min(100,gain),"G6:hp-lost",a.key);
-    }
+    if (a!==t&&direct) t.gain(gameRules.rage.hitTaken,"game:hit-taken",a.key);
+    if (a!==t&&loss>0) t.gain(Math.ceil(loss*100/t.maxHp)*gameRules.rage.perHpPercent,"game:hp-lost",a.key);
     if (direct&&a!==t&&incoming>0&&wakesOnHit&&t.has("sleep")&&!skill?.keepsSleep) this.shortenSleep(t,a);
     if (direct&&a!==t&&incoming>0&&c.kind==="normal"&&["zygarde","zygarde-flare"].includes(t.id)&&this.find(t,"zygarde")) {
       const n=Math.min(10,t.bump("horde"));
@@ -799,10 +797,8 @@ export class Battle {
     const ended=record.targets.some(t=>t.ko);
     const loss=record.targets.reduce((n,t)=>n+t.components.reduce((sum,c)=>sum+c.loss,0),0);
     if (s.effects) applyEffects(s.effects,"after-cast",{battle:this,owner:u,target,loss,ownKo:ended,key:s.id});
-    if (s.parts.length) {
-      u.gain(30,"G6:attack");
-      if (u.id==="eternatus") u.bump("cosmic");
-    }
+    if (!s.ult) u.gain(gameRules.rage.attack,"game:attack");
+    if (s.parts.length&&u.id==="eternatus") u.bump("cosmic");
     if (effect==="birth") {
       const first=!u.has("primal-used");
       buff(u,u,{rule:"AR3",key:"creation",values:{dam:.5,crit:.5,def:.5,arm:.5},trigger:"cast",protected:true});
@@ -1068,9 +1064,10 @@ export class Battle {
           if (!u.alive||!t.alive) break;
           const normal=part.kind==="normal";
           const linkedCrit=s.effect==="volt-flame"&&this.find(u,"white-kyurem")?2:0;
-          const rate=researchParameters.baseCritChance+(s.critChance??0)+linkedCrit+u.stats.sum("critChance")+(this.config.highCritBonus?.[s.id]??0);
+          const game=gameSpec(part);
+          const rate=(game?.extraCrit??s.critChance??0)+(u.combat.critX-t.combat.tness)/1000+linkedCrit+u.stats.sum("critChance")+(this.config.highCritBonus?.[s.id]??0);
           const resist=t.stats.sum("critResist")*resonancePenalty;
-          const chance=criticalChance(this.config,rate,resist);
+          const chance=criticalChance(rate,resist);
           const rolledCrit=this.config.crit==="random"&&(normal||part.kind==="hp-self"||part.kind==="hp-target")&&
             this.decision("critical",u.key,u.turn,s.id,t.key,row.phase,row.components.length)()<chance;
           if (rolledCrit&&this.gearActive&&t.stats.sum("critEvasion")>0&&
@@ -1079,12 +1076,13 @@ export class Battle {
             row.components.push({component:part.kind,incoming:0,afterHeavy:0,absorbed:0,before:t.hp,after:t.hp,loss:0,ko:false});
             continue;
           }
-          const crit=rolledCrit?(s.crit??researchParameters.baseCriticalMultiplier)*u.stats.factors("critFactor"):1;
+          const crit=rolledCrit?Math.max(1,(game?.critMultiplier??s.crit??gameRules.critMultiplier)+u.stats.sum("critFactor")):1;
           const ice=s.effect==="zero"&&normal&&u.glut.length>=3?2.5:1;
           const audit=this.trace?(details:Record<string,unknown>)=>this.log("damage-calculation",{
             actor:u.key,target:t.key,skill:s.id,phase:row.phase,componentIndex:row.components.length+1,
             chance,...(this.config.randomMode==="paired"?{rate,resist,resonancePenalty}:{}),ice,skillMultiplier:multiplier,ultimateBeing,...details}):undefined;
-          const incoming=damage(this.config,u,t,part,this.resonance[u.side],multiplier*ice,crit,audit,s.bypassLevitate);
+          const floatRoll=this.decision("damage-float",u.key,u.turn,s.id,t.key,row.phase,row.components.length)();
+          const incoming=damage(this.config,u,t,part,this.resonance[u.side],multiplier*ice,crit,audit,s.bypassLevitate,floatRoll);
           const firstContact=!row.components.some(component=>component.incoming>0);
           const outcome=this.hit(u,t,incoming,part,s,true,firstContact);
           row.components.push(outcome);

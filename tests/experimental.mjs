@@ -10,7 +10,7 @@ import { analyzeProfiles, experiments, experimentalTeams } from "../apps/web/app
 import { requireDiagnostic } from "../apps/web/app/research/unified/gate.ts";
 import { experimentalProfiles, historicalProfile, mechanicProfiles, profileConfig, profileId, referenceProfile } from "../apps/web/app/research/unified/profiles.ts";
 import { special } from "../apps/web/app/research/unified/skills.ts";
-import { buff } from "../apps/web/app/research/unified/unit.ts";
+import { buff, combatBaseline } from "../apps/web/app/research/unified/unit.ts";
 
 const teams=experimentalTeams(catalog.profiles);
 const pvp=(a,b,extra={})=>new Battle([teams[a],teams[b]],{profile:referenceProfile,seed:7,trace:true,...extra});
@@ -71,7 +71,7 @@ test("v4 source rage cap is applied before the Nộ request is logged",()=>{
   const [source]=battle.units;
   const target=battle.units.find(p=>p.id==="source-25-24");
   battle.hit(source,target,target.maxHp,special("true",target.maxHp),undefined,false);
-  const gain=battle.events.find(e=>e.event==="rage"&&e.reason==="G6:hp-lost"&&e.target===target.key);
+  const gain=battle.events.find(e=>e.event==="rage"&&e.reason==="game:hp-lost"&&e.target===target.key);
   assert.equal(gain.requested,100);
 });
 
@@ -91,7 +91,7 @@ test("v4 split Bind layer expiration preserves newer stacks and the shared shiel
 });
 
 test("v4 source buff theft acquires timed modifiers and leaves protected buffs with target",()=>{
-  const battle=pvp("galar","paldea",{config:{crit:"off",damageK:.001},profile:referenceProfile});
+  const battle=pvp("galar","paldea",{config:{crit:"off"},profile:referenceProfile});
   const [zac]=battle.units;
   const target=battle.units.find(unit=>unit.id==="archaludon");
   buff(target,target,{rule:"test",key:"timed",values:{dam:.25},duration:2});
@@ -121,16 +121,19 @@ test("v4 Dynamax Mystery applies sourced healing without a guessed gauge increme
 });
 
 test("v4 the selected breakthrough and investment are applied per actor",()=>{
-  const battle=pvp("zygarde","arceus",{config:{builds:{"0:zygarde":1.25},variants:{"0:zygarde":"zygarde-bt-3-1"},damageK:.001}});
+  const battle=pvp("zygarde","arceus",{config:{builds:{"0:zygarde":1.25},variants:{"0:zygarde":"zygarde-bt-3-1"}}});
   const unit=battle.units[0];
   const target=battle.units.find(p=>p.id==="source-25-24");
   const skill=unit.skills.find(s=>s.effect==="revelation-dance");
   assert.ok(skill);
   assert.ok(!unit.skills.some(s=>s.effect==="glare"));
-  nearly(unit.stats.initial.dam,teams.zygarde[0].stats.dam*1.25);
-  for (const foe of battle.enemies(unit)) foe.rage=60;
+  nearly(unit.stats.initial.dam,combatBaseline(teams.zygarde[0]).stats.dam*1.25);
+  for (const foe of battle.enemies(unit)) {foe.rage=60;foe.protect(100,Infinity);}
   battle.cast(unit,skill,target);
-  assert.ok(battle.enemies(unit).every(foe=>foe.has("rage-lock")&&foe.rage>=30&&foe.rage<31));
+  const halved=battle.events.filter(e=>e.event==="rage"&&e.reason==="Zygarde:revelation-dance");
+  assert.equal(halved.length,battle.enemies(unit).length);
+  for (const e of halved) nearly(e.after,e.before/2);
+  assert.ok(battle.enemies(unit).every(foe=>foe.has("rage-lock")));
   assert.throws(()=>pvp("zygarde","arceus",{config:{variants:{"0:zygarde":"unavailable"}}}),/chưa được hỗ trợ/);
 });
 
@@ -145,7 +148,7 @@ test("v4 same-seed batch exposes paired outcomes, warning, and complete ordered 
   for (const row of [result,result.comparison.summary]) {
     assert.match(row.assumptions.join(" "),/chưa định lượng/);
     assert.equal(row.example.trace.at(-1).event,"battle-end");
-    assert.ok(row.example.trace.some(e=>e.event==="damage-calculation"&&Number.isFinite(e.k)));
+    assert.ok(row.example.trace.some(e=>e.event==="damage-calculation"&&Number.isFinite(e.scale)&&Number.isFinite(e.flat)));
     const eventIds=[...row.example.trace,...row.example.ledger].map(e=>e.eventId);
     assert.equal(eventIds.length,new Set(eventIds).size);
   }
@@ -162,7 +165,7 @@ test("v4 paired sensitivity crosses sides and AI and separates range from sampli
     assert.deepEqual([...rows[i].policies].reverse(),rows[i+1].policies);
     assert.equal(rows[i].seed,rows[i+1].seed);
   }
-  const ids=[referenceProfile,"coefficient-060","defense-200"];
+  const ids=[referenceProfile,"royale-low","royale-high"];
   const report=analyzeProfiles(catalog.profiles,seeds,ids);
   assert.deepEqual(report,analyzeProfiles(catalog.profiles,seeds,ids));
   assert.equal(report.official,false);

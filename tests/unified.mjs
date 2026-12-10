@@ -4,27 +4,30 @@ import test from "node:test";
 import { accuracy } from "../apps/web/app/research/unified/accuracy.ts";
 import { Battle } from "../apps/web/app/research/unified/battle.ts";
 import { runUnifiedBatch } from "../apps/web/app/research/unified/batch.ts";
-import { coefficient } from "../apps/web/app/research/unified/config.ts";
-import { damage } from "../apps/web/app/research/unified/damage.ts";
+import { gameBaseDamage } from "../apps/web/app/research/unified/config.ts";
+import { gameRules } from "../apps/web/app/research/unified/research-model.ts";
+import { damage, gameEffectiveness } from "../apps/web/app/research/unified/damage.ts";
 import { requireDiagnostic } from "../apps/web/app/research/unified/gate.ts";
 import { guardian, teamIds } from "../apps/web/app/research/unified/opening.ts";
 import { schedule } from "../apps/web/app/research/unified/scheduler.ts";
 import { special } from "../apps/web/app/research/unified/skills.ts";
-import { buff, convert } from "../apps/web/app/research/unified/unit.ts";
+import { buff, combatBaseline, convert } from "../apps/web/app/research/unified/unit.ts";
 
 const read=(path)=>JSON.parse(readFileSync(new URL(path,import.meta.url)));
 const catalog=read("../apps/web/public/catalog/2.0.json");
 const byId=new Map(catalog.profiles.map(p=>[p.id,p]));
 const members=id=>teamIds[id].map(p=>byId.get(p));
-const battle=(a,b,config={},seed=0)=>new Battle([members(a),members(b)],{config,seed,trace:true,policies:["aggressive","aggressive"]});
+const battle=(a,b,config={},seed=0)=>new Battle([members(a),members(b)],{config:{damageFloat:"off",...config},seed,trace:true,policies:["aggressive","aggressive"]});
 const unit=(b,id,side=0)=>b.units.find(u=>u.id===id&&u.side===side);
 const skill=(u,id)=>u.skills.find(s=>s.id===id);
 const basePart={kind:"normal",attack:"dam",power:100,element:""};
 function close(a,b){assert.ok(Math.abs(a-b)<1e-8,`${a} ≠ ${b}`);}
+// Game lấy phần nguyên sát thương sau cùng (Math.floor), nên tỉ lệ giữa hai đòn chỉ khớp tới ±1 đơn vị mỗi đòn.
+function near(a,b,tol=1){assert.ok(Math.abs(a-b)<=tol,`${a} ≉ ${b}`);}
 function noDamage(s){return {...s,parts:s.parts.map(p=>({...p,power:0,ratio:0}))};}
 function personal(b,u,turn){u.stats.turn=turn;u.expire();b.start(u);}
 
-test("G10 · F0/r/k, initial stats immutable, K=2 and uneven K_scale normalized",()=>{
+test("Game · công thức (Công−Thủ)×P3+P4, initial stats immutable, K=2 and uneven K_scale normalized",()=>{
   const b=battle("paldea","galar",{},0);
   const u=unit(b,"koraidon"), v=unit(b,"zacian",1);
   const k=["hp","dam","crit","def","arm","speed"];
@@ -41,23 +44,26 @@ test("G10 · F0/r/k, initial stats immutable, K=2 and uneven K_scale normalized"
     close(damage(b.config,u,v,part,2),damage(scaled.config,unit(scaled,"koraidon"),unit(scaled,"zacian",1),part,2));
   }
   assert.deepEqual(byId.get("koraidon").stats,sourceBefore);
-  close(coefficient(150,.25),7/15);
+  close(gameBaseDamage(1000,300,2,1500),2900);
+  close(gameBaseDamage(1000,950,2,1500),1700);
   const plain=battle("unova","necrozma");
   const a=unit(plain,"unova-kyurem"), t=unit(plain,"necrozma-sun",1);
-  close(damage(plain.config,a,t,{...basePart,element:"",pierce:true},0),
-    (7/15)*a.stats.normalized("dam")*.85*.85);
+  const expected=(a.stats.normalized("dam")*100*gameRules.powerScale+100*gameRules.powerFlat)*.85*.85*Math.max(0,1+a.stats.sum("damage"));
+  assert.equal(damage(plain.config,a,t,{...basePart,element:"",pierce:true},0),Math.floor(expected));
   const asymmetric=battle("paldea","galar",{breakthrough:{dam:2,crit:3,def:1.5}});
-  close(unit(asymmetric,"zacian",1).stats.normalized("dam"),287*2*1.4+.36*190*3);
+  const zac=combatBaseline(byId.get("zacian")).stats;
+  close(unit(asymmetric,"zacian",1).stats.normalized("dam"),zac.dam*2*1.4+.36*zac.crit*3);
 });
 
-test("G3 · scheduling keeps earned gauge, same elapsed tie has seeded or fixed resolution",()=>{
+test("G3 · scheduling keeps earned gauge (Max_AP=100000, AP về 0 sau lượt), same elapsed tie has seeded or fixed resolution",()=>{
   const actor=(speed,gauge)=>({gauge,stats:{normalized:()=>speed}});
-  const a=actor(100,8000), b=actor(200,0);
+  const a=actor(100,80000), b=actor(200,0);
   assert.equal(schedule([a,b],()=>0).actor,a);
-  close(b.gauge,4000);
+  close(b.gauge,40000);
+  close(a.gauge,0);
   a.stats.normalized=()=>400;
   assert.equal(schedule([a,b],()=>0).actor,a);
-  close(b.gauge,9000);
+  close(b.gauge,90000);
   const tied=[actor(100,0),actor(100,0)];
   assert.equal(schedule(tied,()=>.99).actor,tied[1]);
   const fixed=[actor(100,0),actor(100,0)];
@@ -91,13 +97,14 @@ test("G2/G6/G7/G8/G9 · critical, immunity, Resonant source persists, damage and
   const a=unit(b,"archaludon"), t=unit(b,"necrozma-moon",1), dead=unit(b,"miraidon");
   dead.hp=0;
   assert.equal(b.resonance[0],3);
-  close(damage(b.config,a,t,basePart,3),2.5*damage(b.config,a,t,basePart,0));
+  near(damage(b.config,a,t,basePart,3),2.5*damage(b.config,a,t,basePart,0),2.5);
   close(damage(b.config,t,a,basePart,3),damage(b.config,t,a,basePart,0));
   close(damage(b.config,a,t,special("harvest",.35),3),.35*t.maxHp);
   assert.equal(damage(b.config,t,a,{...basePart,element:"Điện"},0),0);
   t.rage=0;
   t.hp=t.maxHp;
-  b.hit(a,t,.09*t.maxHp,basePart);
+  // HP trong game là số nguyên: 9% máu mất → +9 Nộ, cộng +1 vì nhận một hiệu ứng sát thương.
+  b.hit(a,t,Math.floor(.09*t.maxHp),basePart);
   close(t.rage,10);
   const move={id:"test",name:"test",parts:[basePart],critChance:.6};
   t.protect(100,1,true);
@@ -105,7 +112,9 @@ test("G2/G6/G7/G8/G9 · critical, immunity, Resonant source persists, damage and
   const must=b.cast(a,move,t).targets[0].components[0].incoming;
   b.random=()=>.99;
   const plain=b.cast(a,move,t).targets[0].components[0].incoming;
-  close(must,2.5*plain);
+  // Game: hệ số bạo kích mặc định EffectParameter5 = 1,5 cộng CritXDamageImprove.
+  const critical=(move.crit??1.5)+a.stats.sum("critFactor");
+  near(must,critical*plain,critical);
   b.status(a,t,"stun",2,"G7",true);
   b.dispel(t,false);
   assert.ok(t.has("stun"));
@@ -140,23 +149,33 @@ test("G7/P6/Z4 · whole-cast Guardian, shield before reflect, horde counts only 
 test("P1/P2/P5/GA3/GA7 · opening conversion current once, no retroactive multiplier, Current attack formulas",()=>{
   const b=battle("paldea","galar",{crit:"off"});
   const m=unit(b,"miraidon"), z=unit(b,"zacian",1), e=unit(b,"eternatus",1), k=unit(b,"koraidon"), za=unit(b,"zamazenta",1);
-  close(z.stats.normalized("dam"),470.2);
-  close(e.stats.normalized("dam"),734.44);
-  close(m.stats.normalized("crit"),(252*1.8)+182*.36);
+  // Chỉ số gốc lấy từ PetConfig của game; các hệ số mở màn giữ nguyên của repo.
+  const converted=(u,key)=>u.stats.activeModifiers().find(x=>x.key===key&&x.operation==="add");
+  close(z.stats.normalized("dam"),z.stats.initial.dam*(1+.1+.3)+converted(z,"GA2:crit").amount);
+  close(e.stats.normalized("dam"),e.stats.initial.dam*(1+.1+.3+.3+.2)+converted(e,"GA2:crit").amount);
+  close(m.stats.normalized("crit"),m.stats.initial.crit*1.8+converted(m,"P1:dam").amount);
+  close(converted(m,"P1:dam").amount,.36*converted(m,"P1:dam").snapshot.value);
   const before=z.stats.normalized("dam");
   assert.equal(convert(z,z,"GA2","dam","crit",.36,"anchored"),undefined);
   close(z.stats.normalized("dam"),before);
   buff(z,z,{rule:"GA2",key:"test",values:{dam:.5}});
   close(z.stats.normalized("dam"),before+.5*z.stats.initial.dam);
   assert.ok(b.ledger.some(e=>e.event==="duplicate"&&e.basis==="current"));
-  for (const [source,target,formula,expected] of [
-    [k,z,"koraidon",k.stats.normalized("dam")+.5*k.stats.normalized("def")],
-    [za,k,"zamazenta",za.stats.normalized("dam")+.25*(za.stats.normalized("def")+za.stats.normalized("arm"))],
-  ]) close(damage(b.config,source,target,{...basePart,pierce:true,formula},0)/
-      damage(b.config,source,target,{...basePart,pierce:true},0),expected/source.stats.normalized("dam"));
+  // Game: công thức Koraidon/Zamazenta của repo không còn dùng; nguồn sát thương do EffectParameter2 quyết định.
+  for (const [source,target] of [[k,z],[za,k]]) {
+    let audit;
+    damage(b.config,source,target,{...basePart,game:{effect:"damage",type:"dam",basis:"def",scale:2,flat:0,
+      critMultiplier:1.5,condition:null,conditionValue:null,extraCrit:0,target:null}},0,1,1,d=>{audit=d;});
+    assert.equal(audit.basis,"def");
+    assert.equal(audit.defense,0);
+    close(audit.raw,2*source.stats.normalized("def"));
+  }
   const historical=battle("galar","arceus",{conversion:"retroactive",copySmashing:true});
-  close(unit(historical,"eternatus").stats.normalized("speed"),638.4);
-  close(unit(historical,"eternatus").stats.normalized("dam"),880.726);
+  const he=unit(historical,"eternatus");
+  close(he.stats.normalized("speed"),he.stats.initial.speed*(1+.3+.5+.5+.1));
+  const ga2=converted(he,"GA2:crit");
+  close(he.stats.normalized("dam"),he.stats.initial.dam*(1+.1+.3+.3+.2)+ga2.amount);
+  assert.ok(ga2.amount>converted(e,"GA2:crit").amount);
 });
 
 test("P3/P4/P7/P8 · per-target chains, Royale first attack/CD4, Flash cost, permanent stacks",()=>{
@@ -217,29 +236,32 @@ test("Z1/Z2/Z3/Z5/Z6/Z7/Z8 · Bind independent, inherited persistence, and HP ex
 test("U1–U7 · overclock snapshot, rage once, immunity timed and retained, extra parts",()=>{
   const b=battle("unova","necrozma",{crit:"off"});
   const u=unit(b,"unova-kyurem"), black=unit(b,"black-kyurem"), white=unit(b,"white-kyurem"), mega=unit(b,"mega-necrozma",1);
-  close(black.stats.normalized("speed"),419.4);
-  close(u.stats.normalized("speed"),390.7);
+  const overclocked=black.stats.initial.speed*1.8;
+  close(black.stats.normalized("speed"),overclocked);
+  close(u.stats.normalized("speed"),u.stats.initial.speed+2*.25*overclocked);
   assert.equal(u.rage,25);
   personal(b,black,3);
-  close(black.stats.normalized("speed"),233);
-  close(u.stats.normalized("speed"),390.7);
+  close(black.stats.normalized("speed"),black.stats.initial.speed);
+  close(u.stats.normalized("speed"),u.stats.initial.speed+2*.25*overclocked);
   assert.ok(!black.has("debuff-immune"));
   personal(b,black,4);
   assert.ok(black.has("debuff-immune"));
   white.hp=0;
   personal(b,black,5);
   assert.ok(black.has("debuff-immune"));
-  close(black.stats.normalized("speed"),233);
+  close(black.stats.normalized("speed"),black.stats.initial.speed);
   personal(b,u,1);
   personal(b,u,2);
   personal(b,u,3);
   assert.equal(u.rage,25);
   u.rage=100;
   mega.protect(100,3,true);
-  const expected=damage(b.config,u,mega,skill(u,"unova-kyurem-7").parts[2],b.resonance[0],1);
+  // Phần thứ ba nay là thành phần thường từ game nên nhận hệ số Băng ×2,5 khi đủ ba tầng Glut.
+  const expected=damage(b.config,u,mega,skill(u,"unova-kyurem-7").parts[2],b.resonance[0],2.5);
   const result=b.cast(u,skill(u,"unova-kyurem-7"),mega);
   const row=result.targets.find(t=>t.target===mega.id);
-  assert.deepEqual(row.components.map(c=>c.component),["normal","normal","hp-self","hp-self"]);
+  // Kỹ năng ghép với game: bốn thành phần sát thương lấy từ EffectConfig thay cho hai phần hp-self của repo.
+  assert.deepEqual(row.components.map(c=>c.component),["normal","normal","normal","normal"]);
   close(row.components[2].incoming,expected);
   assert.equal(u.glut.length,1);
 });
@@ -270,7 +292,8 @@ test("GA1/GA2/GA4/GA5/GA6/GA8 · distinct Guardian sources, inherited stack scop
   e.rage=z.rage=a.rage=0;
   b.cast(e,cosmic,t);
   assert.equal(e.count("cosmic"),0);
-  assert.equal(e.rage,40);
+  // Game: mọi lần ra chiêu không phải tuyệt kỹ cộng 200 MP (20 Nộ) cho người dùng.
+  assert.equal(e.rage,40+gameRules.rage.attack);
   assert.equal(z.rage,40);
   assert.equal(a.rage,40);
   assert.ok(t.stats.locked);
@@ -286,7 +309,7 @@ test("GA1/GA2/GA4/GA5/GA6/GA8 · distinct Guardian sources, inherited stack scop
 test("AR1–AR7/AR12 · shield refresh, lock, permanent Void stacks, mark KO and one-shot immunity",()=>{
   const b=battle("arceus","galar",{crit:"off"});
   const a=unit(b,"arceus"), z=unit(b,"zacian",1), t=unit(b,"eternatus",1);
-  close(a.stats.normalized("speed"),313.6);
+  close(a.stats.normalized("speed"),a.stats.initial.speed*1.4);
   assert.equal(a.immortal,1);
   a.shield.amount=3;
   const birth=skill(a,"arceus-3"), voidMove=skill(a,"arceus-5");
@@ -342,7 +365,7 @@ test("AR8–AR11 · any ally can substitute, fixed maxHP cost, lethal payment re
 test("N1/N2/N3/N7/N9/N10/N15 · corrected catalog, two Prism sources, Shadow and threshold with KO",()=>{
   const b=battle("necrozma","galar",{crit:"off"});
   const sun=unit(b,"necrozma-sun"), moon=unit(b,"necrozma-moon"), mega=unit(b,"mega-necrozma"), foe=unit(b,"eternatus",1);
-  assert.deepEqual(mega.stats.initial,{hp:170,dam:234,crit:234,def:139,arm:139,speed:193});
+  assert.deepEqual(mega.stats.initial,combatBaseline(byId.get("mega-necrozma")).stats);
   assert.equal(b.resonance[0],0);
   assert.equal(byId.get(sun.id).stage,"Thường");
   assert.equal(byId.get(mega.id).stage,"Mega");
@@ -403,10 +426,11 @@ test("N8/N11/N12/N13 · debuff routing, double reflection, and immunity after re
   assert.ok(!attacker.has("stun"));
 });
 
-test("Audit · Galar first three scheduled vs Arceus but not vs Paldea, including recorded casts",()=>{
+test("Audit · game speeds: Eternatus acts twice before the rest of Galar vs Arceus and Paldea, including recorded casts",()=>{
+  // Baseline game-2024-09-14: tốc độ PetConfig của Eternatus gần gấp đôi các thành viên khác.
   for (const [opponent,expected] of [
-    ["arceus",["0:eternatus","0:zacian","0:zamazenta","1:arceus"]],
-    ["paldea",["0:eternatus","1:miraidon","1:koraidon"]],
+    ["arceus",["0:eternatus","0:eternatus","0:zacian","0:zamazenta"]],
+    ["paldea",["0:eternatus","0:eternatus","0:zacian","0:zamazenta"]],
   ]) {
     const b=battle("galar",opponent);
     const result=b.run();
@@ -415,11 +439,10 @@ test("Audit · Galar first three scheduled vs Arceus but not vs Paldea, includin
     assert.equal(result.events.find(e=>e.event==="cast").actor,"0:eternatus");
   }
   const b=battle("galar","paldea");
-  close(unit(b,"eternatus").stats.normalized("speed"),505.4);
-  close(unit(b,"zacian").stats.normalized("speed"),406.8);
-  close(unit(b,"zamazenta").stats.normalized("speed"),399.6);
-  close(unit(b,"miraidon",1).stats.normalized("speed"),424.8);
-  close(unit(b,"koraidon",1).stats.normalized("speed"),417.6);
+  for (const [id,side,factor] of [["eternatus",0,1.9],["zacian",0,1.8],["zamazenta",0,1.8],["miraidon",1,1.8],["koraidon",1,1.8]]) {
+    const u=unit(b,id,side);
+    close(u.stats.normalized("speed"),u.stats.initial.speed*factor);
+  }
 });
 
 test("Release gate · explicit diagnostic only, seeded replay reproducible and worker result shape",()=>{
@@ -429,7 +452,7 @@ test("Release gate · explicit diagnostic only, seeded replay reproducible and w
   const first=runUnifiedBatch(catalog.profiles,catalog.version,input,i=>progress.push(i));
   assert.deepEqual(progress,[1,2]);
   assert.deepEqual(first,runUnifiedBatch(catalog.profiles,catalog.version,input,()=>{}));
-  assert.match(first.engineVersion,/3\.6.*diagnostic/);
+  assert.match(first.engineVersion,/5\.0.*game.*diagnostic/);
   assert.equal(Object.values(first.counts).reduce((sum,n)=>sum+n,0),2);
   assert.ok(first.example.events.every(e=>/^[01]:0:/.test(e.actor)));
   assert.throws(()=>runUnifiedBatch(catalog.profiles,catalog.version,{...input,mode:"research"},()=>{}),/coverage/);
@@ -463,7 +486,7 @@ test("U4 solo · speed fallback triggers only when partner is down at the check"
   const white=unit(b,"white-kyurem"), black=unit(b,"black-kyurem");
   black.hp=0;
   personal(b,white,4);
-  close(white.stats.normalized("speed"),466);
+  close(white.stats.normalized("speed"),white.stats.initial.speed*2);
   assert.ok(!white.has("debuff-immune"));
 });
 
@@ -473,7 +496,7 @@ test("GA3 riêng · inherited elemental reduction, conversion and reflect surviv
   z.hp=za.hp=0;
   close(e.stats.factors("element:∞"),.5);
   close(e.stats.normalized("hp"),e.stats.initial.hp+.25*e.stats.normalized("crit"));
-  close(e.stats.normalized("dam"),734.44);
+  close(e.stats.normalized("dam"),e.stats.initial.dam*(1+.1+.3+.3+.2)+e.stats.activeModifiers().find(x=>x.key==="GA2:crit"&&x.operation==="add").amount);
   const hp=t.hp;
   b.hit(t,e,20,basePart);
   assert.ok(t.hp<hp);
@@ -487,7 +510,7 @@ test("GA5 Intrepid · Zacian and inherited Eternatus keep distinct target histor
   const move={id:"test",name:"test",parts:[basePart]};
   const one=b.cast(z,move,t).targets[0].components[0].incoming;
   const twice=b.cast(z,move,t).targets[0].components[0].incoming;
-  close(twice,one*1.6);
+  near(twice,one*1.6,1.6);
   b.cast(z,move,other);
   assert.ok(!b.focus.get(z).has(t));
   assert.ok(!b.focus.has(e));
@@ -504,7 +527,7 @@ test("Zygarde Core · Flare secondary AOE has no Bind bonus and persists after Z
   const core=skill(f,"zygarde-flare-13");
   const record=b.cast(f,core,t);
   assert.ok(record.aoe);
-  close(record.targets[0].components[0].incoming,1.7*record.targets[1].components[0].incoming);
+  near(record.targets[0].components[0].incoming,1.7*record.targets[1].components[0].incoming,1.7);
   assert.equal(record.targets.filter(row=>row.phase==="collateral").length,3);
 });
 
@@ -546,13 +569,19 @@ test("v3.5 accuracy · sourced hit reach, no invented default, once per target i
   const b=battle("galar","arceus",{crit:"off",accuracy:{baseAccuracy:.6,baseEvasion:.2}});
   const e=unit(b,"eternatus"), z=unit(b,"zacian"), a=unit(b,"arceus",1);
   const hot=skill(e,"eternatus-2"), ordinary={id:"test",name:"test",parts:[basePart,basePart],aoe:true};
-  assert.deepEqual(accuracy(ordinary,z,a,()=>{throw new Error("unknown needs no roll");}),{hit:true,reason:"unquantified"});
+  // Game: Hit − Dodge của PetConfig (1300 − 150) ≥ 1000 nên trúng chắc chắn, không cần quay.
+  const plain=accuracy(ordinary,z,a,()=>{throw new Error("certain hit needs no roll");});
+  assert.equal(plain.hit,true);
+  assert.equal(plain.reason,"game");
+  close(plain.chance,1);
   b.status(a,a,"shadow-force",1,"G9");
   assert.equal(accuracy(hot,e,a,()=>{throw new Error("guaranteed needs no roll");},b.config.accuracy).hit,true);
   assert.equal(accuracy(skill(z,"zacian-5"),z,a,()=>0,b.config.accuracy).reason,"special-evasion");
   a.statuses.delete("shadow-force");
   a.guard=1;
   a.protect(2,2,true);
+  // Chỉ số game làm một đòn đủ hạ mục tiêu không khiên; khiên giữ cả hai thành phần để kiểm tra một lần quay mỗi mục tiêu.
+  for (const enemy of b.enemies(e)) if (enemy!==a) enemy.protect(100,2,true);
   const rolls=[.49,.1,.1];
   b.random=()=>rolls.shift()??.99;
   const cast=b.cast(e,ordinary,a);
@@ -633,7 +662,8 @@ test("v3.5 U1 · two personal turns of alternate crit, sourced ice and electric 
   const roar=skill(black,"black-kyurem-2");
   b.cast(black,roar,a);
   const critical=b.events.findLast(e=>e.event==="damage-calculation");
-  close(critical.critical,3.6);
+  // Game cộng hệ số bạo kích (EffectParameter5 + CritXDamageImprove), không nhân.
+  close(critical.critical,(roar.crit??1.5)+black.stats.sum("critFactor"));
   black.stats.turn=3;
   black.expire();
   b.cast(black,roar,a);
@@ -675,7 +705,8 @@ test("v3.5 Mesprit · sources for Drain, Nũng Nịu, Món Quà and personal hea
   z.protect(100,1,true);
   z.rage=60;
   b.cast(m,skill(m,"source-25-24-4"),z);
-  assert.equal(z.rage,40);
+  // Game BeAttackBasic: mỗi hiệu ứng sát thương nhận vào +10 MP (+1 Nộ), kể cả khi khiên chặn hết.
+  assert.equal(z.rage,40+gameRules.rage.hitTaken);
   assert.ok(!z.stats.has("drain"));
   m.rage=100;
   const hp=m.maxHp;
@@ -833,21 +864,21 @@ test("v3.6 resource transaction · availability checks lock and payer, fee prece
   b.status(t,a,"ult-lock",1,"N5");
   assert.ok(!b.available(a).includes(move));
   assert.throws(()=>b.cast(a,move,t),/phong ấn/);
-  close(m.hp,478);
+  close(m.hp,m.maxHp);
   assert.equal(a.rage,0);
   a.statuses.delete("ult-lock");
   assert.ok(b.available(a).includes(move));
   for (const enemy of b.enemies(a)) enemy.protect(100,4,true);
   b.cast(a,move,t);
-  close(m.hp,95.6);
+  close(m.hp,.2*m.maxHp);
   const fee=b.events.find(e=>e.event==="rage-substitution");
-  close(fee.amount,382.4);
+  close(fee.amount,.8*m.maxHp);
   const damage=b.events.find(e=>e.event==="damage"&&e.target===m.key);
   const cast=b.events.find(e=>e.event==="cast"&&e.skill===move.id);
   assert.ok(fee.eventId<damage.eventId&&damage.eventId<cast.eventId);
   a.rage=100;
   b.cast(a,move,t);
-  close(m.hp,95.6);
+  close(m.hp,.2*m.maxHp);
   assert.equal(b.events.filter(e=>e.event==="rage-substitution").length,1);
 });
 
@@ -941,16 +972,17 @@ test("v3.6 boundaries · invalid arithmetic and repeated KO cannot mutate a batt
 test("v3.6 independent Void damage · piercing, both Prism sources and three Resonants",()=>{
   const b=battle("arceus","necrozma",{crit:"off"});
   const a=unit(b,"arceus"), mega=unit(b,"mega-necrozma",1), move=skill(a,"arceus-5");
-  const atk=267*(1+.3+.5);
-  const twoPrismSuperEffective=1+(2-1)*.75*.75;
+  const atk=a.stats.initial.dam*(1+.3+.5);
+  const g=move.parts[0].game;
+  // Xuyên giáp (P7=34): Công×P3+P4; hệ ∞ ×4, hai Prism hạ tỉ lệ khắc chế 1000→500 (kẹp sàn) → ×2.
+  const twoPrismSuperEffective=gameEffectiveness("∞",mega.types)*Math.max(.5,1-.25-.25);
   const twoPrismReduction=.85*.85;
-  const unmarked=(7/15)*atk*twoPrismSuperEffective*twoPrismReduction*2.5;
-  close(unmarked,632.977734375);
-  close(damage(b.config,a,mega,move.parts[0],3),unmarked);
+  const unmarked=gameBaseDamage(atk,0,g.scale,g.flat)*twoPrismSuperEffective*twoPrismReduction*2.5;
+  close(damage(b.config,a,mega,move.parts[0],3),Math.floor(unmarked));
   b.random=()=>0;
   personal(b,a,1);
   const cast=b.cast(a,move,mega);
-  close(cast.targets[0].components[0].incoming,2*unmarked);
+  near(cast.targets[0].components[0].incoming,2*unmarked,2);
   assert.equal(cast.targets[0].components.length,1);
-  assert.equal(cast.targets[0].components[0].loss,170);
+  assert.equal(cast.targets[0].components[0].loss,mega.maxHp);
 });

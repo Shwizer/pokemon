@@ -3,7 +3,12 @@ import { parseArgs } from "node:util";
 import { gzipSync } from "node:zlib";
 import { Battle } from "../apps/web/app/research/unified/battle.ts";
 import { experimentalTeams } from "../apps/web/app/research/unified/experimental.ts";
-import { configuration, damageCoefficient, regularDamage } from "../apps/web/app/research/unified/config.ts";
+import * as legacyConfig from "../apps/web/app/research/unified/config.ts";
+
+// Lưu trữ: kiểm toán này đo công thức nghiên cứu F₀/K của engine ≤ v4.1. Engine game-2024-09-14 đã thay công thức đó,
+// nên công cụ chỉ chạy đúng tại commit cfb9d11 (trước khi thay engine). Mã được giữ nguyên để đối chiếu.
+throw new Error("audit-combat-v41.mjs là kiểm toán lưu trữ của công thức F₀/K (engine ≤ v4.1). Chạy tại commit cfb9d11: git worktree add ../pokemon-v41 cfb9d11 && cd ../pokemon-v41 && node tools/audit-combat-v41.mjs --check");
+const {configuration,damageCoefficient,regularDamage}=legacyConfig;
 
 const {values}=parseArgs({options:{check:{type:"boolean"}}});
 const catalog=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/2.0.json",import.meta.url)));

@@ -52,7 +52,11 @@ function combatLint(overrides={}) {
         else if (ts.isParameter(owner)) read=isProfile(checker.getTypeAtLocation(owner))&&(key==="stats"||key===undefined);
       }
       if (read) {
-        const setup=file==="unit.ts"&&method==="constructor"&&ts.isCallExpression(node.parent)&&
+        let owner=node.parent;
+        while (owner&&!ts.isFunctionDeclaration(owner)) owner=owner.parent;
+        // combatBaseline chỉ được gọi trong constructor của Unit để chọn chỉ số PetConfig của game hoặc chỉ số dự án đã quy đổi.
+        const baseline=file==="unit.ts"&&owner?.name?.getText(source)==="combatBaseline";
+        const setup=baseline||file==="unit.ts"&&method==="constructor"&&ts.isCallExpression(node.parent)&&
           node.parent.expression.getText(source)==="initialBattleStats"&&node.parent.arguments[0]===node;
         if (!setup&&!["live-model.ts","team-search.ts","coverage-tier.ts"].includes(file)) fault(node,"Base Stats ngoài khởi tạo");
       }

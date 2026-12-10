@@ -1,5 +1,9 @@
 # Kiểm toán dữ liệu PvP v2.0
 
+## Dữ liệu game 2024-09-14
+
+`data/game/2024-09-14/game-derived-profiles.json` lưu chỉ số, hệ và thành phần sát thương cấp 50 suy ra từ PetConfig, SkillConfig và EffectConfig, kèm nguồn gốc. Kết quả khớp: 76 chính xác, 14 dạng thay thế (6 Bá Chủ, 8 bản thường), 1 không có (Archaludon). Ghép kỹ năng: 64 tốt, 12 khá, 20 yếu. Hệ: 31 khớp, 58 hồ sơ repo để trống được điền từ game, 1 khác biệt (Arceus: repo Thường, game ∞). Loài có trong game theo game; loài không có theo repo. Tệp nguồn của repo giữ nguyên byte. [Chi tiết](reports/combat-game-2024-09-14/REPORT.md)
+
 - Phụ lục PvP v2.0 có 12 mục và 68 mã tra cứu. G4/G6 là xác nhận một phần, G10/P2/GA7 là mô hình, Z7 là suy luận.
 - N1 cập nhật BST của Mega/Nhật thực/Nguyệt thực lần lượt thành 1109/958/958. Tra được chỉ số v1.9 từ hồ sơ. N5 xác nhận khóa Tuyệt Kỹ 3 hiệp và N6 sửa Photon Geyser Nguyệt thực sang CRIT.
 - Sáu đội tham chiếu đã đối chiếu BST và số dạng Cộng hưởng từ từng hồ sơ. Earth Devil và Ocean Devil được tra bằng tên loài mà chúng mô phỏng; hệ cơ thể cụ thể giữ theo mức chứng cứ.

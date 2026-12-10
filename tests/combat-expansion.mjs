@@ -38,8 +38,9 @@ test("Charizard X targets one extra component, applies burn stacks, flies, and r
   for (const unit of battle.units) unit.guard=0;
   for (const foe of battle.enemies(char)) foe.protect(100,Infinity);
   const row=battle.cast(char,flame,volc);
-  assert.equal(row.targets.find(t=>t.target===volc.id).components.length,2);
-  assert.equal(row.targets.find(t=>t.target===pika.id).components.length,1);
+  // Game 204661: một thành phần cho đích chính và năm thành phần cho toàn bộ đích.
+  assert.equal(row.targets.find(t=>t.target===volc.id).components.length,6);
+  assert.equal(row.targets.find(t=>t.target===pika.id).components.length,5);
   assert.ok(volc.burns.length===1&&pika.burns.length===1);
   assert.equal(pika.burns[0].ratio,.06);
   battle.cast(char,fly,volc);
@@ -104,7 +105,8 @@ test("supported PRO and type auras alter only matching recipients and use battle
   const component=char.skills[1].parts[0],target=battle.units[3];
   const full=damage(battle.config,char,target,component,0);
   char.hp=.49*char.maxHp;
-  near(damage(battle.config,char,target,component,0),full*1.4);
+  // Game lấy phần nguyên sau cùng nên chênh tối đa 1 điểm so với phép nhân thực.
+  assert.ok(Math.abs(damage(battle.config,char,target,component,0)-full*1.4)<=1.4);
 });
 
 test("Synthesis uses current combat ledger and only buffs its own side for three protected turns",()=>{
@@ -143,15 +145,20 @@ test("Guardian and Giant Guard add a separate Harvest component only on document
   const choose=(u,t)=>{b.cast(u,u.skills[0],t);return b.casts.at(-1);};
   const cast=choose(koko,airborne);
   for (const target of cast.targets.filter(row=>row.target!==shadow.id)) {
-    assert.deepEqual(target.components.map(row=>row.component),["normal","hp-self","harvest"]);
+    // Game 220733: thành phần theo HP bản thân và thành phần DAM thay cho hai thành phần đầu của dự án.
+    assert.deepEqual(target.components.map(row=>row.component),["normal","normal","harvest"]);
     assert.ok(Math.abs(target.components[2].incoming-target.maxHp*.2)<1e-8);
   }
   assert.equal(cast.targets.find(row=>row.target===shadow.id).components.length,0);
+  // Kỹ năng ghép với game có sáu thành phần sát thương thường; Harvest của dự án vẫn đứng riêng sau chúng.
+  const harvests=row=>row.components.filter(c=>c.component==="harvest");
   const giant=choose(lele,diving).targets[0];
-  assert.deepEqual(giant.components.map(row=>row.component),["normal","hp-self","harvest","harvest"]);
-  assert.ok(Math.abs(giant.components[2].incoming-giant.maxHp*.1)<1e-8);
+  assert.equal(harvests(giant).length,2);
+  assert.ok(Math.abs(harvests(giant)[0].incoming-giant.maxHp*.1)<1e-8);
   diving.statuses.delete("diving");
-  assert.equal(choose(lele,diving).targets[0].components.length,3);
+  const plain=choose(lele,diving).targets[0];
+  assert.equal(harvests(plain).length,1);
+  assert.equal(plain.components.length,giant.components.length-1);
 });
 
 test("Pheromosa protected power stacks respect individual caps and elemental Dark Mewtwo branches stay distinct",()=>{
@@ -182,9 +189,10 @@ test("Closed Moon and Sunburst affect each other, the owner and no unrelated all
   const outsider=new Unit(profiles[1],1,{phase2:true,allowPartial:true,scale:{},breakthrough:{}});
   const b={allies:unit=>friends.filter(friend=>friend.side===unit.side),enemies:()=>[outsider]};
   for (const owner of friends) applyEffects(owner.mechanics,"opening",{battle:b,owner});
-  near(lunala.stats.current.dam,lunala.stats.initial.dam*1.15);
+  // Hệ lấy từ game (Siêu/Hồn, Siêu/Thép) nên Eon Blue của Latios (+30% DAM cho đồng minh Siêu/Rồng) cũng áp dụng.
+  near(lunala.stats.current.dam,lunala.stats.initial.dam*1.45);
   near(lunala.stats.current.def,lunala.stats.initial.def*1.15);
-  near(solgaleo.stats.current.dam,solgaleo.stats.initial.dam*1.36);
+  near(solgaleo.stats.current.dam,solgaleo.stats.initial.dam*1.66);
   near(solgaleo.stats.current.def,solgaleo.stats.initial.def*1.15);
   near(lunala.stats.factors("damage"),1.30);
   near(solgaleo.stats.factors("damage"),1.30);

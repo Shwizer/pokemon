@@ -1,0 +1,58 @@
+# Engine theo luật game — game-2024-09-14
+
+Engine `5.0.0-game-diagnostic` (`researchModel.rules = "game-2024-09-14"`) thay logic chung của Unified bằng luật đọc từ client game. Cơ chế riêng của từng Pokémon (nội tại, hiệu ứng đặc biệt, PvP v2.0) vẫn giữ theo repo.
+
+## Nguồn
+
+| Mục | Giá trị |
+|---|---|
+| Bản dựng | Pokeland World beta 0.1.4 (APK) và gói `external_files` (OBB) |
+| Gói Lua | `lua2024072600_SF`, thời điểm phiên bản 2024-09-14T10:05:57Z |
+| Bảng đọc | PetConfig, PetSkillListConfig, SkillConfig, EffectConfig, EnumConfig, EnumConst, ElementReinforceList |
+| Cấp kỹ năng | 50 |
+| Cách trích | Oracle Lua 5.3 chạy bảng cấu hình của client, ngày 2026-12-10 |
+| Xác minh | Lấy từ client; chưa đối chiếu với máy chủ đang vận hành |
+
+Repo chỉ lưu thông số đã suy ra cùng nguồn gốc tại `data/game/2024-09-14/game-derived-profiles.json`. Repo không chứa mã Lua, APK hay văn bản mô tả của game.
+
+## Ưu tiên dữ liệu
+
+- Loài có trong game, gồm 76 khớp chính xác và 14 khớp dạng thay thế, dùng chỉ số, hệ và thành phần sát thương của game.
+- Loài chỉ có trong repo (Archaludon) dùng hồ sơ repo. Chỉ số được nhân với trung vị tỉ lệ game/repo: HP 1414,179; DAM 209,531; CRIT 209,352; DEF 145,841; ARM 145,852; Tốc độ 55,734. Bốn chỉ số chiến đấu phụ lấy trung vị của 90 hồ sơ game: Hit 1300, Dodge 150, CritX 150, Tness 150.
+- Dạng thay thế khi game không có đúng dạng: 6 hồ sơ dùng bản Bá Chủ, 8 hồ sơ dùng bản thường. Ví dụ, Arceus Cộng hưởng Dynamax dùng Arceus Sáng Thế Bá Chủ.
+- Kỹ năng: 101 chiêu của repo được ghép tối ưu với kỹ năng game. Có 64 cặp tốt, 12 khá, 20 yếu và 5 không có thú game. Chỉ cặp tốt và khá thay thành phần sát thương thường bằng EffectConfig. Cặp yếu giữ thành phần repo nhưng vẫn tính theo công thức game.
+
+## Luật chung đã thay
+
+| Luật | Theo game | Trước đây |
+|---|---|---|
+| Sát thương nền | `max(Công − Thủ, Công/10) × P3 + P4`; DAM−DEF hoặc CRIT−ARM; P2 = 3/6/7/8 dùng HP/DEF/ARM/Tốc độ của bản thân, không trừ thủ | `K × uy lực × Công × F₀/(F₀+Thủ)` |
+| Cấp 50 | P3 = uy lực/50, P4 = 15 × uy lực khi kỹ năng không có thành phần game | K = 7/15, F₀ = 150 |
+| Điều kiện P7 | 34 xuyên thủ; 3 mục tiêu chịu hiệu ứng xấu; 35 có buff; 46 Bối thủy; 47 đầy máu; 48 theo tỉ lệ HP; 49 Nộ; 50 kết liễu ×2,5 | Không có |
+| Thứ tự | nền → P7 → giảm sát thương của đích (nhân) → tăng sát thương của nguồn (cộng) → bạo kích → khắc hệ → dao động → lấy phần nguyên | Nhân tất cả |
+| Bạo kích | Tỉ lệ = tỉ lệ kỹ năng + (CritX − Tness)/1000; hệ số = EffectParameter5 (1,5/2/2,5) + CritXDamageImprove (cộng) | Cơ sở và nhân |
+| Khắc hệ | Tích hai hệ mục tiêu theo ElementReinforceList. Khi > 1 nhân tỉ lệ khắc chế 1000 + tăng − giảm, kẹp [500; 2000]. Hệ ∞ gây ×4 lên mục tiêu thường, ×2 lên mục tiêu hệ ∞ | ∞ ×2/×1, STAB |
+| Dao động | ×(900 + rand(200))/1000; `config.damageFloat="off"` tắt cho đối chứng | Không có |
+| Trúng | Hit − Dodge + cộng thêm, so với 1000. Tỉ lệ ≥ 1 không quay ngẫu nhiên | Không định lượng |
+| Nộ (MP/10) | +20 mỗi lần ra chiêu thường; tuyệt kỹ về 0; +1 mỗi hiệu ứng sát thương nhận; +1 mỗi 1% HP mất (làm tròn lên); +30 khi hạ gục | Nội suy G6 |
+| Thanh hành động | Max_AP 100000; về 0 sau lượt, không giữ phần dư | Giữ phần dư |
+
+Đã bỏ các hồ sơ chỉ dành cho công thức cũ: `defense-200`, `coefficient-060`, `g10-source`, `component-floor`, `kora-def-*`, `zam-defense-*`, `resist-multiply`, `hp-component-no-defense`, `release-g10`. Công thức riêng Koraidon/Zamazenta của repo cũng được bỏ, vì EffectParameter2 của game đã quyết định nguồn sát thương.
+
+## Giả định và giới hạn
+
+- Mã P7 chưa mô hình hóa (ví dụ 39, 41) tính ×1.
+- Chưa trích hiệu ứng ngoài sát thương của game (buff, Harvest, hồi máu…), nên các hiệu ứng đặc biệt của repo được giữ.
+- 60 hồ sơ repo chưa có bộ kỹ năng vẫn chưa có kỹ năng.
+- Chưa trích SkillHitType. Với chỉ số game, tỉ lệ trúng mặc định đã ≥ 1.
+- Cộng hưởng (+50% mỗi nguồn) là cơ chế của repo, vẫn giữ.
+- `typeDamage`/`typeReduction` của repo được hiểu là WeaknessDamagePromote/Demote. Đây là diễn giải; ví dụ Eternamax −0,9 nay bị kẹp ở 0,5.
+- Không trừ thủ trong cơ chế Mesprit của repo: giữ nguyên tham số `mespritTargetOffense`.
+- Bản tính toán theo EffectConfig chưa được đối chiếu với trận thực trên máy chủ.
+
+## Kiểm thử và baseline
+
+- Đã sửa và đạt: `tests/*.mjs` (13 tệp), `python -m unittest`, typecheck, production build.
+- Đã sinh lại: `reports/combat-phase3/necrozma-*.json`, `reports/combat-v3.4/EFFECTS.md`, `reports/combat-v4.0/opening-comparison.ndjson.gz`, `reports/archive/catalog/{experimental-ranking-v4,round-robin-v41,team-synergy-audit-v41}.json`.
+- Lưu trữ: `audit-combat-v41.mjs`, `phase3-necrozma-review.mjs`, `unified-coverage-v35.mjs`, `unified-coverage-v36.mjs` và `check-legacy-v40.sh` đo công thức F₀/K. Các công cụ này báo lỗi kèm hướng dẫn chạy tại commit `cfb9d11`. Mã của chúng vẫn được giữ.
+- `compare-unified-smoke.mjs` đã lỗi từ trước thay đổi này và chưa được sửa.

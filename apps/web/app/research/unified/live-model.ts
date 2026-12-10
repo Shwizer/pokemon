@@ -13,7 +13,7 @@ export const LIVE_AI = "contextual";
 export const DEFAULT_PAIR_GAMES = 1000;
 export const DEFAULT_SEED = 1000;
 export const LIVE_LIMITS = [
-  `F₀ = ${researchModel.f0}, r = ${researchModel.r*100}%, k = ${researchModel.kLabel} theo G10, ${researchModel.verification} trong game.`,
+  `Luật chung ${researchModel.rules}: sát thương ${researchModel.formula}, ${researchModel.verification}.`,
   "Kết quả mô phỏng dùng hồ sơ tham chiếu v4.1. G10, Nộ, Chính xác/Né và một số thời điểm kích hoạt còn thiếu số đo thực chiến.",
   "Chỉ các dạng có bộ kỹ năng thực thi trong Unified được dùng. Ngay trong tập này, các hiệu ứng chưa có bằng chứng hoặc chưa triển khai vẫn có thể ảnh hưởng kết quả.",
   "Build đạo cụ là lựa chọn nghiên cứu. Chỉ số kèm Truyền, các set đầy đủ, ACT-02/04 và công thức giảm sát thương bạo của Bền còn chờ dữ liệu. Quick Claw hiện áp dụng Thần Tốc–T 40%.",

@@ -1,5 +1,9 @@
 # Độ bao phủ engine
 
+## Luật game game-2024-09-14
+
+Engine `5.0.0-game-diagnostic` dùng luật chung đọc từ client game: sát thương `max(Công − Thủ, Công/10) × P3 + P4`, điều kiện P7, bạo kích cộng, khắc hệ theo ElementReinforceList, dao động ±10%, Nộ theo MP và Max_AP 100000. 90/91 hồ sơ dùng chỉ số và hệ của game. Archaludon dùng chỉ số repo đã quy đổi theo trung vị. 76 kỹ năng ghép tốt hoặc khá dùng thành phần EffectConfig. Cơ chế riêng của repo vẫn giữ. [Báo cáo, giả định và giới hạn](reports/combat-game-2024-09-14/REPORT.md)
+
 Unified Live Phase 3 chuyển 18 bộ Phase 2 sang schema và thử thêm 12 ô chủ động của 8 dạng. Phân cấp hiện có 65 Level 0, 26 Level 1 và chưa có Level 2. [Coverage từng hồ sơ](reports/combat-phase3/COVERAGE.md) · [Backlog cơ chế](reports/combat-phase3/BACKLOG.md) · [Phạm vi đạo cụ](reports/combat-phase2/MECHANICS.md)
 
 ## Các mốc lịch sử
