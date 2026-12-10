@@ -141,3 +141,19 @@ test("batch lõi game trả RunResult: tổng thắng đúng số trận, khoả
   assert.ok(result.example.events.some(e => e.targets.length > 0));
   assert.match(result.engineVersion, /^game-core-/);
 });
+
+test("Hệ số phát triển k nhân HP, DAM, CRIT, DEF, ARM; giữ Speed, Hit, Dodge, CritX, Tness; ngoài 1–100 thì báo lỗi", () => {
+  for (const id of ["zacian", "archaludon"]) {
+    const base = gameUnit(by(id)).spec.attrs, grown = gameUnit(by(id), 3).spec.attrs;
+    for (const i of [1, 2, 3, 4, 5]) assert.equal(grown[i], Math.round(base[i] * 3), `${id} attr ${i}`);
+    for (const i of [6, 7, 8, 9, 10, 11, 12]) assert.equal(grown[i], base[i], `${id} attr ${i}`);
+  }
+  assert.throws(() => gameUnit(by("zacian"), 0.5));
+  assert.throws(() => gameUnit(by("zacian"), 101));
+  const request = { left: ["zacian"], right: ["koraidon"], count: 3, seed: 1, scale: 1, strategy: "balanced", mode: "diagnostic", engine: "game-core" };
+  const one = runGameBatch(catalog.profiles, "2.0", request, () => {});
+  const k2 = runGameBatch(catalog.profiles, "2.0", { ...request, growth: 2 }, () => {});
+  assert.ok(one.assumptions.some(a => a.startsWith("Chỉ số nền (k = 1)")));
+  assert.ok(k2.assumptions.some(a => a.startsWith("Hệ số phát triển k = 2")));
+  assert.throws(() => runGameBatch(catalog.profiles, "2.0", { ...request, growth: 0 }, () => {}));
+});

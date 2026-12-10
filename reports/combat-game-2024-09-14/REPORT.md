@@ -115,6 +115,8 @@ Phản đòn của Swipe, sát thương tự gây của Flash, Static Collector,
 
 Kết quả batch: tỉ lệ thắng, khoảng Wilson, số hành động trung bình. Sát thương gây/nhận lấy từ thống kê DoDamage/Damage của game, nên gồm cả phần vượt quá máu còn lại. Replay trận đầu lấy Result HP của game, HP không âm, lượng mất không gồm phần vượt.
 
+Hệ số phát triển k (`growth`, 1–100, mặc định 1) là giả định: nhân k vào HP, DAM, CRIT, DEF, ARM của mọi con; Hit, Dodge, CritX, Tness, Speed giữ nguyên. Lý do có tuỳ chọn: chỉ số PvP thật do máy chủ tính theo cấp, sao, trang bị; client chỉ có chỉ số nền PetConfig. Đo trên 930 trận 1v1 (mỗi hồ sơ thứ 3, seed 0): trận kết thúc sau ≤ 2 hành động là 25,7% ở k = 1, 24,8% ở k = 10, 24,7% ở k = 100. Sát thương gần như tỉ lệ với Công (P4 cộng cố định nhỏ), nên nhân đều gần như không đổi kết quả. Nhân riêng HP thì khác: HP ×2 còn 15,3%, ×5 còn 7,1% (mẫu không có Archaludon, mốc ×1 là 29,9%).
+
 Baseline: [vòng tròn 1v1 91 hồ sơ và 3v3 giữa 6 đội của catalog](BASELINE.md), sinh bằng `node tools/game-core-baseline.mjs` (kiểm tra bằng `--check`).
 
 ## Giả định và giới hạn

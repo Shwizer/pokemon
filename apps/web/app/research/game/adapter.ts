@@ -29,6 +29,15 @@ export function gameKit() {
   return shared;
 }
 
+/** Hệ số phát triển k: giả định mọi con được nuôi như nhau, nhân k vào HP, DAM, CRIT, DEF, ARM của chỉ số nền.
+ * Hit, Dodge, CritX, Tness (tỉ lệ) và Speed (nhân đều không đổi thứ tự lượt) giữ nguyên. k = 1 là chỉ số nền. */
+export const GROWTH_RANGE = { min: 1, max: 100 } as const;
+export function checkGrowth(growth: number) {
+  if (!Number.isFinite(growth) || growth < GROWTH_RANGE.min || growth > GROWTH_RANGE.max) throw new Error(`Hệ số phát triển k cần trong khoảng ${GROWTH_RANGE.min}–${GROWTH_RANGE.max}.`);
+  return growth;
+}
+const grow = (value: number, growth: number) => growth === 1 ? value : Math.round(value * growth);
+
 export type GameUnit = { profile: Profile; spec: PetSpec; source: "game" | "repo" };
 /** Lý do hồ sơ chưa chạy được trong lõi game, hoặc null. */
 export function gameEligibility(profile: Profile) {
@@ -37,7 +46,8 @@ export function gameEligibility(profile: Profile) {
   if (game) return gameKit().kit.pets[String(game.id)] ? null : "Thiếu PetConfig trong bộ dữ liệu";
   return repoPets[profile.id] ? null : "Chưa có trong game và chưa chuyển sang lõi game";
 }
-export function gameUnit(profile: Profile): GameUnit {
+export function gameUnit(profile: Profile, growth = 1): GameUnit {
+  checkGrowth(growth);
   const reason = gameEligibility(profile);
   if (reason) throw new Error(`${profile.id}: ${reason}`);
   const game = gameProfile(profile.id);
@@ -45,7 +55,7 @@ export function gameUnit(profile: Profile): GameUnit {
     const pet = gameKit().kit.pets[String(game.id)];
     const s = game.stats, types = game.types.map(t => REPO_ELEMENT[t] ?? 1);
     const element = (types[0] ?? 1) + 100 * (types[1] ?? 1);
-    const attrs = [0, s.hp, s.dam, s.crit, s.def, s.arm, s.speed, s.hit, s.dodge, s.critX, s.tness, element, Number(pet.AI_ID), 0];
+    const attrs = [0, grow(s.hp, growth), grow(s.dam, growth), grow(s.crit, growth), grow(s.def, growth), grow(s.arm, growth), s.speed, s.hit, s.dodge, s.critX, s.tness, element, Number(pet.AI_ID), 0];
     for (let i = attrs.length; i <= 18; i++) attrs[i] = 0;
     attrs[19] = 0; attrs[20] = 1;
     return { profile, spec: { attrs, skills: (pet.skills ?? []).map(id => [id, 50] as [number, number]) }, source: "game" };
@@ -53,13 +63,13 @@ export function gameUnit(profile: Profile): GameUnit {
   const def = repoPets[profile.id];
   const base = combatBaseline(profile);
   const st = base.stats, c = base.combat;
-  return { profile, spec: def.spec({ hp: st.hp!, dam: st.dam!, crit: st.crit!, def: st.def!, arm: st.arm!, speed: st.speed!,
+  return { profile, spec: def.spec({ hp: grow(st.hp!, growth), dam: grow(st.dam!, growth), crit: grow(st.crit!, growth), def: grow(st.def!, growth), arm: grow(st.arm!, growth), speed: st.speed!,
     hit: c.hit, dodge: c.dodge, critX: c.critX, tness: c.tness }), source: "repo" };
 }
 
 /** Trận 3v3 (hoặc 1v1) trong lõi game. `time` là thời điểm trận, cũng là seed RNG của game. */
-export function gameBattle(left: Profile[], right: Profile[], time: number) {
-  const l = left.map(gameUnit), r = right.map(gameUnit);
+export function gameBattle(left: Profile[], right: Profile[], time: number, growth = 1) {
+  const l = left.map(p => gameUnit(p, growth)), r = right.map(p => gameUnit(p, growth));
   const battle = new Battle(gameKit(), l.map(u => u.spec), r.map(u => u.spec), time);
   const pets = [...battle.attacker, ...battle.defender];
   const units = [...l, ...r];
@@ -74,8 +84,8 @@ export function gameBattle(left: Profile[], right: Profile[], time: number) {
 
 export type GameOutcome = { winner: "left" | "right"; actions: number; timeout: boolean };
 export function runGameBattle(left: Profile[], right: Profile[], time: number, limit = 1000,
-  observe?: (battle: Battle, actor: Pet, skillId: number, keys: Map<number, string>) => void): GameOutcome & { battle: Battle; keys: Map<number, string> } {
-  const { battle, keys } = gameBattle(left, right, time);
+  observe?: (battle: Battle, actor: Pet, skillId: number, keys: Map<number, string>) => void, growth = 1): GameOutcome & { battle: Battle; keys: Map<number, string> } {
+  const { battle, keys } = gameBattle(left, right, time, growth);
   let actions = 0;
   while (actions < limit && battle.getNextAction()) {
     const actor = battle.actorList[0];
@@ -117,6 +127,7 @@ export function runGameBatch(profiles: Profile[], version: string, request: RunR
     || !Number.isInteger(request.seed) || request.seed < 0 || request.seed + request.count - 1 > 0xffffffff) {
     throw new Error("Dùng 1–1000 trận và seed hợp lệ trong phạm vi 32 bit.");
   }
+  const growth = checkGrowth(request.growth ?? 1);
   const counts = { left: 0, right: 0, draw: 0 };
   const totals: RunResult["meanTotals"] = {};
   for (const [side, list] of [[0, left], [1, right]] as const) for (const p of list) totals[`${side}:0:${p.id}`] = { damage: 0, harvest: 0, received: 0, actions: 0 };
@@ -140,7 +151,7 @@ export function runGameBatch(profiles: Profile[], version: string, request: RunR
       events.push({ turn: battle.actionRound - 1, actor: keyOf.get(actor.toNumber()) ?? String(actor.option),
         rage: Math.round(actor.fightAttr[2] / 10), move: skillId ? names.get(skillId) ?? "#" + skillId : null,
         state: skillId ? null : "không hành động", targets: [...targets.values()] });
-    } : undefined);
+    } : undefined, growth);
     counts[outcome.winner]++;
     actions += outcome.actions;
     if (outcome.timeout) timeouts++;
@@ -156,7 +167,10 @@ export function runGameBatch(profiles: Profile[], version: string, request: RunR
   for (const summary of Object.values(totals)) for (const stat of Object.keys(summary)) summary[stat] /= request.count;
   return {
     counts, actionsMean: actions / request.count, leftWinInterval: wilson(counts.left, request.count),
-    assumptions: [...gameCoreNotes, `Hết giới hạn lượt: ${timeouts}/${request.count} trận.`, "Sát thương trung bình gồm phần vượt quá máu còn lại (thống kê DoDamage/Damage của game)."],
+    assumptions: [...gameCoreNotes, growth === 1
+      ? "Chỉ số nền (k = 1): PvP thật dùng chỉ số máy chủ tính theo cấp, sao, trang bị; client không có công thức này."
+      : `Hệ số phát triển k = ${growth} (giả định): HP, DAM, CRIT, DEF, ARM của mọi con nhân ${growth}; Hit, Dodge, CritX, Tness, Speed giữ nguyên. Không phải chỉ số thật của máy chủ.`,
+      `Hết giới hạn lượt: ${timeouts}/${request.count} trận.`, "Sát thương trung bình gồm phần vượt quá máu còn lại (thống kê DoDamage/Damage của game)."],
     example, dataVersion: version, engineVersion: GAME_CORE_VERSION, meanTotals: totals,
   };
 }

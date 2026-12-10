@@ -5,7 +5,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Play, X } from "lucide-react";
 import { Catalog, equipmentSourceUrl, Job, number, RunRequest, SimulationSummary } from "./data";
 import { getJob, listJobs, saveJob } from "./storage";
-import { ENGINE_VERSION, GAME_CORE_VERSION, gameCoreNotes, gameEligibility, prepareRun, simulateInBrowser } from "./research/client";
+import { ENGINE_VERSION, GAME_CORE_VERSION, GROWTH_RANGE, gameCoreNotes, gameEligibility, prepareRun, simulateInBrowser } from "./research/client";
 import { Heading, Picker } from "./catalog-views";
 import { traceSources } from "./research/unified/batch";
 import { mechanicProfiles, referenceProfile } from "./research/unified/profiles";
@@ -22,7 +22,7 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
   const [seed,setSeed]=useState(1000),[openingSide,setOpeningSide]=useState<0|1>(0);
   const [variants,setVariants]=useState<Record<string,string>>({});
   const [gear,setGear]=useState<GearBySlot>({});
-  const [engine,setEngine]=useState<"game-core"|"unified">("game-core"),[count,setCount]=useState(100);
+  const [engine,setEngine]=useState<"game-core"|"unified">("game-core"),[count,setCount]=useState(100),[growth,setGrowth]=useState(1);
   const [job,setJob]=useState<Job>(),[error,setError]=useState(""),[sending,setSending]=useState(false);
   const execution=useRef<{cancel:()=>void}|null>(null);
   const running=job?.status==="RUNNING";
@@ -38,7 +38,7 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
       const selectedVariants=Object.fromEntries(actorKeys.filter(key=>variants[key]!==undefined).map(key=>[key,variants[key]]));
       const selectedGear=Object.fromEntries(actorKeys.filter(key=>gear[key]!==undefined).map(key=>[key,gear[key]]));
       const request:RunRequest=game
-        ?{left,right,count,seed,scale:1,strategy:"balanced",mode:"diagnostic",engine:"game-core"}
+        ?{left,right,count,seed,scale:1,strategy:"balanced",mode:"diagnostic",engine:"game-core",growth}
         :{left,right,count:1,seed,scale:1,strategy:"balanced",profile:LIVE_PROFILE,
           variants:selectedVariants,gear:selectedGear,openingSide,mode:"diagnostic"};
       const task=prepareRun(data,request);
@@ -104,6 +104,8 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
           <option value="0">Đội A</option><option value="1">Đội B</option>
         </select></label>}
       </div>
+      {game&&<label className="field">Hệ số phát triển k (giả định; 1 = chỉ số nền của game)<input type="number" min={GROWTH_RANGE.min} max={GROWTH_RANGE.max} step="0.5" required value={growth} disabled={running} onChange={e=>setGrowth(Number(e.target.value))}/>
+        <small>Nhân k vào HP, DAM, CRIT, DEF, ARM của mọi con. Hit, Dodge, CritX, Tness, Speed giữ nguyên. Chỉ số PvP thật do máy chủ tính; k chỉ để xem kết quả thay đổi theo mức nuôi.</small></label>}
       <div className="actions"><button type="submit" className="primary" disabled={sending||running}><Play size={16}/>{sending?"Đang tính…":"Chạy mô phỏng"}</button>
       <a href="#replay">Replay đã lưu</a>
       {running&&<button type="button" className="secondary" onClick={()=>execution.current?.cancel()}><X size={16}/> Hủy lần chạy</button>}</div>
@@ -176,7 +178,7 @@ export function ReplayView({data,id,navigate}:{data:Catalog;id?:string;navigate:
     {error&&<p className="notice" role="alert">{error}</p>}
     {!id&&<div className="panel pad"><h2>Lần chạy gần đây</h2>
       {!jobs&&<p role="status">Đang tải…</p>}{jobs?.length===0&&<p>Chưa có lần chạy. <a href="#simulation">Mở mô phỏng trận đấu</a></p>}
-      {jobs?.map(j=><div className="record job-line" key={j.id}><div><strong>Seed {j.request.seed}</strong><p>{j.completed}/{j.request.count*(j.request.compareProfile?2:1)} trận · {j.status}</p></div>
+      {jobs?.map(j=><div className="record job-line" key={j.id}><div><strong>Seed {j.request.seed}{j.request.engine==="game-core"&&(j.request.growth??1)!==1?` · k = ${j.request.growth}`:""}</strong><p>{j.completed}/{j.request.count*(j.request.compareProfile?2:1)} trận · {j.status}</p></div>
         {j.status==="COMPLETED"&&<button className="secondary" onClick={()=>navigate(`replay/${j.id}`)}>Xem replay <ArrowRight size={16}/></button>}</div>)}</div>}
     {id&&<a href="#replay" className="text-button back"><ArrowLeft size={16}/> Các lần chạy</a>}
     {selected&&!event&&<p className="notice">Lần chạy đang ở trạng thái {selected.status}. Replay chỉ có sau khi hoàn thành.</p>}
