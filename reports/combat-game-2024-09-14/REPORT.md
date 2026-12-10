@@ -39,9 +39,26 @@ Repo chỉ lưu thông số đã suy ra cùng nguồn gốc tại `data/game/202
 
 Đã bỏ các hồ sơ chỉ dành cho công thức cũ: `defense-200`, `coefficient-060`, `g10-source`, `component-floor`, `kora-def-*`, `zam-defense-*`, `resist-multiply`, `hp-component-no-defense`, `release-g10`. Công thức riêng Koraidon/Zamazenta của repo cũng được bỏ, vì EffectParameter2 của game đã quyết định nguồn sát thương.
 
+## Đối chiếu với hàm của game
+
+`tests/game-parity.mjs` so engine với fixture `data/game/2024-09-14/damage-parity.json`. Fixture do `tools/game-oracle/` sinh ra, bằng cách gọi `countDamageValue` và `Pet:getReinforce` của game.
+
+| Phạm vi | Kết quả |
+|---|---|
+| Trường hợp | 9.900 = 110 thành phần (44 kỹ năng của 15 hồ sơ) × 90 mục tiêu |
+| Sát thương nền × P7 | 9.900/9.900 khớp |
+| Hệ số khắc hệ (gồm tỉ lệ khắc chế) | 9.900/9.900 khớp |
+| Kết quả sau lấy phần nguyên | 9.900/9.900 khớp (±1) |
+| Bảng hệ đơn của repo so với ElementReinforceList | 0 ô khác biệt |
+
+Lần đối chiếu đầu tìm ra 534 trường hợp lệch. Nguyên nhân: thành phần lấy từ game còn mang cờ của chiêu repo. `pierce` của Miraidon-5 (game P7 = 41, tức điều kiện buff đặc biệt, không phải xuyên thủ). `fixedType: 2` của Eternatus-4 (hệ ∞). `weaknessBonus: 2` của Mega Necrozma-3. Cùng với `neutralIf`/`minimumIf` của Unova Kyurem, Zacian, Zamazenta, Koraidon, Miraidon và Zygarde Flare. Nay thành phần game không mang các cờ đó: khắc hệ tính theo ElementReinforceList, và chỉ xuyên thủ khi P7 = 34.
+
+1.620 trường hợp có thêm hệ số riêng của repo: `adaptability` ×1,2 (Zacian, Miraidon, Koraidon) và `ice-field-origin` ×1,5 (Unova Kyurem). Các hệ số này nằm ngoài hàm được đối chiếu và chưa có xác nhận từ game.
+
 ## Giả định và giới hạn
 
-- Mã P7 chưa mô hình hóa (ví dụ 39, 41) tính ×1.
+- Mã P7 chưa mô hình hóa tính ×1: 4–33 (mục tiêu có trạng thái cụ thể) và 36–45 (mục tiêu có loại buff cụ thể). Với mục tiêu không buff/trạng thái, game cũng cho ×1.
+- Cờ khắc hệ của repo (vd. Thousand Arrows trúng hệ Bay) không còn áp dụng cho thành phần game. Nếu game cài cơ chế này qua hiệu ứng khác chưa trích xuất, mô phỏng sẽ thiếu nó.
 - Chưa trích hiệu ứng ngoài sát thương của game (buff, Harvest, hồi máu…), nên các hiệu ứng đặc biệt của repo được giữ.
 - 60 hồ sơ repo chưa có bộ kỹ năng vẫn chưa có kỹ năng.
 - Chưa trích SkillHitType. Với chỉ số game, tỉ lệ trúng mặc định đã ≥ 1.
@@ -52,7 +69,7 @@ Repo chỉ lưu thông số đã suy ra cùng nguồn gốc tại `data/game/202
 
 ## Kiểm thử và baseline
 
-- Đã sửa và đạt: `tests/*.mjs` (13 tệp), `python -m unittest`, typecheck, production build.
+- Đã sửa và đạt: `tests/*.mjs` (14 tệp), `python -m unittest`, typecheck, production build.
 - Đã sinh lại: `reports/combat-phase3/necrozma-*.json`, `reports/combat-v3.4/EFFECTS.md`, `reports/combat-v4.0/opening-comparison.ndjson.gz`, `reports/archive/catalog/{experimental-ranking-v4,round-robin-v41,team-synergy-audit-v41}.json`.
 - Lưu trữ: `audit-combat-v41.mjs`, `phase3-necrozma-review.mjs`, `unified-coverage-v35.mjs`, `unified-coverage-v36.mjs` và `check-legacy-v40.sh` đo công thức F₀/K. Các công cụ này báo lỗi kèm hướng dẫn chạy tại commit `cfb9d11`. Mã của chúng vẫn được giữ.
 - `compare-unified-smoke.mjs` đã lỗi từ trước thay đổi này và chưa được sửa.

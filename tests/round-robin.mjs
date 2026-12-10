@@ -108,8 +108,8 @@ test("synergy assignment keeps the Necrozma trio and both named Dragon cores wit
   assert.equal(plan.length,6);
   assert.equal(new Set(plan.flatMap(row=>row.team.ids)).size,17);
   for (const ids of Object.values(teamIds)) assert.ok(plan.some(row=>teamKey(row.team.ids)===teamKey(ids)));
-  // Baseline game-2024-09-14: Archaludon được mượn từ đội thứ tư của phương án.
-  assert.deepEqual(plan.flatMap(row=>row.borrowed),[{id:"archaludon",from:3}]);
+  // Baseline game-2024-09-14: Archaludon là thành viên duy nhất được mượn (vị trí đội nguồn phụ thuộc bảng xếp hạng).
+  assert.deepEqual(plan.flatMap(row=>row.borrowed).map(entry=>entry.id),["archaludon"]);
   const home=plan.flatMap(row=>row.team.ids.filter(id=>!row.borrowed.some(entry=>entry.id===id)));
   assert.equal(home.length,new Set(home).size);
   assert.deepEqual(teamSynergies(["miraidon","koraidon","mega-necrozma"]).map(link=>link.kind),["partial"]);

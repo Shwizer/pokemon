@@ -15,9 +15,9 @@
     "firstWipes": 1250,
     "dusk": 2234,
     "dawn": 1094,
-    "hitChecks": 31330,
+    "hitChecks": 32052,
     "initialStatChecks": 180000,
-    "resonanceChecks": 31330,
+    "resonanceChecks": 32052,
     "koMultiplierEvidence": {
       "resonant": 4000,
       "critical": 2363,
@@ -97,7 +97,7 @@
         "suspectedHandler": 0
       },
       "sampleSeed": 8000,
-      "traceDigest": "1be4e64f944976e748d60545683c9e7391e0f1cdbdfc78fa8f406fbba95dae76"
+      "traceDigest": "71f55e033df8789c3497577e9f55fc9eb9250466e1cfa630e0c906dc5f164208"
     }
   ]
 }

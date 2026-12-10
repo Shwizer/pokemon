@@ -27,7 +27,9 @@ export function combatBaseline(profile:Profile) {
 
 /**
  * Thay các thành phần sát thương "normal" của kỹ năng đã ghép (chất lượng tốt/khá) bằng thành phần EffectConfig của game.
- * Giữ các thành phần đặc biệt của dự án (harvest, theo HP, chuẩn…) và các cờ khắc hệ riêng của kỹ năng.
+ * Giữ các thành phần đặc biệt của dự án (harvest, theo HP, chuẩn…). Thành phần lấy từ game không mang cờ khắc hệ hay
+ * xuyên thủ của dự án (fixedType, neutralIf, minimumIf, weaknessBonus, bonusType, pierce): hệ số khắc hệ theo
+ * ElementReinforceList và xuyên thủ chỉ khi EffectParameter7 = 34, như đã đối chiếu với oracle game.
  */
 export function gameAdaptedSkill(profileId:string,skill:Skill):Skill {
   const pair=gameSkillMap(profileId).find(row=>row.project===skill.id&&(row.quality==="good"||row.quality==="fair"));
@@ -38,11 +40,11 @@ export function gameAdaptedSkill(profileId:string,skill:Skill):Skill {
   const components=source.components.filter(c=>c.target===null||["skill-target","all","current","random"].includes(c.target));
   if (!components.length||!normals.length) return skill;
   const template=(attack:Component["attack"])=>{
-    const {formula:_formula,primaryOnly:_primary,...rest}=normals.find(part=>part.attack===attack)??normals[0];
-    return rest;
+    const {power,targetAvoidance}=normals.find(part=>part.attack===attack)??normals[0];
+    return {power,...(targetAvoidance?{targetAvoidance}:{})};
   };
   const converted:Component[]=components.map(game=>({...template(game.type),kind:"normal",attack:game.type,element:source.element,
-    ...(skill.aoe&&game.target!=="all"?{primaryOnly:true}:{}),game} as GameAwareComponent));
+    pierce:game.condition==="ignore-defense",...(skill.aoe&&game.target!=="all"?{primaryOnly:true}:{}),game} as GameAwareComponent));
   const slots=skill.parts.flatMap((part,index)=>replaced(part)?[index]:[]);
   const parts=slots.length===converted.length
     ?skill.parts.map((part,index)=>replaced(part)?converted[slots.indexOf(index)]:part)
