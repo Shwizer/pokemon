@@ -1,6 +1,6 @@
 # Kiểm thử
 
-Kiểm thử engine game-2024-09-14: 14 tệp `tests/*.mjs` (gồm `game-parity.mjs`: 9.900 thành phần khớp hàm sát thương của game), `python -m unittest`, typecheck và build đạt. Các baseline đã sinh lại và các công cụ lưu trữ được liệt kê trong [báo cáo](reports/combat-game-2024-09-14/REPORT.md#kiểm-thử-và-baseline). Test so sánh tỉ lệ sát thương có sai số ±1 vì game lấy phần nguyên. `damageFloat:"off"` tắt dao động khi đối chứng.
+Kiểm thử engine game-2024-09-14: 15 tệp `tests/*.mjs` (gồm `game-parity.mjs`: 9.900 thành phần khớp hàm sát thương của game; `game-schedule.mjs`: 500 bộ × 60 lượt khớp bộ lập lịch của game), `python -m unittest`, typecheck và build đạt. Các baseline đã sinh lại và các công cụ lưu trữ được liệt kê trong [báo cáo](reports/combat-game-2024-09-14/REPORT.md#kiểm-thử-và-baseline). Test so sánh tỉ lệ sát thương có sai số ±1 vì game lấy phần nguyên. `damageFloat:"off"` tắt dao động khi đối chứng.
 
 Xem [Phase 3, parity, audit Necrozma và hiệu năng](reports/combat-phase3/REPORT.md).
 

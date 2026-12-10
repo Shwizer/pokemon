@@ -32,30 +32,27 @@ test("live roster excludes unimplemented forms and covers each eligible member o
   assert.equal(scheduleLeague(31,{seed:0,gamesPerPair:DEFAULT_PAIR_GAMES}).games,465000);
 });
 
-test("opening preference applies to equal-speed cross-side readiness and keeps RNG choices within a side",()=>{
+test("game ordering: faster first, equal readiness resolved by Lua table.sort over [công1,thủ1,công2,...] without RNG",()=>{
   const actor=(id,side,speed,gauge=0)=>({id,side,gauge,stats:{normalized:()=>speed}});
   assert.equal(schedule([actor("a",0,105),actor("b",1,110)],()=>0,"seeded",0).actor.id,"b");
   assert.equal(schedule([actor("a",0,100),actor("b",1,100)],()=>0,"seeded",1).actor.id,"b");
   const tied=schedule([actor("a",0,100),actor("b",1,100),actor("c",1,100)],()=>.99,"seeded",1);
-  assert.equal(tied.actor.id,"c");
+  // Danh sách [b,a,c] (bên công 1 đứng trước), ba phần tử bằng nhau: quicksort của Lua giữ nguyên, nên b hành động.
+  assert.equal(tied.actor.id,"b");
   assert.equal(tied.openingTie,true);
   // Equal readiness from earlier gauge changes is not an opening Speed tie.
   assert.equal(schedule([actor("a",0,100,5000),actor("b",1,200)],()=>0,"seeded",1).openingTie,false);
 });
 
-test("500 mirrored seeds give symmetrical opening priority for identical teams",()=>{
-  const first=[0,0];
-  const observed=new Set();
-  for (let seed=1000;seed<1500;seed++) for (const swapped of [0,1]) {
+test("identical teams: game ordering picks the same opener on every seed (scheduling uses no RNG)",()=>{
+  const openers=new Set();
+  for (let seed=1000;seed<1500;seed++) {
     const battle=new Battle([a,a],liveBattleOptions(seed,false));
     assert.ok(battle.step());
-    assert.equal(battle.firstActor.side,0);
     assert.equal(battle.openingTie,true);
-    observed.add(battle.firstActor.id);
-    first[swapped]++;
+    openers.add(battle.firstActor.key);
   }
-  assert.deepEqual(first,[500,500]);
-  assert.ok(observed.size>=1);
+  assert.equal(openers.size,1);
 });
 
 test("effective Speed buffs and special queued turns continue to take priority",()=>{

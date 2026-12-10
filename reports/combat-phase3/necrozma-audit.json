@@ -10,14 +10,14 @@
     "wins": 0,
     "draws": 0,
     "losses": 5000,
-    "actions": 16764,
-    "noNecrozmaCast": 3250,
-    "firstWipes": 1250,
-    "dusk": 2234,
+    "actions": 16964,
+    "noNecrozmaCast": 3266,
+    "firstWipes": 1266,
+    "dusk": 2229,
     "dawn": 1094,
-    "hitChecks": 32052,
+    "hitChecks": 31946,
     "initialStatChecks": 180000,
-    "resonanceChecks": 32052,
+    "resonanceChecks": 31946,
     "koMultiplierEvidence": {
       "resonant": 4000,
       "critical": 2363,
@@ -49,7 +49,7 @@
         "suspectedHandler": 0
       },
       "sampleSeed": 2500,
-      "traceDigest": "1b06fdd42fcd1226f96814527c5a354a43f6920ad88470d7bb8c2bc4ace43b82"
+      "traceDigest": "7ebd23f990e9f4ffef29cfabfa169aa2ac8337e8a19c5b2f830605eb16a6da0c"
     },
     {
       "pair": "team-2 vs team-5",
@@ -61,7 +61,7 @@
         "suspectedHandler": 0
       },
       "sampleSeed": 4500,
-      "traceDigest": "988c6db11b9a2712bc2142b36362eff9b42c13304e4a554b5334354e282d455c"
+      "traceDigest": "c245387df26b13a2b5b41c4ff9b536111d1017d876a822e3867c0ab89a839124"
     },
     {
       "pair": "team-3 vs team-5",
@@ -73,7 +73,7 @@
         "suspectedHandler": 0
       },
       "sampleSeed": 6000,
-      "traceDigest": "865918b1b992ed3c9aaadbf125caa79cda22d2d5e7349f14855d12d92212c4d3"
+      "traceDigest": "d424c62b78ec940c50852a2121ca7b74345ad718bd029a005a13c77ea030bb4b"
     },
     {
       "pair": "team-4 vs team-5",
@@ -85,7 +85,7 @@
         "suspectedHandler": 0
       },
       "sampleSeed": 7000,
-      "traceDigest": "ab66893efa2b0076d4486487849aedab3a8f648682b637756fc2d11a31c17760"
+      "traceDigest": "d9a8eb6a0d9d4354205c6feba07b00cee765c586ca871cc4610eb50d716c9b38"
     },
     {
       "pair": "team-5 vs team-6",
@@ -97,7 +97,7 @@
         "suspectedHandler": 0
       },
       "sampleSeed": 8000,
-      "traceDigest": "71f55e033df8789c3497577e9f55fc9eb9250466e1cfa630e0c906dc5f164208"
+      "traceDigest": "4b2a2c164a0f84df3172aabdc756e93a7e22a01fca32745196e84eb65e65277a"
     }
   ]
 }

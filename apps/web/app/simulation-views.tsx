@@ -180,7 +180,7 @@ export function ReplayView({data,id,navigate}:{data:Catalog;id?:string;navigate:
       <label className="field">Chọn lượt<input type="range" min={0} max={events.length-1} value={step} onChange={e=>setStep(Number(e.target.value))}/></label>
       <div className="actions"><button className="secondary" disabled={!step} onClick={()=>setStep(step-1)}><ArrowLeft size={16}/> Trước</button>
       <button className="secondary" disabled={step===events.length-1} onClick={()=>setStep(step+1)}>Tiếp <ArrowRight size={16}/></button></div>
-      <h3>{labelFor(data,event.actor)}</h3><p>{displayCombatText(event.move??(event.state==="stunned"?"Bị choáng":"Chờ"))} · Nộ {event.rage}%</p>
+      <h3>{labelFor(data,event.actor)}</h3><p>{displayCombatText(event.move??(event.state==="stunned"?"Bị choáng":"Chờ"))} · Nộ {event.rage}</p>
       {event.targets.map(t=><article className="record pad" key={t.id}><strong>{labelFor(data,t.id)}</strong><p>HP {number(t.hp)} / {t.maxHp}</p>
         {t.parts.map((part,i)=><p key={i}>{part.kind} · mất {number(part.hpDamage)} HP · Hộ Thuẫn hấp thụ {number(part.absorbed)}</p>)}</article>)}
       <details className="record"><summary><strong>Giả định đang áp dụng</strong></summary><ul className="readable">{summary?.assumptions.map(a=><li key={a}>{displayCombatText(a)}</li>)}</ul></details>

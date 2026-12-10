@@ -71,7 +71,14 @@ export class Unit {
   private observe?: (event:string,detail:Record<string,unknown>)=>void;
   get rage() {return this.rageValue;}
   set rage(value:number) {this.changeRage(value,"set");}
-  gauge=0;
+  private gaugeValue=0;
+  private gaugeVersion=0;
+  /** AP của game (0..Max_AP), cập nhật khi lập lịch; mỗi lần gán tính là một lần game gọi setTime. */
+  get gauge() {return this.gaugeValue;}
+  set gauge(value:number) {this.gaugeValue=value;this.gaugeVersion++;}
+  get clockVersion() {return this.gaugeVersion+this.stats.speedVersion;}
+  /** Vị trí trong đội (0..2), dùng cho thứ tự sắp xếp lượt của game. */
+  slot=0;
   guard=0;
   reflect=0;
   immortal=0;
@@ -118,7 +125,8 @@ export class Unit {
   private changeRage(value:number,reason:string,source=this.key,requested=value-this.rage) {
     if (!Number.isFinite(value)||!Number.isFinite(requested)) throw new RangeError("Nộ không hợp lệ.");
     const before=this.rageValue;
-    this.rageValue=Math.max(0,Math.min(gameRules.rage.max,value));
+    // Game (Pet:changeMP): MP không có trần, chỉ chặn dưới 0; chiêu cuối cần ≥ rage.max (1000 MP) và đặt về 0.
+    this.rageValue=Math.max(0,value);
     this.observe?.("rage",{target:this.key,source,reason,before,after:this.rageValue,requested});
   }
   gain(amount:number,reason="gain",source=this.key) {

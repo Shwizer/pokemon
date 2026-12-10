@@ -93,7 +93,7 @@ export class Battle {
     const ledger=this.trace?(event:LedgerEvent)=>this.ledger.push({...event,eventId:++this.eventId,
       actor:event.source,action:this.actions,time:this.time}):undefined;
     const observe=this.trace?(event:string,detail:Record<string,unknown>)=>this.log(event,detail):undefined;
-    this.units=profiles.flatMap((team,i)=>team.map(profile=>new Unit(profile,i as Side,this.config,ledger,observe,this.benchmark)));
+    this.units=profiles.flatMap((team,i)=>team.map((profile,slot)=>Object.assign(new Unit(profile,i as Side,this.config,ledger,observe,this.benchmark),{slot})));
     this.gearActive=this.units.some(unit=>Boolean(unit.gear));
     if (this.trace) this.log("initialization",{units:this.units.map(u=>this.state(u))});
     if (this.units.some(u=>!u.skills.length)) throw new Error("Hồ sơ chưa có bộ kỹ năng trong cấu hình Unified này.");
@@ -684,7 +684,7 @@ export class Battle {
     }
     if (s.effect==="psycho"&&t.hp<.5*t.maxHp) multiplier*=2.5;
     if (["necro-afflicted","purge"].includes(s.effect??"")&&this.afflicted(t)) multiplier*=1.5;
-    if (s.effect==="outrage-blade") multiplier*=1+Math.floor(u.rage/10)/10;
+    if (s.effect==="outrage-blade") multiplier*=1+Math.floor(Math.min(u.rage,gameRules.rage.max)/10)/10; // hiệu ứng riêng repo: giữ mức tối đa 100 cũ
     if (blackWhite.includes(u.id)) {
       const partner=this.find(u,blackWhite.find(id=>id!==u.id)!);
       const crossHit=partner&&t.marks.has("hit-by-"+partner.key);
@@ -1039,7 +1039,19 @@ export class Battle {
         if (!this.benchmark) row.castsBeforeKo=t.received.length+(alreadyCounted?0:1);
         const bonus=s.effect==="volt-flame"&&this.find(u,"black-kyurem")?2:0;
         const resonancePenalty=resonantDefenseFactor(this.config,this.resonance[u.side],t.resonant);
-        const hit=accuracy(s,u,t,this.decision("accuracy",u.key,u.turn,s.id,t.key,row.phase),this.config.accuracy,bonus,resonancePenalty);
+        const rolled=accuracy(s,u,t,this.decision("accuracy",u.key,u.turn,s.id,t.key,row.phase),this.config.accuracy,bonus,resonancePenalty);
+        // Game (Pet:takeEffect): mỗi hiệu ứng tự tung trúng/trượt, độc lập (đã đo trên oracle). Lần tung đầu dành cho phần game đầu tiên.
+        const gameParts=parts.filter(part=>gameSpec(part));
+        const missed=new Set<typeof parts[number]>();
+        let hit=rolled;
+        if (rolled.reason==="game"&&rolled.chance<1&&gameParts.length>1) {
+          gameParts.forEach((part,index)=>{
+            const landed=index===0?rolled.hit:this.decision("accuracy",u.key,u.turn,s.id,t.key,row.phase,index)()<rolled.chance;
+            if (!landed) missed.add(part);
+          });
+          if (!rolled.hit&&missed.size<gameParts.length) hit={...rolled,hit:true};
+          if (this.trace) this.log("accuracy-parts",{actor:u.key,target:t.key,skill:s.id,parts:gameParts.length,missed:missed.size});
+        }
         if (this.trace) this.log("accuracy",{actor:u.key,target:t.key,skill:s.id,...hit});
         if (!hit.hit) {
           if (!this.benchmark&&!alreadyCounted) t.received.push({action:this.actions,skill:s.id,parts:0,loss:0});
@@ -1062,6 +1074,10 @@ export class Battle {
         if (s.effect==="photon"||s.effect==="psycho"||s.effect==="purge") this.log("skill-factor",{skill:s.id,actor:u.key,target:t.key,multiplier});
         for (const part of parts) {
           if (!u.alive||!t.alive) break;
+          if (missed.has(part)) {
+            row.components.push({component:part.kind,incoming:0,afterHeavy:0,absorbed:0,before:t.hp,after:t.hp,loss:0,ko:false});
+            continue;
+          }
           const normal=part.kind==="normal";
           const linkedCrit=s.effect==="volt-flame"&&this.find(u,"white-kyurem")?2:0;
           const game=gameSpec(part);
@@ -1146,10 +1162,10 @@ export class Battle {
     }
     const extra=Boolean(actor);
     if (!actor) {
-      const scheduled=schedule(alive,this.scheduleRandom,this.config.tie,this.actions===0?this.openingSide:undefined);
+      const scheduled=schedule(alive,this.scheduleRandom,this.config.tie,this.actions===0?this.openingSide:undefined,this.time,this.openingSide??0);
       if (!scheduled) return false;
       actor=scheduled.actor;
-      this.time+=scheduled.elapsed;
+      this.time=scheduled.time;
       if (scheduled.openingTie) this.openingTie=true;
     }
     this.firstActor??=actor;

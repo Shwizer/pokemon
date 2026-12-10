@@ -36,3 +36,23 @@ node tools/game-oracle/build-fixture.mjs /tmp/parity
 - Điều kiện đối chiếu: không bạo kích, không dao động, đầy máu, MP 0, không buff. Bạo kích, dao động, Nộ, thanh hành động và hiệu ứng ngoài sát thương chưa có trong fixture.
 - `dump-chart.lua` in bảng ElementReinforceList. Bảng hệ đơn của repo đã được đối chiếu với bảng này và khớp hoàn toàn.
 - `boot.lua` thay `randInt` bằng cùng công thức LCG của game nhưng có seed cố định qua `ORACLE_SEED`.
+
+## Thứ tự lượt
+
+```bash
+mkdir -p /tmp/schedule
+```
+
+```bash
+node tools/game-oracle/export-schedule.mjs /tmp/schedule
+```
+
+```bash
+GAME_LUA_ROOT=/đường/dẫn/giải/nén tools/game-oracle/run.sh tools/game-oracle/schedule-cases.lua /tmp/schedule/schedule-cases.tsv 60 2>/dev/null | awk -F'\t' 'NF==3' > /tmp/schedule/schedule-oracle.tsv
+```
+
+```bash
+node tools/game-oracle/build-schedule-fixture.mjs /tmp/schedule
+```
+
+`schedule-cases.lua` dựng một trận PvP thật (`Battle:init`, `defenderJoin`) với 6 pet không kỹ năng, gọi `getNextAction`/`doAction` và ghi vị trí cùng thời điểm hành động. Thay đổi giữa trận đặt `petAttr[Speed]` hoặc cộng `fightAttr[AP]` rồi gọi `Pet:setTime`, giống `changeAttr` của game. Fixture: `data/game/2024-09-14/schedule-parity.json`, test: `tests/game-schedule.mjs`.

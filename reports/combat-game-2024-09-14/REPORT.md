@@ -33,9 +33,9 @@ Repo chỉ lưu thông số đã suy ra cùng nguồn gốc tại `data/game/202
 | Bạo kích | Tỉ lệ = tỉ lệ kỹ năng + (CritX − Tness)/1000; hệ số = EffectParameter5 (1,5/2/2,5) + CritXDamageImprove (cộng) | Cơ sở và nhân |
 | Khắc hệ | Tích hai hệ mục tiêu theo ElementReinforceList. Khi > 1 nhân tỉ lệ khắc chế 1000 + tăng − giảm, kẹp [500; 2000]. Hệ ∞ gây ×4 lên mục tiêu thường, ×2 lên mục tiêu hệ ∞ | ∞ ×2/×1, STAB |
 | Dao động | ×(900 + rand(200))/1000; `config.damageFloat="off"` tắt cho đối chứng | Không có |
-| Trúng | Hit − Dodge + cộng thêm, so với 1000. Tỉ lệ ≥ 1 không quay ngẫu nhiên | Không định lượng |
-| Nộ (MP/10) | +20 mỗi lần ra chiêu thường; tuyệt kỹ về 0; +1 mỗi hiệu ứng sát thương nhận; +1 mỗi 1% HP mất (làm tròn lên); +30 khi hạ gục | Nội suy G6 |
-| Thanh hành động | Max_AP 100000; về 0 sau lượt, không giữ phần dư | Giữ phần dư |
+| Trúng | Hit − Dodge + cộng thêm, so với 1000. Tỉ lệ ≥ 1 không quay ngẫu nhiên. Mỗi thành phần sát thương game tự quay, độc lập | Không định lượng |
+| Nộ (MP/10) | +20 mỗi lần ra chiêu thường; tuyệt kỹ về 0; +1 mỗi hiệu ứng sát thương nhận; +1 mỗi 1% HP mất (làm tròn lên); +30 khi hạ gục; không có trần | Nội suy G6, trần 100 |
+| Thanh hành động | Max_AP 100000; về 0 sau lượt. Thời điểm hành động theo `Pet:setTime`: AP nguyên, làm tròn xuống khi đến lượt, cộng vị trí/1000 khi AP cập nhật giữa chừng, đổi Speed thì khoảng đã qua tính theo Speed mới. Hoà thì xếp bằng quicksort của Lua trên [công1, thủ1, công2, …], không ngẫu nhiên | Giữ phần dư; hoà chọn ngẫu nhiên hoặc ưu tiên bên mở màn |
 
 Đã bỏ các hồ sơ chỉ dành cho công thức cũ: `defense-200`, `coefficient-060`, `g10-source`, `component-floor`, `kora-def-*`, `zam-defense-*`, `resist-multiply`, `hp-component-no-defense`, `release-g10`. Công thức riêng Koraidon/Zamazenta của repo cũng được bỏ, vì EffectParameter2 của game đã quyết định nguồn sát thương.
 
@@ -53,6 +53,26 @@ Repo chỉ lưu thông số đã suy ra cùng nguồn gốc tại `data/game/202
 
 Lần đối chiếu đầu tìm ra 534 trường hợp lệch. Nguyên nhân: thành phần lấy từ game còn mang cờ của chiêu repo. `pierce` của Miraidon-5 (game P7 = 41, tức điều kiện buff đặc biệt, không phải xuyên thủ). `fixedType: 2` của Eternatus-4 (hệ ∞). `weaknessBonus: 2` của Mega Necrozma-3. Cùng với `neutralIf`/`minimumIf` của Unova Kyurem, Zacian, Zamazenta, Koraidon, Miraidon và Zygarde Flare. Nay thành phần game không mang các cờ đó: khắc hệ tính theo ElementReinforceList, và chỉ xuyên thủ khi P7 = 34.
 
+### Thứ tự lượt
+
+`tests/game-schedule.mjs` so `scheduler.ts` với fixture `data/game/2024-09-14/schedule-parity.json`. Fixture do `tools/game-oracle/schedule-cases.lua` sinh ra: một trận PvP thật của game (`Battle:init`, `defenderJoin`, `getNextAction`, `doAction`) với 6 pet không kỹ năng, chỉ khác Speed.
+
+| Phạm vi | Kết quả |
+|---|---|
+| 250 bộ Speed (ngẫu nhiên, số lẻ, nhiều ca hoà) × 60 lượt | 250/250 khớp người hành động và thời điểm |
+| 250 bộ có đổi Speed hoặc cộng/trừ AP sau một số lượt × 60 lượt | 250/250 khớp |
+| Kiểm tra trước khi đưa vào fixture | 3.000 bộ khớp 3.000 |
+
+Lần thử đầu với cách phát hiện thay đổi theo giá trị lệch 343/1.500 bộ: game gọi `setTime` mỗi lần có hiệu ứng đụng Speed hoặc AP, kể cả khi giá trị không đổi, và mỗi lần gọi lại làm tròn AP. Nay `BattleStats` và `Unit` đếm phiên bản cho Speed và AP.
+
+### Nộ và trúng
+
+Oracle (`Battle` thật, kỹ năng 234321 và 234320) cho thấy:
+
+- MP không có trần: 950 → 1240 và 1500 → 1700 sau một lượt. Repo trước đây chặn ở 100. Riêng hiệu ứng `outrage-blade` của repo vẫn tính tối đa 100.
+- Tuyệt kỹ: +200 rồi về 0, kể cả khi MP trên 1000.
+- Mỗi hiệu ứng trúng trong kỹ năng có xác suất trúng p = (Hit − Dodge)/1000 và quay độc lập: với p = 0,7, 3.000 lần thử cho tỉ lệ trúng một thành phần 0,694 và trúng cả hai 0,478 (độc lập: 0,49). Engine nay quay riêng cho từng thành phần game; lần quay đầu dùng cho thành phần đầu tiên.
+
 1.620 trường hợp có thêm hệ số riêng của repo: `adaptability` ×1,2 (Zacian, Miraidon, Koraidon) và `ice-field-origin` ×1,5 (Unova Kyurem). Các hệ số này nằm ngoài hàm được đối chiếu và chưa có xác nhận từ game.
 
 ## Giả định và giới hạn
@@ -61,7 +81,10 @@ Lần đối chiếu đầu tìm ra 534 trường hợp lệch. Nguyên nhân: t
 - Cờ khắc hệ của repo (vd. Thousand Arrows trúng hệ Bay) không còn áp dụng cho thành phần game. Nếu game cài cơ chế này qua hiệu ứng khác chưa trích xuất, mô phỏng sẽ thiếu nó.
 - Chưa trích hiệu ứng ngoài sát thương của game (buff, Harvest, hồi máu…), nên các hiệu ứng đặc biệt của repo được giữ.
 - 60 hồ sơ repo chưa có bộ kỹ năng vẫn chưa có kỹ năng.
-- Chưa trích SkillHitType. Với chỉ số game, tỉ lệ trúng mặc định đã ≥ 1.
+- Chưa trích SkillHitType. Với chỉ số game, Hit 1000–1300 và Dodge 50–150, nên một số cặp có tỉ lệ trúng 0,85–1.
+- Game cộng +10 MP cho mỗi hiệu ứng nhắm vào địch mà mục tiêu trúng, gồm cả hiệu ứng không gây sát thương (kỹ năng 234321 đặt 7 hiệu ứng, +70). Engine chỉ cộng theo thành phần sát thương, vì cần trích cách game chọn mục tiêu cho từng hiệu ứng.
+- Lập lịch: nếu một con đổi Speed hai lần trong cùng một lượt, game tính khoảng đã qua theo Speed sau lần đổi đầu; engine dùng Speed cuối lượt. Thứ tự hoà dựa trên quicksort của Lua 5.3. Chưa xác nhận máy khách dùng phiên bản Lua nào; với tối đa 6 phần tử, thuật toán của Lua 5.1 và 5.3 giống nhau.
+- Lượt thêm (`queue`) của repo vẫn chen trước bộ lập lịch như cũ.
 - Cộng hưởng (+50% mỗi nguồn) là cơ chế của repo, vẫn giữ.
 - `typeDamage`/`typeReduction` của repo được hiểu là WeaknessDamagePromote/Demote. Đây là diễn giải; ví dụ Eternamax −0,9 nay bị kẹp ở 0,5.
 - Không trừ thủ trong cơ chế Mesprit của repo: giữ nguyên tham số `mespritTargetOffense`.
@@ -69,7 +92,7 @@ Lần đối chiếu đầu tìm ra 534 trường hợp lệch. Nguyên nhân: t
 
 ## Kiểm thử và baseline
 
-- Đã sửa và đạt: `tests/*.mjs` (14 tệp), `python -m unittest`, typecheck, production build.
+- Đã sửa và đạt: `tests/*.mjs` (15 tệp, gồm `game-schedule.mjs`), `python -m unittest`, typecheck, production build.
 - Đã sinh lại: `reports/combat-phase3/necrozma-*.json`, `reports/combat-v3.4/EFFECTS.md`, `reports/combat-v4.0/opening-comparison.ndjson.gz`, `reports/archive/catalog/{experimental-ranking-v4,round-robin-v41,team-synergy-audit-v41}.json`.
 - Lưu trữ: `audit-combat-v41.mjs`, `phase3-necrozma-review.mjs`, `unified-coverage-v35.mjs`, `unified-coverage-v36.mjs` và `check-legacy-v40.sh` đo công thức F₀/K. Các công cụ này báo lỗi kèm hướng dẫn chạy tại commit `cfb9d11`. Mã của chúng vẫn được giữ.
 - `compare-unified-smoke.mjs` đã lỗi từ trước thay đổi này và chưa được sửa.

@@ -55,19 +55,30 @@ test("Game · công thức (Công−Thủ)×P3+P4, initial stats immutable, K=2 
   close(unit(asymmetric,"zacian",1).stats.normalized("dam"),zac.dam*2*1.4+.36*zac.crit*3);
 });
 
-test("G3 · scheduling keeps earned gauge (Max_AP=100000, AP về 0 sau lượt), same elapsed tie has seeded or fixed resolution",()=>{
-  const actor=(speed,gauge)=>({gauge,stats:{normalized:()=>speed}});
-  const a=actor(100,80000), b=actor(200,0);
-  assert.equal(schedule([a,b],()=>0).actor,a);
-  close(b.gauge,40000);
-  close(a.gauge,0);
+test("G3 · game scheduling (Pet:setTime): next=last+(Max_AP−AP)/(Speed/Max_AP), floor on act, Lua sort on ties",()=>{
+  const actor=(speed,gauge,side=0,slot=0)=>({gauge,side,slot,stats:{normalized:()=>speed}});
+  const a=actor(100,80000), b=actor(200,0,1);
+  let s=schedule([a,b],()=>0,"seeded",undefined,0);
+  assert.equal(s.actor,a);
+  assert.equal(s.time,2e7);
+  assert.equal(a.gauge,0);
   a.stats.normalized=()=>400;
-  assert.equal(schedule([a,b],()=>0).actor,a);
-  close(b.gauge,90000);
-  const tied=[actor(100,0),actor(100,0)];
-  assert.equal(schedule(tied,()=>.99).actor,tied[1]);
-  const fixed=[actor(100,0),actor(100,0)];
-  assert.equal(schedule(fixed,()=>.99,"fixed").actor,fixed[0]);
+  s=schedule([a,b],()=>0,"seeded",undefined,s.time);
+  assert.equal(s.actor,a);
+  assert.equal(s.time,4.5e7);
+  s=schedule([a,b],()=>0,"seeded",undefined,s.time);
+  assert.equal(s.actor,b);
+  assert.equal(s.time,5e7);
+  // Oracle game (6 con Speed 100): thứ tự 1,13,2,12,11,3 do quicksort của Lua 5.3.
+  const six=[0,1,2].flatMap(slot=>[actor(100,0,0,slot),actor(100,0,1,slot)]);
+  const option=u=>(u.side?11:1)+u.slot;
+  const order=[];
+  let now=0;
+  for (let i=0;i<6;i++) {const next=schedule(six,()=>0,"seeded",undefined,now,0);now=next.time;order.push(option(next.actor));}
+  assert.deepEqual(order,[1,13,2,12,11,3]);
+  assert.equal(now,1e8);
+  // Speed 0 được game coi là 1: vẫn có lượt, không kẹt.
+  assert.equal(schedule([actor(0,0)],()=>0).time,1e10);
 });
 
 test("G1/G5/AR12 · paralysis 50%, turn-start runs while controlled, durations on extra turns",()=>{
@@ -317,7 +328,8 @@ test("AR1–AR7/AR12 · shield refresh, lock, permanent Void stacks, mark KO and
   assert.ok(b.available(a).includes(birth)&&!b.available(a).includes(voidMove));
   b.cast(a,birth,z);
   close(a.shield.amount,2*a.maxHp);
-  assert.equal(a.rage,100);
+  // +100 (AR3) và +20 khi tung chiêu; game không chặn trần MP nên giữ 120.
+  assert.equal(a.rage,120);
   a.shield.amount=1;
   b.cast(a,birth,z);
   close(a.shield.amount,2*a.maxHp);
@@ -961,9 +973,10 @@ test("v3.6 boundaries · invalid arithmetic and repeated KO cannot mutate a batt
 
   const stalled=battle("galar","galar",{crit:"off"});
   for (const u of stalled.units) buff(u,u,{rule:"G3",key:"no-speed",values:{speed:-10}});
+  // Game coi Speed dưới 1 là 1 (Pet:setTime), nên đội Speed 0 vẫn có lượt.
   const result=stalled.run();
-  assert.equal(result.endReason,"no-eligible-actor");
-  assert.equal(result.actions,0);
+  assert.notEqual(result.endReason,"no-eligible-actor");
+  assert.ok(result.actions>0);
   const limited=battle("arceus","galar",{maxActions:1});
   assert.equal(limited.run().endReason,"action-limit");
 });
@@ -985,4 +998,32 @@ test("v3.6 independent Void damage · piercing, both Prism sources and three Res
   near(cast.targets[0].components[0].incoming,2*unmarked,2);
   assert.equal(cast.targets[0].components.length,1);
   assert.equal(cast.targets[0].components[0].loss,mega.maxHp);
+});
+
+test("game · MP (Nộ) không có trần; mỗi phần sát thương game tự tung trúng độc lập",()=>{
+  const b=battle("arceus","galar",{crit:"off"});
+  const a=unit(b,"arceus");
+  a.rage=150;
+  a.gain(-100);
+  assert.equal(a.rage,50);
+  // Tỉ lệ trúng 0,5: đếm phần trúng và số lần trúng đủ mọi phần trên nhiều seed.
+  let parts=0, landed=0, all=0, casts=0;
+  for (let seed=0;seed<400;seed++) {
+    const run=battle("paldea","arceus",{crit:"off"},seed);
+    const attacker=run.units.find(u=>u.side===0&&u.skills.some(s=>s.parts.filter(p=>p.game).length>=2));
+    const move=attacker.skills.find(s=>s.parts.filter(p=>p.game).length>=2&&!s.ult);
+    const target=run.units.find(u=>u.side===1&&u.alive);
+    target.hp=target.maxHp*1e6;
+    buff(target,target,{rule:"test",key:"evade",values:{evasion:attacker.combat.hit/1000+attacker.stats.sum("accuracy")-target.combat.dodge/1000-0.5}});
+    const before=run.events.length;
+    run.cast(attacker,move,target);
+    const row=run.events.slice(before).find(e=>e.event==="accuracy"&&e.target===target.key);
+    if (!row||Math.abs(row.chance-0.5)>1e-9) continue;
+    const count=move.parts.filter(p=>p.game).length;
+    const hits=run.events.slice(before).filter(e=>e.event==="damage-calculation"&&e.target===target.key).length;
+    casts++; parts+=count; landed+=hits; if (hits===count) all++;
+  }
+  assert.ok(casts>=300,"casts "+casts);
+  assert.ok(Math.abs(landed/parts-0.5)<0.06,"per-part "+landed/parts);
+  assert.ok(all/casts<0.4,"all-hit "+all/casts);
 });

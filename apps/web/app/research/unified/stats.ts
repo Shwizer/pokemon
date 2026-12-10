@@ -37,6 +37,8 @@ export class BattleStats {
   private order=0;
   private activeCache?:Modifier[];
   turn=0;
+  /** Tăng mỗi khi modifier Speed được đặt hoặc gỡ: game gọi Pet:setTime ở mỗi lần đổi Speed. */
+  speedVersion=0;
   locked=false;
   immuneDecrease=false;
   holyBody=false;
@@ -98,6 +100,7 @@ export class BattleStats {
       this.log(m,"blocked",key,before);return false;
     }
     this.entries.set(key,m);
+    if (m.stat==="speed") this.speedVersion++;
     if (once) this.used.add(key);
     this.invalidate();
     this.log(m,previous?"refresh":"apply",key,before);
@@ -126,6 +129,7 @@ export class BattleStats {
       if (!matches(m)) continue;
       const before=this.record?this.measure(m.stat):0;
       this.entries.delete(key);
+      if (m.stat==="speed") this.speedVersion++;
       this.invalidate();
       this.log(m,event,key,before);
     }
