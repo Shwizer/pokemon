@@ -32,7 +32,9 @@ export type RunRequest = {left: string[]; right: string[]; count: number; seed: 
   profile?:ProfileId; compareProfile?:ProfileId; builds?:Record<string,number>; variants?:Record<string,string>;
   gear?:GearBySlot;
   calibration?:Pick<Config,"accuracy"|"highCritBonus">; openingSide?:0|1;
-  mode:"research"|"strict"|"diagnostic"};
+  mode:"research"|"strict"|"diagnostic";
+  /** Lõi trận: "game-core" = mã trận của game (research/game), mặc định "unified" = engine của repo. */
+  engine?:"unified"|"game-core"};
 export type SimulationSummary = {counts: Record<"left" | "right" | "draw", number>; actionsMean: number; leftWinInterval: number[];
   assumptions: string[]; example: {winner: string; events: Event[]; trace?:TraceEvent[]; ledger?:(LedgerEvent & {eventId:number;action:number;time:number})[]}; dataVersion: string; engineVersion: string;
   meanTotals: Record<string, Record<string, number>>};

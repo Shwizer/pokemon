@@ -40,7 +40,7 @@ const EG = { ReleaseSkill: 1, Self: 3, EnemyXTarget: 1 } as const;
 const SL = { Round: 1, ConsumeMorale: 2, DoDamage: 3, Heal: 4, Damage: 5 } as const;
 const Weather_Normal = 1, Ground_Normal = 7;
 
-const changeIdHP = FA.HP + OT.FightAttr * Radix_Id;
+export const changeIdHP = FA.HP + OT.FightAttr * Radix_Id;
 const changeIdMP = FA.MP + OT.FightAttr * Radix_Id;
 const changeIdEnergyX = FA.EnergyX + OT.FightAttr * Radix_Id;
 const changeIdDamageAbsorb = 1 + OT.DamageAbsorb * Radix_Id;
@@ -1041,6 +1041,7 @@ export class Pet {
       push(resultList, this.changeMP(hpRate * CF.BeAttackPerHPGetMorale));
       push(resultList, this.changeRage(hpRate * CF.BeAttackPerHPGetRage));
     }
+    if (hpChange < 0 && this.b.hooks?.onHpLoss) this.b.hooks.onHpLoss(this, effect, -hpChange, resultList);
     return undefined;
   }
   onKillOthers(resultList: Result[]) {
@@ -1446,6 +1447,7 @@ export class Pet {
         if (lmod(round, k.config.TriggerSpan) === 0) push(resultList, this.activeBufferEffect(k, rv));
       }
     }
+    this.b.hooks?.onTurnStart?.(this, resultList);
   }
   canDoAction() { return !(!this.isAlive() || this.isInStatus(ST.Stun) || this.isInStatus(ST.Freeze) || this.isInStatus(ST.Sleep)); }
   postAction() {
@@ -1645,6 +1647,13 @@ function isMeet(pet: Pet, type: number | undefined, range: number, compareType: 
 // ---- Battle (battle.lua) ----
 export type Action = { round: number; sourceId: number; skillId: number; resultGroup: Map<number, Result[]> };
 export type PetSpec = { attrs: number[]; skills: [number, number][] };
+// Điểm gắn cho cơ chế của pet chỉ có trong repo (không có trong game). Không đặt hook thì lõi chạy đúng như mã của game.
+export type CoreHooks = {
+  beforeCast?(actor: Pet, skill: Skill): void;
+  afterCast?(actor: Pet, skill: Skill, list: Result[]): void;
+  onHpLoss?(target: Pet, effect: Effect | undefined, loss: number, list: Result[]): void;
+  onTurnStart?(pet: Pet, list: Result[]): void;
+};
 
 export class Battle {
   kit: KitIndex; rng: GameRng; time: number;
@@ -1658,7 +1667,21 @@ export class Battle {
   private battleEffect: Effect;
 
   // Battle.new(); setTime(time); init(đội công); defenderJoin(đội thủ). Mỗi setId gieo lại RNG bằng randInt(2, time).
-  constructor(kit: KitIndex | GameKit | CompactKit, attackers: PetSpec[], defenders: PetSpec[], time = 0) {
+  hooks?: CoreHooks;
+  // Gắn buff theo id cho mục tiêu như hiệu ứng Xbuff của game (setType_Xbuff → takeBuffer), với kỹ năng mang buff là `carrier`.
+  applyBuff(source: Pet, target: Pet, buffId: number, carrier: Skill): Result[] {
+    const e = new Effect(this);
+    e.skill = carrier; e.source = source; e.option = source.option;
+    e.id = buffId; e.type = OT.Buffer; e.initTable(this.kit.buff(buffId));
+    return target.takeBuffer(e);
+  }
+  removeBuff(target: Pet, buffId: number): Result[] {
+    const list: Result[] = [];
+    for (const rv of target.bufferList.filter(r => r.effect.id === buffId)) imerge(list, target.takeBuffer(rv.effect, true));
+    return list;
+  }
+  constructor(kit: KitIndex | GameKit | CompactKit, attackers: PetSpec[], defenders: PetSpec[], time = 0, hooks?: CoreHooks) {
+    this.hooks = hooks;
     this.kit = kit instanceof KitIndex ? kit : new KitIndex(kit);
     this.rng = new GameRng(1);
     this.time = time;
@@ -1977,12 +2000,18 @@ export class Battle {
         const [skill, consume] = cast;
         this.action.resultGroup.set(index, consume);
         this.action.skillId = skill.id;
+        this.hooks?.beforeCast?.(actor, skill);
         index = this.petSkillActive(skill, index, targetPos, true);
         for (const pet of this.actorList) {
           if (pet.isAlive()) {
             pet.onTriggerSkill(SRC.AllXReleaseSkill, skill.config.Element);
             if (skill.config.Releaseer === REL.XPrimarySkill) pet.onTriggerReleaseXPrimarySkill(skill);
           }
+        }
+        if (this.hooks?.afterCast) {
+          const extra: Result[] = [];
+          this.hooks.afterCast(actor, skill, extra);
+          if (extra.length) { this.action.resultGroup.set(index, extra); index = index + Radix_Id; }
         }
       }
     }

@@ -85,6 +85,19 @@ export class KitIndex {
     if (cfg) cache.set(id, cfg);
     return cfg;
   }
+  // Thêm hàng cấu hình tổng hợp (pet chỉ có trong repo). Không ghi đè id có sẵn và không sửa bảng của đối tượng kit gốc.
+  extend(extra: Partial<GameKit>) {
+    const next: GameKit = { ...this.kit };
+    for (const name of ["pets", "skills", "effects", "buffs", "traps", "bullets", "ai", "aiLists", "effectGroups"] as const) {
+      const rows = extra[name] as Record<string, unknown> | undefined;
+      if (!rows) continue;
+      const base = this.kit[name] as Record<string, unknown>;
+      for (const id of Object.keys(rows)) if (id in base) throw new Error(`Id ${name} ${id} đã có trong bộ dữ liệu game`);
+      (next as Record<string, unknown>)[name] = { ...base, ...rows };
+    }
+    this.kit = next;
+    return this;
+  }
   effect(id: number) { return this.cached(this.effectCache, "effect", this.kit.effects, id); }
   buff(id: number) { return this.cached(this.buffCache, "buff", this.kit.buffs, id); }
   bullet(id: number) { return this.cached(this.bulletCache, "bullet", this.kit.bullets, id); }

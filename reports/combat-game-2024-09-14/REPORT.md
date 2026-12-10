@@ -90,6 +90,33 @@ Oracle (`Battle` thật, kỹ năng 234321 và 234320) cho thấy:
 
 Lỗi tìm ra khi đối chiếu: bảng khắc hệ là mảng (hệ e ở chỉ số e−1); Lua coi 0 là đúng nên hút máu vẫn chạy với sát thương 0; hiệu ứng phản đòn giữ id/type/option của hiệu ứng gốc; kỹ năng gây hỗn loạn và buff của BeAttackingXBUFF phải được xuất kèm, vì thiếu cấu hình làm game sửa nhầm cấu hình dùng chung của buff khác.
 
+## Nối vào Lab
+
+`apps/web/app/research/game/adapter.ts` (`game-core-2024-09-14.1`) đưa hồ sơ của catalog vào lõi trận và là engine mặc định của mục Mô phỏng (chọn ở **Lõi trận**; Unified vẫn còn). Đội A là phe công, đội B là phe thủ. Trận thứ i dùng seed + i. Hết 1.000 hành động thì phe thủ thắng, giống `isAttackerWin` của game, nên không có hòa.
+
+- Pet có trong game (90 hồ sơ) dùng chỉ số PetConfig, hệ và bộ kỹ năng cấp 50 của game, chọn chiêu bằng AI của game. Đặc tả giống fixture đối chiếu.
+- Archaludon (chỉ có trong repo) thành pet của lõi: chỉ số `combatBaseline` đã quy đổi, hệ Thép/Rồng, 5 kỹ năng và 12 buff tổng hợp (id 970001–970099, 690001–690012, 980001+, AI 99001). Hiệu ứng của repo dùng cơ chế sẵn có của game hoặc móc vào lõi (`CoreHooks`: trước/sau khi ra chiêu, khi mất HP, đầu lượt).
+
+| Repo | Trong lõi game |
+|---|---|
+| Uy lực p | P3 = p/50, P4 = 15p (cùng quy ước cấp 50) |
+| Hồi chiêu c | SkillCD = c + 1 (game cho dùng khi `lastActive + SkillCD ≤ lượt`) |
+| Hiệu lực n lượt | ContinueTime n, tính theo lượt của con mang buff |
+| Giảm sát thương −x | DamageDerate P3 = 1 − x |
+| Tăng sát thương +x | DamageImprove (62) P3 = x |
+| Kháng bạo 0,1 | Tness +100 |
+| Thu hoạch r | EffectType 7 (Sickle) P3 = r × HP tối đa |
+| Chịu đòn tối đa 25% (Heavy) | StatusChange 28 (LifeProtection), P7 = 2, P8 = 0,25 |
+| Thu hút | Trạng thái 17 (Sneer) |
+| Xoá hồi chiêu, AP đầy | ClearCD (52) và PropertyChange AP + 99.999 |
+| Thứ tự AI | Tuyệt kỹ khi MP ≥ 1.000 → Depletion → Swipe → Cheer → Shot |
+
+Phản đòn của Swipe, sát thương tự gây của Flash, Static Collector, Firm và Growth chạy qua móc, và dùng `changeHPResult` của game, nên giới hạn mất máu và Result trong replay giống sát thương thường. `tests/game-adapter.mjs` kiểm tra từng cơ chế này.
+
+Kết quả batch: tỉ lệ thắng, khoảng Wilson, số hành động trung bình. Sát thương gây/nhận lấy từ thống kê DoDamage/Damage của game, nên gồm cả phần vượt quá máu còn lại. Replay trận đầu lấy Result HP của game, HP không âm, lượng mất không gồm phần vượt.
+
+Baseline: [vòng tròn 1v1 91 hồ sơ và 3v3 giữa 6 đội của catalog](BASELINE.md), sinh bằng `node tools/game-core-baseline.mjs` (kiểm tra bằng `--check`).
+
 ## Giả định và giới hạn
 
 - Mã P7 chưa mô hình hóa tính ×1: 4–33 (mục tiêu có trạng thái cụ thể) và 36–45 (mục tiêu có loại buff cụ thể). Với mục tiêu không buff/trạng thái, game cũng cho ×1.
@@ -104,13 +131,14 @@ Lỗi tìm ra khi đối chiếu: bảng khắc hệ là mảng (hệ e ở ch�
 - `typeDamage`/`typeReduction` của repo được hiểu là WeaknessDamagePromote/Demote. Đây là diễn giải; ví dụ Eternamax −0,9 nay bị kẹp ở 0,5.
 - Không trừ thủ trong cơ chế Mesprit của repo: giữ nguyên tham số `mespritTargetOffense`.
 - Bản tính toán theo EffectConfig chưa được đối chiếu với trận thực trên máy chủ.
-- Lõi trận theo game chưa được nối vào engine thống nhất, giao diện hay baseline của repo: hiện chỉ dùng cho đối chiếu. Pet chỉ có trong repo chưa chạy được trong lõi này.
+- Lõi trận theo game là engine mặc định của Lab (xem [Nối vào Lab](#nối-vào-lab)). Nó chưa áp dụng Cộng hưởng, đạo cụ, Đột phá, biến thể build và lựa chọn bên đi trước của repo. Các cơ chế này vẫn chạy được khi chọn Unified.
 - Lõi trận: game duyệt `attackBack`, `attackedXBuff`, `damageRefelect`, `immune` theo địa chỉ bộ nhớ; bản TS duyệt theo thứ tự chèn. Thứ tự Result trong nhóm đó, và có thể cả diễn biến sau nó, có thể khác game (40/2.000 trận).
-- Lõi trận báo lỗi khi gặp: chọn mục tiêu đã chết, Summon, Trap, biến hình sang PetConfig khác. Kỹ năng Nộ đội, trợ chiến và sân đấu chưa chạy. Không có trường hợp nào trong 2.000 trận gặp lỗi.
+- Lõi trận báo lỗi khi gặp: chọn mục tiêu đã chết, Summon, Trap, biến hình sang PetConfig khác. Kỹ năng Nộ đội, trợ chiến và sân đấu chưa chạy. Kiểm tra tĩnh kit của 90 pet: không có Summon, Xtrap, biến hình sang PetConfig hay chọn mục tiêu đã chết; không có kỹ năng Releaser 4/7 (Nộ đội, trợ chiến, sân đấu). 2.000 trận đối chiếu, 3.000 trận ngẫu nhiên có Archaludon và 41.950 trận baseline không gặp lỗi.
+- Chỉ số là chỉ số nền PetConfig. Trong PvP thật, máy chủ gửi chỉ số đã tính cấp, sao, trang bị và tính cách. Client không có công thức này. `FightModify` chỉ áp khi màn có `RecommendFightPower`, ở đạo quán (`attackerPara[7]`), hoặc khi máy chủ gửi buff chiến trường (`attackerPara[6]`), nên PvP mặc định không áp. Với chỉ số nền, Hit − Dodge ≥ 1000 làm hiệu ứng luôn trúng, CritX − Tness = 0 làm mất bạo kích, và 25,5% trận 1v1 kết thúc sau tối đa 2 hành động.
 
 ## Kiểm thử và baseline
 
-- Đã sửa và đạt: `tests/*.mjs` (16 tệp, gồm `game-schedule.mjs` và `game-core.mjs`), `python -m unittest`, typecheck, production build.
+- Đã sửa và đạt: `tests/*.mjs` (17 tệp, gồm `game-schedule.mjs`, `game-core.mjs` và `game-adapter.mjs`), `python -m unittest`, typecheck, production build.
 - Đã sinh lại: `reports/combat-phase3/necrozma-*.json`, `reports/combat-v3.4/EFFECTS.md`, `reports/combat-v4.0/opening-comparison.ndjson.gz`, `reports/archive/catalog/{experimental-ranking-v4,round-robin-v41,team-synergy-audit-v41}.json`.
 - Lưu trữ: `audit-combat-v41.mjs`, `phase3-necrozma-review.mjs`, `unified-coverage-v35.mjs`, `unified-coverage-v36.mjs` và `check-legacy-v40.sh` đo công thức F₀/K. Các công cụ này báo lỗi kèm hướng dẫn chạy tại commit `cfb9d11`. Mã của chúng vẫn được giữ.
 - `compare-unified-smoke.mjs` đã lỗi từ trước thay đổi này và chưa được sửa.

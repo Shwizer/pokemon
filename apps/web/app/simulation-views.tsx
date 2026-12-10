@@ -5,7 +5,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Play, X } from "lucide-react";
 import { Catalog, equipmentSourceUrl, Job, number, RunRequest, SimulationSummary } from "./data";
 import { getJob, listJobs, saveJob } from "./storage";
-import { ENGINE_VERSION, prepareRun, simulateInBrowser } from "./research/client";
+import { ENGINE_VERSION, GAME_CORE_VERSION, gameCoreNotes, gameEligibility, prepareRun, simulateInBrowser } from "./research/client";
 import { Heading, Picker } from "./catalog-views";
 import { traceSources } from "./research/unified/batch";
 import { mechanicProfiles, referenceProfile } from "./research/unified/profiles";
@@ -22,10 +22,12 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
   const [seed,setSeed]=useState(1000),[openingSide,setOpeningSide]=useState<0|1>(0);
   const [variants,setVariants]=useState<Record<string,string>>({});
   const [gear,setGear]=useState<GearBySlot>({});
+  const [engine,setEngine]=useState<"game-core"|"unified">("game-core"),[count,setCount]=useState(100);
   const [job,setJob]=useState<Job>(),[error,setError]=useState(""),[sending,setSending]=useState(false);
   const execution=useRef<{cancel:()=>void}|null>(null);
   const running=job?.status==="RUNNING";
-  const eligible=eligibleProfiles(data.profiles);
+  const game=engine==="game-core";
+  const eligible=game?data.profiles.filter(p=>!gameEligibility(p)):eligibleProfiles(data.profiles);
   useEffect(()=>()=>{execution.current?.cancel();},[]);
   async function start(e:FormEvent){
     e.preventDefault();setError("");setJob(undefined);setSending(true);
@@ -35,17 +37,19 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
       const actorKeys=[left,right].flatMap((team,side)=>team.map(id=>`${side}:${id}`));
       const selectedVariants=Object.fromEntries(actorKeys.filter(key=>variants[key]!==undefined).map(key=>[key,variants[key]]));
       const selectedGear=Object.fromEntries(actorKeys.filter(key=>gear[key]!==undefined).map(key=>[key,gear[key]]));
-      const request:RunRequest={left,right,count:1,seed,scale:1,strategy:"balanced",profile:LIVE_PROFILE,
-        variants:selectedVariants,gear:selectedGear,openingSide,mode:"diagnostic"};
+      const request:RunRequest=game
+        ?{left,right,count,seed,scale:1,strategy:"balanced",mode:"diagnostic",engine:"game-core"}
+        :{left,right,count:1,seed,scale:1,strategy:"balanced",profile:LIVE_PROFILE,
+          variants:selectedVariants,gear:selectedGear,openingSide,mode:"diagnostic"};
       const task=prepareRun(data,request);
       const bytes=crypto.getRandomValues(new Uint32Array(4));
-      current={id:Array.from(bytes,n=>n.toString(16).padStart(8,"0")).join(""),status:"RUNNING",completed:0,created_at:new Date().toISOString(),request:{...request,engineVersion:ENGINE_VERSION}};
+      current={id:Array.from(bytes,n=>n.toString(16).padStart(8,"0")).join(""),status:"RUNNING",completed:0,created_at:new Date().toISOString(),request:{...request,engineVersion:game?GAME_CORE_VERSION:ENGINE_VERSION}};
       setJob(current);
       const base=current;
       const runner=simulateInBrowser(task,n=>{completed=n;setJob({...base,completed:n});});
       execution.current=runner;
       const result=await runner.result;
-      current={...base,status:"COMPLETED",completed:1,result};
+      current={...base,status:"COMPLETED",completed:request.count,result};
       await saveJob(current);
       setJob(current);
       onComplete();
@@ -65,8 +69,11 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
   const work=submitted?submitted.count*(submitted.compareProfile?2:1):0;
   return <><Heading title="Mô phỏng trận đấu" description="Mô hình nghiên cứu có seed, tính toán trên trình duyệt và lưu replay tại thiết bị này."/>
     <form className="panel pad spaced" onSubmit={start}>
-      <p>Unified {ENGINE_VERSION} · AI Chiến thuật cho cả hai đội · Nhật ký chi tiết</p>
-      <details><summary>Giới hạn của mô phỏng</summary><ul className="readable">{LIVE_LIMITS.map(note=><li key={note}>{note}</li>)}</ul></details>
+      <label className="field">Lõi trận<select value={engine} disabled={running} onChange={e=>setEngine(e.target.value==="unified"?"unified":"game-core")}>
+        <option value="game-core">Lõi game {GAME_CORE_VERSION} · AI của game · {data.profiles.filter(p=>!gameEligibility(p)).length} hồ sơ</option>
+        <option value="unified">Unified {ENGINE_VERSION} (engine của repo) · AI Chiến thuật</option>
+      </select></label>
+      <details><summary>Giới hạn của mô phỏng</summary><ul className="readable">{(game?gameCoreNotes:LIVE_LIMITS).map(note=><li key={note}>{note}</li>)}</ul></details>
       <div className="split spaced">{[left,right].map((ids,side)=>{
         const setter=side===0?setLeft:setRight;
         const title=side===0?"Đội A":"Đội B";
@@ -77,14 +84,14 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
           }}><option value="">Chọn đội mẫu</option>{Object.keys(teamIds).map(team=><option key={team}>{team}</option>)}</select></label>
           {ids.map((id,i)=><div key={i} className="split">
             <Picker label={`Vị trí ${i+1}`} profiles={eligible} value={id} exclude={ids} onChange={value=>setter(ids.map((v,j)=>i===j?value:v))}/>
-            <GearFields profile={id} build={gear[`${side}:${id}`]} disabled={running} onChange={build=>setGear(previous=>{
+            {!game&&<GearFields profile={id} build={gear[`${side}:${id}`]} disabled={running} onChange={build=>setGear(previous=>{
               const next={...previous};
               const key=`${side}:${id}`;
               if (build) next[key]=build;
               else delete next[key];
               return next;
-            })}/>
-            {variantChoices[id]&&<label className="field">Nhánh Skill 3 vị trí {i+1}<select value={variants[`${side}:${id}`]??variantChoices[id][0]}
+            })}/>}
+            {!game&&variantChoices[id]&&<label className="field">Nhánh Skill 3 vị trí {i+1}<select value={variants[`${side}:${id}`]??variantChoices[id][0]}
               onChange={e=>setVariants({...variants,[`${side}:${id}`]:e.target.value})}>
               {variantChoices[id].map(branch=><option key={branch} value={branch}>{branch.endsWith("-1")?"Revelation Dance":"Glare"}</option>)}
             </select></label>}
@@ -92,9 +99,10 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
       })}</div>
       <div className="split spaced">
         <label className="field">Seed<input type="number" min="0" max={2**32-1} required value={seed} onChange={e=>setSeed(Number(e.target.value))}/></label>
-        <label className="field">Ưu tiên khi hòa Speed mở màn<select value={openingSide} onChange={e=>setOpeningSide(e.target.value==="1"?1:0)}>
+        {game?<label className="field">Số trận (seed, seed+1, …; Đội A là phe công)<input type="number" min="1" max="1000" required value={count} onChange={e=>setCount(Number(e.target.value))}/></label>
+        :<label className="field">Ưu tiên khi hòa Speed mở màn<select value={openingSide} onChange={e=>setOpeningSide(e.target.value==="1"?1:0)}>
           <option value="0">Đội A</option><option value="1">Đội B</option>
-        </select></label>
+        </select></label>}
       </div>
       <div className="actions"><button type="submit" className="primary" disabled={sending||running}><Play size={16}/>{sending?"Đang tính…":"Chạy mô phỏng"}</button>
       <a href="#replay">Replay đã lưu</a>
