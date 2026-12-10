@@ -164,20 +164,21 @@ test("batch lõi game trả RunResult: tổng thắng đúng số trận, khoả
   assert.match(result.engineVersion, /^game-core-/);
 });
 
-test("Đột phá k: số nguyên dương theo từng chỉ số, chỉ số vào trận = round(gốc × k × U); giá trị sai thì báo lỗi", () => {
+test("Đột phá k: một số nguyên dương cho mỗi con, áp cả 6 chỉ số; chỉ số vào trận = round(gốc × k × U); giá trị sai thì báo lỗi", () => {
   for (const id of ["zacian", "archaludon"]) {
-    const base = gameUnit(by(id)).spec.attrs, grown = gameUnit(by(id), { speed: 2, crit: 3 }).spec.attrs;
-    assert.equal(grown[6], Math.round(by(id).stats.speed * 2 * DISPLAY_UNIT.speed));
-    assert.equal(grown[3], Math.round(by(id).stats.crit * 3 * DISPLAY_UNIT.crit));
-    for (const i of [1, 2, 4, 5, 7, 8, 9, 10, 11, 12]) assert.equal(grown[i], base[i], `${id} attr ${i}`);
+    const base = gameUnit(by(id)).spec.attrs, grown = gameUnit(by(id), 3).spec.attrs;
+    BASE_STATS.forEach((s, i) => assert.equal(grown[i + 1], Math.round(by(id).stats[s] * 3 * DISPLAY_UNIT[s]), `${id} ${s}`));
+    for (const i of [7, 8, 9, 10, 11, 12]) assert.equal(grown[i], base[i], `${id} attr ${i}`);
   }
-  assert.equal(battleStats({ id: "x", stats: { hp: 1, dam: 1, crit: 1, def: 1, arm: 1, speed: 100 } }, { speed: 1 }).speed, 5591);
-  for (const bad of [{ speed: 0 }, { speed: 1.5 }, { speed: -1 }, { luck: 2 }, { hp: 101 }]) assert.throws(() => gameUnit(by("zacian"), bad), JSON.stringify(bad));
+  assert.equal(battleStats({ id: "x", stats: { hp: 1, dam: 1, crit: 1, def: 1, arm: 1, speed: 100 } }).speed, 5591);
+  assert.equal(DISPLAY_UNIT.dam, DISPLAY_UNIT.crit);
+  assert.equal(DISPLAY_UNIT.def, DISPLAY_UNIT.arm);
+  for (const bad of [0, 1.5, -1, 101]) assert.throws(() => gameUnit(by("zacian"), bad), String(bad));
   const request = { left: ["zacian"], right: ["koraidon"], count: 3, seed: 1, scale: 1, strategy: "balanced", mode: "diagnostic", engine: "game-core" };
   const one = runGameBatch(catalog.profiles, "2.0", request, () => {});
-  const k2 = runGameBatch(catalog.profiles, "2.0", { ...request, breakthrough: { zacian: { speed: 2 } } }, () => {});
-  assert.ok(one.assumptions.includes("Đột phá k = 1 cho mọi chỉ số."));
-  assert.ok(k2.assumptions.some(a => a.startsWith("Đột phá k: ") && a.includes("SPEED×2")));
-  assert.throws(() => runGameBatch(catalog.profiles, "2.0", { ...request, breakthrough: { zacian: { hp: 0 } } }, () => {}));
-  assert.throws(() => runGameBatch(catalog.profiles, "2.0", { ...request, breakthrough: { "khong-co": { hp: 2 } } }, () => {}));
+  const k2 = runGameBatch(catalog.profiles, "2.0", { ...request, breakthrough: { zacian: 2 } }, () => {});
+  assert.ok(one.assumptions.includes("Đột phá k = 1 cho mọi con."));
+  assert.ok(k2.assumptions.includes("Đột phá k: Zacian Vua Kiếm ×2."), k2.assumptions.join(" | "));
+  assert.throws(() => runGameBatch(catalog.profiles, "2.0", { ...request, breakthrough: { zacian: 0 } }, () => {}));
+  assert.throws(() => runGameBatch(catalog.profiles, "2.0", { ...request, breakthrough: { "khong-co": 2 } }, () => {}));
 });

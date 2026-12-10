@@ -124,7 +124,7 @@ Chỉ số vào trận (chưa buff) của HP, DAM, CRIT, DEF, ARM, Speed:
 `round(chỉ số gốc của hồ sơ × Đột phá k × U)`
 
 - Chỉ số gốc: hồ sơ repo (nền v1.9, chỉ số hiển thị trong game). Ví dụ Speed gốc 100, k = 1: 100 × 55,908 ≈ 5.591.
-- Đột phá k: số nguyên dương, mặc định 1, nhập riêng cho từng chỉ số của từng hồ sơ ở mục Mô phỏng (`RunRequest.breakthrough`). Theo người dùng, k luôn nguyên dương. Dạng nhân của k là quy ước người dùng đưa ra; chưa có dữ liệu game để đối chiếu.
+- Đột phá k: số nguyên dương, mặc định 1, mỗi hồ sơ nhập một k ở mục Mô phỏng, áp cho cả 6 chỉ số (`RunRequest.breakthrough`). Theo người dùng, k luôn nguyên dương. Dạng nhân của k là quy ước người dùng đưa ra; chưa có dữ liệu game để đối chiếu.
 - U (trong trận ÷ hiển thị): HP 1.416,05 và Speed 55,908 riêng; DAM và CRIT chung U công 209,714; DEF và ARM chung U thủ 146,161.
 - Hit, Dodge, CritX, Tness, hệ, AI, kỹ năng lấy từ game (Archaludon: mặc định của repo).
 
@@ -136,7 +136,22 @@ Cách khớp U: so PetConfig 2024 với hồ sơ v1.9 trên 90 hồ sơ có cả
 | m < 0,97 | 31 | Nihilego 0,57, Mesprit 0,59, Arceus Sáng Thế 0,75, Black/White Kyurem 0,86 |
 | m > 1,05 | 8 | Eternatus 1,75, Ceruledge 2,26, Armarouge 2,31, Urshifu 2,42, Darkrai 2,81, Tapu Lele 2,82 |
 
-U là nghiệm bình phương tối thiểu trên 37 hồ sơ có mọi chỉ số lệch ≤ 1,5% so với U ban đầu (trung vị); U công khớp chung DAM và CRIT, U thủ khớp chung DEF và ARM (khớp riêng: DAM 209,70, CRIT 209,727, DEF 146,174, ARM 146,149). Với U chung, mỗi chỉ số của nhóm lệch tối đa 1,04%. Sau quy đổi, m của nhóm này nằm trong 0,993–1,007. m tương quan yếu với BST (−0,45), nhưng biên độ ±0,7% không đáng kể, nên không thêm hệ số theo BST: BST đã nằm trong chỉ số gốc. 5 hồ sơ lệch cả hình dạng (một chỉ số lệch > 25%): Miraidon, Corviknight, WarGreymon X, Overlord Armor Mewtwo, Eternatus. Khả năng PetConfig được ghép với dạng khác; chưa kiểm chứng.
+U là nghiệm bình phương tối thiểu trên 37 hồ sơ có mọi chỉ số lệch ≤ 1,5% so với U ban đầu (trung vị); U công khớp chung DAM và CRIT, U thủ khớp chung DEF và ARM (khớp riêng: DAM 209,70, CRIT 209,727, DEF 146,174, ARM 146,149). Với U chung, mỗi chỉ số của nhóm lệch tối đa 1,04%. Sau quy đổi, m của nhóm này nằm trong 0,993–1,007. m tương quan yếu với BST (−0,45), nhưng biên độ ±0,7% không đáng kể, nên không thêm hệ số theo BST: BST đã nằm trong chỉ số gốc. 5 hồ sơ lệch cả hình dạng (một chỉ số lệch > 25%): Miraidon, Corviknight, WarGreymon X, Overlord Armor Mewtwo, Eternatus. Kiểm tra lại (2026-12-10): cả 5 ghép đúng tên và dạng; phần lệch nằm ở chỉ số PetConfig 2024.
+
+PetConfig quy về thang hiển thị bằng cách chia cho U công (209,714), để so cùng thang với hồ sơ:
+
+| Hồ sơ | Hồ sơ v1.9 DAM/CRIT | PetConfig 2024 ÷ U (trong trận) | Tỉ lệ so với hồ sơ | Thành phần kỹ năng game DAM/CRIT |
+|---|---|---|---|---|
+| Miraidon (Cộng hưởng 23993) | 140/252 | 247/139 (51.748/29.156) | 1,76/0,55 | 0/7 |
+| WarGreymon X (26615) | 105/201 | 200/156 (41.911/32.801) | 1,90/0,78 | 0/3 |
+| Overlord Armor Mewtwo (23182) | 157/200 | 200/156 (41.909/32.801) | 1,27/0,78 | 0/6 |
+| Corviknight (Bá Chủ 23944) | 233/121 | 104/200 (21.867/41.909) | 0,45/1,65 | 7/0 |
+| Eternatus (Bá Chủ 23962) | 301/301 | 520/277 (109.010/58.079) | 1,73/0,92 | 4/4 |
+| Eternatus thường (23961), đối chiếu | 301/301 | 363/363 (76.134/76.134) | 1,21/1,21 | — |
+| Corviknight thường (23943), đối chiếu | 233/121 | 143/75 (29.979/15.641) | 0,61/0,62 | — |
+
+- 18 dòng PetConfig 2024 dùng chung vài bộ chỉ số mẫu (HP 246.006; DAM/CRIT 41.909–41.912 và 32.798–32.801, 51.748/29.156, 44.460/23.690…). Ở 4 hồ sơ đầu, công cao của PetConfig ngược với loại công mà kỹ năng của chính pet đó dùng; hồ sơ v1.9 khớp với kỹ năng. Corviknight thường (23943) và Eternatus thường (23961, khớp hình dạng hồ sơ với cos 1,000) không bị lệch; hồ sơ repo là bản Bá Chủ nên vẫn dùng kit Bá Chủ.
+- Kết luận: không đổi ghép dạng. Chỉ số vào trận lấy từ hồ sơ × U đã tránh được chỉ số mẫu. 2 hồ sơ dùng chỉ số mẫu nằm trong nhóm khớp U (Overlord Genesect, Overlord Master of Illusions); bỏ chúng ra, U đổi dưới 0,01%.
 
 Hệ quả: PetConfig 2024 lệch với hồ sơ v1.9 ở 39 hồ sơ. Vòng 1v1 (90 hồ sơ, 2 seed) với PetConfig xếp đầu Eternatus, Tapu Lele, Urshifu, Ceruledge, Armarouge (nhóm m > 2). Với chỉ số gốc × U, Tapu Lele giảm từ 99% xuống 58% trận thắng, Urshifu từ 97% xuống 57%. Phiên bản `game-core-2024-09-14.2` dùng chỉ số gốc × U. Fixture đối chiếu nguyên trận (`battle-parity.json`) vẫn dùng PetConfig, vì nó kiểm logic trận chứ không kiểm chỉ số.
 

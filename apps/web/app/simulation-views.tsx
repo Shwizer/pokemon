@@ -23,7 +23,7 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
   const [variants,setVariants]=useState<Record<string,string>>({});
   const [gear,setGear]=useState<GearBySlot>({});
   const [engine,setEngine]=useState<"game-core"|"unified">("game-core"),[count,setCount]=useState(100);
-  const [breakthrough,setBreakthrough]=useState<Record<string,Partial<Record<typeof BASE_STATS[number],number>>>>({});
+  const [breakthrough,setBreakthrough]=useState<Record<string,number>>({});
   const [job,setJob]=useState<Job>(),[error,setError]=useState(""),[sending,setSending]=useState(false);
   const execution=useRef<{cancel:()=>void}|null>(null);
   const running=job?.status==="RUNNING";
@@ -40,7 +40,7 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
       const selectedGear=Object.fromEntries(actorKeys.filter(key=>gear[key]!==undefined).map(key=>[key,gear[key]]));
       const request:RunRequest=game
         ?{left,right,count,seed,scale:1,strategy:"balanced",mode:"diagnostic",engine:"game-core",
-          breakthrough:Object.fromEntries([...new Set([...left,...right])].filter(id=>breakthrough[id]).map(id=>[id,breakthrough[id]]))}
+          breakthrough:Object.fromEntries([...new Set([...left,...right])].filter(id=>(breakthrough[id]??1)!==1).map(id=>[id,breakthrough[id]]))}
         :{left,right,count:1,seed,scale:1,strategy:"balanced",profile:LIVE_PROFILE,
           variants:selectedVariants,gear:selectedGear,openingSide,mode:"diagnostic"};
       const task=prepareRun(data,request);
@@ -108,15 +108,15 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
       </div>
       {game&&<div className="table-wrap"><table aria-label="Đột phá k">
         <caption>Đột phá k (số nguyên ≥ 1) · chỉ số vào trận chưa buff = round(chỉ số gốc × k × U) · U: HP {String(UNIT.hp).replace(".",",")} · công (DAM, CRIT) {String(UNIT.attack).replace(".",",")} · thủ (DEF, ARM) {String(UNIT.defense).replace(".",",")} · Speed {String(UNIT.speed).replace(".",",")}</caption>
-        <thead><tr><th>Pokémon</th>{BASE_STATS.map(stat=><th key={stat}>{stat==="speed"?"Speed":stat.toUpperCase()}</th>)}</tr></thead>
+        <thead><tr><th>Pokémon</th><th>Đột phá k</th>{BASE_STATS.map(stat=><th key={stat}>{stat==="speed"?"Speed":stat.toUpperCase()}</th>)}</tr></thead>
         <tbody>{[...new Set([...left,...right])].map(id=>{
           const profile=data.profiles.find(p=>p.id===id);
           if (!profile||gameEligibility(profile)) return null;
-          const k=breakthrough[id]??{}, stats=battleStats(profile,k);
-          return <tr key={id}><th>{displayPokemonName(profile.name)}</th>{BASE_STATS.map(stat=><td key={stat}>
-            <input type="number" min="1" max={BREAKTHROUGH_MAX} step="1" required aria-label={`${profile.name} ${stat} Đột phá k`} value={k[stat]??1} disabled={running} style={{width:"4.5rem"}}
-              onChange={e=>{const value=Math.trunc(Number(e.target.value));setBreakthrough(all=>({...all,[id]:{...all[id],[stat]:value>=1?Math.min(value,BREAKTHROUGH_MAX):1}}));}}/>
-            <small style={{display:"block",whiteSpace:"nowrap"}}>{profile.stats[stat]} × {k[stat]??1} → {number(stats[stat])}</small></td>)}</tr>;
+          const k=breakthrough[id]??1, stats=battleStats(profile,k);
+          return <tr key={id}><th>{displayPokemonName(profile.name)}</th>
+            <td><input type="number" min="1" max={BREAKTHROUGH_MAX} step="1" required aria-label={`${profile.name} Đột phá k`} value={k} disabled={running} style={{width:"4.5rem"}}
+              onChange={e=>{const value=Math.trunc(Number(e.target.value));setBreakthrough(all=>({...all,[id]:value>=1?Math.min(value,BREAKTHROUGH_MAX):1}));}}/></td>
+            {BASE_STATS.map(stat=><td key={stat} style={{whiteSpace:"nowrap"}}>{profile.stats[stat]} × {k} → {number(stats[stat])}</td>)}</tr>;
         })}</tbody></table></div>}
       <div className="actions"><button type="submit" className="primary" disabled={sending||running}><Play size={16}/>{sending?"Đang tính…":"Chạy mô phỏng"}</button>
       <a href="#replay">Replay đã lưu</a>

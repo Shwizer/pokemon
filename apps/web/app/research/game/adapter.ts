@@ -37,23 +37,19 @@ export const UNIT = { hp: 1416.05, attack: 209.714, defense: 146.161, speed: 55.
 export const DISPLAY_UNIT = { hp: UNIT.hp, dam: UNIT.attack, crit: UNIT.attack, def: UNIT.defense, arm: UNIT.defense, speed: UNIT.speed } as const;
 export const BASE_STATS = ["hp", "dam", "crit", "def", "arm", "speed"] as const;
 export type BaseStat = typeof BASE_STATS[number];
-/** Hệ số Đột phá k của từng chỉ số: số nguyên dương, mặc định 1. */
-export type Breakthrough = Partial<Record<BaseStat, number>>;
+/** Hệ số Đột phá k của một con: số nguyên dương, mặc định 1, áp cho cả 6 chỉ số. */
 export const BREAKTHROUGH_MAX = 100;
-export function checkBreakthrough(k: Breakthrough = {}) {
-  for (const [stat, value] of Object.entries(k)) {
-    if (!(BASE_STATS as readonly string[]).includes(stat)) throw new Error("Không có chỉ số " + stat);
-    if (!Number.isInteger(value) || value! < 1 || value! > BREAKTHROUGH_MAX) throw new Error(`Đột phá k của ${stat} cần là số nguyên 1–${BREAKTHROUGH_MAX}.`);
-  }
+export function checkBreakthrough(k = 1) {
+  if (!Number.isInteger(k) || k < 1 || k > BREAKTHROUGH_MAX) throw new Error(`Đột phá k cần là số nguyên 1–${BREAKTHROUGH_MAX}.`);
   return k;
 }
 /** Chỉ số vào trận (chưa buff) = round(chỉ số gốc hiển thị × k × U). */
-export function battleStats(profile: Profile, k: Breakthrough = {}) {
+export function battleStats(profile: Profile, k = 1) {
   checkBreakthrough(k);
   return Object.fromEntries(BASE_STATS.map(stat => {
     const base = profile.stats[stat];
     if (base === null || !(base > 0)) throw new Error(`${profile.id}: thiếu chỉ số gốc ${stat}`);
-    return [stat, Math.round(base * (k[stat] ?? 1) * DISPLAY_UNIT[stat])];
+    return [stat, Math.round(base * k * DISPLAY_UNIT[stat])];
   })) as Record<BaseStat, number>;
 }
 
@@ -68,7 +64,7 @@ export function gameEligibility(profile: Profile) {
 }
 /** Pet của lõi game. Chỉ số chính theo `battleStats`; Hit, Dodge, CritX, Tness, hệ, AI và kỹ năng cấp 50 lấy từ game
  * (pet chỉ có trong repo: giá trị mặc định đã quy đổi, kỹ năng trong repo-pets.ts). */
-export function gameUnit(profile: Profile, k: Breakthrough = {}): GameUnit {
+export function gameUnit(profile: Profile, k = 1): GameUnit {
   const reason = gameEligibility(profile);
   if (reason) throw new Error(`${profile.id}: ${reason}`);
   const st = battleStats(profile, k);
@@ -89,7 +85,7 @@ export function gameUnit(profile: Profile, k: Breakthrough = {}): GameUnit {
 
 /** Trận 3v3 (hoặc 1v1) trong lõi game. `time` là thời điểm trận, cũng là seed RNG của game. */
 /** `breakthrough`: hệ số Đột phá theo id hồ sơ (áp cho mọi bản sao của hồ sơ đó trong trận). */
-export function gameBattle(left: Profile[], right: Profile[], time: number, breakthrough: Record<string, Breakthrough> = {}) {
+export function gameBattle(left: Profile[], right: Profile[], time: number, breakthrough: Record<string, number> = {}) {
   const l = left.map(p => gameUnit(p, breakthrough[p.id])), r = right.map(p => gameUnit(p, breakthrough[p.id]));
   const battle = new Battle(gameKit(), l.map(u => u.spec), r.map(u => u.spec), time);
   const pets = [...battle.attacker, ...battle.defender];
@@ -105,7 +101,7 @@ export function gameBattle(left: Profile[], right: Profile[], time: number, brea
 
 export type GameOutcome = { winner: "left" | "right"; actions: number; timeout: boolean };
 export function runGameBattle(left: Profile[], right: Profile[], time: number, limit = 1000,
-  observe?: (battle: Battle, actor: Pet, skillId: number, keys: Map<number, string>) => void, breakthrough: Record<string, Breakthrough> = {}): GameOutcome & { battle: Battle; keys: Map<number, string> } {
+  observe?: (battle: Battle, actor: Pet, skillId: number, keys: Map<number, string>) => void, breakthrough: Record<string, number> = {}): GameOutcome & { battle: Battle; keys: Map<number, string> } {
   const { battle, keys } = gameBattle(left, right, time, breakthrough);
   let actions = 0;
   while (actions < limit && battle.getNextAction()) {
@@ -136,11 +132,9 @@ function skillNames(profile: Profile) {
 }
 const repoSkillNames: Record<number, string> = { 970001: "Electro Shot", 970002: "Dragon Cheer", 970003: "Breaking Swipe", 970004: "Flash Cannon", 970005: "G-Max Depletion" };
 
-function breakthroughNotes(team: Profile[], breakthrough: Record<string, Breakthrough>) {
-  const used = team.filter(p => Object.values(breakthrough[p.id] ?? {}).some(v => v !== 1));
-  return [used.length
-    ? "Đột phá k: " + used.map(p => `${p.name} ` + BASE_STATS.filter(s => (breakthrough[p.id]?.[s] ?? 1) !== 1).map(s => `${s.toUpperCase()}×${breakthrough[p.id]![s]}`).join(" ")).join("; ") + "."
-    : "Đột phá k = 1 cho mọi chỉ số."];
+function breakthroughNotes(team: Profile[], breakthrough: Record<string, number>) {
+  const used = team.filter(p => (breakthrough[p.id] ?? 1) !== 1);
+  return [used.length ? "Đột phá k: " + used.map(p => `${p.name} ×${breakthrough[p.id]}`).join("; ") + "." : "Đột phá k = 1 cho mọi con."];
 }
 
 /** Batch theo định dạng RunResult của repo; seed + i là thời điểm (seed RNG) của trận thứ i. */
