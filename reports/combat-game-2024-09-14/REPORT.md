@@ -75,6 +75,21 @@ Oracle (`Battle` thật, kỹ năng 234321 và 234320) cho thấy:
 
 1.620 trường hợp có thêm hệ số riêng của repo: `adaptability` ×1,2 (Zacian, Miraidon, Koraidon) và `ice-field-origin` ×1,5 (Unova Kyurem). Các hệ số này nằm ngoài hàm được đối chiếu và chưa có xác nhận từ game.
 
+### Nguyên trận (lõi trận theo game)
+
+`apps/web/app/research/game/` là bản TS của mã trận game: `rng.ts` (LCG và quicksort Lua 5.3), `kit.ts` (đọc `battle-kit.json`), `core.ts` (`Battle`, `Pet`, `Skill`, `Effect`, buff, điều kiện, kích hoạt, `getAISkill`), `trace.ts` (vết cùng định dạng với oracle). Số liệu `data/game/2024-09-14/battle-kit.json` do `tools/game-oracle/export-kit.lua` xuất: 90 pet, 1.035 kỹ năng, 6.687 hiệu ứng, 1.108 buff, 998 dòng AI; hàm theo cấp tính ở cấp 50, không có tên hay mô tả.
+
+`tests/game-core.mjs` so vết của lõi TS với fixture `data/game/2024-09-14/battle-parity.json`. Fixture do `tools/game-oracle/battle-trace.lua` sinh ra: trận PvP thật của game (`Battle:init`, `defenderJoin`, `getNextAction`, `doAction`), AI của game, seed theo thời điểm trận. Vết ghi mọi Result của từng hành động và HP, MP, EnergyX, AP, chỉ số, buff của 6 con sau từng hành động.
+
+| Phạm vi | Kết quả |
+|---|---|
+| 2.000 trận 3v3 ngẫu nhiên từ 90 hồ sơ có dữ liệu game (seed 777) | 1.960 khớp từng dòng đến hết trận |
+| 40 trận còn lại | khớp đến nhóm Result đầu tiên mà game duyệt bảng khoá bằng đối tượng; nhóm đó cùng tập changeId, khác thứ tự |
+| Kiểm tra thêm trước khi đưa vào fixture | 300 trận (seed 20240914): 297 khớp, 3 lệch thứ tự băm, 0 lệch khác |
+| Kỹ năng chủ động được dùng trong 2.000 trận | 354/360 |
+
+Lỗi tìm ra khi đối chiếu: bảng khắc hệ là mảng (hệ e ở chỉ số e−1); Lua coi 0 là đúng nên hút máu vẫn chạy với sát thương 0; hiệu ứng phản đòn giữ id/type/option của hiệu ứng gốc; kỹ năng gây hỗn loạn và buff của BeAttackingXBUFF phải được xuất kèm, vì thiếu cấu hình làm game sửa nhầm cấu hình dùng chung của buff khác.
+
 ## Giả định và giới hạn
 
 - Mã P7 chưa mô hình hóa tính ×1: 4–33 (mục tiêu có trạng thái cụ thể) và 36–45 (mục tiêu có loại buff cụ thể). Với mục tiêu không buff/trạng thái, game cũng cho ×1.
@@ -89,10 +104,13 @@ Oracle (`Battle` thật, kỹ năng 234321 và 234320) cho thấy:
 - `typeDamage`/`typeReduction` của repo được hiểu là WeaknessDamagePromote/Demote. Đây là diễn giải; ví dụ Eternamax −0,9 nay bị kẹp ở 0,5.
 - Không trừ thủ trong cơ chế Mesprit của repo: giữ nguyên tham số `mespritTargetOffense`.
 - Bản tính toán theo EffectConfig chưa được đối chiếu với trận thực trên máy chủ.
+- Lõi trận theo game chưa được nối vào engine thống nhất, giao diện hay baseline của repo: hiện chỉ dùng cho đối chiếu. Pet chỉ có trong repo chưa chạy được trong lõi này.
+- Lõi trận: game duyệt `attackBack`, `attackedXBuff`, `damageRefelect`, `immune` theo địa chỉ bộ nhớ; bản TS duyệt theo thứ tự chèn. Thứ tự Result trong nhóm đó, và có thể cả diễn biến sau nó, có thể khác game (40/2.000 trận).
+- Lõi trận báo lỗi khi gặp: chọn mục tiêu đã chết, Summon, Trap, biến hình sang PetConfig khác. Kỹ năng Nộ đội, trợ chiến và sân đấu chưa chạy. Không có trường hợp nào trong 2.000 trận gặp lỗi.
 
 ## Kiểm thử và baseline
 
-- Đã sửa và đạt: `tests/*.mjs` (15 tệp, gồm `game-schedule.mjs`), `python -m unittest`, typecheck, production build.
+- Đã sửa và đạt: `tests/*.mjs` (16 tệp, gồm `game-schedule.mjs` và `game-core.mjs`), `python -m unittest`, typecheck, production build.
 - Đã sinh lại: `reports/combat-phase3/necrozma-*.json`, `reports/combat-v3.4/EFFECTS.md`, `reports/combat-v4.0/opening-comparison.ndjson.gz`, `reports/archive/catalog/{experimental-ranking-v4,round-robin-v41,team-synergy-audit-v41}.json`.
 - Lưu trữ: `audit-combat-v41.mjs`, `phase3-necrozma-review.mjs`, `unified-coverage-v35.mjs`, `unified-coverage-v36.mjs` và `check-legacy-v40.sh` đo công thức F₀/K. Các công cụ này báo lỗi kèm hướng dẫn chạy tại commit `cfb9d11`. Mã của chúng vẫn được giữ.
 - `compare-unified-smoke.mjs` đã lỗi từ trước thay đổi này và chưa được sửa.

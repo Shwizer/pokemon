@@ -56,3 +56,37 @@ node tools/game-oracle/build-schedule-fixture.mjs /tmp/schedule
 ```
 
 `schedule-cases.lua` dựng một trận PvP thật (`Battle:init`, `defenderJoin`) với 6 pet không kỹ năng, gọi `getNextAction`/`doAction` và ghi vị trí cùng thời điểm hành động. Thay đổi giữa trận đặt `petAttr[Speed]` hoặc cộng `fightAttr[AP]` rồi gọi `Pet:setTime`, giống `changeAttr` của game. Fixture: `data/game/2024-09-14/schedule-parity.json`, test: `tests/game-schedule.mjs`.
+
+## Nguyên trận
+
+```bash
+mkdir -p /tmp/battle
+```
+
+```bash
+node tools/game-oracle/export-battles.mjs --pets /tmp/battle/pets.txt
+```
+
+```bash
+GAME_LUA_ROOT=/đường/dẫn/giải/nén tools/game-oracle/run.sh tools/game-oracle/export-kit.lua /tmp/battle/pets.txt 2>/dev/null | grep '^{' > /tmp/battle/kit.json
+```
+
+```bash
+node tools/game-oracle/build-battle-kit.mjs /tmp/battle/kit.json
+```
+
+```bash
+node tools/game-oracle/export-battles.mjs /tmp/battle/spec.txt 2000 777
+```
+
+```bash
+GAME_LUA_ROOT=/đường/dẫn/giải/nén tools/game-oracle/run.sh tools/game-oracle/battle-trace.lua /tmp/battle/spec.txt 400 > /tmp/battle/lua.txt
+```
+
+```bash
+node tools/game-oracle/build-battle-fixture.mjs /tmp/battle/spec.txt /tmp/battle/lua.txt
+```
+
+`export-kit.lua` xuất số liệu kỹ năng, hiệu ứng, buff, bullet, AI của các pet người chơi, kèm các kỹ năng và buff mà chúng gọi tới (hỗn loạn, BeAttackingXBUFF). `build-battle-kit.mjs` đóng gói thành `data/game/2024-09-14/battle-kit.json` dạng cột. `battle-trace.lua` chạy trận PvP thật và in vết; `build-battle-fixture.mjs` chạy lõi TS (`apps/web/app/research/game/`) trên cùng đặc tả, dừng nếu có lệch không phải thứ tự băm, rồi ghi `data/game/2024-09-14/battle-parity.json`. Thêm `--check` vào hai builder để chỉ kiểm tra tệp hiện có. Test: `tests/game-core.mjs`.
+
+Thứ tự duyệt các bảng khoá bằng đối tượng trong game phụ thuộc bố cục bộ nhớ, tức cả đường dẫn script và `GAME_LUA_ROOT`. Chạy ở máy khác, khoảng 40 trận có đoạn sau nhóm đó khác đi; khi đó dựng lại fixture thay vì dùng `--check`. Các trận khớp hoàn toàn không đổi.
