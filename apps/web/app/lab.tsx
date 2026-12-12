@@ -12,7 +12,6 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { Catalog, DATA_VERSION, DocumentKind, number, Profile, sourceUrl } from "./data";
 import { loadCatalog } from "./storage";
-import { eligibleProfiles } from "./research/unified/live-model";
 import { Dex } from "./catalog-views";
 
 const LiveTeamView=dynamic(()=>import("./live-team-view").then(module=>module.LiveTeamView));
@@ -74,7 +73,7 @@ function Overview({data,navigate}:{data:Catalog;navigate:(path:string)=>void}) {
         <span className="metric-label">Phân đội Pokémon</span><strong>{number(data.profiles.filter(p=>!p.archiveOnly).length)}</strong>
         <small>Toàn bộ Pokédex hiện hành</small></button>
       <button className="metric panel" onClick={()=>navigate("simulation")}><span className="metric-icon blue"><Swords size={18}/></span>
-        <span className="metric-label">Mô phỏng trận đấu</span><strong>{number(eligibleProfiles(data.profiles).length)}</strong><small>Dạng đã hỗ trợ</small></button>
+        <span className="metric-label">Mô phỏng trận đấu</span><strong>{number(Object.keys(data.engine.profiles).length)}</strong><small>Dạng đã hỗ trợ</small></button>
     </div>
   </>;
 }

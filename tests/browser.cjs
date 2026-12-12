@@ -62,7 +62,7 @@ async function run() {
     assert.deepEqual(await names(),[...initialNames].sort((a,b)=>b.localeCompare(a,"vi")));
     await page.goto(origin+"/#dex/source-25-46");
     await page.getByRole("heading",{name:"Quái vật biển cả",exact:true}).waitFor();
-    await page.getByText("Chưa có bộ kỹ năng trong Unified",{exact:true}).waitFor();
+    await page.locator(".detail-head").getByText(/^Lõi game · (dữ liệu game|kỹ năng repo)$/).waitFor();
     await page.locator(".detail-head").getByText("Băng",{exact:true}).waitFor();
     await page.goto(origin+"/#dex/unown");
     await page.getByRole("heading",{name:"Vua Tháp Pha Lê",exact:true}).waitFor();
@@ -211,12 +211,10 @@ async function run() {
     await page.getByText("COMPLETED · 5/5 trận").waitFor();
     await page.getByText(/Phe công: Đội B/).first().waitFor();
     await page.getByLabel("Phe công (đi trước khi hòa lượt)").selectOption("0");
-    await page.getByLabel("Lõi trận").selectOption("unified");
     await page.getByLabel("Đạo cụ",{exact:true}).first().selectOption("ITEM-17");
     await page.getByRole("button",{name:"Chạy mô phỏng",exact:true}).click();
-    await page.getByRole("heading",{name:"Kết quả mô phỏng",exact:true}).waitFor();
+    await page.getByText(/Đạo cụ .*Power-Storage Dragon Claw/).first().waitFor();
     await page.getByRole("button",{name:"Xem replay mẫu"}).click();
-    await page.getByText(/Nhật ký trận và thay đổi chỉ số/).waitFor();
     await page.getByRole("button",{name:"Tiếp",exact:true}).click();
     await page.getByRole("heading",{name:/^Lượt 2 /}).waitFor();
     await page.reload();

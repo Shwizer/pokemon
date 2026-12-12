@@ -108,7 +108,7 @@ export function applyGameStatSkills(kit: KitIndex, g: GearBuild | undefined, att
   return attrs;
 }
 
-/** Đạo cụ hợp lệ theo khóa `${side}:${id}` như Unified. */
+/** Đạo cụ hợp lệ theo khóa `${side}:${id}` (0 = trái, 1 = phải). */
 export function gearFor(units: { profile: Profile; side: 0 | 1 }[], gear: GearBySlot = {}) {
   const keys = new Set(units.map(u => `${u.side}:${u.profile.id}`));
   for (const key of Object.keys(gear)) if (!keys.has(key)) throw new Error(`Đạo cụ cho ${key} nhưng Pokémon này không có trong trận`);

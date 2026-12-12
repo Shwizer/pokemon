@@ -1,7 +1,3 @@
-import type { Config } from "./research/unified/config";
-import type { TraceEvent } from "./research/unified/battle";
-import type { ProfileId } from "./research/unified/profiles";
-import type { LedgerEvent } from "./research/unified/stats";
 import type { GearBySlot } from "./research/equipment";
 
 export type DocumentKind = "base" | "breakthrough" | "mechanics";
@@ -24,27 +20,23 @@ export type Section = {id:string; title:string; body:string; source:Ref};
 export type Catalog = {version: string; file: string; sha256: string; profiles: Profile[]; issues: Issue[]; rules: Rule[]; battles: number;
   equipmentSha256?:string;
   documents: Record<DocumentKind,{filename:string;version:string;sha256:string}>; sections: Section[]; breakthroughSections: Section[]; mechanicsSections: Section[]; teams:TeamPreset[];
-  engine: {version: string; assumptions: string[]; profiles: Record<string, {source: string; moves: string[]}>}};
+  /** Độ bao phủ của lõi game: hồ sơ chạy được (nguồn kỹ năng, kỹ năng cấp 50) và lý do của hồ sơ chưa chạy được. */
+  engine: {version: string; assumptions: string[]; profiles: Record<string, {source: string; origin: "game"|"repo"; moves: string[]}>; excluded: Record<string, string>}};
 export type Event = {turn: number; actor: string; move: string | null; rage: number; state: string | null;
   targets: {id: string; hp: number; maxHp: number; parts: {kind: string; hpDamage: number; absorbed: number}[]}[]};
 export type RunRequest = {left: string[]; right: string[]; count: number; seed: number; scale: number;
   strategy: "balanced"|"defensive"|"focus"|"contextual"; rightStrategy?: RunRequest["strategy"];
-  profile?:ProfileId; compareProfile?:ProfileId; builds?:Record<string,number>; variants?:Record<string,string>;
-  gear?:GearBySlot;
-  calibration?:Pick<Config,"accuracy"|"highCritBonus">; openingSide?:0|1;
+  gear?:GearBySlot; openingSide?:0|1;
   mode:"research"|"strict"|"diagnostic";
-  /** Lõi trận: "game-core" = mã trận của game (research/game), mặc định "unified" = engine của repo. */
+  /** Lõi trận: "game-core" = mã trận của game (research/game). "unified" chỉ còn ở lần chạy cũ đã lưu (engine Unified đã gỡ). */
   engine?:"unified"|"game-core";
   /** Lõi game: hệ số Đột phá k (số nguyên dương, mặc định 1) theo id hồ sơ, áp cho cả 6 chỉ số;
    * chỉ số vào trận = round(chỉ số gốc × k × U). */
   breakthrough?:Record<string,number>; branches?:Record<string,string[]>; resonance?:boolean};
 export type SimulationSummary = {counts: Record<"left" | "right" | "draw", number>; actionsMean: number; leftWinInterval: number[];
-  assumptions: string[]; example: {winner: string; events: Event[]; trace?:TraceEvent[]; ledger?:(LedgerEvent & {eventId:number;action:number;time:number})[]}; dataVersion: string; engineVersion: string;
+  assumptions: string[]; example: {winner: string; events: Event[]}; dataVersion: string; engineVersion: string;
   meanTotals: Record<string, Record<string, number>>};
-export type RunResult = SimulationSummary & {
-  profile?:ProfileId;
-  comparison?:{profile:ProfileId; summary:SimulationSummary; changedWinners:number};
-};
+export type RunResult = SimulationSummary;
 export type Job = {id: string; status: "RUNNING"|"COMPLETED"|"FAILED"|"CANCELLED"; completed: number; error?: string;
   created_at: string; request: RunRequest & {engineVersion:string}; result?: RunResult};
 export type Optimization = {candidates:number; trialsPerTeam:number; version:string; engineVersion:string; seed:number; scale:number;

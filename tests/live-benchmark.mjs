@@ -2,17 +2,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { applyLiveProfile } from "../apps/web/app/profile-confirmations.ts";
-import { Battle } from "../apps/web/app/research/unified/battle.ts";
-import { runUnifiedBatch } from "../apps/web/app/research/unified/batch.ts";
 import { accumulateBatch, batchRange, checkpointMatches, leagueResults, makeCheckpoint, runLeagueBatch,
   scheduleLeague } from "../apps/web/app/research/league/live-bench.ts";
 import { DEFAULT_PAIR_GAMES, liveDataHash, prepareLineups } from "../apps/web/app/research/league/live-model.ts";
-import { eligibleProfiles, liveBattleOptions } from "../apps/web/app/research/unified/live-model.ts";
 import { automaticTeams, optimizeLiveTeams, optimizerBudget } from "../apps/web/app/research/league/live-optimizer.ts";
 import { LEAGUE_ENGINE, LEAGUE_POLICY, leagueRoster, runLeagueGame } from "../apps/web/app/research/game/league.ts";
 import { GAME_CORE_VERSION, gameEligibility, runGameBattle } from "../apps/web/app/research/game/adapter.ts";
-import { schedule } from "../apps/web/app/research/unified/scheduler.ts";
-import { buff } from "../apps/web/app/research/unified/unit.ts";
 
 const data=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/2.0.json",import.meta.url)));
 data.profiles=data.profiles.map(applyLiveProfile);
@@ -22,10 +17,6 @@ const teams=automaticTeams(roster);
 const lineups=prepareLineups(teams,roster);
 const six=teams.slice(0,6);
 const sixLineups=prepareLineups(six,roster,"custom");
-// Unified vẫn dùng ở mục Mô phỏng (chọn Unified): các test lập lịch/Detailed của Unified dùng roster Unified.
-const unifiedRoster=eligibleProfiles(data.profiles);
-const unifiedLineups=prepareLineups(automaticTeams(unifiedRoster),unifiedRoster);
-const [a,b]=unifiedLineups.map(team=>team.profiles);
 
 test("league roster = every profile the game core runs; each member has one home team, only the last team borrows",()=>{
   assert.equal(data.profiles.filter(p=>!p.archiveOnly).length,91);
@@ -63,65 +54,6 @@ test("league game = game-core battle (resonance on, k = 1): same winner and acti
   const geared=runLeagueGame(lineups[0].profiles,lineups[1].profiles,3,{"0:miraidon":{item:"ITEM-17",amplifier:"AMP-08"}});
   const ref=runGameBattle(lineups[0].profiles,lineups[1].profiles,3,1000,undefined,{},{},{resonance:true,gear:{"0:miraidon":{item:"ITEM-17",amplifier:"AMP-08"}}});
   assert.deepEqual([geared.winner,geared.actions],[ref.winner,ref.actions]);
-});
-
-test("game ordering: faster first, equal readiness resolved by Lua table.sort over [công1,thủ1,công2,...] without RNG",()=>{
-  const actor=(id,side,speed,gauge=0)=>({id,side,gauge,stats:{normalized:()=>speed}});
-  assert.equal(schedule([actor("a",0,105),actor("b",1,110)],()=>0,"seeded",0).actor.id,"b");
-  assert.equal(schedule([actor("a",0,100),actor("b",1,100)],()=>0,"seeded",1).actor.id,"b");
-  const tied=schedule([actor("a",0,100),actor("b",1,100),actor("c",1,100)],()=>.99,"seeded",1);
-  // Danh sách [b,a,c] (bên công 1 đứng trước), ba phần tử bằng nhau: quicksort của Lua giữ nguyên, nên b hành động.
-  assert.equal(tied.actor.id,"b");
-  assert.equal(tied.openingTie,true);
-  // Equal readiness from earlier gauge changes is not an opening Speed tie.
-  assert.equal(schedule([actor("a",0,100,5000),actor("b",1,200)],()=>0,"seeded",1).openingTie,false);
-});
-
-test("identical teams: game ordering picks the same opener on every seed (scheduling uses no RNG)",()=>{
-  const openers=new Set();
-  for (let seed=1000;seed<1500;seed++) {
-    const battle=new Battle([a,a],liveBattleOptions(seed,false));
-    assert.ok(battle.step());
-    assert.equal(battle.openingTie,true);
-    openers.add(battle.firstActor.key);
-  }
-  assert.equal(openers.size,1);
-});
-
-test("effective Speed buffs and special queued turns continue to take priority",()=>{
-  const changed=new Battle([a,a],liveBattleOptions(8,false));
-  const buffed=changed.units.find(unit=>unit.side===1);
-  buff(buffed,buffed,{key:"speed-test",rule:"test",values:{speed:20}});
-  changed.step();
-  assert.equal(changed.firstActor,buffed);
-  assert.equal(changed.openingTie,false);
-  const queued=new Battle([a,a],liveBattleOptions(8,false));
-  const privileged=queued.units.find(unit=>unit.side===1);
-  queued.queue.push(privileged);
-  queued.step();
-  assert.equal(queued.firstActor,privileged);
-  assert.equal(queued.openingTie,false);
-});
-
-test("Detailed and Benchmark run identical combat and RNG across lineups and mirror directions",()=>{
-  for (const {profiles:opponent} of unifiedLineups) for (const side of [0,1]) for (const seed of [0,5,1000]) {
-    const squads=side?[opponent,a]:[a,opponent];
-    const detailed=new Battle(squads,liveBattleOptions(seed,true,side));
-    const fast=new Battle(squads,liveBattleOptions(seed,false,side));
-    const left=detailed.run(),right=fast.run();
-    for (const key of ["winner","timeout","endReason","actions","firstWipe"]) assert.equal(left[key],right[key],key);
-    assert.deepEqual(detailed.units.map(unit=>detailed.state(unit)),fast.units.map(unit=>fast.state(unit)));
-    assert.equal(detailed.firstActor.key,fast.firstActor.key);
-    assert.equal(detailed.openingTie,fast.openingTie);
-    assert.ok(left.events.length>0);
-    assert.deepEqual([right.events,right.ledger,right.casts,right.incidental],[[],[],[],[]]);
-    assert.ok(fast.units.every(unit=>!unit.received.length));
-  }
-  const result=runUnifiedBatch(unifiedRoster,data.version,{left:a.map(p=>p.id).reverse(),right:b.map(p=>p.id).reverse(),
-    mode:"diagnostic",count:1,seed:10,strategy:"balanced",scale:7/15,openingSide:0},()=>{},true);
-  const expected=new Battle([a,b],liveBattleOptions(10,false)).run();
-  assert.equal(result.example.winner,expected.winner);
-  assert.equal(result.actionsMean,expected.actions);
 });
 
 test("pair slices are disjoint, score arithmetic balances, and recovery is idempotent in any completion order",async()=>{

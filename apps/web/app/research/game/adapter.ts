@@ -185,6 +185,12 @@ function skillNames(profile: Profile) {
   return names;
 }
 const repoSkillNames: Record<number, string> = { 970001: "Electro Shot", 970002: "Dragon Cheer", 970003: "Breaking Swipe", 970004: "Flash Cannon", 970005: "G-Max Depletion" };
+/** Kỹ năng cấp 50 mà lõi game dùng cho hồ sơ (tên theo hồ sơ repo đã ghép; kỹ năng chưa ghép ghi theo mã game). */
+export function gameCoverage(profile: Profile): { source: GameUnit["source"]; moves: string[] } {
+  const unit = gameUnit(profile);
+  const names = unit.source === "game" ? skillNames(profile) : new Map(Object.entries(repoSkillNames).map(([id, name]) => [Number(id), name]));
+  return { source: unit.source, moves: unit.spec.skills.map(([id]) => names.get(id) ?? `Kỹ năng game ${id}`) };
+}
 
 function breakthroughNotes(team: Profile[], breakthrough: Record<string, number>) {
   const used = team.filter(p => (breakthrough[p.id] ?? 1) !== 1);

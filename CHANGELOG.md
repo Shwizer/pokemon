@@ -1,5 +1,9 @@
 # Changelog
 
+## game-core-2024-09-14.7 · gỡ Unified
+
+- Gỡ engine Unified (`4.1.0-live.3`, chẩn đoán `5.0.0-game-diagnostic`), hai hệ số chỉ có trong repo (`adaptability`, `ice-field-origin`), các test và công cụ chỉ phục vụ Unified. Lõi trận theo game là engine duy nhất của Mô phỏng, Benchmark và Tối ưu đội hình. Mã cũ còn tại commit `b3c8026`. [Gỡ Unified](reports/combat-game-2024-09-14/REPORT.md#gỡ-unified)
+
 ## 4.1.0-live.3
 
 - Chuyển 18 bộ tham chiếu sang schema đã validate và registry dùng chung. Tái lập 360 trận theo trace và 30.000 trận đối chứng.

@@ -2,6 +2,8 @@
 
 Engine `5.0.0-game-diagnostic` (`researchModel.rules = "game-2024-09-14"`) thay logic chung của Unified bằng luật đọc từ client game. Cơ chế riêng của từng Pokémon (nội tại, hiệu ứng đặc biệt, PvP v2.0) vẫn giữ theo repo.
 
+Engine Unified (cả `5.0.0-game-diagnostic` lẫn `4.1.0-live.3`) đã gỡ khỏi Lab; lõi trận theo game (`game-core-2024-09-14.7`, [Nối vào Lab](#nối-vào-lab)) là engine duy nhất. Các mục mô tả Unified dưới đây giữ làm lịch sử; mã còn đủ tại commit `b3c8026`. Xem [Gỡ Unified](#gỡ-unified).
+
 ## Nguồn
 
 | Mục | Giá trị |
@@ -92,7 +94,7 @@ Lỗi tìm ra khi đối chiếu: bảng khắc hệ là mảng (hệ e ở ch�
 
 ## Nối vào Lab
 
-`apps/web/app/research/game/adapter.ts` (`game-core-2024-09-14.7`) đưa hồ sơ của catalog vào lõi trận và là engine mặc định của mục Mô phỏng (chọn ở **Lõi trận**; Unified vẫn còn). Mặc định Đội A là phe công, đội B là phe thủ; ô **Phe công (đi trước khi hòa lượt)** cho Đội B làm phe công (`RunRequest.openingSide = 1`): lõi chạy trận đảo phe, kết quả, thống kê, replay và đạo cụ vẫn theo Đội A/Đội B. Phe công đứng trước trong danh sách lập lịch nên đi trước khi hòa thời điểm hành động, và thua khi hết giới hạn lượt. Đây là bản lõi game của "ưu tiên khi hòa Speed mở màn" của Unified; Unified vẫn giữ ô cũ. Trận thứ i dùng seed + i. Hết 1.000 hành động thì phe thủ thắng, giống `isAttackerWin` của game, nên không có hòa.
+`apps/web/app/research/game/adapter.ts` (`game-core-2024-09-14.7`) đưa hồ sơ của catalog vào lõi trận và là engine của mục Mô phỏng. Mặc định Đội A là phe công, đội B là phe thủ; ô **Phe công (đi trước khi hòa lượt)** cho Đội B làm phe công (`RunRequest.openingSide = 1`): lõi chạy trận đảo phe, kết quả, thống kê, replay và đạo cụ vẫn theo Đội A/Đội B. Phe công đứng trước trong danh sách lập lịch nên đi trước khi hòa thời điểm hành động, và thua khi hết giới hạn lượt. Đây là bản lõi game của "ưu tiên khi hòa Speed mở màn" của Unified; Unified vẫn giữ ô cũ. Trận thứ i dùng seed + i. Hết 1.000 hành động thì phe thủ thắng, giống `isAttackerWin` của game, nên không có hòa.
 
 - Mọi hồ sơ dùng chỉ số vào trận theo [công thức dưới đây](#chỉ-số-vào-trận). Pet có trong game (90 hồ sơ) lấy Hit, Dodge, CritX, Tness, hệ, bộ kỹ năng cấp 50 và AI của game; các trường này giống fixture đối chiếu.
 - Archaludon (chỉ có trong repo) thành pet của lõi: Hit/Dodge/CritX/Tness mặc định của `combatBaseline`, hệ Thép/Rồng, 5 kỹ năng và 12 buff tổng hợp (id 970001–970099, 690001–690012, 980001+, AI 99001). Hiệu ứng của repo dùng cơ chế sẵn có của game hoặc móc vào lõi (`CoreHooks`: trước/sau khi ra chiêu, khi mất HP, đầu lượt).
@@ -127,7 +129,7 @@ Benchmark & Ranking (đấu vòng tròn 3v3 và 1v1) và Tối ưu đội hình 
 - "Đi trước" là phe hành động đầu tiên theo bộ lập lịch của game. "Hòa Speed mở màn" là khi Speed vào trận cao nhất của hai phe bằng nhau; khi đó phe được ưu tiên là phe hành động đầu tiên. Với hai pet giống hệt nhau, game luôn cho phe công đi trước.
 - Tối ưu đội hình chấm điểm bằng trận trong lõi game với các đội tham chiếu, giữ nguyên ngân sách (24.000 trận, 4 + 32 seed). Hiệp đồng của hồ sơ (`team-synergy.ts`) và độ phủ hệ vẫn được dùng, nhưng chỉ để xếp thứ tự phương án, phân hạng khi bằng điểm trận và chặn phá hiệp đồng lõi khi không có lợi rõ về điểm trận. Lõi game không mô phỏng các hiệp đồng này. Độ phủ hệ lấy từ hệ kỹ năng chủ động/Nộ trong lõi game.
 - Đội đã chốt và checkpoint lưu tên engine. Bản lưu từ Unified sẽ hết hiệu lực, cần chốt lại đội và chạy lại benchmark.
-- Mục Mô phỏng vẫn chọn được Unified. `tools/round-robin.mjs` (bảng lưu trữ `round-robin-v41.json`) và các công cụ Phase 2/3 giữ Unified. `tools/solo-benchmark.mjs` và `tools/live-benchmark-perf.mjs` dùng roster của lõi game.
+- `tools/solo-benchmark.mjs` và `tools/live-benchmark-perf.mjs` dùng roster của lõi game. Bảng lưu trữ `round-robin-v41.json` vẫn là dữ liệu của test hiệp đồng (`tests/league-support.mjs`); công cụ sinh ra nó (`tools/round-robin.mjs`) đã gỡ cùng Unified.
 
 Đo trên Node (một luồng), seed 1000, 100 trận mỗi cặp:
 
@@ -305,7 +307,7 @@ Chưa theo game:
 - Phần phụ Double Hit III và Draco Limit III của ITEM-39 không tìm thấy trong client, nên chưa áp.
 - Đạo cụ không có bản trùng trong client 2024 vẫn theo luật repo: ITEM-01, 04–11, 18–20, 28, 32. Client có bản khác cấp hoặc khác số: Đồ Ăn Thừa tối đa 10%; ITEM-04/06/07/10/11 31% không có tăng khắc hệ; ITEM-05/09 20%; ITEM-08 19%; Palkia 44% không khiên; Yveltal 48% kèm giảm hồi máu, không độc. Không có ITEM-18, 19, 20.
 
-Luật repo cho các đạo cụ đó (equipment.md qua `research/equipment.ts`): lõi có hook `damageFactor`, hệ số nhân vào mỗi lần mất máu do hiệu ứng, sau khắc hệ và trước dao động; không có hook thì lõi chạy như trước. Chọn ở mục Mô phỏng như Unified (`RunRequest.gear`, khóa `${phe}:${id}`).
+Luật repo cho các đạo cụ đó (equipment.md qua `research/equipment.ts`): lõi có hook `damageFactor`, hệ số nhân vào mỗi lần mất máu do hiệu ứng, sau khắc hệ và trước dao động; không có hook thì lõi chạy như trước. Chọn ở mục Mô phỏng (`RunRequest.gear`, khóa `${phe}:${id}`).
 
 | Loại hiệu ứng của repo | Trong lõi game |
 | --- | --- |
@@ -329,7 +331,7 @@ Từ `.7`, phần luật repo còn lại của các đạo cụ đó:
 
 Xác suất của luật repo dùng bộ sinh số riêng gieo từ thời điểm trận, không lấy số của game, nên dãy số của game không đổi. Hook `onBattleStart` chạy sau khi gắn hook (game gọi `petEnter` trong hàm dựng trận, trước khi lõi gắn hook). Sửa kèm: Speed +12% theo lượt của ITEM-32 nay cập nhật lịch lượt như mọi đổi Speed.
 
-Luật repo chưa áp: hiệu ứng riêng của Quick Claw (có lúc +30% Speed, miễn khống chế 6 lượt) vì nguồn chưa ghi điều kiện, thời điểm và tỉ lệ. Thời điểm theo lượt dùng lượt của pet trong game (`getPetRound`); ranh giới lượt có thể lệch một lượt so với Unified.
+Luật repo chưa áp: hiệu ứng riêng của Quick Claw (có lúc +30% Speed, miễn khống chế 6 lượt) vì nguồn chưa ghi điều kiện, thời điểm và tỉ lệ. Thời điểm theo lượt dùng lượt của pet trong game (`getPetRound`); ranh giới lượt có thể lệch một lượt so với đồng hồ lượt cá nhân của engine Unified cũ.
 
 Độ dài trận (k = 1, không nhánh Đột phá, không đạo cụ):
 
@@ -353,7 +355,7 @@ Bản `.5` (đạo cụ theo luật repo) đo 30 seed với Miraidon ITEM-17 + A
 
 ## Giả định và giới hạn
 
-- Mã P7: lõi game chạy mọi mã của `countDamageValue` (4–33 mục tiêu có trạng thái, 36–45 mục tiêu có buff theo SkillEffectType, đếm tầng của SuperpositionDamage), đối chiếu qua 9.900 thành phần và 2.000 trận. Kit pet hiện dùng mã 3, 34, 36, 38, 39, 41–43, 45–50; không dùng 4–33. Giới hạn ×1 cho 4–33 và 36–45 chỉ còn ở engine chẩn đoán Unified (`unified/damage.ts`): trong `game-derived-profiles.json` chỉ có mã 41 (36 thành phần) và 39 (3 thành phần), đều ở thành phần cộng tầng đếm buff game (ví dụ `603002`) mà Unified không tạo, nên ×1 là kết quả đúng khi không có buff đó.
+- Mã P7: lõi game chạy mọi mã của `countDamageValue` (4–33 mục tiêu có trạng thái, 36–45 mục tiêu có buff theo SkillEffectType, đếm tầng của SuperpositionDamage), đối chiếu qua 9.900 thành phần và 2.000 trận. Kit pet hiện dùng mã 3, 34, 36, 38, 39, 41–43, 45–50; không dùng 4–33. Giới hạn ×1 cho 4–33 và 36–45 từng có ở engine chẩn đoán Unified (đã gỡ).
 - Cờ khắc hệ của repo (vd. Thousand Arrows trúng hệ Bay) không còn áp dụng cho thành phần game. Nếu game cài cơ chế này qua hiệu ứng khác chưa trích xuất, mô phỏng sẽ thiếu nó.
 - Chưa trích hiệu ứng ngoài sát thương của game (buff, Harvest, hồi máu…), nên các hiệu ứng đặc biệt của repo được giữ.
 - 60 hồ sơ repo chưa có bộ kỹ năng vẫn chưa có kỹ năng.
@@ -361,7 +363,7 @@ Bản `.5` (đạo cụ theo luật repo) đo 30 seed với Miraidon ITEM-17 + A
 - Game cộng +10 MP cho mỗi hiệu ứng nhắm vào địch mà mục tiêu trúng, gồm cả hiệu ứng không gây sát thương (kỹ năng 234321 đặt 7 hiệu ứng, +70). Engine chỉ cộng theo thành phần sát thương, vì cần trích cách game chọn mục tiêu cho từng hiệu ứng.
 - Lập lịch: nếu một con đổi Speed hai lần trong cùng một lượt, game tính khoảng đã qua theo Speed sau lần đổi đầu; engine dùng Speed cuối lượt. Thứ tự hoà dựa trên quicksort của Lua 5.3. Chưa xác nhận máy khách dùng phiên bản Lua nào; với tối đa 6 phần tử, thuật toán của Lua 5.1 và 5.3 giống nhau.
 - Lượt thêm (`queue`) của repo vẫn chen trước bộ lập lịch như cũ.
-- Unified vẫn dùng Cộng hưởng của repo (+50% mỗi nguồn). Lõi game dùng Resonant Power của game, xem [Cộng hưởng và đạo cụ](#cộng-hưởng-và-đạo-cụ). Hai engine vì vậy cho kết quả Cộng hưởng khác nhau.
+- Cộng hưởng theo Resonant Power của game, xem [Cộng hưởng và đạo cụ](#cộng-hưởng-và-đạo-cụ). Cộng hưởng của repo (+50% mỗi nguồn) chỉ có ở engine Unified đã gỡ.
 - `typeDamage`/`typeReduction` của repo được hiểu là WeaknessDamagePromote/Demote. Đây là diễn giải; ví dụ Eternamax −0,9 nay bị kẹp ở 0,5.
 - Không trừ thủ trong cơ chế Mesprit của repo: giữ nguyên tham số `mespritTargetOffense`.
 - Bản tính toán theo EffectConfig chưa được đối chiếu với trận thực trên máy chủ.
@@ -375,7 +377,20 @@ Bản `.5` (đạo cụ theo luật repo) đo 30 seed với Miraidon ITEM-17 + A
 - `game-core.mjs` đối chiếu 400 trận có Resonant Power với vết Lua của game (`resonance-parity.json`). `game-adapter.mjs` có 1 test Cộng hưởng (dấu, Né/Kháng bạo −500 mỗi nguồn, × 1,5 nhân dồn, pet CH miễn, tắt được) và 4 test đạo cụ (chỉ số %, uy lực theo loại công/hệ, gấp đôi khắc hệ, tăng/giảm sát thương phe ta, hồi máu, lỗi đầu vào; khiên Lustrous Orb, `20192`, độc ITEM-32 và thời gian chờ, Thần Tốc–T, Bảo Vệ–T, HealImprove); các test cơ chế Archaludon tắt Cộng hưởng để kiểm riêng Archaludon.
 - `game-adapter.mjs` có 1 test phe công: Đội B làm phe công cho kết quả bằng từng trận `runGameBattle(Đội B, Đội A)` với đạo cụ đổi khóa phe, khóa thống kê và replay giữ theo Đội A/Đội B, giá trị sai báo lỗi.
 - `game-adapter.mjs` có 4 test nhánh Đột phá: 109 nhánh (gồm 17 nhánh Đặc tính) chạy được và kit chung không đổi; bảng hiệu ứng chữ áp đủ, buff chỉnh tại chỗ chỉ thuộc một pet, hiệu ứng thêm/bỏ kiểm tra trong trận; tỉ lệ P3/P4, hệ, hồi chiêu, thành phần tổng hợp và sát thương đòn đầu theo tỉ lệ uy lực; ghi chú batch và lỗi đầu vào.
-- Đã sửa và đạt: `tests/*.mjs` (17 tệp, gồm `game-schedule.mjs`, `game-core.mjs` và `game-adapter.mjs`), `python -m unittest`, typecheck, production build.
+- Đã sửa và đạt: `tests/*.mjs` (9 tệp sau khi gỡ Unified, gồm `game-core.mjs`, `game-adapter.mjs` và `league-support.mjs`), `python -m unittest`, typecheck, production build, `tests/browser.cjs`.
 - Đã sinh lại: `reports/combat-phase3/necrozma-*.json`, `reports/combat-v3.4/EFFECTS.md`, `reports/combat-v4.0/opening-comparison.ndjson.gz`, `reports/archive/catalog/{experimental-ranking-v4,round-robin-v41,team-synergy-audit-v41}.json`.
-- Lưu trữ: `audit-combat-v41.mjs`, `phase3-necrozma-review.mjs`, `unified-coverage-v35.mjs`, `unified-coverage-v36.mjs` và `check-legacy-v40.sh` đo công thức F₀/K. Các công cụ này báo lỗi kèm hướng dẫn chạy tại commit `cfb9d11`. Mã của chúng vẫn được giữ.
-- `compare-unified-smoke.mjs` so engine v3.4 với v3.5 và chỉ khớp tại commit `c43b3f4` (engine Unified đổi từ `802b3b6`, v3.6). Đã chạy lại tại `c43b3f4` và đạt; công cụ nay báo lỗi kèm hướng dẫn chạy tại commit đó, như các công cụ lưu trữ khác.
+- Lưu trữ: `unified-coverage-v35.mjs` và `unified-coverage-v36.mjs` đo công thức F₀/K, báo lỗi kèm hướng dẫn chạy tại commit `cfb9d11`. Các công cụ Unified khác (gồm `audit-combat-v41.mjs`, `phase3-necrozma-review.mjs`, `check-legacy-v40.sh`, `compare-unified-smoke.mjs`) đã gỡ, xem [Gỡ Unified](#gỡ-unified).
+
+## Gỡ Unified
+
+Engine Unified (`apps/web/app/research/unified/`, `4.1.0-live.3` và chẩn đoán `5.0.0-game-diagnostic`) đã gỡ. Mã, test và công cụ của nó còn đủ tại commit `b3c8026`.
+
+- Kết quả của lõi game không đổi: lõi game không dùng mã của Unified. Giải 1v1 10 trận mỗi cặp (40.950 trận) cho bảng điểm giống hệt trước và sau khi gỡ.
+- Phần dùng chung chuyển ra khỏi `unified/`: `research/equipment.ts` (danh mục đạo cụ/khuếch đại, kiểm tra build, kỹ thuật đạo cụ), `research/teams.ts` (đội mẫu), `research/game/game-profiles.ts` (hồ sơ game đã ghép; Hit/Dodge/CritX/Tness mặc định của pet chỉ có trong repo, trước đây qua `combatBaseline`), `research/league/` (lịch, checkpoint, bảng điểm, pool worker, Tối ưu đội hình, hiệp đồng). Khóa hồ sơ của checkpoint giữ giá trị `reference-v41` nên checkpoint đã lưu vẫn khớp.
+- Hai hệ số chỉ có trong repo, `adaptability` (×1,2 cho kỹ năng cùng hệ) và `ice-field-origin` (×1,5 kỹ năng hệ Rồng), chỉ nằm trong Unified nên gỡ theo. Bốn hồ sơ mang chúng (Miraidon, Koraidon, Zacian, Unova-Kyurem) đều có trong game, nên lõi game vẫn tính theo dữ liệu game như trước.
+- Hiệp đồng đội (`league/team-synergy.ts`) giữ lại: chỉ dùng để xếp phương án trong Tối ưu đội hình và hiển thị, không đi vào trận.
+- Mục Mô phỏng chỉ còn lõi game. Bỏ ô chọn Lõi trận, nhánh Skill 3 kiểu Unified, nhật ký trace/ledger và so sánh hồ sơ cơ chế. Replay Unified đã lưu trên thiết bị vẫn xem được từng lượt và được ghi "Unified (engine đã gỡ, chỉ xem lại)".
+- Pokédex, trang chủ và mục Độ bao phủ mô hình lấy độ bao phủ từ lõi game (`gameEligibility`, `gameCoverage`): 91/91 hồ sơ chạy được; kỹ năng cấp 50 ghi theo tên hồ sơ repo đã ghép, kỹ năng chưa ghép ghi theo mã game. Lõi game nạp động trong `storage.ts` nên `battle-kit.json` không vào gói tải đầu.
+- Test gỡ cùng Unified: `unified.mjs`, `experimental.mjs`, `research-release.mjs`, `combat-schema.mjs`, `combat-expansion.mjs`, `equipment.mjs`, `round-robin.mjs`, `game-parity.mjs`, `game-schedule.mjs`. Hai test cuối đối chiếu hàm sát thương và bộ lập lịch của Unified với game; lõi game được đối chiếu nguyên trận bằng `game-core.mjs`. Fixture `damage-parity.json` và `schedule-parity.json` giữ nguyên trong `data/game/2024-09-14/`. Test hiệp đồng và kiểm tra build đạo cụ chuyển sang `league-support.mjs`; các test Unified trong `live-benchmark.mjs` và `solo-benchmark.mjs` được bỏ.
+- Công cụ gỡ cùng Unified: `audit-combat-v41.mjs`, `audit-unified-v36.mjs`, `check-legacy-v40.sh`, `compare-unified-smoke.mjs`, `experimental-v40.mjs`, `game-evidence-v40.mjs`, `phase2-benchmark.mjs`, `phase2-coverage.mjs`, `phase3-audit.mjs`, `phase3-coverage.mjs`, `phase3-lint.mjs`, `phase3-necrozma.mjs`, `phase3-necrozma-review.mjs`, `phase3-parity.mjs`, `phase3-roster-review.mjs`, `research-release-v41.mjs`, `round-robin.mjs`, `team-synergy-audit.mjs`, `unified-coverage.mjs`, `unified-diagnostic.mjs`. Báo cáo chúng sinh ra trong `reports/` giữ nguyên làm lịch sử.
+- CI: bỏ các bước của công cụ đã gỡ; danh sách `node --test` bỏ test Unified và thêm `league-support.mjs`, `game-core.mjs`, `game-adapter.mjs`.

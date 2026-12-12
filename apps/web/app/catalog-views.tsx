@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Database, Grid2X2, List, Search } from "lucide-react";
 import { Catalog, categories, fold, Profile, Rule, ruleStatus, Stat, stats, tags } from "./data";
 import { getLoadout, selectBranch } from "./storage";
-import { eligibility } from "./research/unified/live-model";
 import { ProfileTable, RefLink, Stage } from "./lab";
 import { compareDexProfiles, defaultDexDirection, nextDexSort, type DexSortKey, type DexSortState } from "./dex-sort";
 
@@ -27,7 +26,7 @@ function ProfileDetail({p,data}:{p:Profile;data:Catalog}) {
     <section className="panel detail-head"><div className="eyebrow"><Database size={15}/> HỒ SƠ NGUỒN</div><h1>{displayPokemonName(p.name)}</h1>
       <div className="pill-row"><Stage stage={p.stage}/>{p.types.map(type=><span className="chip neutral" key={type}>{type}</span>)}{!p.types.length&&<span className="chip neutral">Hệ chưa xác định</span>}
         {p.confirmation&&<span className="chip mint">Hệ đã xác nhận</span>}
-        <span className="chip neutral">{eligibility(p)??"Unified · coverage một phần"}</span>
+        <span className="chip neutral">{coverage?(coverage.origin==="game"?"Lõi game · dữ liệu game":"Lõi game · kỹ năng repo"):data.engine.excluded[p.id]??"Chưa chạy trong lõi game"}</span>
         {p.archiveOnly&&<span className="chip amber">Hồ sơ lịch sử</span>}{p.typeSource&&<RefLink {...p.typeSource}/>}<RefLink {...p.source}/></div>
     </section>
     <div className="tabs" aria-label="Thông tin hồ sơ">{[["overview","Tổng quan"],["skills","Kỹ năng gốc"],...(p.breakthrough?[["breakthrough","Đột phá v1.0"]]:[]),["analysis","Phân tích"],["history","Nguồn & phiên bản"]].map(([key,label])=><button key={key} className={tab===key?"active":""} onClick={()=>setTab(key)}>{label}</button>)}</div>
@@ -41,11 +40,11 @@ function ProfileDetail({p,data}:{p:Profile;data:Catalog}) {
       <div className="record-body"><p className="muted">{[s.type,s.target,s.damageKind,s.power===null?null:`Uy lực ${s.power}`,s.cooldown===null?null:`CD ${s.cooldown}`].filter(Boolean).join(" · ")||displayCombatText(s.metadata)||"—"}</p>
       {s.resolutions?.map(rule=><RuleNote key={rule.id} rule={rule}/>)}
       {s.resolutions?.length?<details className="spaced"><summary>Mô tả nguồn để đối chiếu</summary><p>{displayCombatText(s.description)}</p></details>:<p>{displayCombatText(s.description)}</p>}<div className="pill-row"><RefLink {...s.source}/><span className="chip neutral">{s.source.status}</span>
-      {coverage?.moves.includes(s.name)&&<span className="chip mint">Thực thi một phần</span>}</div></div></details>)}</div></section>}
+      {coverage?.moves.includes(s.name)&&<span className="chip mint">Có trong lõi game</span>}</div></div></details>)}</div></section>}
     {tab==="breakthrough"&&p.breakthrough&&<Breakthrough profile={p}/>}
     {tab==="analysis"&&<section className="panel pad"><h2>Tín hiệu cơ chế</h2><p className="muted">Các cụm từ có trong mô tả nguồn. Cần đọc điều kiện kích hoạt để đánh giá tác dụng.</p>
       <div className="pill-row">{p.mentions.map(key=><span className="chip mint" key={key}>{displayCombatText(tags[key])}</span>)}</div>
-      <p>{coverage?`${coverage.moves.length} kỹ năng có nhánh thực thi nghiên cứu.`:"Chưa có kỹ năng được đăng ký trong mô hình."}</p></section>}
+      <p>{coverage?`Lõi game dùng ${coverage.moves.length} kỹ năng cấp 50 (${coverage.origin==="game"?"theo dữ liệu game":"do repo viết theo hồ sơ"}).`:"Hồ sơ chưa chạy được trong lõi game."}</p></section>}
     {tab==="history"&&<section className="panel pad">
       {p.confirmation&&<>
         <h2>Xác nhận hồ sơ v{p.confirmation.version}</h2>

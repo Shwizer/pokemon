@@ -8,7 +8,6 @@ Next.js xuất tĩnh bằng `output: "export"`. Ứng dụng đọc JSON v2.0 v�
 | `tools/` | Đọc bảng nền, bảng đột phá và phụ lục PvP, xuất dữ liệu tĩnh |
 | `apps/web/public/catalog/` | Bản xuất sử dụng trên hosting tĩnh |
 | `apps/web/app/storage.ts` | Tải catalog, lưu đội hình, checkpoint, nhánh đã chọn và replay bằng IndexedDB |
-| `apps/web/app/research/unified/` | Unified Battle và worker chi tiết |
 | `apps/web/app/research/game/` | Lõi trận theo game (TS port), adapter hồ sơ → pet, đạo cụ, nhánh Đột phá, trận giải |
 | `apps/web/app/research/league/` | Lịch, checkpoint, bảng điểm, pool worker của Benchmark và Tối ưu đội hình, hiệp đồng đội |
 | `apps/web/app/research/equipment.ts`, `teams.ts` | Danh mục đạo cụ/khuếch đại và kiểm tra build; đội mẫu |
