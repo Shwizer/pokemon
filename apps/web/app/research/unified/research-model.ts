@@ -1,24 +1,9 @@
 import type { Config } from "./config.ts";
-import gameData from "../../../../../data/game/2024-09-14/game-derived-profiles.json" with {type:"json"};
+import { gameDerivedRules, gameSource, REPO_COMBAT_DEFAULTS } from "../game/game-profiles.ts";
 
-export type GameStats = {hp:number;dam:number;crit:number;def:number;arm:number;speed:number;hit:number;dodge:number;critX:number;tness:number};
-export type GameComponent = {
-  effect:string; type:"dam"|"crit"; basis:string; scale:number; flat:number; critMultiplier:number;
-  condition:string|null; conditionValue:number|null; extraCrit:number; target:string|null;
-};
-export type GameSkill = {id:number; element:string; ultimate:boolean; rageCost:number; releaser:number; skillType:number;
-  cooldown:number; aoe:boolean; components:GameComponent[]};
-export type GameProfile = {
-  match:string|null;
-  game:{id:number;name:string;alternatives:number[];types:string[];stats:GameStats;skills:GameSkill[]}|null;
-  skillMap:{project:string;game:number|null;quality:"good"|"fair"|"weak"|"none"}[];
-};
-const data=gameData as unknown as {source:Record<string,unknown>;rules:{statScaleForRepoOnly:Record<"hp"|"dam"|"crit"|"def"|"arm"|"speed",number>;
-  powerToComponent:{scalePerPower:number;flatPerPower:number}};profiles:Record<string,GameProfile>};
-export const gameSource=Object.freeze(data.source);
-export function gameProfile(id:string):GameProfile["game"] {return data.profiles[id]?.game??null;}
-export function gameSkillMap(id:string) {return data.profiles[id]?.skillMap??[];}
-export function gameSkill(id:string,skillId:number) {return gameProfile(id)?.skills.find(skill=>skill.id===skillId);}
+export { gameProfile, gameSkill, gameSkillMap, gameSource } from "../game/game-profiles.ts";
+export type { GameComponent, GameProfile, GameSkill, GameStats } from "../game/game-profiles.ts";
+const data={rules:gameDerivedRules,source:gameSource};
 
 /**
  * Luật chiến đấu chung lấy từ client game (Lua, bản 14/09/2024): fight/effect.lua countDamageValue,
@@ -36,8 +21,8 @@ export const gameRules=Object.freeze({
   maxAp:100_000,
   rage:{max:100,attack:20,hitTaken:1,perHpPercent:1,ko:30},
   repoStatScale:Object.freeze({...data.rules.statScaleForRepoOnly}),
-  /** Hit, Dodge, CritX, Tness mặc định (‰) cho hồ sơ không có trong game: trung vị dạng người chơi trong PetConfig. */
-  repoCombatDefaults:Object.freeze({hit:1300,dodge:150,critX:150,tness:150}),
+  /** Hit, Dodge, CritX, Tness mặc định (‰) cho hồ sơ không có trong game (game/game-profiles.ts). */
+  repoCombatDefaults:REPO_COMBAT_DEFAULTS,
 });
 
 /** Mô hình tham chiếu hiện hành: công thức sát thương của game. */

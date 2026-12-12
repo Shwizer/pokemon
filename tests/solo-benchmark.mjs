@@ -3,9 +3,10 @@ import {readFileSync} from "node:fs";
 import {test} from "node:test";
 import {applyLiveProfile} from "../apps/web/app/profile-confirmations.ts";
 import {Battle} from "../apps/web/app/research/unified/battle.ts";
-import {eligibleProfiles,liveBattleOptions,prepareLineups,soloTeams} from "../apps/web/app/research/unified/live-model.ts";
-import {accumulateBatch,checkpointMatches,leagueResults,makeCheckpoint,runLeagueBatch,scheduleLeague} from "../apps/web/app/research/unified/live-bench.ts";
-import {automaticTeams} from "../apps/web/app/research/unified/live-optimizer.ts";
+import {prepareLineups,soloTeams} from "../apps/web/app/research/league/live-model.ts";
+import {eligibleProfiles,liveBattleOptions} from "../apps/web/app/research/unified/live-model.ts";
+import {accumulateBatch,checkpointMatches,leagueResults,makeCheckpoint,runLeagueBatch,scheduleLeague} from "../apps/web/app/research/league/live-bench.ts";
+import {automaticTeams} from "../apps/web/app/research/league/live-optimizer.ts";
 import {leagueRoster,runLeagueGame} from "../apps/web/app/research/game/league.ts";
 
 const data=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/2.0.json",import.meta.url)));

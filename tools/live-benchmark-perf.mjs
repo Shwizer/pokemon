@@ -4,10 +4,10 @@ import { performance } from "node:perf_hooks";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 import { parseArgs } from "node:util";
 import { applyLiveProfile } from "../apps/web/app/profile-confirmations.ts";
-import { BATCH_GAMES, runLeagueBatch, scheduleLeague } from "../apps/web/app/research/unified/live-bench.ts";
-import { prepareLineups } from "../apps/web/app/research/unified/live-model.ts";
+import { BATCH_GAMES, runLeagueBatch, scheduleLeague } from "../apps/web/app/research/league/live-bench.ts";
+import { prepareLineups } from "../apps/web/app/research/league/live-model.ts";
 import { leagueRoster } from "../apps/web/app/research/game/league.ts";
-import { automaticTeams } from "../apps/web/app/research/unified/live-optimizer.ts";
+import { automaticTeams } from "../apps/web/app/research/league/live-optimizer.ts";
 
 if (!isMainThread) {
   const {roster,teams,detailed}=workerData;

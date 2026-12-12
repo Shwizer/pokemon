@@ -2,9 +2,10 @@ import { readFileSync } from "node:fs";
 import { performance } from "node:perf_hooks";
 import { applyLiveProfile } from "../apps/web/app/profile-confirmations.ts";
 import { Battle } from "../apps/web/app/research/unified/battle.ts";
-import { accumulateBatch, leagueResults, makeCheckpoint, runLeagueBatch, scheduleLeague } from "../apps/web/app/research/unified/live-bench.ts";
-import { DEFAULT_PAIR_GAMES, DEFAULT_SEED, LIVE_AI, LIVE_ENGINE, LIVE_PROFILE, eligibleProfiles, liveBattleOptions, liveDataHash, prepareLineups } from "../apps/web/app/research/unified/live-model.ts";
-import { automaticTeams, optimizeLiveTeams, optimizerBudget } from "../apps/web/app/research/unified/live-optimizer.ts";
+import { accumulateBatch, leagueResults, makeCheckpoint, runLeagueBatch, scheduleLeague } from "../apps/web/app/research/league/live-bench.ts";
+import { DEFAULT_PAIR_GAMES, DEFAULT_SEED, liveDataHash, prepareLineups } from "../apps/web/app/research/league/live-model.ts";
+import { LIVE_AI, LIVE_ENGINE, LIVE_PROFILE, eligibleProfiles, liveBattleOptions } from "../apps/web/app/research/unified/live-model.ts";
+import { automaticTeams, optimizeLiveTeams, optimizerBudget } from "../apps/web/app/research/league/live-optimizer.ts";
 import { teamIds } from "../apps/web/app/research/unified/opening.ts";
 
 const data=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/2.0.json",import.meta.url)));

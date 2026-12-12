@@ -4,11 +4,11 @@ import { displayPokemonName } from "./display-terms";
 import { useEffect, useRef, useState } from "react";
 import { number, type Catalog } from "./data";
 import { useLiveSetup } from "./live-setup";
-import { amplifiers, equipment } from "./research/unified/equipment";
-import { checkpointMatches, leagueResults, makeCheckpoint, MAX_PAIR_GAMES, type LiveCheckpoint } from "./research/unified/live-bench";
-import { DEFAULT_PAIR_GAMES, DEFAULT_SEED, liveDataHash, lineupKey, prepareLineups } from "./research/unified/live-model";
+import { amplifiers, equipment } from "./research/equipment";
+import { checkpointMatches, leagueResults, makeCheckpoint, MAX_PAIR_GAMES, type LiveCheckpoint } from "./research/league/live-bench";
+import { DEFAULT_PAIR_GAMES, DEFAULT_SEED, liveDataHash, lineupKey, prepareLineups } from "./research/league/live-model";
 import { LEAGUE_ENGINE, leagueNotes } from "./research/game/league";
-import { MAX_WORKERS, startLeaguePool, suggestedWorkers } from "./research/unified/live-pool";
+import { MAX_WORKERS, startLeaguePool, suggestedWorkers } from "./research/league/live-pool";
 import { discardLiveCheckpoint, loadCatalog, readLiveCheckpoint, readLiveTeams, saveLiveCheckpoint } from "./storage";
 
 type Running={stop?:()=>void;result?:Promise<LiveCheckpoint>};

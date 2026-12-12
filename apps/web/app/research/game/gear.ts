@@ -2,7 +2,7 @@
 // - Đạo cụ/khuếch đại có đúng bản trong client (GAME_GEAR): pet mang kỹ năng đạo cụ của game (cấp 50, như kỹ năng pet), lõi chạy
 //   hiệu ứng của chúng như mọi kỹ năng; kỹ năng chỉ số phụ SkillType 6 (ShowProperty) không được Pet:addSkill của game nhận trong trận
 //   nên được cộng vào chỉ số vào trận trước khi vào trận (giả định: máy chủ cộng sẵn vào chỉ số).
-// - Đạo cụ còn lại (không có bản trùng trong client 2024) áp theo luật của repo: equipment.md qua research/unified/equipment.ts.
+// - Đạo cụ còn lại (không có bản trùng trong client 2024) áp theo luật của repo: equipment.md qua research/equipment.ts.
 //   Phần luật repo trùng một kỹ năng/buff có sẵn của game thì dùng kỹ năng/buff đó (REPO_GEAR_SKILLS, khiên 602919), phần còn lại
 //   viết thành buff cấu hình game (GEAR_KIT) hoặc hook. Xác suất của luật repo dùng bộ sinh số riêng gieo từ thời điểm trận,
 //   để không đổi dãy số của game.
@@ -14,7 +14,7 @@
 //   "reduction" là hệ số nhân của người nhận; nhân thêm vào mỗi lần mất máu do hiệu ứng (hook damageFactor của lõi).
 //   Không áp cho sát thương theo lượt của buff và Harvest (game: Sickle không qua changeHP).
 import type { Profile } from "../../data";
-import { equipment, validateGear, type AmplifierId, type GearBuild, type GearBySlot, type ItemId } from "../unified/equipment.ts";
+import { equipment, validateGear, type AmplifierId, type GearBuild, type GearBySlot, type ItemId } from "../equipment.ts";
 import { Result, Skill, changeIdHP, type CoreHooks, type Effect, type Pet } from "./core.ts";
 import type { GameKit, KitIndex, Row } from "./kit.ts";
 import { GameRng } from "./rng.ts";

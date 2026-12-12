@@ -5,9 +5,10 @@ import { applyLiveProfile } from "../apps/web/app/profile-confirmations.ts";
 import { Battle } from "../apps/web/app/research/unified/battle.ts";
 import { runUnifiedBatch } from "../apps/web/app/research/unified/batch.ts";
 import { accumulateBatch, batchRange, checkpointMatches, leagueResults, makeCheckpoint, runLeagueBatch,
-  scheduleLeague } from "../apps/web/app/research/unified/live-bench.ts";
-import { DEFAULT_PAIR_GAMES, eligibleProfiles, liveBattleOptions, liveDataHash, prepareLineups } from "../apps/web/app/research/unified/live-model.ts";
-import { automaticTeams, optimizeLiveTeams, optimizerBudget } from "../apps/web/app/research/unified/live-optimizer.ts";
+  scheduleLeague } from "../apps/web/app/research/league/live-bench.ts";
+import { DEFAULT_PAIR_GAMES, liveDataHash, prepareLineups } from "../apps/web/app/research/league/live-model.ts";
+import { eligibleProfiles, liveBattleOptions } from "../apps/web/app/research/unified/live-model.ts";
+import { automaticTeams, optimizeLiveTeams, optimizerBudget } from "../apps/web/app/research/league/live-optimizer.ts";
 import { LEAGUE_ENGINE, LEAGUE_POLICY, leagueRoster, runLeagueGame } from "../apps/web/app/research/game/league.ts";
 import { GAME_CORE_VERSION, gameEligibility, runGameBattle } from "../apps/web/app/research/game/adapter.ts";
 import { schedule } from "../apps/web/app/research/unified/scheduler.ts";

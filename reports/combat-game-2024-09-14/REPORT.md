@@ -119,7 +119,7 @@ Baseline: [vòng tròn 1v1 91 hồ sơ và 3v3 giữa 6 đội của catalog](BA
 
 ### Benchmark, vòng tròn và Tối ưu đội hình
 
-Benchmark & Ranking (đấu vòng tròn 3v3 và 1v1) và Tối ưu đội hình chạy trong lõi game. Trước đây hai mục này dùng Unified `4.1.0-live.3`. Mã: `apps/web/app/research/game/league.ts`. Lịch, checkpoint và bảng điểm vẫn ở `unified/live-bench.ts`; bộ đề xuất hoán đổi vẫn ở `unified/live-optimizer.ts`.
+Benchmark & Ranking (đấu vòng tròn 3v3 và 1v1) và Tối ưu đội hình chạy trong lõi game. Trước đây hai mục này dùng Unified `4.1.0-live.3`. Mã: `apps/web/app/research/game/league.ts`. Lịch, checkpoint và bảng điểm ở `league/live-bench.ts`; bộ đề xuất hoán đổi ở `league/live-optimizer.ts`.
 
 - Mỗi trận gọi `gameBattle` như mục Mô phỏng: Đột phá k = 1, không nhánh Đột phá, Cộng hưởng theo game bật, đạo cụ/khuếch đại theo build đã chốt của đội (giải 1v1 không dùng đạo cụ). Seed của trận là thời điểm trận, tức seed RNG của game. Test kiểm tra kết quả trùng `runGameBattle`.
 - Roster gồm mọi hồ sơ chạy được trong lõi game (`gameEligibility`), hiện là 91/91. Giải 3v3 toàn Pokédex có 31 đội, đội cuối mượn 2 thành viên; trước đây roster Unified có 18 hồ sơ và 6 đội. Giải 1v1 có 91 đấu sĩ.
@@ -305,7 +305,7 @@ Chưa theo game:
 - Phần phụ Double Hit III và Draco Limit III của ITEM-39 không tìm thấy trong client, nên chưa áp.
 - Đạo cụ không có bản trùng trong client 2024 vẫn theo luật repo: ITEM-01, 04–11, 18–20, 28, 32. Client có bản khác cấp hoặc khác số: Đồ Ăn Thừa tối đa 10%; ITEM-04/06/07/10/11 31% không có tăng khắc hệ; ITEM-05/09 20%; ITEM-08 19%; Palkia 44% không khiên; Yveltal 48% kèm giảm hồi máu, không độc. Không có ITEM-18, 19, 20.
 
-Luật repo cho các đạo cụ đó (equipment.md qua `unified/equipment.ts`): lõi có hook `damageFactor`, hệ số nhân vào mỗi lần mất máu do hiệu ứng, sau khắc hệ và trước dao động; không có hook thì lõi chạy như trước. Chọn ở mục Mô phỏng như Unified (`RunRequest.gear`, khóa `${phe}:${id}`).
+Luật repo cho các đạo cụ đó (equipment.md qua `research/equipment.ts`): lõi có hook `damageFactor`, hệ số nhân vào mỗi lần mất máu do hiệu ứng, sau khắc hệ và trước dao động; không có hook thì lõi chạy như trước. Chọn ở mục Mô phỏng như Unified (`RunRequest.gear`, khóa `${phe}:${id}`).
 
 | Loại hiệu ứng của repo | Trong lõi game |
 | --- | --- |

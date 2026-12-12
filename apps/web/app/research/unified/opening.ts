@@ -1,16 +1,10 @@
+import { teamIds } from "../teams.ts";
 import { researchParameters } from "./research-model.ts";
 import { applyPlannedEffects, type MechanicBattle } from "./mechanic-registry.ts";
 import type { Config } from "./config.ts";
 import { buff, convert, Unit } from "./unit.ts";
 
-export const teamIds={
-  paldea:["miraidon","koraidon","archaludon"],
-  zygarde:["zygarde","zygarde-flare","archaludon"],
-  unova:["unova-kyurem","black-kyurem","white-kyurem"],
-  galar:["zacian","zamazenta","eternatus"],
-  arceus:["arceus","source-25-24","source-25-15"],
-  necrozma:["mega-necrozma","necrozma-sun","necrozma-moon"],
-} as const;
+export { teamIds };
 export const galarIds:readonly string[]=teamIds.galar;
 export const necroIds:readonly string[]=teamIds.necrozma;
 const elements=["Lửa","Đất","Đánh","∞"] as const;

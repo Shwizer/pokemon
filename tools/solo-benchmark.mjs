@@ -1,9 +1,9 @@
 // Run the same live round robin on Node without producing a precomputed web ranking.
 import {readFileSync} from "node:fs";
 import {applyLiveProfile} from "../apps/web/app/profile-confirmations.ts";
-import {soloTeams,prepareLineups,DEFAULT_PAIR_GAMES,DEFAULT_SEED} from "../apps/web/app/research/unified/live-model.ts";
+import {soloTeams,prepareLineups,DEFAULT_PAIR_GAMES,DEFAULT_SEED} from "../apps/web/app/research/league/live-model.ts";
 import {LEAGUE_ENGINE,leagueRoster} from "../apps/web/app/research/game/league.ts";
-import {scheduleLeague,runLeagueBatch,makeCheckpoint,accumulateBatch,leagueResults} from "../apps/web/app/research/unified/live-bench.ts";
+import {scheduleLeague,runLeagueBatch,makeCheckpoint,accumulateBatch,leagueResults} from "../apps/web/app/research/league/live-bench.ts";
 const data=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/2.0.json",import.meta.url)));
 const profiles=data.profiles.map(applyLiveProfile);
 // Giải 1v1 chạy trong lõi game: mọi hồ sơ chạy được trong lõi game.

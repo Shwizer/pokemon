@@ -1,7 +1,7 @@
 // Đấu vòng tròn của Benchmark (3v3 và 1v1). Trận chạy trong lõi game (research/game/league.ts); lịch, checkpoint và bảng điểm ở đây.
 import { rankTeams } from "../../team-ranking.ts";
 import { LEAGUE_ENGINE, LEAGUE_POLICY, runLeagueGame } from "../game/league.ts";
-import { gearForSides, LIVE_PROFILE, lineupKey, type LiveTeam, prepareLineups, type LeagueMode } from "./live-model.ts";
+import { CHECKPOINT_PROFILE, gearForSides, lineupKey, type LiveTeam, prepareLineups, type LeagueMode } from "./live-model.ts";
 
 export const BATCH_GAMES=100;
 export const MAX_PAIR_GAMES=10000;
@@ -62,13 +62,13 @@ export function runLeagueBatch(schedule:ReturnType<typeof scheduleLeague>,lineup
 
 export function makeCheckpoint(runId:string,dataHash:string,teams:LiveTeam[],options:LeagueOptions):LiveCheckpoint {
   const schedule=scheduleLeague(teams.length,options);
-  return {id:options.mode==="solo"?"benchmark-solo":"benchmark",runId,dataHash,engine:LEAGUE_ENGINE,policy:LEAGUE_POLICY,profile:LIVE_PROFILE,
+  return {id:options.mode==="solo"?"benchmark-solo":"benchmark",runId,dataHash,engine:LEAGUE_ENGINE,policy:LEAGUE_POLICY,profile:CHECKPOINT_PROFILE,
     teams,teamKey:lineupKey(teams),options,done:Array(schedule.batches).fill(false),pairs:schedule.pairs.map(empty),
     completed:0,activeMs:0};
 }
 
 export function checkpointMatches(checkpoint:LiveCheckpoint,dataHash:string,teams:readonly LiveTeam[],mode:LeagueMode="dex") {
-  return checkpoint.id===(mode==="solo"?"benchmark-solo":"benchmark")&&checkpoint.engine===LEAGUE_ENGINE&&checkpoint.profile===LIVE_PROFILE&&checkpoint.policy===LEAGUE_POLICY&&
+  return checkpoint.id===(mode==="solo"?"benchmark-solo":"benchmark")&&checkpoint.engine===LEAGUE_ENGINE&&checkpoint.profile===CHECKPOINT_PROFILE&&checkpoint.policy===LEAGUE_POLICY&&
     (checkpoint.options.mode??"dex")===mode&&checkpoint.dataHash===dataHash&&checkpoint.teamKey===lineupKey(teams);
 }
 

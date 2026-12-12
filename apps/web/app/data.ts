@@ -2,7 +2,7 @@ import type { Config } from "./research/unified/config";
 import type { TraceEvent } from "./research/unified/battle";
 import type { ProfileId } from "./research/unified/profiles";
 import type { LedgerEvent } from "./research/unified/stats";
-import type { GearBySlot } from "./research/unified/equipment";
+import type { GearBySlot } from "./research/equipment";
 
 export type DocumentKind = "base" | "breakthrough" | "mechanics";
 export type Ref = {document: DocumentKind; section: string; line: number; version: string; status: string};

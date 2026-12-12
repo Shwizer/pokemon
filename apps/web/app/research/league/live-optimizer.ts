@@ -2,7 +2,7 @@
 // Hiệp đồng của hồ sơ (team-synergy.ts) và độ phủ hệ kỹ năng chỉ dùng để xếp thứ tự phương án và phân hạng khi bằng điểm trận.
 import type { Profile } from "../../data";
 import { leagueSkillElements, runLeagueGame } from "../game/league.ts";
-import { teamIds } from "./opening.ts";
+import { teamIds } from "../teams.ts";
 import { teamSynergies, typedAssists } from "./team-synergy.ts";
 import { gearForSides, prepareLineups, teamBuildKey, type LiveTeam, type TournamentMode } from "./live-model.ts";
 

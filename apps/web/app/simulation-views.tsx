@@ -9,10 +9,10 @@ import { BASE_STATS, BREAKTHROUGH_MAX, ENGINE_VERSION, UNIT, GAME_CORE_VERSION, 
 import { Heading, Picker } from "./catalog-views";
 import { traceSources } from "./research/unified/batch";
 import { mechanicProfiles, referenceProfile } from "./research/unified/profiles";
-import { teamIds } from "./research/unified/opening";
+import { teamIds } from "./research/teams";
 import { variantChoices } from "./research/unified/skills";
 import { GearFields } from "./gear-fields";
-import { artifactTechniques, type ArtifactTechnique, type GearBySlot } from "./research/unified/equipment";
+import { artifactTechniques, type ArtifactTechnique, type GearBySlot } from "./research/equipment";
 
 import { eligibleProfiles, LIVE_LIMITS, LIVE_PROFILE } from "./research/unified/live-model";
 

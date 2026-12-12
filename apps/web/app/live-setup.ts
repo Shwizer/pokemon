@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Catalog } from "./data";
 import { leagueRoster } from "./research/game/league";
-import { automaticTeams } from "./research/unified/live-optimizer";
-import { liveDataHash, soloTeams } from "./research/unified/live-model";
+import { automaticTeams } from "./research/league/live-optimizer";
+import { liveDataHash, soloTeams } from "./research/league/live-model";
 import { readLiveTeams } from "./storage";
 
 export function useLiveSetup(data:Catalog,solo=false) {

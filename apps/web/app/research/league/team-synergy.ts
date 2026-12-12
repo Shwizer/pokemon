@@ -1,4 +1,4 @@
-import { teamIds } from "./opening.ts";
+import { teamIds } from "../teams.ts";
 import type { Profile } from "../../data";
 
 const links = [

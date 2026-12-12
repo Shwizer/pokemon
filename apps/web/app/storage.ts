@@ -2,8 +2,8 @@ import { catalogUrl, equipmentHashUrl, Catalog, Job } from "./data";
 import { applyLiveProfile } from "./profile-confirmations";
 import { eligibleProfiles, LIVE_ENGINE, LIVE_LIMITS } from "./research/unified/live-model";
 import { skillKit } from "./research/unified/skills";
-import { accumulateBatch, type LeagueBatch, type LiveCheckpoint } from "./research/unified/live-bench";
-import type { LiveTeam, TournamentMode } from "./research/unified/live-model";
+import { accumulateBatch, type LeagueBatch, type LiveCheckpoint } from "./research/league/live-bench";
+import type { LiveTeam, TournamentMode } from "./research/league/live-model";
 
 type Review = {id:string; state:"OPEN"|"REVIEWED"; note:string; revision:number};
 type Loadout = {id:string; choices:Record<string, string>};

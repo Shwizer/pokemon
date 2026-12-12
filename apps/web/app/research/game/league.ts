@@ -3,7 +3,7 @@
 // Đội trái là phe công, đội phải là phe thủ; hết giới hạn lượt thì phe thủ thắng như PvP của game, nên không có trận hòa.
 // Giải đảo phe mỗi seed (live-bench.ts) để cân phần lợi thế này.
 import type { Profile } from "../../data";
-import type { GearBySlot } from "../unified/equipment.ts";
+import type { GearBySlot } from "../equipment.ts";
 import { GAME_CORE_VERSION, gameBattle, gameCoreNotes, gameEligibility, gameKit, gameUnit } from "./adapter.ts";
 
 export const LEAGUE_ENGINE = GAME_CORE_VERSION;

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { Battle } from "../apps/web/app/research/unified/battle.ts";
 import { assignRankedTeams, defaultLeague, playRoundRobin, standings } from "../apps/web/app/research/unified/round-robin.ts";
-import { assignSynergyTeams, teamSynergies } from "../apps/web/app/research/unified/team-synergy.ts";
+import { assignSynergyTeams, teamSynergies } from "../apps/web/app/research/league/team-synergy.ts";
 import { teamIds } from "../apps/web/app/research/unified/opening.ts";
 import { lineup, researchTeams, supportedRoster, teamKey } from "../apps/web/app/research/unified/team-search.ts";
 

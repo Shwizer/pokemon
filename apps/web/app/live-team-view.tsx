@@ -5,10 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import type { Catalog } from "./data";
 import { useLiveSetup } from "./live-setup";
 import { GearFields } from "./gear-fields";
-import { liveDataHash, prepareLineups, type LiveTeam, type TournamentMode } from "./research/unified/live-model";
+import { liveDataHash, prepareLineups, type LiveTeam, type TournamentMode } from "./research/league/live-model";
 import { LEAGUE_ENGINE, leagueEligibility } from "./research/game/league";
-import { optimizeInWorker } from "./research/unified/live-pool";
-import { teamSynergies, typedAssists } from "./research/unified/team-synergy";
+import { optimizeInWorker } from "./research/league/live-pool";
+import { teamSynergies, typedAssists } from "./research/league/team-synergy";
 import { loadCatalog, saveLiveTeams } from "./storage";
 
 export function LiveTeamView({data,onCatalog}:{data:Catalog;onCatalog:(data:Catalog)=>void}) {

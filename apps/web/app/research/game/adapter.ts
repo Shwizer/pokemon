@@ -1,18 +1,17 @@
 // Chạy hồ sơ của repo trong lõi trận của game (core.ts).
 // - Chỉ số chính (HP, DAM, CRIT, DEF, ARM, Speed) = round(chỉ số gốc của hồ sơ repo × Đột phá k × U) cho mọi hồ sơ.
 // - Hồ sơ có PetConfig trong game: Hit, Dodge, CritX, Tness, hệ, AI và bộ kỹ năng cấp 50 của game (battle-kit.json).
-// - Hồ sơ chỉ có trong repo: Hit/Dodge/CritX/Tness mặc định (combatBaseline), kỹ năng và hiệu ứng repo viết thành
+// - Hồ sơ chỉ có trong repo: Hit/Dodge/CritX/Tness mặc định (REPO_COMBAT_DEFAULTS trong game-profiles.ts), kỹ năng và hiệu ứng repo viết thành
 //   cấu hình game trong repo-pets.ts.
 // Đội trái là phe công (attacker), đội phải là phe thủ (defender), như PvP của game. Hết giới hạn lượt thì phe thủ thắng (Battle.isAttackerWin).
 import kitData from "../../../../../data/game/2024-09-14/battle-kit.json" with { type: "json" };
 import type { Event, Profile, RunRequest, RunResult, SimulationSummary } from "../../data";
-import { gameProfile, gameSkillMap } from "../unified/research-model.ts";
-import { combatBaseline } from "../unified/unit.ts";
+import { gameProfile, gameSkillMap, REPO_COMBAT_DEFAULTS } from "./game-profiles.ts";
 import { Battle, changeIdHP, type Pet, type PetSpec, type Result } from "./core.ts";
 import { KitIndex, type CompactKit } from "./kit.ts";
 import { REPO_ELEMENT, combineHooks, repoPets } from "./repo-pets.ts";
 import { GEAR_KIT, GEAR_NOT_APPLIED, applyGameStatSkills, gameGearSkills, gearFor, prepareRepoMechanics, resonanceSources } from "./gear.ts";
-import type { GearBySlot } from "../unified/equipment.ts";
+import type { GearBySlot } from "../equipment.ts";
 import { branchPatch, branchSlots, type BranchPatch, type BranchPlan } from "./breakthrough.ts";
 
 export const GAME_CORE_VERSION = "game-core-2024-09-14.7";
@@ -89,7 +88,7 @@ export function gameUnit(profile: Profile, k = 1): GameUnit {
     return { profile, spec: { attrs, skills: (pet.skills ?? []).map(id => [id, 50] as [number, number]) }, source: "game" };
   }
   const def = repoPets[profile.id];
-  const c = combatBaseline(profile).combat;
+  const c = REPO_COMBAT_DEFAULTS;
   return { profile, spec: def.spec({ ...st, hit: c.hit, dodge: c.dodge, critX: c.critX, tness: c.tness }), source: "repo" };
 }
 
