@@ -1655,6 +1655,8 @@ export type CoreHooks = {
   afterCast?(actor: Pet, skill: Skill, list: Result[]): void;
   onHpLoss?(target: Pet, effect: Effect | undefined, loss: number, list: Result[]): void;
   onTurnStart?(pet: Pet, list: Result[]): void;
+  // Sau khi pet vào trận và hiệu ứng hào quang/bị động đầu trận đã chạy (Battle.startHooks); chỉ dùng cho cơ chế của repo.
+  onBattleStart?(list: Result[]): void;
   // Hệ số nhân thêm cho một lần mất máu do hiệu ứng (sau khắc hệ, trước dao động); chỉ dùng cho cơ chế của repo (Cộng hưởng, đạo cụ).
   damageFactor?(effect: Effect, target: Pet): number;
 };
@@ -1673,11 +1675,15 @@ export class Battle {
   // Battle.new(); setTime(time); init(đội công); defenderJoin(đội thủ). Mỗi setId gieo lại RNG bằng randInt(2, time).
   hooks?: CoreHooks;
   // Gắn buff theo id cho mục tiêu như hiệu ứng Xbuff của game (setType_Xbuff → takeBuffer), với kỹ năng mang buff là `carrier`.
-  applyBuff(source: Pet, target: Pet, buffId: number, carrier: Skill): Result[] {
+  // `checkImmune`: qua kiểm tra miễn nhiễm hệ/miễn nhiễm của đích như takeBufferWithImmuneCheck của game.
+  applyBuff(source: Pet, target: Pet, buffId: number, carrier: Skill, checkImmune = false): Result[] {
     const e = new Effect(this);
     e.skill = carrier; e.source = source; e.option = source.option;
     e.id = buffId; e.type = OT.Buffer; e.initTable(this.kit.buff(buffId));
-    return target.takeBuffer(e);
+    if (!checkImmune) return target.takeBuffer(e);
+    const list: Result[] = [];
+    target.takeBufferWithImmuneCheck(e, (e.config.funcValue as FuncValue)(e, target), list);
+    return list;
   }
   removeBuff(target: Pet, buffId: number): Result[] {
     const list: Result[] = [];
@@ -1693,6 +1699,11 @@ export class Battle {
     this.attacker = attackers.map((p, i) => { const pet = new Pet(this, 0, p.attrs, p.skills); pet.option = i + 1; return pet; });
     this.defender = defenders.map((p, i) => { const pet = new Pet(this, 0, p.attrs, p.skills); pet.option = i + 11; return pet; });
     this.setId();
+    if (hooks) this.startHooks();
+  }
+  // Chạy onBattleStart sau khi gắn hooks (kết quả vào nhóm vào trận 90). Gọi một lần, trước hành động đầu.
+  startHooks() {
+    this.hooks?.onBattleStart?.(this.group(90 * Radix_Id));
   }
   countDamage(effect: Effect) {
     if (effect.damage) {

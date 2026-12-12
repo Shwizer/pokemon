@@ -197,7 +197,7 @@ function firstHit(left, right, skill, seed, branches) {
   return undefined;
 }
 
-test("nhánh Đột phá: 92 nhánh Skill 1–3/Nộ của 18 hồ sơ đều chạy được; kit chung không đổi", () => {
+test("nhánh Đột phá: 109 nhánh Đặc tính/Skill 1–3/Nộ của 18 hồ sơ đều chạy được; kit chung không đổi", () => {
   const before = JSON.stringify(gameKit().kit.effects["7410"]);
   let branches = 0, applied = 0;
   for (const p of catalog.profiles.filter(p => p.breakthrough)) for (const slot of branchSlots(p)) for (const b of slot.choices) {
@@ -207,8 +207,8 @@ test("nhánh Đột phá: 92 nhánh Skill 1–3/Nộ của 18 hồ sơ đều ch
     const r = runGameBattle([p], [by("source-25-39")], 1, 1000, undefined, {}, { [p.id]: [b.id] });
     assert.ok(r.actions > 0);
   }
-  assert.equal(branches, 92);
-  assert.equal(applied, 67);
+  assert.equal(branches, 109);
+  assert.equal(applied, 80);
   assert.equal(JSON.stringify(gameKit().kit.effects["7410"]), before);
 });
 
@@ -360,4 +360,127 @@ test("đạo cụ trong trận: hút máu 30% của Muscle Band/Kính Vạn Hoa 
     const dealt = results.filter(r => r.targetId !== me.toNumber() && r.changeId % 1e8 === changeIdHP && r.changeValue < 0);
     return dealt.length > 0 && heals(me, results).length === dealt.length;
   }), "Kính Vạn Hoa: mỗi đòn trúng một lần hồi");
+});
+
+test("đạo cụ luật repo còn lại: khiên Lustrous Orb, PRO Machamp III và độc của Kén Hủy Diệt, Thần Tốc–T, Bảo Vệ–T, hệ số hồi vào HealImprove", () => {
+  const opt = gear => ({ resonance: false, gear });
+  // ITEM-28: buff khiên 602919 của game = 30% HP tối đa ngay đầu trận.
+  const orb = gameBattle([by("source-25-57")], [by("zacian")], 3, {}, {}, opt({ "0:source-25-57": { item: "ITEM-28" } }));
+  const palkia = orb.pets[0];
+  assert.deepEqual(palkia.damageAbsorb.map(([e, v]) => [e.id, v]), [[602919, Math.floor(palkia.petAttr[1] * 0.3)]]);
+  // ITEM-32: PRO 20192 của game cấp 1 (DAM +16% trong trận, miễn giảm DAM), không cộng DAM trước trận; địch hồi máu −48% qua HealImprove.
+  const plain = gameBattle([by("source-25-73")], [by("source-25-58")], 1, {}, {}, opt({}));
+  const g = gameBattle([by("source-25-73")], [by("source-25-58")], 1, {}, {}, opt({ "0:source-25-73": { item: "ITEM-32" } }));
+  const [y, z] = g.pets, [y0] = plain.pets;
+  assert.equal(g.units[0].spec.attrs[2], plain.units[0].spec.attrs[2], "không cộng DAM trước trận");
+  assert.ok(y.skillAll.some(s => s.id === 20192 && s.level === 1));
+  assert.equal(y.petAttr[2], y0.petAttr[2] + Math.floor(y0.petAttrBase[2] * 0.16), "DAM +16% theo PropertyChange của game");
+  assert.equal(y.immune.size, 1);
+  assert.equal(z.fightAttr[7], -0.48);
+  // Độc: kẻ tấn công bị Trúng độc (10% HP tối đa mỗi lượt, 3 lượt), mỗi lần tung chiêu xét một lần, chờ 5 lượt riêng từng kẻ tấn công.
+  const hit = { source: z, config: { EffectType: 1 } }, first = [], again = [];
+  g.battle.hooks.beforeCast(z, {}); g.battle.hooks.onHpLoss(y, hit, 10, first); g.battle.hooks.onHpLoss(y, hit, 10, first);
+  g.battle.hooks.beforeCast(z, {}); g.battle.hooks.onHpLoss(y, hit, 10, again);
+  assert.deepEqual(first.filter(r => r.changeId % 1e6 === 979003).map(r => [r.targetId, r.changeValue]), [[z.toNumber(), 3]]);
+  assert.equal(again.length, 0, "đang chờ 5 lượt");
+  assert.deepEqual([...z.fightStatus.keys()], [7], "trạng thái Trúng độc của game");
+  assert.equal(z.bufferList.find(rv => rv.effect.id === 979003).value, -0.1 * z.petAttr[1]);
+  // ITEM-08 Thần Tốc–T: 40% tỉ lệ +100% Speed lúc vào trận (bộ sinh số riêng của luật repo), gỡ sau lần hành động đầu.
+  let boosted = 0, removed = 0;
+  for (let t = 1; t <= 200; t++) {
+    const q = gameBattle([by("zacian")], [by("source-25-07")], t, {}, {}, opt({ "0:zacian": { item: "ITEM-08" } })), p = q.pets[0];
+    if (p.petAttr[6] !== 2 * p.petAttrBase[6]) continue;
+    boosted++;
+    for (let n = 0; n < 4 && q.battle.getNextAction(); n++) { const a = q.battle.actorList[0]; q.battle.doAction(0); if (a === p) break; }
+    if (p.petAttr[6] < 1.5 * p.petAttrBase[6]) removed++; // kỹ năng của Zacian tự cộng thêm Speed trong lượt đầu
+  }
+  assert.ok(boosted >= 60 && boosted <= 100, `kích hoạt ${boosted}/200`);
+  assert.equal(removed, boosted);
+  // ITEM-01 Bảo Vệ–T: mỗi lần bị đánh 50% tỉ lệ +30% DEF và ARM (buff game 2 lượt), cộng dồn; Đồ Ăn Thừa +20% hồi máu vào HealImprove.
+  const l = gameBattle([by("source-25-39")], [by("zacian")], 1, {}, {}, opt({ "0:source-25-39": { item: "ITEM-01" } }));
+  const [j, zz] = l.pets, base = j.petAttr[4];
+  assert.equal(j.fightAttr[7], 0.2);
+  let procs = 0;
+  for (let n = 0; n < 120; n++) {
+    const list = [];
+    l.battle.hooks.beforeCast(zz, {}); l.battle.hooks.onHpLoss(j, { source: zz, config: { EffectType: 1 } }, 10, list);
+    if (list.some(r => r.changeId % 1e6 === 979001)) procs++;
+  }
+  assert.ok(procs >= 40 && procs <= 80, `Bảo Vệ–T ${procs}/120`);
+  const stacks = j.bufferList.filter(rv => rv.effect.id === 979001).length;
+  assert.equal(stacks, procs, "cộng dồn");
+  assert.equal(j.petAttr[4], base + stacks * Math.floor(j.petAttrBase[4] * 0.3));
+});
+
+test("nhánh Đột phá: hiệu ứng chữ và Đặc tính theo bảng đối chiếu (neo số gốc repo, chỉ thêm hàng game khớp, bỏ khi chữ nói rõ)", async () => {
+  const { TEXT_PATCHES } = await import("../apps/web/app/research/game/breakthrough-text.ts");
+  const kit = gameKit().kit;
+  // Mọi thao tác set/remove/add/same trong bảng đều áp được trên kỹ năng game (không rơi vào nhánh "khác gốc").
+  for (const [bid, ops] of Object.entries(TEXT_PATCHES)) {
+    const pid = bid.replace(/-bt-.*/, "");
+    const { plans } = branchKit([gameUnit(by(pid))], { [pid]: [bid] });
+    for (const op of ops) {
+      const where = op.op === "skip" ? plans[0].skipped : plans[0].applied;
+      assert.ok(where.some(t => t.startsWith(op.what)), `${bid}: ${op.what}`);
+    }
+  }
+  // Buff chỉnh tại chỗ chỉ được tham chiếu bởi kỹ năng của đúng một pet game (kỹ năng phụ không thuộc pet nào khác).
+  const owner = {};
+  for (const [pid, pet] of Object.entries(kit.pets)) for (const s of pet.skills ?? []) (owner[s] ??= []).push(pid);
+  const groupSkills = {};
+  for (const [id, s] of Object.entries(kit.skills)) (groupSkills[s.SkillEffectGroupID] ??= []).push(+id);
+  for (const ops of Object.values(TEXT_PATCHES)) for (const op of ops) if (op.op === "set" && op.table === "buffs") {
+    const pets = new Set();
+    for (const e of Object.values(kit.effects)) if ([e.EffectParameter8, e.TargetNumber, e.TargetParameter1].includes(op.id))
+      for (const s of groupSkills[e.EffectGroupID] ?? []) for (const p of owner[s] ?? []) pets.add(p);
+    assert.equal(pets.size, 1, `buff ${op.id}`);
+  }
+  // Ô Đặc tính chọn được; hàng thay thế đúng giá trị nhánh, kit chung không đổi.
+  assert.ok(branchSlots(by("source-25-09")).some(s => s.label === "Đặc tính"));
+  const dialga = branchKit([gameUnit(by("source-25-09"))], { "source-25-09": ["source-25-09-bt-0-1"] }).kit;
+  assert.equal(dialga.kit.buffs["602187"].EffectParameter3, 1.5);
+  assert.equal(dialga.kit.buffs["602980"].EffectParameter4, 500);
+  assert.equal(kit.buffs["602187"].EffectParameter3, 1.2);
+  const palkia = branchKit([gameUnit(by("source-25-57"))], { "source-25-57": ["source-25-57-bt-2-1"] }).kit;
+  assert.ok(!palkia.effectGroup(kit.skills["210532"].SkillEffectGroupID).includes(20727));
+  assert.ok(gameKit().effectGroup(kit.skills["210532"].SkillEffectGroupID).includes(20727));
+  const kartana = branchKit([gameUnit(by("source-25-18"))], { "source-25-18": ["source-25-18-bt-4-1"] }).kit;
+  assert.deepEqual([kartana.kit.effects["16140"].EffectType, kartana.kit.effects["16140"].EffectParameter6], [4, 0.2]);
+
+  // Trong trận: Tornadus Đặc tính +15% thay +5% SPEED.
+  const speed = br => gameBattle([by("source-25-52")], [by("source-25-68")], 1, {}, br).battle.attacker[0].petAttr[6];
+  assert.ok(speed({ "source-25-52": ["source-25-52-bt-0-1"] }) > speed({}));
+  // Ép pet trái dùng một kỹ năng ở lượt đầu của nó (Nộ đặt sẵn qua prep trước mỗi lượt), trả trạng thái mục tiêu sau đòn.
+  function cast(me, br, skill, prep) {
+    const { battle } = gameBattle([by(me)], [by("source-25-68")], 3, {}, br, { resonance: false });
+    const a = battle.attacker[0], d = battle.defender[0];
+    for (let n = 0; n < 40; n++) {
+      prep(a, d);
+      if (!battle.getNextAction()) break;
+      if (battle.actorList[0] === a) {
+        battle.doAction(skill);
+        assert.equal(battle.action.skillId, skill);
+        const rage = [...battle.action.resultGroup.values()].flat().filter(r => r.changeId === 111000002).map(r => r.changeValue);
+        return { mp: d.fightAttr[2], own: a.fightAttr[2], charm: d.isInStatus(5), xhp: d.isInStatus(14), confusion: d.isInStatus(11), rage };
+      }
+      battle.doAction(0);
+    }
+    assert.fail("không tới lượt pet trái");
+  }
+  const full = (a, d) => { a.fightAttr[2] = 1000; d.fightAttr[2] = 800; };
+  const empty = (a, d) => { a.fightAttr[2] = 0; d.fightAttr[2] = 800; };
+  const mar = "source-25-22";
+  const ultBase = cast(mar, {}, 225420, full), ult = cast(mar, { [mar]: ["source-25-22-bt-4-1"] }, 225420, full);
+  assert.ok(!ultBase.charm && !ultBase.xhp && ultBase.mp > 800);
+  assert.ok(ult.charm && ult.xhp && ult.mp < 100);
+  assert.ok(cast(mar, { [mar]: ["source-25-22-bt-1-1"] }, 225423, full).mp < 100);
+  assert.ok(cast(mar, {}, 225423, full).mp > 800);
+  assert.equal(cast(mar, { [mar]: ["source-25-22-bt-3-1"] }, 225421, empty).own - cast(mar, {}, 225421, empty).own, 300);
+  const jir = "source-25-39";
+  // Kết quả đổi Nộ −200 (20% thanh Nộ 1000) chỉ có khi chọn nhánh; Nộ còn lại lệch thêm do Nộ nhận khi bị đánh theo HP mất.
+  assert.ok(cast(jir, { [jir]: ["source-25-39-bt-3-1"] }, 214021, empty).rage.includes(-200));
+  assert.ok(!cast(jir, {}, 214021, empty).rage.includes(-200));
+  assert.ok(cast(jir, { [jir]: ["source-25-39-bt-4-1"] }, 214020, full).charm);
+  assert.ok(!cast(jir, {}, 214020, full).charm);
+  assert.ok(cast("source-25-64", { "source-25-64": ["source-25-64-bt-1-2"] }, 230663, full).confusion);
 });

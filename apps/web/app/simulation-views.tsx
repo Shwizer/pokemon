@@ -126,9 +126,9 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
       {game&&(()=>{
         const rows=[...new Set([...left,...right])].map(id=>data.profiles.find(p=>p.id===id)).filter((p):p is NonNullable<typeof p>=>!!p&&!gameEligibility(p)&&gameBranchSlots(p).length>0);
         if (!rows.length) return null;
-        const labels=["Skill 1","Skill 2","Skill 3","Nộ"];
+        const labels=["Đặc tính","Skill 1","Skill 2","Skill 3","Nộ"];
         return <div className="table-wrap"><table aria-label="Nhánh Đột phá">
-          <caption>Nhánh Đột phá v1.0 · áp lên kỹ năng game của ô phần khác kỹ năng gốc (uy lực, hệ, hồi chiêu, loại sát thương); hiệu ứng mô tả bằng chữ và Đặc tính chưa áp</caption>
+          <caption>Nhánh Đột phá v1.0 · áp lên kỹ năng game của ô phần khác kỹ năng gốc (uy lực, hệ, hồi chiêu, loại sát thương) và hiệu ứng chữ có trong bảng đối chiếu; phần mô tả còn lại liệt kê trong ghi chú</caption>
           <thead><tr><th>Pokémon</th>{labels.map(l=><th key={l}>{l}</th>)}</tr></thead>
           <tbody>{rows.map(profile=>{const slots=gameBranchSlots(profile);
             return <tr key={profile.id}><th>{displayPokemonName(profile.name)}</th>{labels.map(label=>{const slot=slots.find(s=>s.label===label);
