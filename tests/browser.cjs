@@ -62,7 +62,7 @@ async function run() {
     assert.deepEqual(await names(),[...initialNames].sort((a,b)=>b.localeCompare(a,"vi")));
     await page.goto(origin+"/#dex/source-25-46");
     await page.getByRole("heading",{name:"Quái vật biển cả",exact:true}).waitFor();
-    await page.getByText("Chưa có bộ kỹ năng trong Unified",{exact:true}).waitFor();
+    await page.locator(".detail-head").getByText(/^Lõi game · (dữ liệu game|kỹ năng repo)$/).waitFor();
     await page.locator(".detail-head").getByText("Băng",{exact:true}).waitFor();
     await page.goto(origin+"/#dex/unown");
     await page.getByRole("heading",{name:"Vua Tháp Pha Lê",exact:true}).waitFor();
@@ -75,12 +75,12 @@ async function run() {
     await page.getByRole("link",{name:"Quản lý đội hình",exact:true}).click();
     const teams=page.locator(".roster-results section");
     await teams.first().waitFor();
-    assert.equal(await teams.count(),6);
-    assert.equal(await page.locator(".roster-loan").count(),0);
-    await page.getByText("Các dạng chưa đủ coverage",{exact:true}).click();
-    await page.getByRole("link",{name:"Quái vật biển cả",exact:true}).waitFor();
+    // Benchmark và Tối ưu chạy trong lõi game: 91 hồ sơ, 31 đội, đội cuối mượn 2 thành viên.
+    assert.equal(await teams.count(),31);
+    assert.equal(await page.locator(".roster-loan").count(),2);
+    await page.getByText(/^91 dạng chạy được trong lõi game game-core-/).waitFor();
     await page.getByRole("button",{name:"Tạo đội",exact:true}).click();
-    assert.equal(await teams.count(),7);
+    assert.equal(await teams.count(),32);
     await teams.last().getByRole("button",{name:"Xóa đội",exact:true}).click();
     const first=teams.first();
     await first.getByLabel("Tên đội").fill("Paldea kiểm thử");
@@ -92,14 +92,13 @@ async function run() {
 
     await page.getByRole("link",{name:"Benchmark & Ranking",exact:true}).click();
     await page.getByText("Chưa benchmark.",{exact:true}).waitFor();
-    await page.getByText("Giải tham chiếu · 18 dạng Level 1",{exact:true}).waitFor();
-    await page.getByText(/Benchmark chính đang khóa.*0 hiện có/).waitFor();
-    await page.getByText(/reference-v41.*F₀ = 150, r = 25%, k = 7\/15.*chưa xác minh/).waitFor();
-    await page.getByText(/Nộ theo mô hình.*hai trận đảo phe/).waitFor();
+    await page.getByText(/^Lõi game game-core-.*91 Pokémon đủ điều kiện · 31 đội · 465 cặp/).waitFor();
+    await page.getByText(/Trận theo mã client game.*Không có trận hòa.*hai trận đảo phe/).waitFor();
     assert.equal(await page.getByRole("table").count(),0);
     const start=page.getByRole("button",{name:"Chạy Benchmark",exact:true});
     const progress=page.getByRole("progressbar",{name:"Tiến độ benchmark"});
     assert.equal(await page.getByLabel("Số trận mỗi cặp").inputValue(),"1000");
+    await page.getByLabel("Số trận mỗi cặp").fill("20");
     await page.getByLabel("Số worker").fill("2");
     await start.click();
     await progress.waitFor();
@@ -107,23 +106,23 @@ async function run() {
     await page.getByRole("button",{name:"Tạm dừng",exact:true}).click();
     await page.getByRole("status").filter({hasText:"Đã tạm dừng"}).waitFor();
     const partial=await checkpoint(page);
-    assert.ok(partial.completed>0&&partial.completed<15000);
+    assert.ok(partial.completed>0&&partial.completed<9300);
     await page.reload();
     await page.getByRole("button",{name:"Tiếp tục",exact:true}).waitFor();
     assert.equal((await checkpoint(page)).completed,partial.completed);
     await page.getByLabel("Số worker").fill("2");
     await page.getByRole("button",{name:"Tiếp tục",exact:true}).click();
     const complete=page.getByRole("status").filter({hasText:"Benchmark đã hoàn thành."});
-    await complete.waitFor({timeout:60000});
+    await complete.waitFor({timeout:120000});
     const result=await checkpoint(page);
-    assert.equal(result.completed,15000);
+    assert.equal(result.completed,9300);
     assert.ok(result.done.every(Boolean));
-    console.log(`Chromium: 15000 games, two workers, ${Math.round(result.activeMs)} ms active, ${Math.round(result.completed/(result.activeMs/1000))} games/s.`);
+    console.log(`Chromium: 9300 game-core games, two workers, ${Math.round(result.activeMs)} ms active, ${Math.round(result.completed/(result.activeMs/1000))} games/s.`);
     const standings=page.getByRole("table",{name:"Bảng điểm vòng tròn"});
     await standings.waitFor();
-    assert.equal(await standings.locator("tbody tr").count(),6);
+    assert.equal(await standings.locator("tbody tr").count(),31);
     const matrix=page.getByRole("table",{name:"Ma trận tỷ lệ thắng"});
-    assert.equal(await matrix.getByRole("button").count(),30);
+    assert.equal(await matrix.getByRole("button").count(),930);
     await matrix.getByRole("button").first().click();
     await page.getByText(/Số lần được ưu tiên khi hòa Speed mở màn/).waitFor();
 
@@ -133,17 +132,17 @@ async function run() {
     await page.getByLabel("Số trận mỗi cặp").fill("2");
     await page.getByLabel("Số worker").fill("2");
     await start.click();
-    await complete.waitFor({timeout:60000});
+    await complete.waitFor({timeout:120000});
     const solo=await checkpoint(page,"benchmark-solo");
-    assert.equal(solo.completed,306);
-    assert.equal(solo.teams.length,18);
+    assert.equal(solo.completed,8190);
+    assert.equal(solo.teams.length,91);
     assert.ok(solo.teams.every(team=>team.members.length===1));
     await page.getByRole("heading",{name:"Ranking cá nhân 1v1"}).waitFor();
-    assert.equal(await standings.locator("tbody tr").count(),18);
+    assert.equal(await standings.locator("tbody tr").count(),91);
     assert.equal((await checkpoint(page)).runId,result.runId);
     await page.getByRole("button",{name:"Đội hình 3v3",exact:true}).click();
     await standings.waitFor();
-    assert.equal(await standings.locator("tbody tr").count(),6);
+    assert.equal(await standings.locator("tbody tr").count(),31);
     await page.getByRole("button",{name:"Cá nhân 1v1",exact:true}).click();
     await page.getByRole("heading",{name:"Ranking cá nhân 1v1"}).waitFor();
     assert.equal((await checkpoint(page,"benchmark-solo")).runId,solo.runId);
@@ -152,12 +151,12 @@ async function run() {
 
     let single;
     for (const workers of ["1","2"]) {
-      await page.getByLabel("Số trận mỗi cặp").fill("20");
+      await page.getByLabel("Số trận mỗi cặp").fill("2");
       await page.getByLabel("Số worker").fill(workers);
       await start.click();
-      await complete.waitFor();
+      await complete.waitFor({timeout:120000});
       const state=await checkpoint(page);
-      assert.equal(state.completed,300);
+      assert.equal(state.completed,930);
       if (workers==="1") single=state.pairs;
       else assert.deepEqual(state.pairs,single);
     }
@@ -192,7 +191,7 @@ async function run() {
     await page.getByRole("button",{name:"Chốt đội hình",exact:true}).click();
     await page.getByRole("status").filter({hasText:"Đã chốt đội hình."}).waitFor();
     await page.getByRole("link",{name:"Benchmark & Ranking",exact:true}).click();
-    await page.getByText(/Giải đấu tùy chỉnh · AI Chiến thuật/).waitFor();
+    await page.getByText(/Giải đấu tùy chỉnh · AI của game/).waitFor();
     await page.getByLabel("Số trận mỗi cặp").fill("20");
     await start.click();
     await complete.waitFor();
@@ -201,11 +200,21 @@ async function run() {
 
     await page.getByRole("link",{name:"Mô phỏng trận đấu",exact:true}).click();
     await page.getByLabel("Đội mẫu Đội B").selectOption("galar");
-    await page.getByLabel("Đạo cụ",{exact:true}).first().selectOption("ITEM-17");
+    await page.getByLabel("Số trận (seed, seed+1, …)").fill("50");
     await page.getByRole("button",{name:"Chạy mô phỏng",exact:true}).click();
     await page.getByRole("heading",{name:"Kết quả mô phỏng",exact:true}).waitFor();
+    await page.getByText("COMPLETED · 50/50 trận").waitFor();
+    await page.getByText(/Hết giới hạn lượt: \d+\/50 trận\./).waitFor();
+    await page.getByLabel("Phe công (đi trước khi hòa lượt)").selectOption("1");
+    await page.getByLabel("Số trận (seed, seed+1, …)").fill("5");
+    await page.getByRole("button",{name:"Chạy mô phỏng",exact:true}).click();
+    await page.getByText("COMPLETED · 5/5 trận").waitFor();
+    await page.getByText(/Phe công: Đội B/).first().waitFor();
+    await page.getByLabel("Phe công (đi trước khi hòa lượt)").selectOption("0");
+    await page.getByLabel("Đạo cụ",{exact:true}).first().selectOption("ITEM-17");
+    await page.getByRole("button",{name:"Chạy mô phỏng",exact:true}).click();
+    await page.getByText(/Đạo cụ .*Power-Storage Dragon Claw/).first().waitFor();
     await page.getByRole("button",{name:"Xem replay mẫu"}).click();
-    await page.getByText(/Nhật ký trận và thay đổi chỉ số/).waitFor();
     await page.getByRole("button",{name:"Tiếp",exact:true}).click();
     await page.getByRole("heading",{name:/^Lượt 2 /}).waitFor();
     await page.reload();
@@ -239,13 +248,13 @@ async function run() {
     });
     await fallback.goto(origin+"/#team-rank");
     await fallback.getByText("Chưa benchmark.",{exact:true}).waitFor();
-    await fallback.getByLabel("Số trận mỗi cặp").fill("20");
+    await fallback.getByLabel("Số trận mỗi cặp").fill("2");
     await fallback.getByLabel("Số worker").fill("2");
     await fallback.getByRole("button",{name:"Chạy Benchmark",exact:true}).click();
-    await fallback.getByRole("status").filter({hasText:"Benchmark đã hoàn thành."}).waitFor();
+    await fallback.getByRole("status").filter({hasText:"Benchmark đã hoàn thành."}).waitFor({timeout:120000});
     assert.equal(await fallback.evaluate(()=>window.workerAttempts),3);
-    assert.equal((await checkpoint(fallback)).completed,300);
-    console.log("Browser passed: catalog, locked optimizer, 15k games with pause and reload, worker equivalence and fallback, matrix, stale data, custom tournament with gear, equipped replay, mobile and no API.");
+    assert.equal((await checkpoint(fallback)).completed,930);
+    console.log("Browser passed: catalog, locked game-core optimizer, 9300 game-core games with pause and reload, worker equivalence and fallback, matrix, stale data, custom tournament with gear, equipped replay, mobile and no API.");
   } finally {await browser.close();}
 }
 run().catch(error=>{console.error(error);process.exitCode=1;});

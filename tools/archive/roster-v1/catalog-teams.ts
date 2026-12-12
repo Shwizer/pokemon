@@ -6,7 +6,7 @@ import { catalogRosterKey, type CatalogRoster } from "./catalog-league-config.ts
 import { teamProblem } from "./engine.ts";
 import { buildRosterModel } from "./roster-model.ts";
 import { effectiveness } from "../../../apps/web/app/research/type-chart.ts";
-import { teamSynergies } from "../../../apps/web/app/research/unified/team-synergy.ts";
+import { teamSynergies } from "../../../apps/web/app/research/league/team-synergy.ts";
 
 export type TeamEvidence={
   kind:"named"|"typed"|"conditional"|"support";

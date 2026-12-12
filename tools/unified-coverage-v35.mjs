@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 
+// Lưu trữ: kiểm toán này đo công thức nghiên cứu F₀/K của engine ≤ v4.1. Engine game-2024-09-14 đã thay công thức đó,
+// nên công cụ chỉ chạy đúng tại commit cfb9d11 (trước khi thay engine). Mã được giữ nguyên để đối chiếu.
+throw new Error("unified-coverage-v35.mjs là kiểm toán lưu trữ của công thức F₀/K (engine ≤ v4.1). Chạy tại commit cfb9d11: git worktree add ../pokemon-v41 cfb9d11 && cd ../pokemon-v41 && node tools/unified-coverage-v35.mjs --check");
+
 const path=new URL("../reports/combat-v3.5/",import.meta.url);
 const old=new URL("../reports/combat-v3.4/coverage.json",import.meta.url);
 const baseline=JSON.parse(readFileSync(old));

@@ -5,9 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import type { Catalog } from "./data";
 import { useLiveSetup } from "./live-setup";
 import { GearFields } from "./gear-fields";
-import { eligibility, LIVE_ENGINE, liveDataHash, prepareLineups, type LiveTeam, type TournamentMode } from "./research/unified/live-model";
-import { optimizeInWorker } from "./research/unified/live-pool";
-import { teamSynergies, typedAssists } from "./research/unified/team-synergy";
+import { liveDataHash, prepareLineups, type LiveTeam, type TournamentMode } from "./research/league/live-model";
+import { LEAGUE_ENGINE, leagueEligibility } from "./research/game/league";
+import { optimizeInWorker } from "./research/league/live-pool";
+import { teamSynergies, typedAssists } from "./research/league/team-synergy";
 import { loadCatalog, saveLiveTeams } from "./storage";
 
 export function LiveTeamView({data,onCatalog}:{data:Catalog;onCatalog:(data:Catalog)=>void}) {
@@ -23,12 +24,12 @@ export function LiveTeamView({data,onCatalog}:{data:Catalog;onCatalog:(data:Cata
     if (!setup) return;
     setTeams(setup.saved?.teams??setup.initial);
     setMode(setup.saved?.mode??"dex");
-    setSavedHash(setup.saved?(setup.saved.engine===LIVE_ENGINE?setup.saved.dataHash:"outdated"):setup.hash);
+    setSavedHash(setup.saved?(setup.saved.engine===LEAGUE_ENGINE?setup.saved.dataHash:"outdated"):setup.hash);
   },[setup]);
   useEffect(()=>()=>{const job=work.current;work.current=null;job?.stop?.();},[]);
 
   const available=new Map(roster.map(profile=>[profile.id,profile]));
-  const excluded=data.profiles.filter(profile=>!profile.archiveOnly&&eligibility(profile));
+  const excluded=data.profiles.filter(profile=>!profile.archiveOnly&&leagueEligibility(profile));
   const homes=new Map<string,string>();
   const stale=Boolean(setup&&savedHash&&setup.hash!==savedHash);
   function change(next:LiveTeam[]) {setTeams(next);setStatus("");setError("");}
@@ -57,7 +58,7 @@ export function LiveTeamView({data,onCatalog}:{data:Catalog;onCatalog:(data:Cata
         selected=result.teams;
         description=` ${result.games} trận, sàng lọc ${result.screened} phương án, đối chứng ${result.confirmed}, giữ ${result.swaps} lượt cải thiện.`;
       }
-      await saveLiveTeams({id:"teams",dataHash:hash,engine:LIVE_ENGINE,teams:selected,mode:targetMode});
+      await saveLiveTeams({id:"teams",dataHash:hash,engine:LEAGUE_ENGINE,teams:selected,mode:targetMode});
       if (work.current!==job) return;
       setTeams(selected);setSavedHash(hash);setMode(targetMode);setStatus(`Đã chốt đội hình.${description}`);
     } catch (problem) {
@@ -70,9 +71,10 @@ export function LiveTeamView({data,onCatalog}:{data:Catalog;onCatalog:(data:Cata
   return <>
     <header className="page-heading"><h1>Quản lý đội hình</h1><p>Chốt đội 3v3 để dùng trong benchmark.</p></header>
     <section className="panel pad">
-      <p><strong>{roster.length} dạng {referenceOnly?"trong đối chứng Phase 2":"đủ điều kiện benchmark chính"}</strong> · {excluded.length} dạng chưa thực thi</p>
-      <details><summary>Các dạng chưa đủ coverage</summary><ul className="readable">
-        {excluded.map(profile=><li key={profile.id}><a href={`#dex/${profile.id}`}>{displayPokemonName(profile.name)}</a> · {eligibility(profile)}</li>)}
+      <p><strong>{roster.length} dạng chạy được trong lõi game {LEAGUE_ENGINE}</strong> · {excluded.length} dạng chưa chạy được</p>
+      <p className="muted">Tối ưu đội hình chấm điểm bằng trận trong lõi game (AI của game, Cộng hưởng theo game, đạo cụ theo build) với các đội tham chiếu.</p>
+      <details><summary>Các dạng chưa chạy được trong lõi game</summary><ul className="readable">
+        {excluded.map(profile=><li key={profile.id}><a href={`#dex/${profile.id}`}>{displayPokemonName(profile.name)}</a> · {leagueEligibility(profile)}</li>)}
       </ul></details>
       <label className="field spaced">Chế độ giải<select value={mode} disabled={busy||!setup||!teams} onChange={e=>{
         setMode(e.target.value==="custom"?"custom":"dex");setStatus("");setError("");

@@ -1,5 +1,5 @@
 import { displayCombatText } from "./display-terms";
-import { amplifiers, equipment, itemFits, type AmplifierId, type GearBuild, type ItemId } from "./research/unified/equipment";
+import { amplifiers, equipment, itemFits, type AmplifierId, type GearBuild, type ItemId } from "./research/equipment";
 
 export function GearFields({profile,build,disabled,onChange}:{profile:string;build?:GearBuild;disabled:boolean;
   onChange:(gear:GearBuild|undefined)=>void}) {

@@ -24,14 +24,14 @@ Mỗi dòng liên kết một hiệu ứng/kỹ năng được catalog định d
 | --- | --- | --- | --- |
 | Turboblaze (Đặc tính) | [base:159](../../apps/web/public/catalog/base.md#L159) | Partial | Logic trong opening.ts hoặc Battle.start; chi tiết theo bảng 68 mã. |
 | Dragon Roar | [base:160](../../apps/web/public/catalog/base.md#L160) | Partial | CRIT 100, roar |
-| Glaciate | [base:161](../../apps/web/public/catalog/base.md#L161) | Partial | CRIT 50 |
-| Fusion Flare | [base:162](../../apps/web/public/catalog/base.md#L162) | Partial | CRIT 90 |
+| Glaciate | [base:161](../../apps/web/public/catalog/base.md#L161) | Partial | CRIT 50, kyurem-glaciate |
+| Fusion Flare | [base:162](../../apps/web/public/catalog/base.md#L162) | Partial | CRIT 90, fusion |
 | Ice Burn | [base:163](../../apps/web/public/catalog/base.md#L163) | Partial | CRIT 80, kyurem-ult |
 | Overclocking | [base:164](../../apps/web/public/catalog/base.md#L164) | Partial | Logic trong opening.ts hoặc Battle.start; chi tiết theo bảng 68 mã. |
 | Bright Resonant | [base:165](../../apps/web/public/catalog/base.md#L165) | Partial | Logic trong opening.ts hoặc Battle.start; chi tiết theo bảng 68 mã. |
 | Explosive Force III | [base:166](../../apps/web/public/catalog/base.md#L166) | Missing | Hiệu ứng nguồn chưa có logic tương ứng. |
 | White Light X | [base:167](../../apps/web/public/catalog/base.md#L167) | Missing | Hiệu ứng nguồn chưa có logic tương ứng. |
-| Infinite Red | [base:168](../../apps/web/public/catalog/base.md#L168) | Partial | CRIT 10, CRIT 10 |
+| Infinite Red | [base:168](../../apps/web/public/catalog/base.md#L168) | Partial | CRIT 10, CRIT 10, kyurem-infinite |
 | Resonant Power | [base:169](../../apps/web/public/catalog/base.md#L169) | Partial | Hệ số ST có test G8; Kháng bạo/Né chưa có thuật toán. |
 
 ## Black Kyurem
@@ -40,14 +40,14 @@ Mỗi dòng liên kết một hiệu ứng/kỹ năng được catalog định d
 | --- | --- | --- | --- |
 | Teravolt (Đặc tính) | [base:177](../../apps/web/public/catalog/base.md#L177) | Partial | Logic trong opening.ts hoặc Battle.start; chi tiết theo bảng 68 mã. |
 | Dragon Roar | [base:178](../../apps/web/public/catalog/base.md#L178) | Partial | DAM 100, roar |
-| Glaciate | [base:179](../../apps/web/public/catalog/base.md#L179) | Partial | DAM 50 |
-| Fusion Bolt | [base:180](../../apps/web/public/catalog/base.md#L180) | Partial | DAM 90 |
+| Glaciate | [base:179](../../apps/web/public/catalog/base.md#L179) | Partial | DAM 50, kyurem-glaciate |
+| Fusion Bolt | [base:180](../../apps/web/public/catalog/base.md#L180) | Partial | DAM 90, fusion |
 | Freeze Shock | [base:181](../../apps/web/public/catalog/base.md#L181) | Partial | DAM 90, kyurem-ult |
 | Overclocking | [base:182](../../apps/web/public/catalog/base.md#L182) | Partial | Logic trong opening.ts hoặc Battle.start; chi tiết theo bảng 68 mã. |
 | Black Resonant | [base:183](../../apps/web/public/catalog/base.md#L183) | Partial | Logic trong opening.ts hoặc Battle.start; chi tiết theo bảng 68 mã. |
 | Explosive Force III | [base:184](../../apps/web/public/catalog/base.md#L184) | Missing | Hiệu ứng nguồn chưa có logic tương ứng. |
 | Dark Shadow X | [base:185](../../apps/web/public/catalog/base.md#L185) | Missing | Hiệu ứng nguồn chưa có logic tương ứng. |
-| Infinite Blue | [base:186](../../apps/web/public/catalog/base.md#L186) | Partial | DAM 10, DAM 10 |
+| Infinite Blue | [base:186](../../apps/web/public/catalog/base.md#L186) | Partial | DAM 10, DAM 10, kyurem-infinite |
 | Resonant Power | [base:187](../../apps/web/public/catalog/base.md#L187) | Partial | Hệ số ST có test G8; Kháng bạo/Né chưa có thuật toán. |
 
 ## Unova Kyurem
@@ -57,8 +57,8 @@ Mỗi dòng liên kết một hiệu ứng/kỹ năng được catalog định d
 | Glaciate | [base:203](../../apps/web/public/catalog/base.md#L203) | Partial | Logic trong opening.ts hoặc Battle.start; chi tiết theo bảng 68 mã. |
 | Unova Dragon | [base:204](../../apps/web/public/catalog/base.md#L204) | Full | Logic trong opening.ts hoặc Battle.start; chi tiết theo bảng 68 mã. |
 | Strongest Dragon | [base:205](../../apps/web/public/catalog/base.md#L205) | Partial | Logic trong opening.ts hoặc Battle.start; chi tiết theo bảng 68 mã. |
-| Volt Flame | [base:213](../../apps/web/public/catalog/base.md#L213) | Partial | DAM 90, CRIT 90 |
-| Outrage Blade | [base:214](../../apps/web/public/catalog/base.md#L214) | Partial | DAM 80, CRIT 80 |
+| Volt Flame | [base:213](../../apps/web/public/catalog/base.md#L213) | Partial | DAM 90, CRIT 90, volt-flame |
+| Outrage Blade | [base:214](../../apps/web/public/catalog/base.md#L214) | Partial | DAM 80, CRIT 80, outrage-blade |
 | Sheer Frozen | [base:215](../../apps/web/public/catalog/base.md#L215) | Partial | DAM 60, CRIT 60, sheer |
 | 0 Degree·Glaciate | [base:216](../../apps/web/public/catalog/base.md#L216) | Partial | DAM 100, CRIT 100, hp-self 0.2, hp-self 0.2, zero |
 
@@ -203,7 +203,7 @@ Mỗi dòng liên kết một hiệu ứng/kỹ năng được catalog định d
 | Kỹ năng hoặc nội tại | Nguồn | Trạng thái | Chi tiết |
 | --- | --- | --- | --- |
 | Neuroforce (Bị) — đặc tính | [base:1879](../../apps/web/public/catalog/base.md#L1879) | Partial | Logic trong opening.ts hoặc Battle.start; chi tiết theo bảng 68 mã. |
-| Outrage | [base:1880](../../apps/web/public/catalog/base.md#L1880) | Partial | DAM 50, CRIT 50, seal |
+| Outrage | [base:1880](../../apps/web/public/catalog/base.md#L1880) | Partial | DAM 50, CRIT 50, necro-seal |
 | Moongeist Beam | [base:1881](../../apps/web/public/catalog/base.md#L1881) | Partial | DAM 55 |
 | Sunsteel Strike | [base:1882](../../apps/web/public/catalog/base.md#L1882) | Partial | DAM 60 |
 | Light That Burns the Sky — Nộ dự kiến | [base:1883](../../apps/web/public/catalog/base.md#L1883) | Partial | DAM 100, CRIT 100 |
@@ -216,7 +216,7 @@ Mỗi dòng liên kết một hiệu ứng/kỹ năng được catalog định d
 | --- | --- | --- | --- |
 | Prism Armor (Bị) — đặc tính | [base:1899](../../apps/web/public/catalog/base.md#L1899) | Partial | Logic trong opening.ts hoặc Battle.start; chi tiết theo bảng 68 mã. |
 | Photon Geyser | [base:1900](../../apps/web/public/catalog/base.md#L1900) | Full | DAM 50, photon |
-| Mirror Light | [base:1901](../../apps/web/public/catalog/base.md#L1901) | Partial | DAM 70 |
+| Mirror Light | [base:1901](../../apps/web/public/catalog/base.md#L1901) | Partial | DAM 70, necro-afflicted |
 | Psycho Cut | [base:1902](../../apps/web/public/catalog/base.md#L1902) | Partial | DAM 55, psycho |
 | Searing Sunraze Smash — Nộ (đã xác nhận) | [base:1903](../../apps/web/public/catalog/base.md#L1903) | Partial | DAM 150, purge |
 | Bờm Hoàng Hôn | [base:1904](../../apps/web/public/catalog/base.md#L1904) | Partial | Logic trong opening.ts hoặc Battle.start; chi tiết theo bảng 68 mã. |
@@ -230,7 +230,7 @@ Mỗi dòng liên kết một hiệu ứng/kỹ năng được catalog định d
 | Photon Geyser | [base:1921](../../apps/web/public/catalog/base.md#L1921) | Full | CRIT 50, photon |
 | Shadow Claw | [base:1922](../../apps/web/public/catalog/base.md#L1922) | Partial | CRIT 70, purge |
 | Psycho Cut | [base:1923](../../apps/web/public/catalog/base.md#L1923) | Partial | CRIT 55, psycho |
-| Menacing Moonraze Maelstrom — Nộ dự kiến | [base:1924](../../apps/web/public/catalog/base.md#L1924) | Partial | CRIT 150 |
+| Menacing Moonraze Maelstrom — Nộ dự kiến | [base:1924](../../apps/web/public/catalog/base.md#L1924) | Partial | CRIT 150, necro-afflicted |
 | Cánh Bình Minh | [base:1925](../../apps/web/public/catalog/base.md#L1925) | Partial | Logic trong opening.ts hoặc Battle.start; chi tiết theo bảng 68 mã. |
 | Thừa Ảnh | [base:1926](../../apps/web/public/catalog/base.md#L1926) | Full | Logic trong opening.ts hoặc Battle.start; chi tiết theo bảng 68 mã. |
 

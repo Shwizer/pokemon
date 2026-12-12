@@ -2,15 +2,16 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { Catalog } from "./data";
-import { benchmarkRoster } from "./research/unified/coverage-tier";
-import { automaticTeams } from "./research/unified/live-optimizer";
-import { eligibleProfiles, liveDataHash, soloTeams } from "./research/unified/live-model";
+import { leagueRoster } from "./research/game/league";
+import { automaticTeams } from "./research/league/live-optimizer";
+import { liveDataHash, soloTeams } from "./research/league/live-model";
 import { readLiveTeams } from "./storage";
 
 export function useLiveSetup(data:Catalog,solo=false) {
-  const ready=useMemo(()=>benchmarkRoster(data.profiles),[data.profiles]);
+  // Benchmark và Tối ưu chạy trong lõi game: mọi hồ sơ chạy được trong lõi game đều vào roster.
+  const roster=useMemo(()=>leagueRoster(data.profiles),[data.profiles]);
+  const ready=roster;
   const referenceOnly=ready.length<(solo?2:4);
-  const roster=useMemo(()=>referenceOnly?eligibleProfiles(data.profiles):ready,[data.profiles,ready,referenceOnly]);
   const [setup,setSetup]=useState<{
     catalog:Catalog;hash:string;saved:Awaited<ReturnType<typeof readLiveTeams>>;initial:ReturnType<typeof automaticTeams>;
   }>();

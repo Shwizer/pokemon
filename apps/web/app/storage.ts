@@ -1,9 +1,7 @@
 import { catalogUrl, equipmentHashUrl, Catalog, Job } from "./data";
 import { applyLiveProfile } from "./profile-confirmations";
-import { eligibleProfiles, LIVE_ENGINE, LIVE_LIMITS } from "./research/unified/live-model";
-import { skillKit } from "./research/unified/skills";
-import { accumulateBatch, type LeagueBatch, type LiveCheckpoint } from "./research/unified/live-bench";
-import type { LiveTeam, TournamentMode } from "./research/unified/live-model";
+import { accumulateBatch, type LeagueBatch, type LiveCheckpoint } from "./research/league/live-bench";
+import type { LiveTeam, TournamentMode } from "./research/league/live-model";
 
 type Review = {id:string; state:"OPEN"|"REVIEWED"; note:string; revision:number};
 type Loadout = {id:string; choices:Record<string, string>};
@@ -69,11 +67,16 @@ export async function loadCatalog(fresh=false): Promise<Catalog> {
     // Static data is still usable if browser storage is unavailable.
   }
   const lookup = new Map(reviews.map(r=>[r.id,r]));
-  const profiles=Object.fromEntries(eligibleProfiles(doc.profiles).map(profile=>{
-    const kit=skillKit(profile,undefined,true,true);
-    return [profile.id,{source:profile.source.section,moves:kit.map(skill=>skill.name)}];
-  }));
-  return {...doc, engine:{version:LIVE_ENGINE, assumptions:[...LIVE_LIMITS],profiles},
+  // Lõi game nạp động để bộ dữ liệu trận (battle-kit.json) không vào gói tải đầu.
+  const {GAME_CORE_VERSION,gameCoreNotes,gameCoverage,gameEligibility}=await import("./research/game/adapter");
+  const profiles:Catalog["engine"]["profiles"]={}, excluded:Catalog["engine"]["excluded"]={};
+  for (const profile of doc.profiles) {
+    const reason=gameEligibility(profile);
+    if (reason) {excluded[profile.id]=reason;continue;}
+    const {source,moves}=gameCoverage(profile);
+    profiles[profile.id]={source:profile.source.section,origin:source,moves};
+  }
+  return {...doc, engine:{version:GAME_CORE_VERSION, assumptions:[...gameCoreNotes],profiles,excluded},
     issues:doc.issues.map(issue=>{
       const saved = lookup.get(`${doc.documents.base.version}:${issue.id}`);
       return {...issue, note:saved?.note??null, revision:saved?.revision??0,
