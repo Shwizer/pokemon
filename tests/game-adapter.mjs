@@ -484,3 +484,25 @@ test("nhánh Đột phá: hiệu ứng chữ và Đặc tính theo bảng đối
   assert.ok(!cast(jir, {}, 214020, full).charm);
   assert.ok(cast("source-25-64", { "source-25-64": ["source-25-64-bt-1-2"] }, 230663, full).confusion);
 });
+
+test("phe công chọn được: Đội B làm phe công = trận đảo phe của lõi, kết quả và khóa vẫn theo Đội A/Đội B", () => {
+  const base = { left: ["zacian", "source-25-39"], right: ["miraidon", "source-25-22"], count: 6, seed: 40, scale: 1, strategy: "balanced", mode: "diagnostic",
+    engine: "game-core", gear: { "0:zacian": { item: "ITEM-02" }, "1:miraidon": { item: "ITEM-17" } } };
+  const a = runGameBatch(catalog.profiles, "2.0", base, () => {});
+  const b = runGameBatch(catalog.profiles, "2.0", { ...base, openingSide: 1 }, () => {});
+  assert.match(a.assumptions.join(" "), /Phe công: Đội A/);
+  assert.match(b.assumptions.join(" "), /Phe công: Đội B/);
+  // Đội B công: từng trận bằng runGameBattle(Đội B, Đội A) với đạo cụ đổi khóa phe.
+  let rightWins = 0;
+  for (let t = 0; t < base.count; t++) {
+    const r = runGameBattle(base.right.map(by), base.left.map(by), base.seed + t, 1000, undefined, {}, {},
+      { gear: { "1:zacian": { item: "ITEM-02" }, "0:miraidon": { item: "ITEM-17" } } });
+    if (r.winner === "left") rightWins++;
+  }
+  assert.equal(b.counts.right, rightWins);
+  assert.equal(b.counts.left + b.counts.right, base.count);
+  assert.deepEqual(Object.keys(b.meanTotals).sort(), Object.keys(a.meanTotals).sort());
+  assert.ok(b.example.events.every(e => /^[01]:0:/.test(e.actor)));
+  assert.ok(b.example.events.some(e => e.actor.startsWith("1:0:")));
+  assert.throws(() => runGameBatch(catalog.profiles, "2.0", { ...base, openingSide: 2 }, () => {}));
+});

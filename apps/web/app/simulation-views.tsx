@@ -44,7 +44,7 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
         ?{left,right,count,seed,scale:1,strategy:"balanced",mode:"diagnostic",engine:"game-core",
           breakthrough:Object.fromEntries([...new Set([...left,...right])].filter(id=>(breakthrough[id]??1)!==1).map(id=>[id,breakthrough[id]])),
           branches:Object.fromEntries([...new Set([...left,...right])].map(id=>[id,Object.values(branches[id]??{}).filter(Boolean)]).filter(([,list])=>list.length)),
-          gear:selectedGear,resonance}
+          gear:selectedGear,resonance,...(openingSide?{openingSide}:{})}
         :{left,right,count:1,seed,scale:1,strategy:"balanced",profile:LIVE_PROFILE,
           variants:selectedVariants,gear:selectedGear,openingSide,mode:"diagnostic"};
       const task=prepareRun(data,request);
@@ -105,10 +105,10 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
       })}</div>
       <div className="split spaced">
         <label className="field">Seed<input type="number" min="0" max={2**32-1} required value={seed} onChange={e=>setSeed(Number(e.target.value))}/></label>
-        {game?<label className="field">Số trận (seed, seed+1, …; Đội A là phe công)<input type="number" min="1" max="1000" required value={count} onChange={e=>setCount(Number(e.target.value))}/></label>
-        :<label className="field">Ưu tiên khi hòa Speed mở màn<select value={openingSide} onChange={e=>setOpeningSide(e.target.value==="1"?1:0)}>
+        {game&&<label className="field">Số trận (seed, seed+1, …)<input type="number" min="1" max="1000" required value={count} onChange={e=>setCount(Number(e.target.value))}/></label>}
+        <label className="field">{game?"Phe công (đi trước khi hòa lượt)":"Ưu tiên khi hòa Speed mở màn"}<select value={openingSide} disabled={running} onChange={e=>setOpeningSide(e.target.value==="1"?1:0)}>
           <option value="0">Đội A</option><option value="1">Đội B</option>
-        </select></label>}
+        </select></label>
       </div>
       {game&&<label className="field"><span><input type="checkbox" checked={resonance} disabled={running} onChange={e=>setResonance(e.target.checked)}/> Cộng hưởng (kỹ năng game Resonant Power: mỗi nguồn phe địch làm pet không Cộng hưởng −500‰ Né và Kháng bạo, sát thương nhận × 1,5, nhân dồn)</span></label>}
       {game&&<div className="table-wrap"><table aria-label="Đột phá k">

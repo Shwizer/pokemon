@@ -92,7 +92,7 @@ Lỗi tìm ra khi đối chiếu: bảng khắc hệ là mảng (hệ e ở ch�
 
 ## Nối vào Lab
 
-`apps/web/app/research/game/adapter.ts` (`game-core-2024-09-14.7`) đưa hồ sơ của catalog vào lõi trận và là engine mặc định của mục Mô phỏng (chọn ở **Lõi trận**; Unified vẫn còn). Đội A là phe công, đội B là phe thủ. Trận thứ i dùng seed + i. Hết 1.000 hành động thì phe thủ thắng, giống `isAttackerWin` của game, nên không có hòa.
+`apps/web/app/research/game/adapter.ts` (`game-core-2024-09-14.7`) đưa hồ sơ của catalog vào lõi trận và là engine mặc định của mục Mô phỏng (chọn ở **Lõi trận**; Unified vẫn còn). Mặc định Đội A là phe công, đội B là phe thủ; ô **Phe công (đi trước khi hòa lượt)** cho Đội B làm phe công (`RunRequest.openingSide = 1`): lõi chạy trận đảo phe, kết quả, thống kê, replay và đạo cụ vẫn theo Đội A/Đội B. Phe công đứng trước trong danh sách lập lịch nên đi trước khi hòa thời điểm hành động, và thua khi hết giới hạn lượt. Đây là bản lõi game của "ưu tiên khi hòa Speed mở màn" của Unified; Unified vẫn giữ ô cũ. Trận thứ i dùng seed + i. Hết 1.000 hành động thì phe thủ thắng, giống `isAttackerWin` của game, nên không có hòa.
 
 - Mọi hồ sơ dùng chỉ số vào trận theo [công thức dưới đây](#chỉ-số-vào-trận). Pet có trong game (90 hồ sơ) lấy Hit, Dodge, CritX, Tness, hệ, bộ kỹ năng cấp 50 và AI của game; các trường này giống fixture đối chiếu.
 - Archaludon (chỉ có trong repo) thành pet của lõi: Hit/Dodge/CritX/Tness mặc định của `combatBaseline`, hệ Thép/Rồng, 5 kỹ năng và 12 buff tổng hợp (id 970001–970099, 690001–690012, 980001+, AI 99001). Hiệu ứng của repo dùng cơ chế sẵn có của game hoặc móc vào lõi (`CoreHooks`: trước/sau khi ra chiêu, khi mất HP, đầu lượt).
@@ -373,8 +373,9 @@ Bản `.5` (đạo cụ theo luật repo) đo 30 seed với Miraidon ITEM-17 + A
 ## Kiểm thử và baseline
 
 - `game-core.mjs` đối chiếu 400 trận có Resonant Power với vết Lua của game (`resonance-parity.json`). `game-adapter.mjs` có 1 test Cộng hưởng (dấu, Né/Kháng bạo −500 mỗi nguồn, × 1,5 nhân dồn, pet CH miễn, tắt được) và 4 test đạo cụ (chỉ số %, uy lực theo loại công/hệ, gấp đôi khắc hệ, tăng/giảm sát thương phe ta, hồi máu, lỗi đầu vào; khiên Lustrous Orb, `20192`, độc ITEM-32 và thời gian chờ, Thần Tốc–T, Bảo Vệ–T, HealImprove); các test cơ chế Archaludon tắt Cộng hưởng để kiểm riêng Archaludon.
+- `game-adapter.mjs` có 1 test phe công: Đội B làm phe công cho kết quả bằng từng trận `runGameBattle(Đội B, Đội A)` với đạo cụ đổi khóa phe, khóa thống kê và replay giữ theo Đội A/Đội B, giá trị sai báo lỗi.
 - `game-adapter.mjs` có 4 test nhánh Đột phá: 109 nhánh (gồm 17 nhánh Đặc tính) chạy được và kit chung không đổi; bảng hiệu ứng chữ áp đủ, buff chỉnh tại chỗ chỉ thuộc một pet, hiệu ứng thêm/bỏ kiểm tra trong trận; tỉ lệ P3/P4, hệ, hồi chiêu, thành phần tổng hợp và sát thương đòn đầu theo tỉ lệ uy lực; ghi chú batch và lỗi đầu vào.
 - Đã sửa và đạt: `tests/*.mjs` (17 tệp, gồm `game-schedule.mjs`, `game-core.mjs` và `game-adapter.mjs`), `python -m unittest`, typecheck, production build.
 - Đã sinh lại: `reports/combat-phase3/necrozma-*.json`, `reports/combat-v3.4/EFFECTS.md`, `reports/combat-v4.0/opening-comparison.ndjson.gz`, `reports/archive/catalog/{experimental-ranking-v4,round-robin-v41,team-synergy-audit-v41}.json`.
 - Lưu trữ: `audit-combat-v41.mjs`, `phase3-necrozma-review.mjs`, `unified-coverage-v35.mjs`, `unified-coverage-v36.mjs` và `check-legacy-v40.sh` đo công thức F₀/K. Các công cụ này báo lỗi kèm hướng dẫn chạy tại commit `cfb9d11`. Mã của chúng vẫn được giữ.
-- `compare-unified-smoke.mjs` đã lỗi từ trước thay đổi này và chưa được sửa.
+- `compare-unified-smoke.mjs` so engine v3.4 với v3.5 và chỉ khớp tại commit `c43b3f4` (engine Unified đổi từ `802b3b6`, v3.6). Đã chạy lại tại `c43b3f4` và đạt; công cụ nay báo lỗi kèm hướng dẫn chạy tại commit đó, như các công cụ lưu trữ khác.

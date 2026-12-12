@@ -7,6 +7,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { Battle } from "../apps/web/app/research/unified/battle.ts";
 import { teamIds } from "../apps/web/app/research/unified/opening.ts";
 
+// Lưu trữ: so engine v3.4 với v3.5 trên smoke 270 trận đã ghi ở reports/combat-v3.5/smoke. Engine Unified đã đổi từ commit 802b3b6
+// (v3.6) nên vết v3.5 không còn khớp; công cụ chỉ chạy đúng tại commit c43b3f4 (đã chạy lại và đạt). Mã được giữ nguyên để đối chiếu.
+throw new Error("compare-unified-smoke.mjs là công cụ lưu trữ của Combat Engine v3.5. Chạy tại commit c43b3f4: git worktree add ../pokemon-v35 c43b3f4 && cd ../pokemon-v35 && node tools/compare-unified-smoke.mjs");
+
 const root=fileURLToPath(new URL("../",import.meta.url));
 const reports=join(root,"reports");
 const oldPath=join(reports,"combat-v3.4","smoke");

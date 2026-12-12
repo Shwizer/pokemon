@@ -200,11 +200,17 @@ async function run() {
 
     await page.getByRole("link",{name:"Mô phỏng trận đấu",exact:true}).click();
     await page.getByLabel("Đội mẫu Đội B").selectOption("galar");
-    await page.getByLabel("Số trận (seed, seed+1, …; Đội A là phe công)").fill("50");
+    await page.getByLabel("Số trận (seed, seed+1, …)").fill("50");
     await page.getByRole("button",{name:"Chạy mô phỏng",exact:true}).click();
     await page.getByRole("heading",{name:"Kết quả mô phỏng",exact:true}).waitFor();
     await page.getByText("COMPLETED · 50/50 trận").waitFor();
     await page.getByText(/Hết giới hạn lượt: \d+\/50 trận\./).waitFor();
+    await page.getByLabel("Phe công (đi trước khi hòa lượt)").selectOption("1");
+    await page.getByLabel("Số trận (seed, seed+1, …)").fill("5");
+    await page.getByRole("button",{name:"Chạy mô phỏng",exact:true}).click();
+    await page.getByText("COMPLETED · 5/5 trận").waitFor();
+    await page.getByText(/Phe công: Đội B/).first().waitFor();
+    await page.getByLabel("Phe công (đi trước khi hòa lượt)").selectOption("0");
     await page.getByLabel("Lõi trận").selectOption("unified");
     await page.getByLabel("Đạo cụ",{exact:true}).first().selectOption("ITEM-17");
     await page.getByRole("button",{name:"Chạy mô phỏng",exact:true}).click();

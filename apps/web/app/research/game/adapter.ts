@@ -220,7 +220,13 @@ export function runGameBatch(profiles: Profile[], version: string, request: RunR
     if (!Array.isArray(list) || list.some(b => typeof b !== "string")) throw new Error(`${id}: danh sách nhánh Đột phá không hợp lệ`);
   }
   const plans = branchKit([...left, ...right].map(p => gameUnit(p)), branches).plans;
-  const extra = { gear: request.gear ?? {}, resonance: request.resonance ?? true };
+  // Phe công của game (đứng trước trong danh sách lập lịch nên đi trước khi hòa thời điểm hành động): Đội A mặc định,
+  // `openingSide = 1` cho Đội B làm phe công. Kết quả, khóa thống kê và đạo cụ vẫn theo Đội A (0) / Đội B (1).
+  if (request.openingSide !== undefined && request.openingSide !== 0 && request.openingSide !== 1) throw new Error("Phe công phải là Đội A hoặc Đội B.");
+  const swap = request.openingSide === 1;
+  const flip = (key: string) => swap ? (key[0] === "0" ? "1" : "0") + key.slice(1) : key;
+  const gearIn = Object.fromEntries(Object.entries(request.gear ?? {}).map(([k, v]) => [flip(k), v]));
+  const extra = { gear: gearIn, resonance: request.resonance ?? true };
   let repoNotes: string[] = [];
   const counts = { left: 0, right: 0, draw: 0 };
   const totals: RunResult["meanTotals"] = {};
@@ -232,7 +238,8 @@ export function runGameBatch(profiles: Profile[], version: string, request: RunR
   let actions = 0, timeouts = 0;
   for (let trial = 0; trial < request.count; trial++) {
     const events: Event[] = [];
-    const outcome = runGameBattle(left, right, request.seed + trial, 1000, trial === 0 ? (battle, actor, skillId, keyOf) => {
+    const raw = runGameBattle(swap ? right : left, swap ? left : right, request.seed + trial, 1000, trial === 0 ? (battle, actor, skillId, coreKeys) => {
+      const keyOf = new Map([...coreKeys].map(([n, k]) => [n, flip(k)]));
       const targets = new Map<string, Event["targets"][number]>();
       for (const group of battle.action.resultGroup.values()) for (const r of group as Result[]) {
         if (r.changeId % 100000000 !== changeIdHP || r.changeValue >= 0) continue;
@@ -247,6 +254,7 @@ export function runGameBatch(profiles: Profile[], version: string, request: RunR
         rage: Math.round(actor.fightAttr[2] / 10), move: skillId ? names.get(skillId) ?? "#" + skillId : null,
         state: skillId ? null : "không hành động", targets: [...targets.values()] });
     } : undefined, breakthrough, branches, extra);
+    const outcome = swap ? { ...raw, winner: raw.winner === "left" ? "right" as const : "left" as const, keys: new Map([...raw.keys].map(([n, k]) => [n, flip(k)])) } : raw;
     if (trial === 0) repoNotes = outcome.notes;
     counts[outcome.winner]++;
     actions += outcome.actions;
@@ -263,7 +271,7 @@ export function runGameBatch(profiles: Profile[], version: string, request: RunR
   for (const summary of Object.values(totals)) for (const stat of Object.keys(summary)) summary[stat] /= request.count;
   return {
     counts, actionsMean: actions / request.count, leftWinInterval: wilson(counts.left, request.count),
-    assumptions: [...gameCoreNotes, ...breakthroughNotes([...left, ...right], breakthrough), ...branchNotes(plans), ...repoNotes,
+    assumptions: [...gameCoreNotes, swap ? "Phe công: Đội B (game: phe công đứng trước trong danh sách lập lịch nên đi trước khi hòa thời điểm hành động; hết giới hạn lượt thì phe thủ thắng). Ghi chú của lõi viết \"phe trái\" là phe công, tức Đội B." : "Phe công: Đội A (đi trước khi hòa thời điểm hành động; hết giới hạn lượt thì phe thủ, Đội B, thắng).", ...breakthroughNotes([...left, ...right], breakthrough), ...branchNotes(plans), ...repoNotes,
       ...(Object.keys(extra.gear).length ? [GEAR_NOT_APPLIED] : []),
       `Hết giới hạn lượt: ${timeouts}/${request.count} trận.`, "Sát thương trung bình gồm phần vượt quá máu còn lại (thống kê DoDamage/Damage của game)."],
     example, dataVersion: version, engineVersion: GAME_CORE_VERSION, meanTotals: totals,
