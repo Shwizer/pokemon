@@ -98,6 +98,17 @@ export class KitIndex {
     this.kit = next;
     return this;
   }
+  // Bản sao có hàng thay thế (được ghi đè id có sẵn) và giá trị cấp 1 thay thế, dùng cho một cấu hình trận (nhánh Đột phá).
+  // Không sửa kit gốc hay bộ đệm cấu hình của nó.
+  withOverrides(extra: Partial<GameKit>, lv1: Record<string, number> = {}) {
+    const next = { ...this.kit, lv1: { ...(this.kit.lv1 ?? {}), ...lv1 } } as GameKit & { schema?: string };
+    delete next.schema;
+    for (const name of ["pets", "skills", "effects", "buffs", "traps", "bullets", "ai", "aiLists", "effectGroups"] as const) {
+      const rows = extra[name] as Record<string, unknown> | undefined;
+      if (rows) (next as Record<string, unknown>)[name] = { ...(this.kit[name] as Record<string, unknown>), ...rows };
+    }
+    return new KitIndex(next);
+  }
   effect(id: number) { return this.cached(this.effectCache, "effect", this.kit.effects, id); }
   buff(id: number) { return this.cached(this.buffCache, "buff", this.kit.buffs, id); }
   bullet(id: number) { return this.cached(this.bulletCache, "bullet", this.kit.bullets, id); }

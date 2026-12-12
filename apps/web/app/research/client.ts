@@ -37,4 +37,4 @@ export function simulateInBrowser(task:ResearchTask, progress:(completed:number)
   return {result,cancel};
 }
 export { LIVE_ENGINE as ENGINE_VERSION } from "./unified/live-model";
-export { BASE_STATS, BREAKTHROUGH_MAX, DISPLAY_UNIT, UNIT, GAME_CORE_VERSION, battleStats, gameCoreNotes, gameEligibility } from "./game/adapter";
+export { BASE_STATS, BREAKTHROUGH_MAX, DISPLAY_UNIT, UNIT, GAME_CORE_VERSION, battleStats, gameBranchSlots, gameCoreNotes, gameEligibility } from "./game/adapter";

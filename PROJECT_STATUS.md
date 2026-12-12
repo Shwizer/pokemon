@@ -2,7 +2,7 @@
 
 Logic chung của engine nay theo game (bản Lua 2024-09-14). Phần sau là mốc trước khi thay luật. Xem [báo cáo game-2024-09-14](reports/combat-game-2024-09-14/REPORT.md). Kiểm toán công thức F₀/K chạy tại commit `cfb9d11`.
 
-Mục Mô phỏng mặc định dùng lõi trận theo game `game-core-2024-09-14.2` cho cả 91 hồ sơ: AI và kỹ năng của game, chỉ số vào trận = chỉ số gốc hồ sơ × Đột phá k (người dùng nhập) × U; Archaludon theo repo. Xem [Nối vào Lab](reports/combat-game-2024-09-14/REPORT.md#nối-vào-lab) và [baseline](reports/combat-game-2024-09-14/BASELINE.md). Unified 4.1.0-live.3 vẫn dùng cho tối ưu, vòng tròn và khi chọn Unified ở Mô phỏng. Bảng điểm và ma trận được tính trên thiết bị sau khi hoàn thành benchmark. Xem [báo cáo Phase 3](reports/combat-phase3/REPORT.md).
+Mục Mô phỏng mặc định dùng lõi trận theo game `game-core-2024-09-14.3` cho cả 91 hồ sơ: AI và kỹ năng của game, chỉ số vào trận = chỉ số gốc hồ sơ × Đột phá k (người dùng nhập) × U, nhánh Đột phá chọn được cho 18 hồ sơ ([Nhánh Đột phá](reports/combat-game-2024-09-14/REPORT.md#nhánh-đột-phá)); Archaludon theo repo. Xem [Nối vào Lab](reports/combat-game-2024-09-14/REPORT.md#nối-vào-lab) và [baseline](reports/combat-game-2024-09-14/BASELINE.md). Unified 4.1.0-live.3 vẫn dùng cho tối ưu, vòng tròn và khi chọn Unified ở Mô phỏng. Bảng điểm và ma trận được tính trên thiết bị sau khi hoàn thành benchmark. Xem [báo cáo Phase 3](reports/combat-phase3/REPORT.md).
 
 | Phạm vi | Kết quả |
 |---|---|

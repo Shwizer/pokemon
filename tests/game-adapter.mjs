@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { BASE_STATS, DISPLAY_UNIT, battleStats, gameBattle, gameEligibility, gameUnit, runGameBatch, runGameBattle } from "../apps/web/app/research/game/adapter.ts";
+import { BASE_STATS, DISPLAY_UNIT, battleStats, branchKit, gameBattle, gameEligibility, gameKit, gameUnit, runGameBatch, runGameBattle } from "../apps/web/app/research/game/adapter.ts";
+import { branchSlots } from "../apps/web/app/research/game/breakthrough.ts";
 import { Result, Skill, changeIdHP } from "../apps/web/app/research/game/core.ts";
 
 const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url)));
@@ -181,4 +182,75 @@ test("Đột phá k: một số nguyên dương cho mỗi con, áp cả 6 chỉ 
   assert.ok(k2.assumptions.includes("Đột phá k: Zacian Vua Kiếm ×2."), k2.assumptions.join(" | "));
   assert.throws(() => runGameBatch(catalog.profiles, "2.0", { ...request, breakthrough: { zacian: 0 } }, () => {}));
   assert.throws(() => runGameBatch(catalog.profiles, "2.0", { ...request, breakthrough: { "khong-co": 2 } }, () => {}));
+});
+
+// Sát thương đòn đầu tiên của kỹ năng `skill` do con ở phe trái tung, cùng seed, có hoặc không có nhánh.
+function firstHit(left, right, skill, seed, branches) {
+  const { battle } = gameBattle([by(left)], [by(right)], seed, {}, branches);
+  const me = battle.attacker[0], foe = battle.defender[0];
+  for (let n = 0; n < 40 && battle.getNextAction(); n++) {
+    const actor = battle.actorList[0], hp = foe.fightAttr[1];
+    battle.doAction(0);
+    if (actor === me && battle.action.skillId === skill) return hp - foe.fightAttr[1];
+  }
+  return undefined;
+}
+
+test("nhánh Đột phá: 92 nhánh Skill 1–3/Nộ của 18 hồ sơ đều chạy được; kit chung không đổi", () => {
+  const before = JSON.stringify(gameKit().kit.effects["7410"]);
+  let branches = 0, applied = 0;
+  for (const p of catalog.profiles.filter(p => p.breakthrough)) for (const slot of branchSlots(p)) for (const b of slot.choices) {
+    const { plans } = branchKit([gameUnit(p)], { [p.id]: [b.id] });
+    assert.equal(plans.length, 1);
+    branches++; if (plans[0].applied.length) applied++;
+    const r = runGameBattle([p], [by("source-25-39")], 1, 1000, undefined, {}, { [p.id]: [b.id] });
+    assert.ok(r.actions > 0);
+  }
+  assert.equal(branches, 92);
+  assert.equal(applied, 67);
+  assert.equal(JSON.stringify(gameKit().kit.effects["7410"]), before);
+});
+
+test("nhánh Đột phá: uy lực nhân P3/P4 theo tỉ lệ nhánh/gốc; hệ, hồi chiêu đổi theo nhánh; gốc không sát thương thì thêm thành phần", () => {
+  const sui = by("source-25-07");
+  const { kit, plans } = branchKit([gameUnit(sui)], { [sui.id]: ["source-25-07-bt-2-2"] });
+  const base = gameKit().effect(7410), eff = kit.effect(7410), r = 110 / 95;
+  assert.ok(Math.abs(eff.EffectParameter3 - base.EffectParameter3 * r) < 1e-12);
+  assert.ok(Math.abs(eff.EffectParameter4 - base.EffectParameter4 * r) < 1e-9);
+  assert.ok(Math.abs(eff._lv1.EffectParameter4 - base._lv1.EffectParameter4 * r) < 1e-9);
+  assert.equal(kit.skill(209812).Element, 18);
+  assert.match(plans[0].applied.join(";"), /uy lực 95 → 110/);
+  // Trong trận: cùng seed, đòn đầu của Tia Băng Cực Lạnh mạnh hơn đúng 110/95 (làm tròn).
+  for (const seed of [0, 1, 3]) {
+    const a = firstHit("source-25-07", "source-25-39", 209812, seed, {});
+    const b = firstHit("source-25-07", "source-25-39", 209812, seed, { "source-25-07": ["source-25-07-bt-2-1"] });
+    assert.ok(a > 0 && Math.abs(b / a - r) < 1e-3, `${seed}: ${a} → ${b}`);
+  }
+  const phero = by("source-25-58");
+  const ice = branchKit([gameUnit(phero)], { [phero.id]: ["source-25-58-bt-1-1"] }).kit;
+  const skill = ice.skill(221323);
+  assert.equal(skill.Element, 16);
+  assert.equal(skill.SkillCD, 0);
+  assert.deepEqual(ice.effectGroup(skill.SkillEffectGroupID), [721323]);
+  assert.equal(ice.effect(721323).EffectParameter3, 90 / 50);
+  assert.equal(ice.effect(721323).EffectParameter4, 15 * 90);
+  assert.equal(firstHit("source-25-58", "source-25-39", 221323, 0, {}), 0);
+  assert.ok(firstHit("source-25-58", "source-25-39", 221323, 0, { "source-25-58": ["source-25-58-bt-1-1"] }) > 0);
+});
+
+test("nhánh Đột phá trong batch: ghi chú phần áp/chưa áp; nhánh sai, hai nhánh một ô, pet không trong trận hoặc chỉ có trong repo thì báo lỗi", () => {
+  const request = { left: ["source-25-07"], right: ["source-25-39"], count: 3, seed: 1, scale: 1, strategy: "balanced", mode: "diagnostic", engine: "game-core" };
+  const base = runGameBatch(catalog.profiles, "2.0", request, () => {});
+  assert.ok(base.assumptions.includes("Không chọn nhánh Đột phá: kỹ năng game giữ nguyên."));
+  const res = runGameBatch(catalog.profiles, "2.0", { ...request, branches: { "source-25-07": ["source-25-07-bt-1-1", "source-25-07-bt-4-2"] } }, () => {});
+  const notes = res.assumptions.filter(a => /^Nhánh Đột phá .*kỹ năng game \d+\):/.test(a));
+  assert.equal(notes.length, 2, res.assumptions.join(" | "));
+  assert.match(notes[0], /Bão Tuyết P \(Skill 1, kỹ năng game 209813\): áp uy lực 55 → 80/);
+  assert.match(notes[1], /thêm sát thương uy lực 90/);
+  const bad = branches => assert.throws(() => runGameBatch(catalog.profiles, "2.0", { ...request, branches }, () => {}));
+  bad({ "source-25-07": ["khong-co"] });
+  bad({ "source-25-07": ["source-25-07-bt-1-1", "source-25-07-bt-1-2"] });
+  bad({ "source-25-62": ["source-25-62-bt-1-1"] });
+  bad({ "khong-co": [] });
+  assert.throws(() => branchKit([gameUnit(by("archaludon"))], { archaludon: ["x"] }));
 });

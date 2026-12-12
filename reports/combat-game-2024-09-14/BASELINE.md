@@ -4,7 +4,7 @@ Sinh bằng `node tools/game-core-baseline.mjs`; kiểm tra lại bằng `node t
 
 | Mục | Giá trị |
 |---|---|
-| Lõi | `game-core-2024-09-14.2` |
+| Lõi | `game-core-2024-09-14.3` |
 | Hồ sơ | 91 (90 có dữ liệu game, Archaludon theo repo) |
 | Trận | 40.950 = 91×90 cặp có thứ tự × 5 seed (0–4) |
 | Phe công thắng | 20.353 (49,7%) |

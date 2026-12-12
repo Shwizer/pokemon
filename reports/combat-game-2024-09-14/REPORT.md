@@ -92,7 +92,7 @@ Lỗi tìm ra khi đối chiếu: bảng khắc hệ là mảng (hệ e ở ch�
 
 ## Nối vào Lab
 
-`apps/web/app/research/game/adapter.ts` (`game-core-2024-09-14.2`) đưa hồ sơ của catalog vào lõi trận và là engine mặc định của mục Mô phỏng (chọn ở **Lõi trận**; Unified vẫn còn). Đội A là phe công, đội B là phe thủ. Trận thứ i dùng seed + i. Hết 1.000 hành động thì phe thủ thắng, giống `isAttackerWin` của game, nên không có hòa.
+`apps/web/app/research/game/adapter.ts` (`game-core-2024-09-14.3`) đưa hồ sơ của catalog vào lõi trận và là engine mặc định của mục Mô phỏng (chọn ở **Lõi trận**; Unified vẫn còn). Đội A là phe công, đội B là phe thủ. Trận thứ i dùng seed + i. Hết 1.000 hành động thì phe thủ thắng, giống `isAttackerWin` của game, nên không có hòa.
 
 - Mọi hồ sơ dùng chỉ số vào trận theo [công thức dưới đây](#chỉ-số-vào-trận). Pet có trong game (90 hồ sơ) lấy Hit, Dodge, CritX, Tness, hệ, bộ kỹ năng cấp 50 và AI của game; các trường này giống fixture đối chiếu.
 - Archaludon (chỉ có trong repo) thành pet của lõi: Hit/Dodge/CritX/Tness mặc định của `combatBaseline`, hệ Thép/Rồng, 5 kỹ năng và 12 buff tổng hợp (id 970001–970099, 690001–690012, 980001+, AI 99001). Hiệu ứng của repo dùng cơ chế sẵn có của game hoặc móc vào lõi (`CoreHooks`: trước/sau khi ra chiêu, khi mất HP, đầu lượt).
@@ -153,9 +153,40 @@ PetConfig quy về thang hiển thị bằng cách chia cho U công (209,714), �
 - 18 dòng PetConfig 2024 dùng chung vài bộ chỉ số mẫu (HP 246.006; DAM/CRIT 41.909–41.912 và 32.798–32.801, 51.748/29.156, 44.460/23.690…). Ở 4 hồ sơ đầu, công cao của PetConfig ngược với loại công mà kỹ năng của chính pet đó dùng; hồ sơ v1.9 khớp với kỹ năng. Corviknight thường (23943) và Eternatus thường (23961, khớp hình dạng hồ sơ với cos 1,000) không bị lệch; hồ sơ repo là bản Bá Chủ nên vẫn dùng kit Bá Chủ.
 - Kết luận: không đổi ghép dạng. Chỉ số vào trận lấy từ hồ sơ × U đã tránh được chỉ số mẫu. 2 hồ sơ dùng chỉ số mẫu nằm trong nhóm khớp U (Overlord Genesect, Overlord Master of Illusions); bỏ chúng ra, U đổi dưới 0,01%.
 
-Hệ quả: PetConfig 2024 lệch với hồ sơ v1.9 ở 39 hồ sơ. Vòng 1v1 (90 hồ sơ, 2 seed) với PetConfig xếp đầu Eternatus, Tapu Lele, Urshifu, Ceruledge, Armarouge (nhóm m > 2). Với chỉ số gốc × U, Tapu Lele giảm từ 99% xuống 58% trận thắng, Urshifu từ 97% xuống 57%. Phiên bản `game-core-2024-09-14.2` dùng chỉ số gốc × U. Fixture đối chiếu nguyên trận (`battle-parity.json`) vẫn dùng PetConfig, vì nó kiểm logic trận chứ không kiểm chỉ số.
+Hệ quả: PetConfig 2024 lệch với hồ sơ v1.9 ở 39 hồ sơ. Vòng 1v1 (90 hồ sơ, 2 seed) với PetConfig xếp đầu Eternatus, Tapu Lele, Urshifu, Ceruledge, Armarouge (nhóm m > 2). Với chỉ số gốc × U, Tapu Lele giảm từ 99% xuống 58% trận thắng, Urshifu từ 97% xuống 57%. Từ phiên bản `game-core-2024-09-14.2` dùng chỉ số gốc × U. Fixture đối chiếu nguyên trận (`battle-parity.json`) vẫn dùng PetConfig, vì nó kiểm logic trận chứ không kiểm chỉ số.
 
 Đã thử và bỏ: hệ số k nhân đều HP, DAM, CRIT, DEF, ARM (`game-core-2024-09-14.1`). Đo trên 930 trận 1v1: tỉ lệ trận ≤ 2 hành động là 25,7% (k = 1), 24,8% (k = 10), 24,7% (k = 100). Sát thương gần như tỉ lệ với Công, nên nhân đều không đổi kết quả. Đổi riêng từng chỉ số thì có tác dụng: HP ×2 còn 12,9%, CRIT ×5 lên 64,9%. Speed nhân đều không đổi thứ tự lượt.
+
+## Nhánh Đột phá
+
+Phiên bản `game-core-2024-09-14.3` áp nhánh kỹ năng Đột phá v1.0 (ô Skill 1–3 và Nộ) lên kỹ năng game. Người dùng chọn nhánh ở bảng "Nhánh Đột phá" của mục Mô phỏng (`RunRequest.branches`: id hồ sơ → danh sách id nhánh, tối đa một nhánh mỗi ô). Không chọn thì kỹ năng game giữ nguyên. Mã: `apps/web/app/research/game/breakthrough.ts`.
+
+Nguyên tắc: pet có trong game giữ kỹ năng game; nhánh chỉ đổi phần trường có cấu trúc **khác kỹ năng gốc trong hồ sơ repo** (uy lực, hệ, hồi chiêu, loại sát thương).
+
+| Bước | Quy tắc | Căn cứ |
+| --- | --- | --- |
+| Ô → kỹ năng game | Chữ số cuối id kỹ năng trong bộ kỹ năng của pet: Skill 1 = 3, Skill 2 = 2, Skill 3 = 1, Nộ = 0 (Đặc tính = 4, chưa áp) | Với kỹ năng gốc repo có hệ của 18 hồ sơ: hệ khớp 67/70 ô, AoE khớp 67/70, cả hai 64/70 |
+| Kỹ năng gốc repo | Skill 1–3 = kỹ năng chủ động thứ 1–3; Nộ = kỹ năng loại rage, không có thì kỹ năng chủ động thứ 4 | Darkrai, Zygarde không có rage; Dark Mewtwo X không có Skill 3 |
+| Uy lực | Nhân EffectParameter3 và EffectParameter4 (cả giá trị cấp 1) của mọi thành phần sát thương trực tiếp trong nhóm hiệu ứng của kỹ năng, kể cả bullet sát thương, với uy lực nhánh / uy lực gốc | Repo uy lực ↔ P3 = uy lực/50 ở 33/56 cặp |
+| Gốc không gây sát thương | Kỹ năng game không có thành phần sát thương: thêm thành phần P3 = uy lực/50, P4 = 15 × uy lực, đơn thể hoặc toàn địch theo nhánh. Nhánh khác tên kỹ năng gốc thì thay hẳn nhóm hiệu ứng; cùng tên thì giữ hiệu ứng cũ và thêm sát thương | Cùng quy đổi với Archaludon |
+| Hệ | `Element` của kỹ năng; "Không thuộc tính" = hệ 1 (hàng khắc hệ toàn 1) | |
+| Hồi chiêu | `SkillCD` = hồi chiêu repo, không có = 0 | Repo và game bằng nhau ở 334/348 ô của mọi hồ sơ có trong game |
+| Loại sát thương | EffectParameter1/2: DAM = 1/4 (công vật lý), CRIT = 2/5 (đặc công), chỉ ở thành phần dùng công vật lý/đặc công | Cặp 1/4 và 2/5 chiếm 1.757/1.868 thành phần sát thương của game |
+
+Kết quả trên 92 nhánh của 18 hồ sơ: 67 nhánh có trường được áp (52 đổi uy lực theo tỉ lệ, 5 thêm thành phần sát thương, còn lại đổi hệ/hồi chiêu), 25 nhánh trùng kỹ năng gốc ở mọi trường có cấu trúc. Chưa áp: hiệu ứng mô tả bằng chữ của nhánh, Đặc tính, đổi vùng đánh (giữ vùng đánh của kỹ năng game), và uy lực ở 4 nhánh mà gốc repo không có uy lực nhưng kỹ năng game đã gây sát thương (Zygarde Revelation Dance, 3 nhánh Skill 3 của Dark Mewtwo X: giữ sát thương game). Ghi chú của mỗi lần chạy liệt kê phần đã áp và chưa áp cho từng nhánh.
+
+Kiểm tra trong trận (cùng seed, đòn đầu): Tia Băng Cực Lạnh của Suicune 95 → 110 làm sát thương tăng ×1,1579 (110/95 = 1,1579). Gầm To (110, Băng → Ác) với Overlord Jirachi tăng ×4,631 = 1,1579 × 4 (khắc hệ). Ice Beam của Pheromosa (gốc Quiver Dance không sát thương) gây 15.513–16.182 HP.
+
+Độ dài trận (chọn nhánh uy lực cao nhất mỗi ô, k = 1):
+
+| Thử nghiệm | Gốc | Có nhánh |
+| --- | --- | --- |
+| 1v1 giữa 18 hồ sơ, 5 seed (1.530 trận), cả hai bên có nhánh: hành động TB | 9,065 | 7,259 |
+| — trừ Overlord Jirachi và Overlord Xerneas (nhánh đổi kỹ năng hỗ trợ thành kỹ năng sát thương) | 9.975 hành động | 9.153 (−8,2%) |
+| 1v1, trận ≤ 2 hành động | 11,8% | 11,5% |
+| 3v3 ngẫu nhiên từ 18 hồ sơ (400 trận): hành động TB | 15,78 | 15,69 |
+
+Nhánh làm trận ngắn lại rõ ở 1v1, chủ yếu do hai con kể trên; 3v3 gần như không đổi. Ho-Oh (730 → 768) và Palkia (263 → 290) có trận dài hơn. Uy lực nhánh chỉ tăng 5–45% trên một số kỹ năng, nên mức giảm nhỏ hơn nhiều so với Cộng hưởng (+50% mỗi nguồn) và đạo cụ, là phần tiếp theo.
 
 ## Giả định và giới hạn
 
@@ -171,13 +202,14 @@ Hệ quả: PetConfig 2024 lệch với hồ sơ v1.9 ở 39 hồ sơ. Vòng 1v1
 - `typeDamage`/`typeReduction` của repo được hiểu là WeaknessDamagePromote/Demote. Đây là diễn giải; ví dụ Eternamax −0,9 nay bị kẹp ở 0,5.
 - Không trừ thủ trong cơ chế Mesprit của repo: giữ nguyên tham số `mespritTargetOffense`.
 - Bản tính toán theo EffectConfig chưa được đối chiếu với trận thực trên máy chủ.
-- Lõi trận theo game là engine mặc định của Lab (xem [Nối vào Lab](#nối-vào-lab)). Nó chưa áp dụng Cộng hưởng, đạo cụ, Đột phá, biến thể build và lựa chọn bên đi trước của repo. Các cơ chế này vẫn chạy được khi chọn Unified.
+- Lõi trận theo game là engine mặc định của Lab (xem [Nối vào Lab](#nối-vào-lab)). Nó chưa áp dụng Cộng hưởng, đạo cụ, hiệu ứng chữ và Đặc tính của Đột phá, biến thể build và lựa chọn bên đi trước của repo; nhánh Đột phá áp theo [Nhánh Đột phá](#nhánh-đột-phá). Các cơ chế này vẫn chạy được khi chọn Unified.
 - Lõi trận: game duyệt `attackBack`, `attackedXBuff`, `damageRefelect`, `immune` theo địa chỉ bộ nhớ; bản TS duyệt theo thứ tự chèn. Thứ tự Result trong nhóm đó, và có thể cả diễn biến sau nó, có thể khác game (40/2.000 trận).
 - Lõi trận báo lỗi khi gặp: chọn mục tiêu đã chết, Summon, Trap, biến hình sang PetConfig khác. Kỹ năng Nộ đội, trợ chiến và sân đấu chưa chạy. Kiểm tra tĩnh kit của 90 pet: không có Summon, Xtrap, biến hình sang PetConfig hay chọn mục tiêu đã chết; không có kỹ năng Releaser 4/7 (Nộ đội, trợ chiến, sân đấu). 2.000 trận đối chiếu, 3.000 trận ngẫu nhiên có Archaludon và 41.950 trận baseline không gặp lỗi.
 - Chỉ số gốc của hồ sơ chưa gồm cấp, sao, trang bị và tính cách. Client không có công thức các phần này; người dùng nhập Đột phá k. `FightModify` chỉ áp khi màn có `RecommendFightPower`, ở đạo quán (`attackerPara[7]`), hoặc khi máy chủ gửi buff chiến trường (`attackerPara[6]`), nên PvP mặc định không áp. Hit − Dodge ≥ 1000 làm hiệu ứng luôn trúng và CritX − Tness = 0 làm mất bạo kích. Với k = 1, 18,1% trận 1v1 kết thúc sau tối đa 2 hành động (PetConfig 2024: 25,5%).
 
 ## Kiểm thử và baseline
 
+- `game-adapter.mjs` có 3 test nhánh Đột phá: 92 nhánh chạy được và kit chung không đổi; tỉ lệ P3/P4, hệ, hồi chiêu, thành phần tổng hợp và sát thương đòn đầu theo tỉ lệ uy lực; ghi chú batch và lỗi đầu vào.
 - Đã sửa và đạt: `tests/*.mjs` (17 tệp, gồm `game-schedule.mjs`, `game-core.mjs` và `game-adapter.mjs`), `python -m unittest`, typecheck, production build.
 - Đã sinh lại: `reports/combat-phase3/necrozma-*.json`, `reports/combat-v3.4/EFFECTS.md`, `reports/combat-v4.0/opening-comparison.ndjson.gz`, `reports/archive/catalog/{experimental-ranking-v4,round-robin-v41,team-synergy-audit-v41}.json`.
 - Lưu trữ: `audit-combat-v41.mjs`, `phase3-necrozma-review.mjs`, `unified-coverage-v35.mjs`, `unified-coverage-v36.mjs` và `check-legacy-v40.sh` đo công thức F₀/K. Các công cụ này báo lỗi kèm hướng dẫn chạy tại commit `cfb9d11`. Mã của chúng vẫn được giữ.
