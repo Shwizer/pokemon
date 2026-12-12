@@ -283,17 +283,37 @@ test("Cộng hưởng theo game (Resonant Power 900001/900002): mỗi nguồn �
   assert.equal(off.notes[0], "Cộng hưởng tắt.");
 });
 
-test("đạo cụ (luật repo): chỉ số %, uy lực theo loại công/hệ, gấp đôi tỉ lệ khắc hệ, tăng/giảm sát thương phe ta, hút máu, Đồ Ăn Thừa; khóa sai báo lỗi", () => {
-  const mira = by("miraidon"), zac = by("zacian"), jira = by("source-25-39");
+test("đạo cụ theo game (GAME_GEAR): kỹ năng đạo cụ của game trong trận, chỉ số phụ SkillType 6 cộng trước trận, AdSkill gắn kỹ năng đạo cụ", () => {
+  const mira = by("miraidon"), zac = by("zacian"), corv = by("source-25-06");
   const opt = gear => ({ resonance: false, gear });
   const base = gameBattle([mira], [zac], 1, {}, {}, opt({}));
   const claw = gameBattle([mira], [zac], 1, {}, {}, opt({ "0:miraidon": { item: "ITEM-17", amplifier: "AMP-08" } }));
   const a0 = base.units[0].spec.attrs, a1 = claw.units[0].spec.attrs;
-  assert.equal(a1[3], Math.round(a0[3] * (1 + 0.36 + 0.16)), "CRIT +36% +16%");
+  // Chỉ số vào trận: chỉ kỹ năng chỉ số phụ 49003 (DAM, CRIT +16%).
   assert.equal(a1[2], Math.round(a0[2] * 1.16), "DAM +16%");
-  assert.equal(a1[6], Math.round(a0[6] * 1.24), "Speed +24%");
-  assert.equal(a1[1], a0[1], "HP không đổi");
-  assert.equal(a1[9], a0[9] + 150, "AMP-08: CritX +150");
+  assert.equal(a1[3], Math.round(a0[3] * 1.16), "CRIT +16%");
+  assert.deepEqual([a1[1], a1[6], a1[9]], [a0[1], a0[6], a0[9]], "HP, Speed, CritX không đổi trước trận");
+  // Trong trận: 62012 (CRIT +36%, Speed +24% theo chỉ số vào trận) và 40012 (CritX +150), Dragon Explosion qua AdSkill.
+  const [m0] = base.pets, [m1] = claw.pets;
+  assert.deepEqual(claw.units[0].spec.skills.map(([id]) => id), base.units[0].spec.skills.map(([id]) => id), "không sửa spec gốc của đơn vị");
+  assert.equal(m1.petAttr[6], Math.floor(a1[6] * 1.24), "Speed +24%");
+  assert.equal(m1.petAttr[9], m0.petAttr[9] + 150, "AMP-08: CritX +150");
+  assert.ok(m1.petAttr[3] - m0.petAttr[3] > a1[3] - a0[3], "CRIT +36% trong trận");
+  assert.ok(m1.skillAll.some(s => s.id === 62012) && m1.skillAll.some(s => s.id === 40012));
+  assert.ok(m1.skillActive.some(s => s.id === 239925) && !m0.skillActive.some(s => s.id === 239925), "Dragon Explosion gắn qua AdSkill");
+  assert.match(claw.notes.join(" "), /kỹ năng game 62012, 49003/);
+  // Armor Steel Blade (Corviknight, 61512): phe ta sát thương nhận × 0,72, sát thương gây +28% (DamageDerate/DamageImprove của game), không còn hook luật repo.
+  const blade = gameBattle([corv, mira], [zac], 1, {}, {}, opt({ "0:source-25-06": { item: "ITEM-38" } }));
+  const [c, m, zz] = blade.pets;
+  for (const p of [c, m]) { assert.equal(p.damageDerate[62], 0.72); assert.equal(p.damageImprove[62], 0.28); }
+  assert.equal(zz.damageDerate[62], 1);
+  assert.equal(blade.battle.hooks.damageFactor(fakeEffect(m, 14, 4), zz), 1);
+  assert.equal(blade.battle.hooks.damageFactor(fakeEffect(zz, 3, 4), m), 1);
+});
+
+test("đạo cụ (luật repo, đạo cụ không có bản trùng trong client): uy lực theo loại công/hệ, gấp đôi tỉ lệ khắc hệ; khóa sai báo lỗi", () => {
+  const mira = by("miraidon"), zac = by("zacian"), jira = by("source-25-39");
+  const opt = gear => ({ resonance: false, gear });
   // Kính Vạn Hoa: +30% uy lực cho thành phần đặc công, không cho công vật lý.
   const wise = gameBattle([jira], [zac], 1, {}, {}, opt({ "0:source-25-39": { item: "ITEM-09" } }));
   const [w, z] = wise.pets;
@@ -312,12 +332,9 @@ test("đạo cụ (luật repo): chỉ số %, uy lực theo loại công/hệ, 
     }
   }
   assert.ok(doubled > 0, "có ít nhất một cặp khắc hệ");
-  // Armor Steel Blade (Corviknight): đồng minh +28% sát thương gây, nhận ×0,72.
-  const corv = by("source-25-06");
-  const blade = gameBattle([corv, mira], [zac], 1, {}, {}, opt({ "0:source-25-06": { item: "ITEM-38" } }));
-  const [, m, zz] = blade.pets;
-  assert.ok(Math.abs(blade.battle.hooks.damageFactor(fakeEffect(m, 14, 4), zz) - 1.28) < 1e-12);
-  assert.ok(Math.abs(blade.battle.hooks.damageFactor(fakeEffect(zz, 3, 4), m) - 0.72) < 1e-12);
+  // Metal Coat (luật repo) vẫn cộng +12% DAM/CRIT trước trận.
+  const coat = gameBattle([jira], [zac], 1, {}, {}, opt({ "0:source-25-39": { item: "ITEM-04" } })), plain = gameBattle([jira], [zac], 1, {}, {}, opt({}));
+  assert.equal(coat.units[0].spec.attrs[2], Math.round(plain.units[0].spec.attrs[2] * 1.12));
   // Lỗi đầu vào.
   assert.throws(() => gameBattle([mira], [zac], 1, {}, {}, opt({ "0:miraidon": { item: "ITEM-40" } })), /không hợp lệ/);
   assert.throws(() => gameBattle([mira], [zac], 1, {}, {}, opt({ "1:miraidon": { item: "ITEM-01" } })), /không có trong trận/);

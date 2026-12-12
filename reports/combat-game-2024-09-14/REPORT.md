@@ -92,7 +92,7 @@ Lỗi tìm ra khi đối chiếu: bảng khắc hệ là mảng (hệ e ở ch�
 
 ## Nối vào Lab
 
-`apps/web/app/research/game/adapter.ts` (`game-core-2024-09-14.5`) đưa hồ sơ của catalog vào lõi trận và là engine mặc định của mục Mô phỏng (chọn ở **Lõi trận**; Unified vẫn còn). Đội A là phe công, đội B là phe thủ. Trận thứ i dùng seed + i. Hết 1.000 hành động thì phe thủ thắng, giống `isAttackerWin` của game, nên không có hòa.
+`apps/web/app/research/game/adapter.ts` (`game-core-2024-09-14.6`) đưa hồ sơ của catalog vào lõi trận và là engine mặc định của mục Mô phỏng (chọn ở **Lõi trận**; Unified vẫn còn). Đội A là phe công, đội B là phe thủ. Trận thứ i dùng seed + i. Hết 1.000 hành động thì phe thủ thắng, giống `isAttackerWin` của game, nên không có hòa.
 
 - Mọi hồ sơ dùng chỉ số vào trận theo [công thức dưới đây](#chỉ-số-vào-trận). Pet có trong game (90 hồ sơ) lấy Hit, Dodge, CritX, Tness, hệ, bộ kỹ năng cấp 50 và AI của game; các trường này giống fixture đối chiếu.
 - Archaludon (chỉ có trong repo) thành pet của lõi: Hit/Dodge/CritX/Tness mặc định của `combatBaseline`, hệ Thép/Rồng, 5 kỹ năng và 12 buff tổng hợp (id 970001–970099, 690001–690012, 980001+, AI 99001). Hiệu ứng của repo dùng cơ chế sẵn có của game hoặc móc vào lõi (`CoreHooks`: trước/sau khi ra chiêu, khi mất HP, đầu lượt).
@@ -205,19 +205,52 @@ Mặc định bật; tắt được bằng ô "Cộng hưởng" của mục Mô 
 
 Trước đây báo cáo ghi "client không có Resonant Power (`123713`), mã trận không có trang bị". Ghi như vậy là sai: lần tìm chỉ dùng id của repo. Client có cả hai, đạo cụ ở dạng kỹ năng bị động (Releaseer 6, khoảng 685 mục kỹ năng theo cấp đạo cụ) do máy chủ gắn.
 
-**Đạo cụ** tạm theo luật repo (equipment.md qua `unified/equipment.ts` và `equipment-effects.ts`) vì chưa ghép đạo cụ của repo với kỹ năng đạo cụ của game. Mã: `apps/web/app/research/game/gear.ts`. Lõi có hook `damageFactor`: hệ số nhân vào mỗi lần mất máu do hiệu ứng, sau khắc hệ và trước dao động; không có hook thì lõi chạy như trước. Chọn ở mục Mô phỏng như Unified (`RunRequest.gear`, khóa `${phe}:${id}`).
+### Đạo cụ theo game
+
+Từ `game-core-2024-09-14.6`, đạo cụ và khuếch đại của repo có đúng bản trong client chạy bằng kỹ năng đạo cụ của game (Releaseer 6). Máy chủ gắn các kỹ năng này nên client không có bảng đạo cụ có tên; ghép theo số liệu và mô tả của từng kỹ năng ở cấp đạo cụ cao nhất. Mã: `GAME_GEAR` trong `apps/web/app/research/game/gear.ts`.
+
+| Repo | Kỹ năng trận của game | Chỉ số phụ (SkillType 6) | Hiệu ứng theo mã game |
+| --- | --- | --- | --- |
+| ITEM-02 Nam Châm | `40909` | `49002` (DAM, CRIT +12%) | uy lực hệ Điện, Cỏ, Yêu +31% |
+| ITEM-12 Đá C.H Đen | `49809`, `49811` | — | mỗi 3 lượt hồi 40% HP và buff `602367`; PRO `20230`, `20192` qua AdSkill |
+| ITEM-13 Đá C.H Sáng | `49909`, `49911` | — | như ITEM-12; PRO `20230`, `20182` |
+| ITEM-16 Fierce Dragon Scale | `61912` | `48503` (DEF, ARM +30%) | DEF, ARM +36%; phe ta sát thương nhận × 0,8; Dragon Flame `239825` |
+| ITEM-17 Power-Storage Dragon Claw | `62012` | `49003` (DAM, CRIT +16%) | CRIT +36%, Speed +24%; Dragon Explosion `239925` |
+| ITEM-25 Zygarde Cube | `49059`, `49011` | — | uy lực mọi hệ +44%; sau đòn bạo kích +8% (`49029`); PRO `20542`, `20862` |
+| ITEM-26 Silver Wing | `48909`, `48911` | — | uy lực mọi hệ +44%, buff `602453`; PRO `20182`, `20212` |
+| ITEM-38 Armor Steel Blade | `61512`, `61514` | — | phe ta sát thương nhận × 0,72, sát thương gây +28%; hút máu sau bạo kích (`61515`); PRO `20542`, `20862` |
+| ITEM-39 Energy Storage Core | `61612` | — | uy lực mọi hệ +44%; `61615` |
+| ITEM-40 Kiếm mục | `46529` | `49003` | DAM +36%, Speed +24%; Behemoth Blade `235025` |
+| ITEM-41 Khiên mục | `46629` | `48503` | DEF, ARM +36% (mô tả chữ ghi DEF và CRIT, lõi theo mã); phe ta sát thương nhận × 0,8; Behemoth Bash `236025` |
+| AMP-08 / AMP-09 / AMP-10 | `40012` / `40034` / `40045` | — | CritX +150 / Tness +150 / Dodge +100 |
+
+Cách chạy:
+
+- Pet mang kỹ năng trận của đạo cụ ở cấp 50, như kỹ năng pet. Không tham số nào của các kỹ năng này phụ thuộc cấp. Kỹ năng gọi qua AdSkill (PRO, Dragon Explosion…) được game gắn ở cấp 1 (`Pet:changeAttr_AdSkill`); lõi làm như game.
+- `Pet:addSkill` của game chỉ nhận kỹ năng bị động, hào quang, kích hoạt, chủ động và Nộ. Kỹ năng SkillType 6 (ShowProperty) như `48503`, `49002`, `49003` vì vậy không chạy trong trận. Lõi cộng chúng vào chỉ số vào trận trước khi vào trận: chỉ số += round(chỉ số × P3 + P4). Đây là giả định rằng máy chủ cộng sẵn vào chỉ số; client không có mã cho bước này.
+- `export-kit.lua` xuất thêm 33 kỹ năng, 86 hiệu ứng, 11 buff vào `battle-kit.json`.
+
+Kiểm chứng: 400 trận 3v3 (`export-battles.mjs 400 5151 --gear`), hồ sơ thứ i mang kỹ năng trận của đạo cụ thứ i mod 12 và khuếch đại thứ i mod 4, không xét pet nào đeo được. Chạy bằng mã Lua của game và bằng lõi TS: 392 trận khớp từng dòng, 8 trận khác thứ tự băm, không lệch thật (`gear-parity.json`, test trong `tests/game-core.mjs`). Trong vết Lua, AI của game dùng Dragon Flame, Dragon Explosion, Behemoth Blade và Behemoth Bash; buff của Đá C.H, Silver Wing và hút máu của Armor Steel Blade đều xuất hiện. Phần chỉ số phụ SkillType 6 không có trong đối chiếu vì không chạy trong trận.
+
+Chạy lại mã Lua trên cùng đặc tả cũ cho vết khác ở một số trận đã ghi là khác thứ tự băm: 38/2.000 và 3/400 trận. Lý do là game duyệt bảng theo địa chỉ bộ nhớ. Các trận khớp từng dòng không đổi, và lõi TS vẫn khớp phần đầu đã lưu. Tệp đối chiếu cũ giữ nguyên.
+
+Chưa theo game:
+
+- Phần phụ Double Hit III và Draco Limit III của ITEM-39 không tìm thấy trong client, nên chưa áp.
+- Đạo cụ không có bản trùng trong client 2024 vẫn theo luật repo: ITEM-01, 04–11, 18–20, 28, 32. Client có bản khác cấp hoặc khác số: Đồ Ăn Thừa tối đa 10%; ITEM-04/06/07/10/11 31% không có tăng khắc hệ; ITEM-05/09 20%; ITEM-08 19%; Palkia 44% không khiên; Yveltal 48% kèm giảm hồi máu, không độc. Không có ITEM-18, 19, 20.
+
+Luật repo cho các đạo cụ đó (equipment.md qua `unified/equipment.ts`): lõi có hook `damageFactor`, hệ số nhân vào mỗi lần mất máu do hiệu ứng, sau khắc hệ và trước dao động; không có hook thì lõi chạy như trước. Chọn ở mục Mô phỏng như Unified (`RunRequest.gear`, khóa `${phe}:${id}`).
 
 | Loại hiệu ứng của repo | Trong lõi game |
 | --- | --- |
 | Chỉ số % (DAM, CRIT, DEF, ARM, Speed), bị động | round(chỉ số vào trận × (1 + tổng %)) trước khi vào trận |
-| AMP-08 +15% bạo kích, AMP-09 +15% kháng bạo | CritX +150, Tness +150 (tỉ lệ bạo kích game = CritX − Tness trên 1000) |
 | Uy lực (`power`) theo đạo cụ, theo hệ hoặc loại công của thành phần | × (1 + tổng uy lực) cho thành phần dùng công vật lý/đặc công |
 | Đạo cụ hệ có `weakness: 2` | Khi khắc hệ: tỉ lệ khắc +1000‰ (kẹp 2000‰), như WeaknessDamagePromote của game |
 | Tăng sát thương gây (`damage`), giảm sát thương nhận (`reduction`) | × (1 + tổng tăng) cho người đánh; × từng hệ số giảm cho người nhận |
-| Hồi máu: Đồ Ăn Thừa 20% HP sau khi tung chiêu; hút 30% của Muscle Band/Kính Vạn Hoa; Đá C.H hồi 40% mỗi 3 lượt | Kết quả HP dương của game, × hệ số hồi (Đồ Ăn Thừa +20%, ITEM-19/32 của địch −48%) |
-| Theo lượt: PRO-02/03 +8% DAM/CRIT mỗi lượt trong 4 lượt; ITEM-32 +12% Speed 2 lượt; +15% DAM/CRIT mỗi lần hạ địch (ITEM-20/25/38); Silver Wing +44% uy lực 2 lượt đầu; Đá C.H +44% uy lực 2 lượt | Cộng/trừ trực tiếp chỉ số trong trận theo lượt của pet |
+| Hồi máu: Đồ Ăn Thừa 20% HP sau khi tung chiêu; hút 30% của Muscle Band/Kính Vạn Hoa | Kết quả HP dương của game, × hệ số hồi (Đồ Ăn Thừa +20%, ITEM-19/32 của địch −48%) |
+| Theo lượt: ITEM-20 +8% CRIT mỗi lượt trong 4 lượt, +15% DAM/CRIT mỗi lần hạ địch; ITEM-32 +12% Speed 2 lượt | Cộng/trừ trực tiếp chỉ số trong trận theo lượt của pet |
 
-Chưa áp: Quick Claw (40% Speed lượt đầu), Holy Body của Đá C.H, khiên 30% của Lustrous Orb, miễn giảm chỉ số (ITEM-26/32), hút máu sau bạo kích DAM của Corviknight, mở rộng của Energy Storage Core, Guard-T của Đồ Ăn Thừa, tăng uy lực theo bạo kích của Zygarde Cube, kỹ năng đạo cụ ACT-01/03, AMP-10. Hệ số hồi máu chỉ áp cho hồi máu của đạo cụ. Thời điểm theo lượt dùng lượt của pet trong game (`getPetRound`); ranh giới lượt có thể lệch một lượt so với Unified.
+Luật repo chưa áp: Quick Claw (40% Speed lượt đầu), khiên 30% của Lustrous Orb, miễn giảm chỉ số (ITEM-32), Guard-T của Đồ Ăn Thừa. Hệ số hồi máu chỉ áp cho hồi máu của đạo cụ theo luật repo. Thời điểm theo lượt dùng lượt của pet trong game (`getPetRound`); ranh giới lượt có thể lệch một lượt so với Unified.
 
 Độ dài trận (k = 1, không nhánh Đột phá, không đạo cụ):
 
@@ -229,7 +262,15 @@ Chưa áp: Quick Claw (40% Speed lượt đầu), Holy Body của Đá C.H, khi�
 | — trận ≤ 2 hành động | 18,3% | 29,4% |
 | 3v3 giữa 5 đội mẫu (không Necrozma), 20 seed, 400 trận: hành động TB | 8,203 | 7,723 |
 
-Hai đội toàn Cộng hưởng thì không đổi. Ví dụ Paldea (3 nguồn) gặp Galar (không có nguồn), 30 seed, Miraidon đeo ITEM-17 + AMP-08: bật thì Paldea thắng 30/30, tắt thì 0/30; không đạo cụ thì Paldea thua 30/30 cả hai trường hợp. Baseline đã sinh lại: 1v1 23,5% trận ≤ 2 hành động (bản `.4` 21,9%, chưa có Cộng hưởng 18,1%), trung bình 8,354 hành động.
+Hai đội toàn Cộng hưởng thì không đổi. Ví dụ Paldea (Miraidon, Koraidon, Archaludon; 3 nguồn) gặp Galar (Zacian, Zamazenta, Eternatus; không có nguồn), 200 seed, `game-core-2024-09-14.6` (đạo cụ theo game):
+
+| Đạo cụ | CH bật: Paldea thắng / hành động TB | CH tắt |
+| --- | --- | --- |
+| Không | 0/200 · 3,00 | 0/200 · 3,00 |
+| Miraidon ITEM-17 + AMP-08 | 200/200 · 6,00 | 0/200 · 6,00 |
+| Cả hai đội (Miraidon ITEM-17 + AMP-08, Koraidon ITEM-16 + AMP-09; Zacian ITEM-40 + AMP-08, Zamazenta ITEM-41 + AMP-09, Eternatus ITEM-39 + AMP-10) | 146/200 · 7,65 | 0/200 · 10,00 |
+
+Bản `.5` (đạo cụ theo luật repo) đo 30 seed với Miraidon ITEM-17 + AMP-08: bật 30/30, tắt 0/30. Baseline đã sinh lại: 1v1 23,5% trận ≤ 2 hành động (bản `.4` 21,9%, chưa có Cộng hưởng 18,1%), trung bình 8,354 hành động.
 
 ## Giả định và giới hạn
 
@@ -245,7 +286,7 @@ Hai đội toàn Cộng hưởng thì không đổi. Ví dụ Paldea (3 nguồn)
 - `typeDamage`/`typeReduction` của repo được hiểu là WeaknessDamagePromote/Demote. Đây là diễn giải; ví dụ Eternamax −0,9 nay bị kẹp ở 0,5.
 - Không trừ thủ trong cơ chế Mesprit của repo: giữ nguyên tham số `mespritTargetOffense`.
 - Bản tính toán theo EffectConfig chưa được đối chiếu với trận thực trên máy chủ.
-- Lõi trận theo game là engine mặc định của Lab (xem [Nối vào Lab](#nối-vào-lab)). Đạo cụ trong lõi game theo luật repo, chưa theo kỹ năng đạo cụ của game; lõi chưa áp dụng phần đạo cụ liệt kê ở [Cộng hưởng và đạo cụ](#cộng-hưởng-và-đạo-cụ), hiệu ứng chữ và Đặc tính của Đột phá, biến thể build và lựa chọn bên đi trước của repo; nhánh Đột phá áp theo [Nhánh Đột phá](#nhánh-đột-phá). Các cơ chế này vẫn chạy được khi chọn Unified.
+- Lõi trận theo game là engine mặc định của Lab (xem [Nối vào Lab](#nối-vào-lab)). Đạo cụ có bản trùng trong client theo kỹ năng đạo cụ của game, còn lại theo luật repo; lõi chưa áp dụng phần đạo cụ liệt kê ở [Đạo cụ theo game](#đạo-cụ-theo-game), hiệu ứng chữ và Đặc tính của Đột phá, biến thể build và lựa chọn bên đi trước của repo; nhánh Đột phá áp theo [Nhánh Đột phá](#nhánh-đột-phá). Các cơ chế này vẫn chạy được khi chọn Unified.
 - Lõi trận: game duyệt `attackBack`, `attackedXBuff`, `damageRefelect`, `immune` theo địa chỉ bộ nhớ; bản TS duyệt theo thứ tự chèn. Thứ tự Result trong nhóm đó, và có thể cả diễn biến sau nó, có thể khác game (40/2.000 trận).
 - Lõi trận báo lỗi khi gặp: chọn mục tiêu đã chết, Summon, Trap, biến hình sang PetConfig khác. Kỹ năng Nộ đội, trợ chiến và sân đấu chưa chạy. Kiểm tra tĩnh kit của 90 pet: không có Summon, Xtrap, biến hình sang PetConfig hay chọn mục tiêu đã chết; không có kỹ năng Releaser 4/7 (Nộ đội, trợ chiến, sân đấu). 2.000 trận đối chiếu, 3.000 trận ngẫu nhiên có Archaludon và 41.950 trận baseline không gặp lỗi.
 - Chỉ số gốc của hồ sơ chưa gồm cấp, sao, trang bị và tính cách. Client không có công thức các phần này; người dùng nhập Đột phá k. `FightModify` chỉ áp khi màn có `RecommendFightPower`, ở đạo quán (`attackerPara[7]`), hoặc khi máy chủ gửi buff chiến trường (`attackerPara[6]`), nên PvP mặc định không áp. Hit − Dodge ≥ 1000 làm hiệu ứng luôn trúng và CritX − Tness = 0 làm mất bạo kích, trừ pet chịu Resonant Power (Kháng bạo −500 mỗi nguồn). Với k = 1, 18,1% trận 1v1 kết thúc sau tối đa 2 hành động khi chưa có Cộng hưởng, 23,5% với Resonant Power của game (PetConfig 2024, không Cộng hưởng: 25,5%).

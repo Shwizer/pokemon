@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { KitIndex } from "../apps/web/app/research/game/kit.ts";
 import { petSpec, traceBattle } from "../apps/web/app/research/game/trace.ts";
+import { GAME_GEAR } from "../apps/web/app/research/game/gear.ts";
 
 // Fixture sinh bằng tools/game-oracle/battle-trace.lua (mã trận thật của game, Lua 2024-09-14): vết nguyên trận
 // gồm mọi Result và trạng thái 6 con sau từng hành động. Lõi TS phải cho cùng vết với cùng thời điểm trận (seed).
@@ -48,6 +49,27 @@ test("Resonant Power: lõi TS cho vết giống game (400 trận 3v3 có pet C�
   assert.equal(res.rows.length, 400);
   const rspec = key => { const [a, s] = res.pets[key]; return petSpec(a.split(",").map(Number), s.split(",").filter(Boolean).map(Number)); };
   assert.ok(Object.values(res.pets).filter(([, s]) => s.split(",").includes("900001")).length >= 30);
+  let full = 0, prefix = 0;
+  const bad = [];
+  for (const [keys, time, count, digest, k, prefixDigest] of res.rows) {
+    const { lines } = traceBattle(kit, { time, pets: keys.split("|").map(rspec) });
+    if (k === undefined) {
+      if (lines.length === count && hash(lines) === digest) full++; else bad.push(keys);
+    } else if (hash(lines.slice(0, k)) === prefixDigest) prefix++; else bad.push(keys);
+  }
+  assert.deepEqual(bad, []);
+  assert.ok(full >= 390, `chỉ ${full} trận khớp hoàn toàn`);
+  assert.equal(full + prefix, res.rows.length);
+});
+
+// Cùng oracle, pet mang kỹ năng trận của đạo cụ GAME_GEAR (export-battles.mjs --gear).
+test("đối chiếu nguyên trận có kỹ năng đạo cụ của game (GAME_GEAR) với mã Lua của game: 400 trận", () => {
+  const res = JSON.parse(readFileSync(new URL("gear-parity.json", dir)));
+  assert.equal(res.schema, "game-battle-parity/1");
+  assert.equal(res.rows.length, 400);
+  const rspec = key => { const [a, s] = res.pets[key]; return petSpec(a.split(",").map(Number), s.split(",").filter(Boolean).map(Number)); };
+  const items = new Set(Object.values(GAME_GEAR).flatMap(x => x.battle));
+  assert.ok(Object.values(res.pets).filter(([, s]) => s.split(",").some(id => items.has(Number(id)))).length >= 60);
   let full = 0, prefix = 0;
   const bad = [];
   for (const [keys, time, count, digest, k, prefixDigest] of res.rows) {
