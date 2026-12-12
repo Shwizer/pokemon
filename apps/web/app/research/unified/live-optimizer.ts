@@ -1,10 +1,10 @@
+// Tối ưu đội hình: đề xuất hoán đổi thành viên, chấm điểm bằng trận trong lõi game (research/game/league.ts) với các đội tham chiếu.
+// Hiệp đồng của hồ sơ (team-synergy.ts) và độ phủ hệ kỹ năng chỉ dùng để xếp thứ tự phương án và phân hạng khi bằng điểm trận.
 import type { Profile } from "../../data";
-import { Battle } from "./battle.ts";
+import { leagueSkillElements, runLeagueGame } from "../game/league.ts";
 import { teamIds } from "./opening.ts";
 import { teamSynergies, typedAssists } from "./team-synergy.ts";
-import { gearForSides, liveBattleOptions, prepareLineups, teamBuildKey, type LiveTeam, type TournamentMode } from "./live-model.ts";
-import { artifactSkill } from "./equipment.ts";
-import { skillKit } from "./skills.ts";
+import { gearForSides, prepareLineups, teamBuildKey, type LiveTeam, type TournamentMode } from "./live-model.ts";
 
 const references=Object.entries(teamIds);
 const names:Record<string,string>={paldea:"Tam Long Paldea",zygarde:"Song Thần Zygarde",unova:"Tam Long Unova",
@@ -63,8 +63,7 @@ export function optimizeLiveTeams(teams:LiveTeam[],roster:Profile[],mode:Tournam
   const locks=new Set(teams.flatMap(team=>team.locked?team.members:team.lockedMembers));
   const memberLocked=(team:LiveTeam,id:string)=>mode==="dex"?locks.has(id):team.lockedMembers.includes(id);
   const exactSynergy=(team:LiveTeam)=>synergy(team.members)+typedAssists(team.members.map(id=>byId.get(id)!)).reduce((sum,link)=>sum+link.count,0);
-  const kitElements=new Map(roster.map(p=>[p.id,
-    skillKit(p,undefined,true,true).flatMap(skill=>skill.parts.filter(part=>part.kind==="normal").map(part=>part.element))]));
+  const kitElements=new Map(roster.map(p=>[p.id,leagueSkillElements(p)]));
   const scoreCache={screen:new Map<string,number[]>(),confirm:new Map<string,number[]>()};
   const limits=optimizerBudget;
   let games=0;
@@ -74,11 +73,7 @@ export function optimizeLiveTeams(teams:LiveTeam[],roster:Profile[],mode:Tournam
 
   function priority(teams:LiveTeam[]) {
     return teams.reduce((sum,team)=>{
-      const coverage=new Set(team.members.flatMap(id=>{
-        const elements=kitElements.get(id)??[];
-        const extra=artifactSkill(team.gear?.[id]);
-        return extra?[...elements,...extra.parts.map(part=>part.element)]:elements;
-      }));
+      const coverage=new Set(team.members.flatMap(id=>kitElements.get(id)??[]));
       return sum+10*exactSynergy(team)+coverage.size;
     },0);
   }
@@ -101,9 +96,8 @@ export function optimizeLiveTeams(teams:LiveTeam[],roster:Profile[],mode:Tournam
         const gear=[gearForSides(normalized,opponent.gear),gearForSides(opponent.gear,normalized)];
         for (let seed=0;seed<seeds;seed++) for (const swapped of [0,1]) {
           const squads=swapped?[opponent.profiles,members]:[members,opponent.profiles];
-          const battle=new Battle(squads as [Profile[],Profile[]],liveBattleOptions(seedStart+i*seeds+seed,false,0,gear[swapped]));
-          const {winner}=battle.run();
-          subtotal+=winner==="draw"?1:Number(winner===(swapped?"right":"left"))*3;
+          const {winner}=runLeagueGame(squads[0],squads[1],seedStart+i*seeds+seed,gear[swapped]);
+          subtotal+=Number(winner===(swapped?"right":"left"))*3;
           games++;
         }
         points.push(subtotal);

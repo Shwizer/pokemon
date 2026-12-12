@@ -6,8 +6,8 @@ import { number, type Catalog } from "./data";
 import { useLiveSetup } from "./live-setup";
 import { amplifiers, equipment } from "./research/unified/equipment";
 import { checkpointMatches, leagueResults, makeCheckpoint, MAX_PAIR_GAMES, type LiveCheckpoint } from "./research/unified/live-bench";
-import { DEFAULT_PAIR_GAMES, DEFAULT_SEED, LIVE_ENGINE, LIVE_LIMITS, liveDataHash, lineupKey, prepareLineups } from "./research/unified/live-model";
-import { researchModel } from "./research/unified/research-model";
+import { DEFAULT_PAIR_GAMES, DEFAULT_SEED, liveDataHash, lineupKey, prepareLineups } from "./research/unified/live-model";
+import { LEAGUE_ENGINE, leagueNotes } from "./research/game/league";
 import { MAX_WORKERS, startLeaguePool, suggestedWorkers } from "./research/unified/live-pool";
 import { discardLiveCheckpoint, loadCatalog, readLiveCheckpoint, readLiveTeams, saveLiveCheckpoint } from "./storage";
 
@@ -58,7 +58,7 @@ function BenchmarkLeague({data,onCatalog,solo}:ViewProps&{solo:boolean}) {
 
   const teams=solo?setup?.initial:setup?.saved?.teams??setup?.initial;
   const mode=solo?"solo":setup?.saved?.mode??"dex";
-  const staleTeams=Boolean(!solo&&setup?.saved&&(setup.saved.dataHash!==setup.hash||setup.saved.engine!==LIVE_ENGINE));
+  const staleTeams=Boolean(!solo&&setup?.saved&&(setup.saved.dataHash!==setup.hash||setup.saved.engine!==LEAGUE_ENGINE));
   const valid=setup&&teams&&!staleTeams&&checkpoint&&checkpointMatches(checkpoint,setup.hash,teams,mode)?checkpoint:undefined;
   const results=valid?leagueResults(valid):undefined;
   const teamCount=teams?.length??0;
@@ -81,7 +81,7 @@ function BenchmarkLeague({data,onCatalog,solo}:ViewProps&{solo:boolean}) {
       if (!solo) {
       const latest=await readLiveTeams();
       if (active.current!==job) return;
-      if (latest&&(latest.dataHash!==currentHash||latest.engine!==LIVE_ENGINE)||(latest?.mode??"dex")!==mode||
+      if (latest&&(latest.dataHash!==currentHash||latest.engine!==LEAGUE_ENGINE)||(latest?.mode??"dex")!==mode||
           lineupKey(latest?.teams??setup.initial)!==lineupKey(teams)) {
         replaceSaved(latest);
         throw new Error("Đội hình đã thay đổi. Kiểm tra các đội trước khi chạy.");
@@ -129,14 +129,12 @@ function BenchmarkLeague({data,onCatalog,solo}:ViewProps&{solo:boolean}) {
     <header className="page-heading"><h1>Benchmark &amp; Ranking</h1>
       <p>{solo?"Đấu vòng tròn cá nhân 1v1, không có đồng đội hoặc đạo cụ/khuếch đại.":"Đấu vòng tròn giữa các đội đã chốt."} Thắng 3 điểm, hòa 1 điểm, thua 0 điểm.</p></header>
     <section className="panel pad">
-      <p><strong>Unified {LIVE_ENGINE}</strong> · {roster.length} Pokémon đủ điều kiện · {teamCount} {solo?"đấu sĩ":"đội"} · {number(pairs)} cặp</p>
-      <p>{solo?"Solo toàn roster đủ điều kiện":mode==="custom"?"Giải đấu tùy chỉnh":"Toàn Pokédex đủ điều kiện"} · AI Chiến thuật</p>
-      {referenceOnly&&<p className="notice"><strong>Giải tham chiếu · {roster.length} dạng Level 1</strong>. Benchmark chính đang khóa vì cần hồ sơ Level 2 ({researchReady} hiện có).</p>}
-      <p className="muted">Cấu hình {researchModel.version} · luật chung {researchModel.rules} · {researchModel.formula} · {researchModel.verification}.</p>
-      {referenceOnly&&<p className="muted">Nộ theo mô hình, xác suất Chính xác/Né thường chưa định lượng. {solo?"Không dùng đạo cụ/khuếch đại.":"Đạo cụ chỉ áp dụng theo build đã chọn."} Mỗi seed chạy hai trận đảo phe.</p>}
-      <p className="muted">Kết quả mô phỏng tham chiếu. Độ chính xác game còn chờ nghiệm thu.</p>
-      <p className="muted">{data.profiles.filter(p=>!p.archiveOnly).length-roster.length} dạng chưa có triển khai combat dùng được. <a href="#team">Xem coverage và đội hình</a></p>
-      <details><summary>Giới hạn của mô phỏng</summary><ul className="readable">{LIVE_LIMITS.map(note=><li key={note}>{note}</li>)}</ul></details>
+      <p><strong>Lõi game {LEAGUE_ENGINE}</strong> · {roster.length} Pokémon đủ điều kiện · {teamCount} {solo?"đấu sĩ":"đội"} · {number(pairs)} cặp</p>
+      <p>{solo?"Solo toàn roster chạy được trong lõi game":mode==="custom"?"Giải đấu tùy chỉnh":"Toàn Pokédex chạy được trong lõi game"} · AI của game</p>
+      {referenceOnly&&<p className="notice">Cần ít nhất {solo?2:4} dạng chạy được trong lõi game ({researchReady} hiện có).</p>}
+      <p className="muted">Trận theo mã client game 2024-09-14: Đột phá k = 1, Cộng hưởng theo game, {solo?"không dùng đạo cụ/khuếch đại":"đạo cụ/khuếch đại theo build đã chốt"}. Không có trận hòa: hết giới hạn lượt thì phe thủ thắng; mỗi seed chạy hai trận đảo phe.</p>
+      <p className="muted">{data.profiles.filter(p=>!p.archiveOnly).length-roster.length} dạng chưa chạy được trong lõi game. <a href="#team">Xem đội hình</a></p>
+      <details><summary>Giới hạn của mô phỏng</summary><ul className="readable">{leagueNotes.map(note=><li key={note}>{note}</li>)}</ul></details>
       <div className="split three spaced">
         <label className="field">Số trận mỗi cặp<input type="number" min="2" max={MAX_PAIR_GAMES} step="2" disabled={running}
           value={gamesPerPair} onChange={e=>setGames(Number(e.target.value))}/></label>
@@ -145,7 +143,7 @@ function BenchmarkLeague({data,onCatalog,solo}:ViewProps&{solo:boolean}) {
         <label className="field">Số worker<input type="number" min="1" max={MAX_WORKERS} disabled={running}
           value={workers} onChange={e=>setWorkers(Number(e.target.value))}/></label>
       </div>
-      <p>{number(pairs*gamesPerPair)} trận theo cấu hình mới · Mỗi seed đấu hai lượt đảo phe và ưu tiên hòa Speed mở màn.</p>
+      <p>{number(pairs*gamesPerPair)} trận theo cấu hình mới · Mỗi seed đấu hai lượt đảo phe; thứ tự mở màn theo bộ lập lịch của game.</p>
       {pairs*gamesPerPair>=100000&&<p className="notice">Khối lượng lớn có thể dùng nhiều CPU và pin. Bạn có thể tạm dừng.</p>}
       <div className="actions">
         {!solo&&<a className="secondary" href="#team">Tối ưu đội hình</a>}
@@ -215,7 +213,7 @@ function LeagueTables({data,checkpoint,results,selected,select}:{
         <h3>{lookup.get(selected[0])!.name} gặp {lookup.get(selected[1])!.name}</h3>
         <p>Thắng {number(detail.wins)} · Hòa {number(detail.draws)} · Thua {number(detail.losses)} · {number(detail.meanActions)} hành động/trận</p>
         <p>{solo?"Pokémon":"Đội"} ở hàng đi trước {number(detail.first)} trận. Số lần được ưu tiên khi hòa Speed mở màn {number(detail.priority)} / {number(detail.otherPriority)}.</p>
-        <p>{number(detail.timeouts)} trận còn cả hai phe khi dừng, được tính hòa.</p>
+        <p>{number(detail.timeouts)} trận hết giới hạn lượt, phe thủ thắng.</p>
       </div>}
     </section>
   </>;

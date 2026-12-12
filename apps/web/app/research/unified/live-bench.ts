@@ -1,7 +1,7 @@
+// Đấu vòng tròn của Benchmark (3v3 và 1v1). Trận chạy trong lõi game (research/game/league.ts); lịch, checkpoint và bảng điểm ở đây.
 import { rankTeams } from "../../team-ranking.ts";
-import { Battle } from "./battle.ts";
-import { gearForSides, LIVE_AI, LIVE_ENGINE, LIVE_PROFILE, liveBattleOptions, lineupKey, type LiveTeam, prepareLineups,
-  type LeagueMode } from "./live-model.ts";
+import { LEAGUE_ENGINE, LEAGUE_POLICY, runLeagueGame } from "../game/league.ts";
+import { gearForSides, LIVE_PROFILE, lineupKey, type LiveTeam, prepareLineups, type LeagueMode } from "./live-model.ts";
 
 export const BATCH_GAMES=100;
 export const MAX_PAIR_GAMES=10000;
@@ -38,7 +38,7 @@ export function batchRange(schedule:ReturnType<typeof scheduleLeague>,index:numb
   return {pair,start,end:Math.min(start+BATCH_GAMES,schedule.options.gamesPerPair)};
 }
 
-export function runLeagueBatch(schedule:ReturnType<typeof scheduleLeague>,lineups:ReturnType<typeof prepareLineups>,index:number,detailed=false):LeagueBatch {
+export function runLeagueBatch(schedule:ReturnType<typeof scheduleLeague>,lineups:ReturnType<typeof prepareLineups>,index:number):LeagueBatch {
   const {pair,start,end}=batchRange(schedule,index);
   const [a,b]=schedule.pairs[pair];
   const lookup=[lineups[a].profiles,lineups[b].profiles] as const;
@@ -48,29 +48,27 @@ export function runLeagueBatch(schedule:ReturnType<typeof scheduleLeague>,lineup
     const swapped=game%2===1;
     const teams=swapped?[lookup[1],lookup[0]] as const:lookup;
     const seed=schedule.options.seed+(pair*schedule.options.gamesPerPair+game-(game%2))/2;
-    const options=liveBattleOptions(seed,detailed,0,gear[Number(swapped)]);
-    const battle=new Battle(teams,schedule.options.mode==="solo"?{...options,format:"solo"}:options);
-    const result=battle.run();
-    if (result.winner==="draw") totals.draws++;
-    else if (result.winner===(swapped?"right":"left")) totals.aWins++;
+    const result=runLeagueGame(teams[0],teams[1],seed,gear[Number(swapped)]);
+    if (result.winner===(swapped?"right":"left")) totals.aWins++;
     else totals.bWins++;
     totals.actions+=result.actions;
     totals.timeouts+=Number(result.timeout);
-    if (battle.firstActor) totals[battle.firstActor.side===Number(swapped)?"firstA":"firstB"]++;
-    if (battle.openingTie) totals[swapped?"tieB":"tieA"]++;
+    const aFirst=result.first===Number(swapped);
+    if (result.first!==null) totals[aFirst?"firstA":"firstB"]++;
+    if (result.tie&&result.first!==null) totals[aFirst?"tieA":"tieB"]++;
   }
   return {index,totals};
 }
 
 export function makeCheckpoint(runId:string,dataHash:string,teams:LiveTeam[],options:LeagueOptions):LiveCheckpoint {
   const schedule=scheduleLeague(teams.length,options);
-  return {id:options.mode==="solo"?"benchmark-solo":"benchmark",runId,dataHash,engine:LIVE_ENGINE,policy:LIVE_AI,profile:LIVE_PROFILE,
+  return {id:options.mode==="solo"?"benchmark-solo":"benchmark",runId,dataHash,engine:LEAGUE_ENGINE,policy:LEAGUE_POLICY,profile:LIVE_PROFILE,
     teams,teamKey:lineupKey(teams),options,done:Array(schedule.batches).fill(false),pairs:schedule.pairs.map(empty),
     completed:0,activeMs:0};
 }
 
 export function checkpointMatches(checkpoint:LiveCheckpoint,dataHash:string,teams:readonly LiveTeam[],mode:LeagueMode="dex") {
-  return checkpoint.id===(mode==="solo"?"benchmark-solo":"benchmark")&&checkpoint.engine===LIVE_ENGINE&&checkpoint.profile===LIVE_PROFILE&&checkpoint.policy===LIVE_AI&&
+  return checkpoint.id===(mode==="solo"?"benchmark-solo":"benchmark")&&checkpoint.engine===LEAGUE_ENGINE&&checkpoint.profile===LIVE_PROFILE&&checkpoint.policy===LEAGUE_POLICY&&
     (checkpoint.options.mode??"dex")===mode&&checkpoint.dataHash===dataHash&&checkpoint.teamKey===lineupKey(teams);
 }
 

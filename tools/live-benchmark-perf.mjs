@@ -5,7 +5,8 @@ import { isMainThread, parentPort, Worker, workerData } from "node:worker_thread
 import { parseArgs } from "node:util";
 import { applyLiveProfile } from "../apps/web/app/profile-confirmations.ts";
 import { BATCH_GAMES, runLeagueBatch, scheduleLeague } from "../apps/web/app/research/unified/live-bench.ts";
-import { eligibleProfiles, prepareLineups } from "../apps/web/app/research/unified/live-model.ts";
+import { prepareLineups } from "../apps/web/app/research/unified/live-model.ts";
+import { leagueRoster } from "../apps/web/app/research/game/league.ts";
 import { automaticTeams } from "../apps/web/app/research/unified/live-optimizer.ts";
 
 if (!isMainThread) {
@@ -20,7 +21,7 @@ if (!isMainThread) {
     const batch=(offset%pairs)*schedule.batchesPerPair+Math.floor(offset/pairs);
     const options={...schedule.options,seed:schedule.options.seed+cycle*2**20};
     const start=performance.now();
-    const {totals}=runLeagueBatch({...schedule,options},lineups,batch,detailed);
+    const {totals}=runLeagueBatch({...schedule,options},lineups,batch);
     parentPort.postMessage({totals,compute:performance.now()-start});
   });
 } else {
@@ -31,7 +32,7 @@ if (!isMainThread) {
     "multi-only":{type:"boolean"},
   }});
   const catalog=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/2.0.json",import.meta.url)));
-  const roster=eligibleProfiles(catalog.profiles.map(applyLiveProfile));
+  const roster=leagueRoster(catalog.profiles.map(applyLiveProfile)); // Benchmark chạy trong lõi game
   const teams=automaticTeams(roster);
   const workers=Number(values.workers);
   const n=values.counts.split(",").map(Number);
@@ -66,7 +67,7 @@ if (!isMainThread) {
       });
     } finally {await Promise.all(pool.map(worker=>worker.terminate()));}
     const ms=performance.now()-begin;
-    console.log(JSON.stringify({games,workers:count,mode:detailed?"detailed":"benchmark",
+    console.log(JSON.stringify({games,workers:count,mode:detailed?"repeat":"benchmark",
       ms:Math.round(ms),gamesPerSecond:Math.round(1000*games/ms),startupMs:Math.round(startup),
       workerComputeMs:Math.round(compute),maxRssMiB:Math.round(process.resourceUsage().maxRSS/1024),totals}));
     return totals;

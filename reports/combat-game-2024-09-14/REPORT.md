@@ -117,6 +117,31 @@ Kết quả batch: tỉ lệ thắng, khoảng Wilson, số hành động trung 
 
 Baseline: [vòng tròn 1v1 91 hồ sơ và 3v3 giữa 6 đội của catalog](BASELINE.md), sinh bằng `node tools/game-core-baseline.mjs` (kiểm tra bằng `--check`).
 
+### Benchmark, vòng tròn và Tối ưu đội hình
+
+Benchmark & Ranking (đấu vòng tròn 3v3 và 1v1) và Tối ưu đội hình chạy trong lõi game. Trước đây hai mục này dùng Unified `4.1.0-live.3`. Mã: `apps/web/app/research/game/league.ts`. Lịch, checkpoint và bảng điểm vẫn ở `unified/live-bench.ts`; bộ đề xuất hoán đổi vẫn ở `unified/live-optimizer.ts`.
+
+- Mỗi trận gọi `gameBattle` như mục Mô phỏng: Đột phá k = 1, không nhánh Đột phá, Cộng hưởng theo game bật, đạo cụ/khuếch đại theo build đã chốt của đội (giải 1v1 không dùng đạo cụ). Seed của trận là thời điểm trận, tức seed RNG của game. Test kiểm tra kết quả trùng `runGameBattle`.
+- Roster gồm mọi hồ sơ chạy được trong lõi game (`gameEligibility`), hiện là 91/91. Giải 3v3 toàn Pokédex có 31 đội, đội cuối mượn 2 thành viên; trước đây roster Unified có 18 hồ sơ và 6 đội. Giải 1v1 có 91 đấu sĩ.
+- Không có trận hòa: hết giới hạn lượt thì phe thủ thắng. Mỗi seed chạy hai trận đảo phe, nên phần lợi thế phe thủ được cân. Cột Hòa của bảng điểm luôn bằng 0.
+- "Đi trước" là phe hành động đầu tiên theo bộ lập lịch của game. "Hòa Speed mở màn" là khi Speed vào trận cao nhất của hai phe bằng nhau; khi đó phe được ưu tiên là phe hành động đầu tiên. Với hai pet giống hệt nhau, game luôn cho phe công đi trước.
+- Tối ưu đội hình chấm điểm bằng trận trong lõi game với các đội tham chiếu, giữ nguyên ngân sách (24.000 trận, 4 + 32 seed). Hiệp đồng của hồ sơ (`team-synergy.ts`) và độ phủ hệ vẫn được dùng, nhưng chỉ để xếp thứ tự phương án, phân hạng khi bằng điểm trận và chặn phá hiệp đồng lõi khi không có lợi rõ về điểm trận. Lõi game không mô phỏng các hiệp đồng này. Độ phủ hệ lấy từ hệ kỹ năng chủ động/Nộ trong lõi game.
+- Đội đã chốt và checkpoint lưu tên engine. Bản lưu từ Unified sẽ hết hiệu lực, cần chốt lại đội và chạy lại benchmark.
+- Mục Mô phỏng vẫn chọn được Unified. `tools/round-robin.mjs` (bảng lưu trữ `round-robin-v41.json`) và các công cụ Phase 2/3 giữ Unified. `tools/solo-benchmark.mjs` và `tools/live-benchmark-perf.mjs` dùng roster của lõi game.
+
+Đo trên Node (một luồng), seed 1000, 100 trận mỗi cặp:
+
+| Giải | Trận | Tốc độ | Cặp thắng tuyệt đối 100–0 | Hết giới hạn lượt | Hành động TB |
+| --- | --- | --- | --- | --- | --- |
+| 3v3 toàn Pokédex (31 đội, 465 cặp) | 46.500 | ~2.100 trận/giây | 313/465 | 3 | 10,03 |
+| 1v1 (91 đấu sĩ, 4.095 cặp) | 409.500 | ~6.600 trận/giây | 3.134/4.095 | 3.721 | 8,39 |
+
+Nhiều cặp thắng tuyệt đối: thứ tự lượt của game không dùng RNG, và với chênh lệch chỉ số lớn thì các lần rút RNG còn lại (trúng, bạo kích, dao động, chọn của AI) không đổi được kết quả. Seed vẫn đổi diễn biến: 3v3 có 152 cặp, 1v1 có 961 cặp không thắng tuyệt đối.
+
+Top 3v3: Tam Long Unova (100%), Vương Giả Galar (95,0%), Tam Long Paldea (90,0%), Arceus (89,1%), Song Thần Zygarde (89,0%). Top 1v1: Eternatus (100%), Arceus Sáng Thế (96,7%), Zygarde Flare (94,3%), Black Kyurem (94,2%), Koraidon (93,5%).
+
+Tối ưu đội hình trên 31 đội tự động mất 6,9 giây (17.664 trận, sàng lọc 32 phương án, đối chứng 3). Không phương án nào vượt ngưỡng cải thiện, nên đội giữ nguyên. Trên Chromium (bản build tĩnh, 2 worker), 9.300 trận benchmark chạy khoảng 2.000 trận/giây.
+
 ## Chỉ số vào trận
 
 Chỉ số vào trận (chưa buff) của HP, DAM, CRIT, DEF, ARM, Speed:
@@ -286,7 +311,7 @@ Bản `.5` (đạo cụ theo luật repo) đo 30 seed với Miraidon ITEM-17 + A
 - `typeDamage`/`typeReduction` của repo được hiểu là WeaknessDamagePromote/Demote. Đây là diễn giải; ví dụ Eternamax −0,9 nay bị kẹp ở 0,5.
 - Không trừ thủ trong cơ chế Mesprit của repo: giữ nguyên tham số `mespritTargetOffense`.
 - Bản tính toán theo EffectConfig chưa được đối chiếu với trận thực trên máy chủ.
-- Lõi trận theo game là engine mặc định của Lab (xem [Nối vào Lab](#nối-vào-lab)). Đạo cụ có bản trùng trong client theo kỹ năng đạo cụ của game, còn lại theo luật repo; lõi chưa áp dụng phần đạo cụ liệt kê ở [Đạo cụ theo game](#đạo-cụ-theo-game), hiệu ứng chữ và Đặc tính của Đột phá, biến thể build và lựa chọn bên đi trước của repo; nhánh Đột phá áp theo [Nhánh Đột phá](#nhánh-đột-phá). Các cơ chế này vẫn chạy được khi chọn Unified.
+- Lõi trận theo game là engine mặc định của Lab: mục Mô phỏng, Benchmark và Tối ưu đội hình (xem [Nối vào Lab](#nối-vào-lab) và [Benchmark, vòng tròn và Tối ưu đội hình](#benchmark-vòng-tròn-và-tối-ưu-đội-hình)). Đạo cụ có bản trùng trong client theo kỹ năng đạo cụ của game, còn lại theo luật repo; lõi chưa áp dụng phần đạo cụ liệt kê ở [Đạo cụ theo game](#đạo-cụ-theo-game), hiệu ứng chữ và Đặc tính của Đột phá, biến thể build và lựa chọn bên đi trước của repo; nhánh Đột phá áp theo [Nhánh Đột phá](#nhánh-đột-phá). Các cơ chế này vẫn chạy được khi chọn Unified ở mục Mô phỏng. Hiệp đồng đội của hồ sơ không có trong lõi game; Tối ưu đội hình chỉ dùng chúng để xếp thứ tự và phân hạng phương án.
 - Lõi trận: game duyệt `attackBack`, `attackedXBuff`, `damageRefelect`, `immune` theo địa chỉ bộ nhớ; bản TS duyệt theo thứ tự chèn. Thứ tự Result trong nhóm đó, và có thể cả diễn biến sau nó, có thể khác game (40/2.000 trận).
 - Lõi trận báo lỗi khi gặp: chọn mục tiêu đã chết, Summon, Trap, biến hình sang PetConfig khác. Kỹ năng Nộ đội, trợ chiến và sân đấu chưa chạy. Kiểm tra tĩnh kit của 90 pet: không có Summon, Xtrap, biến hình sang PetConfig hay chọn mục tiêu đã chết; không có kỹ năng Releaser 4/7 (Nộ đội, trợ chiến, sân đấu). 2.000 trận đối chiếu, 3.000 trận ngẫu nhiên có Archaludon và 41.950 trận baseline không gặp lỗi.
 - Chỉ số gốc của hồ sơ chưa gồm cấp, sao, trang bị và tính cách. Client không có công thức các phần này; người dùng nhập Đột phá k. `FightModify` chỉ áp khi màn có `RecommendFightPower`, ở đạo quán (`attackerPara[7]`), hoặc khi máy chủ gửi buff chiến trường (`attackerPara[6]`), nên PvP mặc định không áp. Hit − Dodge ≥ 1000 làm hiệu ứng luôn trúng và CritX − Tness = 0 làm mất bạo kích, trừ pet chịu Resonant Power (Kháng bạo −500 mỗi nguồn). Với k = 1, 18,1% trận 1v1 kết thúc sau tối đa 2 hành động khi chưa có Cộng hưởng, 23,5% với Resonant Power của game (PetConfig 2024, không Cộng hưởng: 25,5%).
