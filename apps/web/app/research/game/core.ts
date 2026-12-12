@@ -915,6 +915,8 @@ export class Pet {
       }
       if (effect.source && effect.source.attackModify !== undefined) result.changeValue = result.changeValue * effect.source.attackModify;
       if (this.beAttackModify !== undefined) result.changeValue = result.changeValue * this.beAttackModify;
+      const factor = this.b.hooks?.damageFactor?.(effect, this);
+      if (factor !== undefined && factor !== 1) result.changeValue = result.changeValue * factor;
     }
     const float = CF.CombatDamageFloatValue;
     if (float >= 1) {
@@ -1653,6 +1655,8 @@ export type CoreHooks = {
   afterCast?(actor: Pet, skill: Skill, list: Result[]): void;
   onHpLoss?(target: Pet, effect: Effect | undefined, loss: number, list: Result[]): void;
   onTurnStart?(pet: Pet, list: Result[]): void;
+  // Hệ số nhân thêm cho một lần mất máu do hiệu ứng (sau khắc hệ, trước dao động); chỉ dùng cho cơ chế của repo (Cộng hưởng, đạo cụ).
+  damageFactor?(effect: Effect, target: Pet): number;
 };
 
 export class Battle {

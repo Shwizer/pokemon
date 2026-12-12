@@ -92,7 +92,7 @@ Lỗi tìm ra khi đối chiếu: bảng khắc hệ là mảng (hệ e ở ch�
 
 ## Nối vào Lab
 
-`apps/web/app/research/game/adapter.ts` (`game-core-2024-09-14.3`) đưa hồ sơ của catalog vào lõi trận và là engine mặc định của mục Mô phỏng (chọn ở **Lõi trận**; Unified vẫn còn). Đội A là phe công, đội B là phe thủ. Trận thứ i dùng seed + i. Hết 1.000 hành động thì phe thủ thắng, giống `isAttackerWin` của game, nên không có hòa.
+`apps/web/app/research/game/adapter.ts` (`game-core-2024-09-14.4`) đưa hồ sơ của catalog vào lõi trận và là engine mặc định của mục Mô phỏng (chọn ở **Lõi trận**; Unified vẫn còn). Đội A là phe công, đội B là phe thủ. Trận thứ i dùng seed + i. Hết 1.000 hành động thì phe thủ thắng, giống `isAttackerWin` của game, nên không có hòa.
 
 - Mọi hồ sơ dùng chỉ số vào trận theo [công thức dưới đây](#chỉ-số-vào-trận). Pet có trong game (90 hồ sơ) lấy Hit, Dodge, CritX, Tness, hệ, bộ kỹ năng cấp 50 và AI của game; các trường này giống fixture đối chiếu.
 - Archaludon (chỉ có trong repo) thành pet của lõi: Hit/Dodge/CritX/Tness mặc định của `combatBaseline`, hệ Thép/Rồng, 5 kỹ năng và 12 buff tổng hợp (id 970001–970099, 690001–690012, 980001+, AI 99001). Hiệu ứng của repo dùng cơ chế sẵn có của game hoặc móc vào lõi (`CoreHooks`: trước/sau khi ra chiêu, khi mất HP, đầu lượt).
@@ -186,7 +186,41 @@ Kiểm tra trong trận (cùng seed, đòn đầu): Tia Băng Cực Lạnh của
 | 1v1, trận ≤ 2 hành động | 11,8% | 11,5% |
 | 3v3 ngẫu nhiên từ 18 hồ sơ (400 trận): hành động TB | 15,78 | 15,69 |
 
-Nhánh làm trận ngắn lại rõ ở 1v1, chủ yếu do hai con kể trên; 3v3 gần như không đổi. Ho-Oh (730 → 768) và Palkia (263 → 290) có trận dài hơn. Uy lực nhánh chỉ tăng 5–45% trên một số kỹ năng, nên mức giảm nhỏ hơn nhiều so với Cộng hưởng (+50% mỗi nguồn) và đạo cụ, là phần tiếp theo.
+Các số đo trong bảng trên làm ở `game-core-2024-09-14.3`, khi lõi chưa có Cộng hưởng. Nhánh làm trận ngắn lại rõ ở 1v1, chủ yếu do hai con kể trên; 3v3 gần như không đổi. Ho-Oh (730 → 768) và Palkia (263 → 290) có trận dài hơn. Uy lực nhánh chỉ tăng 5–45% trên một số kỹ năng, nên mức giảm nhỏ hơn nhiều so với Cộng hưởng (+50% mỗi nguồn) và đạo cụ, là phần tiếp theo.
+
+## Cộng hưởng và đạo cụ
+
+Client game 2024-09-14 không có hai cơ chế này: dữ liệu trận không có Resonant Power (`123713`), mã trận không có trang bị; các tệp cấu hình khác của client được mã hóa và không được giải mã. Từ `game-core-2024-09-14.4` hai cơ chế chạy trong lõi game theo luật repo. Mã: `apps/web/app/research/game/gear.ts`. Lõi có thêm hook `damageFactor`: hệ số nhân vào mỗi lần mất máu do hiệu ứng, sau khắc hệ và trước dao động. Không có hook thì lõi chạy như trước; 2.000 trận đối chiếu với vết game vẫn khớp.
+
+**Cộng hưởng** (hồ sơ nền v1.9 §3, PvP v2.0 G8, cách tính theo Unified với hồ sơ tham chiếu "single"). Mặc định bật; tắt được bằng ô "Cộng hưởng" của mục Mô phỏng (`RunRequest.resonance`).
+
+- Pet không Cộng hưởng nhận sát thương × (1 + 0,5 × số nguồn Cộng hưởng phe địch). Nguồn đếm từ đội hình vào trận, gồm cả con đã chết sau đó (G8). Pet Cộng hưởng miễn.
+- Đúng một nguồn: Tness và Dodge của pet không Cộng hưởng × 0,5. Từ hai nguồn trở lên: giữ nguyên, như hồ sơ tham chiếu của Unified (chỉ trường hợp một nguồn đã được ghi).
+- Không khuếch đại Harvest (Sickle của game không qua `changeHP`) và sát thương theo lượt của buff.
+
+**Đạo cụ** (equipment.md qua `unified/equipment.ts` và `equipment-effects.ts`). Chọn ở mục Mô phỏng như Unified (`RunRequest.gear`, khóa `${phe}:${id}`).
+
+| Loại hiệu ứng của repo | Trong lõi game |
+| --- | --- |
+| Chỉ số % (DAM, CRIT, DEF, ARM, Speed), bị động | round(chỉ số vào trận × (1 + tổng %)) trước khi vào trận |
+| AMP-08 +15% bạo kích, AMP-09 +15% kháng bạo | CritX +150, Tness +150 (tỉ lệ bạo kích game = CritX − Tness trên 1000) |
+| Uy lực (`power`) theo đạo cụ, theo hệ hoặc loại công của thành phần | × (1 + tổng uy lực) cho thành phần dùng công vật lý/đặc công |
+| Đạo cụ hệ có `weakness: 2` | Khi khắc hệ: tỉ lệ khắc +1000‰ (kẹp 2000‰), như WeaknessDamagePromote của game |
+| Tăng sát thương gây (`damage`), giảm sát thương nhận (`reduction`) | × (1 + tổng tăng) cho người đánh; × từng hệ số giảm cho người nhận |
+| Hồi máu: Đồ Ăn Thừa 20% HP sau khi tung chiêu; hút 30% của Muscle Band/Kính Vạn Hoa; Đá C.H hồi 40% mỗi 3 lượt | Kết quả HP dương của game, × hệ số hồi (Đồ Ăn Thừa +20%, ITEM-19/32 của địch −48%) |
+| Theo lượt: PRO-02/03 +8% DAM/CRIT mỗi lượt trong 4 lượt; ITEM-32 +12% Speed 2 lượt; +15% DAM/CRIT mỗi lần hạ địch (ITEM-20/25/38); Silver Wing +44% uy lực 2 lượt đầu; Đá C.H +44% uy lực 2 lượt | Cộng/trừ trực tiếp chỉ số trong trận theo lượt của pet |
+
+Chưa áp: Quick Claw (40% Speed lượt đầu), Holy Body của Đá C.H, khiên 30% của Lustrous Orb, miễn giảm chỉ số (ITEM-26/32), hút máu sau bạo kích DAM của Corviknight, mở rộng của Energy Storage Core, Guard-T của Đồ Ăn Thừa, tăng uy lực theo bạo kích của Zygarde Cube, kỹ năng đạo cụ ACT-01/03, AMP-10. Hệ số hồi máu chỉ áp cho hồi máu của đạo cụ. Thời điểm theo lượt dùng lượt của pet trong game (`getPetRound`); ranh giới lượt có thể lệch một lượt so với Unified.
+
+Độ dài trận (k = 1, không nhánh Đột phá; đạo cụ thử: đạo cụ riêng nếu có, không thì Kính Vạn Hoa hoặc Muscle Band theo chỉ số công cao hơn, kèm AMP-08):
+
+| Thử nghiệm | CH tắt, không đạo cụ | CH bật | CH tắt, có đạo cụ | CH bật, có đạo cụ |
+| --- | --- | --- | --- | --- |
+| 1v1, 31 hồ sơ (12 Cộng hưởng), 2 seed, 1.860 trận: hành động TB | 7,356 | 6,851 | 6,500 | 5,686 |
+| — trận ≤ 2 hành động | 18,5% | 20,3% | 23,3% | 26,1% |
+| 3v3 giữa 6 đội mẫu, 20 seed, 600 trận: hành động TB | 8,15 | 7,56 | — | 7,12 |
+
+Cộng hưởng chỉ tác dụng khi phe địch có pet không Cộng hưởng; hai đội toàn Cộng hưởng thì không đổi. Ví dụ Paldea (3 nguồn) gặp Galar (không có nguồn), 30 seed: bật thì Paldea thắng 30/30, tắt thì 0/30. Baseline đã sinh lại với Cộng hưởng bật: 1v1 21,9% trận ≤ 2 hành động (trước 18,1%), trung bình 8,584 hành động (trước 9,217).
 
 ## Giả định và giới hạn
 
@@ -198,17 +232,18 @@ Nhánh làm trận ngắn lại rõ ở 1v1, chủ yếu do hai con kể trên; 
 - Game cộng +10 MP cho mỗi hiệu ứng nhắm vào địch mà mục tiêu trúng, gồm cả hiệu ứng không gây sát thương (kỹ năng 234321 đặt 7 hiệu ứng, +70). Engine chỉ cộng theo thành phần sát thương, vì cần trích cách game chọn mục tiêu cho từng hiệu ứng.
 - Lập lịch: nếu một con đổi Speed hai lần trong cùng một lượt, game tính khoảng đã qua theo Speed sau lần đổi đầu; engine dùng Speed cuối lượt. Thứ tự hoà dựa trên quicksort của Lua 5.3. Chưa xác nhận máy khách dùng phiên bản Lua nào; với tối đa 6 phần tử, thuật toán của Lua 5.1 và 5.3 giống nhau.
 - Lượt thêm (`queue`) của repo vẫn chen trước bộ lập lịch như cũ.
-- Cộng hưởng (+50% mỗi nguồn) là cơ chế của repo, vẫn giữ.
+- Cộng hưởng (+50% mỗi nguồn) là cơ chế của repo, vẫn giữ; trong lõi game theo [Cộng hưởng và đạo cụ](#cộng-hưởng-và-đạo-cụ).
 - `typeDamage`/`typeReduction` của repo được hiểu là WeaknessDamagePromote/Demote. Đây là diễn giải; ví dụ Eternamax −0,9 nay bị kẹp ở 0,5.
 - Không trừ thủ trong cơ chế Mesprit của repo: giữ nguyên tham số `mespritTargetOffense`.
 - Bản tính toán theo EffectConfig chưa được đối chiếu với trận thực trên máy chủ.
-- Lõi trận theo game là engine mặc định của Lab (xem [Nối vào Lab](#nối-vào-lab)). Nó chưa áp dụng Cộng hưởng, đạo cụ, hiệu ứng chữ và Đặc tính của Đột phá, biến thể build và lựa chọn bên đi trước của repo; nhánh Đột phá áp theo [Nhánh Đột phá](#nhánh-đột-phá). Các cơ chế này vẫn chạy được khi chọn Unified.
+- Lõi trận theo game là engine mặc định của Lab (xem [Nối vào Lab](#nối-vào-lab)). Nó chưa áp dụng phần đạo cụ liệt kê ở [Cộng hưởng và đạo cụ](#cộng-hưởng-và-đạo-cụ), hiệu ứng chữ và Đặc tính của Đột phá, biến thể build và lựa chọn bên đi trước của repo; nhánh Đột phá áp theo [Nhánh Đột phá](#nhánh-đột-phá). Các cơ chế này vẫn chạy được khi chọn Unified.
 - Lõi trận: game duyệt `attackBack`, `attackedXBuff`, `damageRefelect`, `immune` theo địa chỉ bộ nhớ; bản TS duyệt theo thứ tự chèn. Thứ tự Result trong nhóm đó, và có thể cả diễn biến sau nó, có thể khác game (40/2.000 trận).
 - Lõi trận báo lỗi khi gặp: chọn mục tiêu đã chết, Summon, Trap, biến hình sang PetConfig khác. Kỹ năng Nộ đội, trợ chiến và sân đấu chưa chạy. Kiểm tra tĩnh kit của 90 pet: không có Summon, Xtrap, biến hình sang PetConfig hay chọn mục tiêu đã chết; không có kỹ năng Releaser 4/7 (Nộ đội, trợ chiến, sân đấu). 2.000 trận đối chiếu, 3.000 trận ngẫu nhiên có Archaludon và 41.950 trận baseline không gặp lỗi.
-- Chỉ số gốc của hồ sơ chưa gồm cấp, sao, trang bị và tính cách. Client không có công thức các phần này; người dùng nhập Đột phá k. `FightModify` chỉ áp khi màn có `RecommendFightPower`, ở đạo quán (`attackerPara[7]`), hoặc khi máy chủ gửi buff chiến trường (`attackerPara[6]`), nên PvP mặc định không áp. Hit − Dodge ≥ 1000 làm hiệu ứng luôn trúng và CritX − Tness = 0 làm mất bạo kích. Với k = 1, 18,1% trận 1v1 kết thúc sau tối đa 2 hành động (PetConfig 2024: 25,5%).
+- Chỉ số gốc của hồ sơ chưa gồm cấp, sao, trang bị và tính cách. Client không có công thức các phần này; người dùng nhập Đột phá k. `FightModify` chỉ áp khi màn có `RecommendFightPower`, ở đạo quán (`attackerPara[7]`), hoặc khi máy chủ gửi buff chiến trường (`attackerPara[6]`), nên PvP mặc định không áp. Hit − Dodge ≥ 1000 làm hiệu ứng luôn trúng và CritX − Tness = 0 làm mất bạo kích. Với k = 1, 18,1% trận 1v1 kết thúc sau tối đa 2 hành động khi chưa có Cộng hưởng, 21,9% khi có (PetConfig 2024, không Cộng hưởng: 25,5%).
 
 ## Kiểm thử và baseline
 
+- `game-adapter.mjs` có 3 test Cộng hưởng/đạo cụ (hệ số sát thương, Tness/Dodge, chỉ số %, uy lực theo loại công/hệ, gấp đôi khắc hệ, tăng/giảm sát thương phe ta, hồi máu, lỗi đầu vào); các test cơ chế Archaludon tắt Cộng hưởng để kiểm riêng Archaludon.
 - `game-adapter.mjs` có 3 test nhánh Đột phá: 92 nhánh chạy được và kit chung không đổi; tỉ lệ P3/P4, hệ, hồi chiêu, thành phần tổng hợp và sát thương đòn đầu theo tỉ lệ uy lực; ghi chú batch và lỗi đầu vào.
 - Đã sửa và đạt: `tests/*.mjs` (17 tệp, gồm `game-schedule.mjs`, `game-core.mjs` và `game-adapter.mjs`), `python -m unittest`, typecheck, production build.
 - Đã sinh lại: `reports/combat-phase3/necrozma-*.json`, `reports/combat-v3.4/EFFECTS.md`, `reports/combat-v4.0/opening-comparison.ndjson.gz`, `reports/archive/catalog/{experimental-ranking-v4,round-robin-v41,team-synergy-audit-v41}.json`.

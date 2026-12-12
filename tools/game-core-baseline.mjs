@@ -68,7 +68,7 @@ Sinh bằng \`node tools/game-core-baseline.mjs\`; kiểm tra lại bằng \`nod
 | Trận kết thúc sau ≤ 2 hành động | ${num(short)} (${pct(short, battles)}%) |
 | Số hành động trung bình | ${summary.meanActions.toString().replace(".", ",")} |
 
-Chỉ số vào trận = round(chỉ số gốc của hồ sơ × U), Đột phá k = 1 (xem REPORT.md, mục Chỉ số vào trận). Hit, Dodge, CritX, Tness, hệ, AI và kỹ năng cấp 50 lấy từ game. Chỉ số gốc chưa gồm cấp, sao, trang bị; Hit − Dodge ≥ 1000 nên hiệu ứng luôn trúng và CritX − Tness = 0 nên không bạo kích. Bảng này đo kit và AI của game trên chỉ số gốc, không phải xếp hạng PvP thực tế.
+Chỉ số vào trận = round(chỉ số gốc của hồ sơ × U), Đột phá k = 1 (xem REPORT.md, mục Chỉ số vào trận). Hit, Dodge, CritX, Tness, hệ, AI và kỹ năng cấp 50 lấy từ game. Cộng hưởng theo luật repo bật (mặc định của lõi); không đạo cụ, không nhánh Đột phá. Chỉ số gốc chưa gồm cấp, sao, trang bị; Hit − Dodge ≥ 1000 nên hiệu ứng luôn trúng và CritX − Tness = 0 nên không bạo kích. Bảng này đo kit và AI của game trên chỉ số gốc, không phải xếp hạng PvP thực tế.
 
 | Hạng | Hồ sơ | Thắng | Tỉ lệ | Khi công | Khi thủ |
 |---:|---|---:|---:|---:|---:|

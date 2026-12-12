@@ -11,12 +11,15 @@ import { combatBaseline } from "../unified/unit.ts";
 import { Battle, changeIdHP, type Pet, type PetSpec, type Result } from "./core.ts";
 import { KitIndex, type CompactKit } from "./kit.ts";
 import { REPO_ELEMENT, combineHooks, repoPets } from "./repo-pets.ts";
+import { GEAR_NOT_APPLIED, gearFor, prepareRepoMechanics } from "./gear.ts";
+import type { GearBySlot } from "../unified/equipment.ts";
 import { branchPatch, branchSlots, type BranchPatch, type BranchPlan } from "./breakthrough.ts";
 
-export const GAME_CORE_VERSION = "game-core-2024-09-14.3";
+export const GAME_CORE_VERSION = "game-core-2024-09-14.4";
 export const gameCoreNotes = [
   "Lõi trận theo mã client game 2024-09-14: lập lịch, kỹ năng, hiệu ứng, buff, Nộ, trúng, bạo kích, khắc hệ và AI của game.",
-  "Chỉ số vào trận = round(chỉ số gốc hồ sơ × Đột phá k × U), U = HP 1416,05; công (DAM, CRIT) 209,714; thủ (DEF, ARM) 146,161; Speed 55,908. Hit, Dodge, CritX, Tness, hệ, AI và kỹ năng cấp 50 lấy từ game; đạo cụ và Cộng hưởng của repo chưa áp dụng.",
+  "Chỉ số vào trận = round(chỉ số gốc hồ sơ × Đột phá k × U), U = HP 1416,05; công (DAM, CRIT) 209,714; thủ (DEF, ARM) 146,161; Speed 55,908. Hit, Dodge, CritX, Tness, hệ, AI và kỹ năng cấp 50 lấy từ game.",
+  "Client game 2024 không có Cộng hưởng và đạo cụ; hai cơ chế này theo luật repo (gear.ts): chỉ số % cộng vào chỉ số vào trận, uy lực/tăng/giảm sát thương nhân vào mỗi lần mất máu do hiệu ứng.",
   "Nhánh Đột phá (Skill 1–3, Nộ) áp lên kỹ năng game của ô (chữ số cuối id: Skill 1 = 3, Skill 2 = 2, Skill 3 = 1, Nộ = 0), chỉ phần khác kỹ năng gốc trong hồ sơ repo: uy lực nhân P3/P4 các thành phần sát thương theo tỉ lệ uy lực nhánh/gốc, hệ, hồi chiêu, loại sát thương; gốc không gây sát thương thì thêm thành phần P3 = uy lực/50, P4 = 15 × uy lực. Hiệu ứng mô tả bằng chữ và Đặc tính chưa áp.",
   "Hết giới hạn lượt của game thì phe phải (phe thủ) thắng, như PvP của game.",
   "Archaludon (chỉ có trong repo) dùng cùng công thức chỉ số, Hit/Dodge/CritX/Tness mặc định và kỹ năng repo viết thành cấu hình game; AI tổng hợp theo định dạng game.",
@@ -88,18 +91,24 @@ export function gameUnit(profile: Profile, k = 1): GameUnit {
 /** Trận 3v3 (hoặc 1v1) trong lõi game. `time` là thời điểm trận, cũng là seed RNG của game. */
 /** `breakthrough`: hệ số Đột phá theo id hồ sơ (áp cho mọi bản sao của hồ sơ đó trong trận). */
 /** `branches`: id nhánh Đột phá đã chọn theo id hồ sơ (tối đa một nhánh mỗi ô Skill 1–3/Nộ; chỉ pet có trong game). */
-export function gameBattle(left: Profile[], right: Profile[], time: number, breakthrough: Record<string, number> = {}, branches: Record<string, string[]> = {}) {
+/** `options.gear`: đạo cụ theo khóa `${side}:${id}` (0 = trái, 1 = phải); `options.resonance` (mặc định bật): Cộng hưởng theo luật repo. */
+export type GameOptions = { breakthrough?: Record<string, number>; branches?: Record<string, string[]>; gear?: GearBySlot; resonance?: boolean };
+export function gameBattle(left: Profile[], right: Profile[], time: number, breakthrough: Record<string, number> = {}, branches: Record<string, string[]> = {},
+  extra: Pick<GameOptions, "gear" | "resonance"> = {}) {
   const l = left.map(p => gameUnit(p, breakthrough[p.id])), r = right.map(p => gameUnit(p, breakthrough[p.id]));
-  const battle = new Battle(branchKit([...l, ...r], branches).kit, l.map(u => u.spec), r.map(u => u.spec), time);
-  const pets = [...battle.attacker, ...battle.defender];
   const units = [...l, ...r];
+  const sided = units.map((u, i) => ({ profile: u.profile, side: (i < l.length ? 0 : 1) as 0 | 1, attrs: u.spec.attrs }));
+  const gear = gearFor(sided, extra.gear);
+  const repo = prepareRepoMechanics(sided.map((u, i) => ({ ...u, gear: gear[i] })), { resonance: extra.resonance ?? true });
+  const battle = new Battle(branchKit(units, branches).kit, l.map(u => u.spec), r.map(u => u.spec), time);
+  const pets = [...battle.attacker, ...battle.defender];
   const hooks = Object.values(repoPets).flatMap(def => {
     const own = pets.filter((_, i) => units[i].profile.id === def.id);
     return own.length ? [def.hooks(battle, own)] : [];
   });
-  battle.hooks = combineHooks(hooks);
+  battle.hooks = combineHooks([...hooks, repo.hooks(pets)]);
   const keys = new Map<number, string>(pets.map((p, i) => [p.toNumber(), `${i < l.length ? 0 : 1}:0:${units[i].profile.id}`]));
-  return { battle, keys, pets, units };
+  return { battle, keys, pets, units, notes: repo.notes };
 }
 
 /** Ô Đột phá chọn nhánh được trong lõi game (Skill 1–3, Nộ); rỗng với pet không có trong game hoặc không có dữ liệu Đột phá. */
@@ -129,8 +138,8 @@ export function branchKit(units: GameUnit[], branches: Record<string, string[]>)
 export type GameOutcome = { winner: "left" | "right"; actions: number; timeout: boolean };
 export function runGameBattle(left: Profile[], right: Profile[], time: number, limit = 1000,
   observe?: (battle: Battle, actor: Pet, skillId: number, keys: Map<number, string>) => void, breakthrough: Record<string, number> = {},
-  branches: Record<string, string[]> = {}): GameOutcome & { battle: Battle; keys: Map<number, string> } {
-  const { battle, keys } = gameBattle(left, right, time, breakthrough, branches);
+  branches: Record<string, string[]> = {}, extra: Pick<GameOptions, "gear" | "resonance"> = {}): GameOutcome & { battle: Battle; keys: Map<number, string>; notes: string[] } {
+  const { battle, keys, notes } = gameBattle(left, right, time, breakthrough, branches, extra);
   let actions = 0;
   while (actions < limit && battle.getNextAction()) {
     const actor = battle.actorList[0];
@@ -142,7 +151,7 @@ export function runGameBattle(left: Profile[], right: Profile[], time: number, l
   if (!battle.isEnd()) throw new Error("Trận vượt giới hạn hành động của bộ chạy");
   const attackerWin = battle.isAttackerWin();
   const timeout = battle.attacker.some(p => p.isAlive()) && battle.defender.some(p => p.isAlive());
-  return { winner: attackerWin ? "left" : "right", actions, timeout, battle, keys };
+  return { winner: attackerWin ? "left" : "right", actions, timeout, battle, keys, notes };
 }
 
 function wilson(success: number, total: number, z = 1.959963984540054) {
@@ -193,6 +202,8 @@ export function runGameBatch(profiles: Profile[], version: string, request: RunR
     if (!Array.isArray(list) || list.some(b => typeof b !== "string")) throw new Error(`${id}: danh sách nhánh Đột phá không hợp lệ`);
   }
   const plans = branchKit([...left, ...right].map(p => gameUnit(p)), branches).plans;
+  const extra = { gear: request.gear ?? {}, resonance: request.resonance ?? true };
+  let repoNotes: string[] = [];
   const counts = { left: 0, right: 0, draw: 0 };
   const totals: RunResult["meanTotals"] = {};
   for (const [side, list] of [[0, left], [1, right]] as const) for (const p of list) totals[`${side}:0:${p.id}`] = { damage: 0, harvest: 0, received: 0, actions: 0 };
@@ -217,7 +228,8 @@ export function runGameBatch(profiles: Profile[], version: string, request: RunR
       events.push({ turn: battle.actionRound - 1, actor: keyOf.get(actor.toNumber()) ?? String(actor.option),
         rage: Math.round(actor.fightAttr[2] / 10), move: skillId ? names.get(skillId) ?? "#" + skillId : null,
         state: skillId ? null : "không hành động", targets: [...targets.values()] });
-    } : undefined, breakthrough, branches);
+    } : undefined, breakthrough, branches, extra);
+    if (trial === 0) repoNotes = outcome.notes;
     counts[outcome.winner]++;
     actions += outcome.actions;
     if (outcome.timeout) timeouts++;
@@ -233,7 +245,8 @@ export function runGameBatch(profiles: Profile[], version: string, request: RunR
   for (const summary of Object.values(totals)) for (const stat of Object.keys(summary)) summary[stat] /= request.count;
   return {
     counts, actionsMean: actions / request.count, leftWinInterval: wilson(counts.left, request.count),
-    assumptions: [...gameCoreNotes, ...breakthroughNotes([...left, ...right], breakthrough), ...branchNotes(plans),
+    assumptions: [...gameCoreNotes, ...breakthroughNotes([...left, ...right], breakthrough), ...branchNotes(plans), ...repoNotes,
+      ...(Object.keys(extra.gear).length ? [GEAR_NOT_APPLIED] : []),
       `Hết giới hạn lượt: ${timeouts}/${request.count} trận.`, "Sát thương trung bình gồm phần vượt quá máu còn lại (thống kê DoDamage/Damage của game)."],
     example, dataVersion: version, engineVersion: GAME_CORE_VERSION, meanTotals: totals,
   };

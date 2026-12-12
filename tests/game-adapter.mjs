@@ -13,8 +13,9 @@ const S = { shot: 970001, cheer: 970002, swipe: 970003, flash: 970004, depletion
 const B = { heavy: 690001, spotlight: 690002, swipeDamage: 690003, flash: 690005, chargeCrit: 690006, staticCollector: 690008, growthCrit: 690011 };
 
 // Chạy trận, ép kỹ năng của Archaludon (phe trái, ô 1) theo kế hoạch; ghi HP của 6 con trước/sau mỗi hành động.
+// Tắt Cộng hưởng để kiểm riêng cơ chế của Archaludon.
 function drive(left, right, plan, steps = 20, time = 7) {
-  const { battle, keys } = gameBattle(left.map(by), right.map(by), time);
+  const { battle, keys } = gameBattle(left.map(by), right.map(by), time, {}, {}, { resonance: false });
   const pets = [...battle.attacker, ...battle.defender], arch = battle.attacker[0];
   const log = [];
   let k = 0;
@@ -253,4 +254,87 @@ test("nhánh Đột phá trong batch: ghi chú phần áp/chưa áp; nhánh sai,
   bad({ "source-25-62": ["source-25-62-bt-1-1"] });
   bad({ "khong-co": [] });
   assert.throws(() => branchKit([gameUnit(by("archaludon"))], { archaludon: ["x"] }));
+});
+
+const fakeEffect = (source, element, p2 = 5, extra = {}) => ({ config: { EffectType: 1, EffectParameter2: p2, ...extra }, source, skill: { config: { Element: element } } });
+
+test("Cộng hưởng (luật repo): pet không CH nhận ×(1 + 0,5 × nguồn phe địch); đúng một nguồn thì Tness/Dodge × 0,5; pet CH miễn; tắt được", () => {
+  const sui = by("source-25-07"), jira = by("source-25-39"), zac = by("zacian");
+  assert.equal(sui.resonant, true); assert.equal(jira.resonant, false); assert.equal(zac.resonant, false);
+  const on = gameBattle([sui], [jira], 1), off = gameBattle([sui], [jira], 1, {}, {}, { resonance: false });
+  const [s1, j1] = on.pets, [, j0] = off.pets;
+  assert.equal(on.battle.hooks.damageFactor(fakeEffect(s1, 16), j1), 1.5);
+  assert.equal(on.battle.hooks.damageFactor(fakeEffect(j1, 10), s1), 1, "Suicune có CH: miễn");
+  assert.equal(off.battle.hooks?.damageFactor?.(fakeEffect(off.pets[0], 16), j0) ?? 1, 1);
+  assert.equal(on.units[1].spec.attrs[10], Math.round(off.units[1].spec.attrs[10] * 0.5), "Tness");
+  assert.equal(on.units[1].spec.attrs[8], Math.round(off.units[1].spec.attrs[8] * 0.5), "Dodge");
+  assert.equal(on.units[0].spec.attrs[10], off.units[0].spec.attrs[10]);
+  // Hai nguồn: ×2, Tness/Dodge giữ nguyên (hồ sơ tham chiếu "single").
+  const two = gameBattle([sui, by("source-25-61")], [jira], 1), twoOff = gameBattle([sui, by("source-25-61")], [jira], 1, {}, {}, { resonance: false });
+  assert.equal(two.battle.hooks.damageFactor(fakeEffect(two.pets[0], 16), two.pets[2]), 2);
+  assert.equal(two.units[2].spec.attrs[10], twoOff.units[2].spec.attrs[10]);
+  // Buff sát thương theo lượt không được khuếch đại.
+  assert.equal(on.battle.hooks.damageFactor({ ...fakeEffect(s1, 16), config: { EffectType: 1, EffectParameter2: 5, BUFFType: 2 } }, j1), 1);
+});
+
+test("đạo cụ (luật repo): chỉ số %, uy lực theo loại công/hệ, gấp đôi tỉ lệ khắc hệ, tăng/giảm sát thương phe ta, hút máu, Đồ Ăn Thừa; khóa sai báo lỗi", () => {
+  const mira = by("miraidon"), zac = by("zacian"), jira = by("source-25-39");
+  const opt = gear => ({ resonance: false, gear });
+  const base = gameBattle([mira], [zac], 1, {}, {}, opt({}));
+  const claw = gameBattle([mira], [zac], 1, {}, {}, opt({ "0:miraidon": { item: "ITEM-17", amplifier: "AMP-08" } }));
+  const a0 = base.units[0].spec.attrs, a1 = claw.units[0].spec.attrs;
+  assert.equal(a1[3], Math.round(a0[3] * (1 + 0.36 + 0.16)), "CRIT +36% +16%");
+  assert.equal(a1[2], Math.round(a0[2] * 1.16), "DAM +16%");
+  assert.equal(a1[6], Math.round(a0[6] * 1.24), "Speed +24%");
+  assert.equal(a1[1], a0[1], "HP không đổi");
+  assert.equal(a1[9], a0[9] + 150, "AMP-08: CritX +150");
+  // Kính Vạn Hoa: +30% uy lực cho thành phần đặc công, không cho công vật lý.
+  const wise = gameBattle([jira], [zac], 1, {}, {}, opt({ "0:source-25-39": { item: "ITEM-09" } }));
+  const [w, z] = wise.pets;
+  assert.ok(Math.abs(wise.battle.hooks.damageFactor(fakeEffect(w, 10, 5), z) - 1.3) < 1e-12);
+  assert.equal(wise.battle.hooks.damageFactor(fakeEffect(w, 10, 4), z), 1);
+  assert.equal(wise.battle.hooks.damageFactor(fakeEffect(w, 10, 3), z), 1, "thành phần theo HP không nhận uy lực");
+  // Metal Coat: +40% uy lực cho hệ Thép/Siêu/Thường; khắc hệ (>1) thì tỉ lệ khắc ×2 (kẹp 2000‰).
+  let doubled = 0;
+  for (const foe of ["source-25-07", "source-25-61", "source-25-58", "source-25-22", "zacian"]) {
+    const coat = gameBattle([jira], [by(foe)], 1, {}, {}, opt({ "0:source-25-39": { item: "ITEM-04" } }));
+    const [c0, c1] = coat.pets;
+    assert.equal(coat.battle.hooks.damageFactor(fakeEffect(c0, 11), c1), 1, "hệ Lửa không khớp đạo cụ");
+    for (const el of [10, 15, 2]) {
+      const strong = c1.getElementReinforce(el) > 1; if (strong) doubled++;
+      assert.ok(Math.abs(coat.battle.hooks.damageFactor(fakeEffect(c0, el), c1) - (strong ? 2.8 : 1.4)) < 1e-12, `${foe} hệ ${el}`);
+    }
+  }
+  assert.ok(doubled > 0, "có ít nhất một cặp khắc hệ");
+  // Armor Steel Blade (Corviknight): đồng minh +28% sát thương gây, nhận ×0,72.
+  const corv = by("source-25-06");
+  const blade = gameBattle([corv, mira], [zac], 1, {}, {}, opt({ "0:source-25-06": { item: "ITEM-38" } }));
+  const [, m, zz] = blade.pets;
+  assert.ok(Math.abs(blade.battle.hooks.damageFactor(fakeEffect(m, 14, 4), zz) - 1.28) < 1e-12);
+  assert.ok(Math.abs(blade.battle.hooks.damageFactor(fakeEffect(zz, 3, 4), m) - 0.72) < 1e-12);
+  // Lỗi đầu vào.
+  assert.throws(() => gameBattle([mira], [zac], 1, {}, {}, opt({ "0:miraidon": { item: "ITEM-40" } })), /không hợp lệ/);
+  assert.throws(() => gameBattle([mira], [zac], 1, {}, {}, opt({ "1:miraidon": { item: "ITEM-01" } })), /không có trong trận/);
+});
+
+test("đạo cụ trong trận: hút máu 30% của Muscle Band/Kính Vạn Hoa và hồi 20% HP của Đồ Ăn Thừa sau khi tung chiêu", () => {
+  const scan = (item, check) => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const { battle } = gameBattle([by("source-25-39")], [by("source-25-07")], seed, {}, {}, { resonance: false, gear: { "0:source-25-39": { item } } });
+      const me = battle.attacker[0];
+      for (let n = 0; n < 30 && battle.getNextAction(); n++) {
+        const actor = battle.actorList[0], before = me.fightAttr[1];
+        battle.doAction(0);
+        const results = [...battle.action.resultGroup.values()].flat();
+        if (actor === me && me.isAlive() && check(me, before, results)) return true;
+      }
+    }
+    return false;
+  };
+  const heals = (me, results) => results.filter(r => r.targetId === me.toNumber() && r.changeId % 1e8 === changeIdHP && r.changeValue > 0);
+  assert.ok(scan("ITEM-01", (me, before, results) => heals(me, results).some(r => r.changeValue === Math.floor(0.2 * 1.2 * me.petAttr[1]))), "Đồ Ăn Thừa: 20% HP × hệ số hồi +20%");
+  assert.ok(scan("ITEM-09", (me, before, results) => {
+    const dealt = results.filter(r => r.targetId !== me.toNumber() && r.changeId % 1e8 === changeIdHP && r.changeValue < 0);
+    return dealt.length > 0 && heals(me, results).length === dealt.length;
+  }), "Kính Vạn Hoa: mỗi đòn trúng một lần hồi");
 });

@@ -25,6 +25,7 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
   const [engine,setEngine]=useState<"game-core"|"unified">("game-core"),[count,setCount]=useState(100);
   const [breakthrough,setBreakthrough]=useState<Record<string,number>>({});
   const [branches,setBranches]=useState<Record<string,Record<string,string>>>({});
+  const [resonance,setResonance]=useState(true);
   const [job,setJob]=useState<Job>(),[error,setError]=useState(""),[sending,setSending]=useState(false);
   const execution=useRef<{cancel:()=>void}|null>(null);
   const running=job?.status==="RUNNING";
@@ -42,7 +43,8 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
       const request:RunRequest=game
         ?{left,right,count,seed,scale:1,strategy:"balanced",mode:"diagnostic",engine:"game-core",
           breakthrough:Object.fromEntries([...new Set([...left,...right])].filter(id=>(breakthrough[id]??1)!==1).map(id=>[id,breakthrough[id]])),
-          branches:Object.fromEntries([...new Set([...left,...right])].map(id=>[id,Object.values(branches[id]??{}).filter(Boolean)]).filter(([,list])=>list.length))}
+          branches:Object.fromEntries([...new Set([...left,...right])].map(id=>[id,Object.values(branches[id]??{}).filter(Boolean)]).filter(([,list])=>list.length)),
+          gear:selectedGear,resonance}
         :{left,right,count:1,seed,scale:1,strategy:"balanced",profile:LIVE_PROFILE,
           variants:selectedVariants,gear:selectedGear,openingSide,mode:"diagnostic"};
       const task=prepareRun(data,request);
@@ -88,7 +90,7 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
           }}><option value="">Chọn đội mẫu</option>{Object.keys(teamIds).map(team=><option key={team}>{team}</option>)}</select></label>
           {ids.map((id,i)=><div key={i} className="split">
             <Picker label={`Vị trí ${i+1}`} profiles={eligible} value={id} exclude={ids} onChange={value=>setter(ids.map((v,j)=>i===j?value:v))}/>
-            {!game&&<GearFields profile={id} build={gear[`${side}:${id}`]} disabled={running} onChange={build=>setGear(previous=>{
+            {<GearFields profile={id} build={gear[`${side}:${id}`]} disabled={running} onChange={build=>setGear(previous=>{
               const next={...previous};
               const key=`${side}:${id}`;
               if (build) next[key]=build;
@@ -108,6 +110,7 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
           <option value="0">Đội A</option><option value="1">Đội B</option>
         </select></label>}
       </div>
+      {game&&<label className="field"><span><input type="checkbox" checked={resonance} disabled={running} onChange={e=>setResonance(e.target.checked)}/> Cộng hưởng (luật repo: pet không Cộng hưởng nhận +50% sát thương mỗi nguồn phe địch; đúng một nguồn thì Kháng bạo và Né × 0,5)</span></label>}
       {game&&<div className="table-wrap"><table aria-label="Đột phá k">
         <caption>Đột phá k (số nguyên ≥ 1) · chỉ số vào trận chưa buff = round(chỉ số gốc × k × U) · U: HP {String(UNIT.hp).replace(".",",")} · công (DAM, CRIT) {String(UNIT.attack).replace(".",",")} · thủ (DEF, ARM) {String(UNIT.defense).replace(".",",")} · Speed {String(UNIT.speed).replace(".",",")}</caption>
         <thead><tr><th>Pokémon</th><th>Đột phá k</th>{BASE_STATS.map(stat=><th key={stat}>{stat==="speed"?"Speed":stat.toUpperCase()}</th>)}</tr></thead>
@@ -207,7 +210,7 @@ export function ReplayView({data,id,navigate}:{data:Catalog;id?:string;navigate:
     {error&&<p className="notice" role="alert">{error}</p>}
     {!id&&<div className="panel pad"><h2>Lần chạy gần đây</h2>
       {!jobs&&<p role="status">Đang tải…</p>}{jobs?.length===0&&<p>Chưa có lần chạy. <a href="#simulation">Mở mô phỏng trận đấu</a></p>}
-      {jobs?.map(j=><div className="record job-line" key={j.id}><div><strong>Seed {j.request.seed}{j.request.engine==="game-core"&&Object.keys(j.request.breakthrough??{}).length?" · có Đột phá k":""}{j.request.engine==="game-core"&&Object.keys(j.request.branches??{}).length?" · có nhánh Đột phá":""}</strong><p>{j.completed}/{j.request.count*(j.request.compareProfile?2:1)} trận · {j.status}</p></div>
+      {jobs?.map(j=><div className="record job-line" key={j.id}><div><strong>Seed {j.request.seed}{j.request.engine==="game-core"&&Object.keys(j.request.breakthrough??{}).length?" · có Đột phá k":""}{j.request.engine==="game-core"&&Object.keys(j.request.branches??{}).length?" · có nhánh Đột phá":""}{j.request.engine==="game-core"&&Object.keys(j.request.gear??{}).length?" · có đạo cụ":""}{j.request.engine==="game-core"&&j.request.resonance===false?" · tắt Cộng hưởng":""}</strong><p>{j.completed}/{j.request.count*(j.request.compareProfile?2:1)} trận · {j.status}</p></div>
         {j.status==="COMPLETED"&&<button className="secondary" onClick={()=>navigate(`replay/${j.id}`)}>Xem replay <ArrowRight size={16}/></button>}</div>)}</div>}
     {id&&<a href="#replay" className="text-button back"><ArrowLeft size={16}/> Các lần chạy</a>}
     {selected&&!event&&<p className="notice">Lần chạy đang ở trạng thái {selected.status}. Replay chỉ có sau khi hoàn thành.</p>}

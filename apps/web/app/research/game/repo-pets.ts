@@ -199,5 +199,6 @@ export function combineHooks(list: CoreHooks[]): CoreHooks | undefined {
     afterCast: (a, s, r) => { for (const h of list) h.afterCast?.(a, s, r); },
     onHpLoss: (t, e, l, r) => { for (const h of list) h.onHpLoss?.(t, e as Effect, l, r); },
     onTurnStart: (p, r) => { for (const h of list) h.onTurnStart?.(p, r); },
+    damageFactor: list.some(h => h.damageFactor) ? (e, t) => list.reduce((f, h) => f * (h.damageFactor?.(e, t) ?? 1), 1) : undefined,
   };
 }
