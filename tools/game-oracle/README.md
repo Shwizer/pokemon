@@ -87,6 +87,20 @@ GAME_LUA_ROOT=/đường/dẫn/giải/nén tools/game-oracle/run.sh tools/game-o
 node tools/game-oracle/build-battle-fixture.mjs /tmp/battle/spec.txt /tmp/battle/lua.txt
 ```
 
-`export-kit.lua` xuất số liệu kỹ năng, hiệu ứng, buff, bullet, AI của các pet người chơi, kèm các kỹ năng và buff mà chúng gọi tới (hỗn loạn, BeAttackingXBUFF). `build-battle-kit.mjs` đóng gói thành `data/game/2024-09-14/battle-kit.json` dạng cột. `battle-trace.lua` chạy trận PvP thật và in vết; `build-battle-fixture.mjs` chạy lõi TS (`apps/web/app/research/game/`) trên cùng đặc tả, dừng nếu có lệch không phải thứ tự băm, rồi ghi `data/game/2024-09-14/battle-parity.json`. Thêm `--check` vào hai builder để chỉ kiểm tra tệp hiện có. Test: `tests/game-core.mjs`.
+Đối chiếu Resonant Power (pet có Cộng hưởng trong catalog mang thêm kỹ năng chung 900001):
+
+```bash
+node tools/game-oracle/export-battles.mjs /tmp/battle/spec-res.txt 400 4242 --resonance
+```
+
+```bash
+GAME_LUA_ROOT=/đường/dẫn/giải/nén tools/game-oracle/run.sh tools/game-oracle/battle-trace.lua /tmp/battle/spec-res.txt 400 > /tmp/battle/lua-res.txt
+```
+
+```bash
+node tools/game-oracle/build-battle-fixture.mjs /tmp/battle/spec-res.txt /tmp/battle/lua-res.txt --resonance
+```
+
+`export-kit.lua` xuất số liệu kỹ năng, hiệu ứng, buff, bullet, AI của các pet người chơi, kèm các kỹ năng và buff mà chúng gọi tới (hỗn loạn, BeAttackingXBUFF), và kỹ năng chung Resonant Power 900001/900002 mà máy chủ gắn cho pet Cộng hưởng (không có trong PetSkillList của client). `build-battle-kit.mjs` đóng gói thành `data/game/2024-09-14/battle-kit.json` dạng cột. `battle-trace.lua` chạy trận PvP thật và in vết; `build-battle-fixture.mjs` chạy lõi TS (`apps/web/app/research/game/`) trên cùng đặc tả, dừng nếu có lệch không phải thứ tự băm, rồi ghi `data/game/2024-09-14/battle-parity.json` (với `--resonance`: `resonance-parity.json`). Thêm `--check` vào hai builder để chỉ kiểm tra tệp hiện có. Test: `tests/game-core.mjs`.
 
 Thứ tự duyệt các bảng khoá bằng đối tượng trong game phụ thuộc bố cục bộ nhớ, tức cả đường dẫn script và `GAME_LUA_ROOT`. Chạy ở máy khác, khoảng 40 trận có đoạn sau nhóm đó khác đi; khi đó dựng lại fixture thay vì dùng `--check`. Các trận khớp hoàn toàn không đổi.

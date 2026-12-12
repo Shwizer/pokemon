@@ -4,109 +4,109 @@ Sinh bằng `node tools/game-core-baseline.mjs`; kiểm tra lại bằng `node t
 
 | Mục | Giá trị |
 |---|---|
-| Lõi | `game-core-2024-09-14.4` |
+| Lõi | `game-core-2024-09-14.5` |
 | Hồ sơ | 91 (90 có dữ liệu game, Archaludon theo repo) |
 | Trận | 40.950 = 91×90 cặp có thứ tự × 5 seed (0–4) |
 | Phe công thắng | 20.347 (49,7%) |
-| Hết giới hạn 1000 hành động (phe thủ thắng) | 384 |
-| Trận kết thúc sau ≤ 2 hành động | 8.971 (21,9%) |
-| Số hành động trung bình | 8,5842 |
+| Hết giới hạn 1000 hành động (phe thủ thắng) | 376 |
+| Trận kết thúc sau ≤ 2 hành động | 9.609 (23,5%) |
+| Số hành động trung bình | 8,3539 |
 
-Chỉ số vào trận = round(chỉ số gốc của hồ sơ × U), Đột phá k = 1 (xem REPORT.md, mục Chỉ số vào trận). Hit, Dodge, CritX, Tness, hệ, AI và kỹ năng cấp 50 lấy từ game. Cộng hưởng theo luật repo bật (mặc định của lõi); không đạo cụ, không nhánh Đột phá. Chỉ số gốc chưa gồm cấp, sao, trang bị; Hit − Dodge ≥ 1000 nên hiệu ứng luôn trúng và CritX − Tness = 0 nên không bạo kích. Bảng này đo kit và AI của game trên chỉ số gốc, không phải xếp hạng PvP thực tế.
+Chỉ số vào trận = round(chỉ số gốc của hồ sơ × U), Đột phá k = 1 (xem REPORT.md, mục Chỉ số vào trận). Hit, Dodge, CritX, Tness, hệ, AI và kỹ năng cấp 50 lấy từ game. Cộng hưởng bật (mặc định của lõi: kỹ năng game Resonant Power); không đạo cụ, không nhánh Đột phá. Chỉ số gốc chưa gồm cấp, sao, trang bị; Hit − Dodge ≥ 1000 nên hiệu ứng luôn trúng; CritX − Tness = 0 nên không bạo kích, trừ khi Resonant Power phe địch giảm Kháng bạo (−500‰ mỗi nguồn) của pet không Cộng hưởng. Bảng này đo kit và AI của game trên chỉ số gốc, không phải xếp hạng PvP thực tế.
 
 | Hạng | Hồ sơ | Thắng | Tỉ lệ | Khi công | Khi thủ |
 |---:|---|---:|---:|---:|---:|
 | 1 | Eternatus | 900/900 | 100,0% | 100,0% | 100,0% |
 | 2 | Arceus Sáng Thế | 870/900 | 96,7% | 96,7% | 96,7% |
-| 3 | Black Kyurem | 850/900 | 94,4% | 94,9% | 94,0% |
-| 4 | Zygarde Flare | 846/900 | 94,0% | 94,0% | 94,0% |
-| 5 | Koraidon | 844/900 | 93,8% | 93,8% | 93,8% |
-| 6 | White Kyurem | 842/900 | 93,6% | 94,0% | 93,1% |
-| 7 | Zamazenta Vua Khiên | 818/900 | 90,9% | 90,9% | 90,9% |
-| 8 | Miraidon | 798/900 | 88,7% | 89,1% | 88,2% |
-| 9 | MetalGarurumon X — | 786/900 | 87,3% | 87,3% | 87,3% |
-| 9 | Zacian Vua Kiếm | 786/900 | 87,3% | 87,3% | 87,3% |
-| 11 | Archaludon | 745/900 | 82,8% | 84,2% | 81,3% |
-| 12 | Spell of the Unown | 716/900 | 79,6% | 79,6% | 79,6% |
-| 13 | Unova Kyurem | 714/900 | 79,3% | 79,3% | 79,3% |
-| 14 | Overlord Dark Ho-Oh | 690/900 | 76,7% | 76,7% | 76,7% |
-| 15 | Stakataka | 686/900 | 76,2% | 76,2% | 76,2% |
-| 16 | Palkia | 678/900 | 75,3% | 75,1% | 75,6% |
-| 17 | Heatran | 677/900 | 75,2% | 75,1% | 75,3% |
-| 18 | Mewtwo X | 671/900 | 74,6% | 74,4% | 74,7% |
-| 19 | Tapu Koko | 670/900 | 74,4% | 74,0% | 74,9% |
-| 20 | Mega Necrozma | 660/900 | 73,3% | 73,3% | 73,3% |
-| 21 | Ho-Oh | 655/900 | 72,8% | 72,2% | 73,3% |
-| 22 | Overlord Armor Mewtwo | 650/900 | 72,2% | 72,4% | 72,0% |
-| 23 | Lugia | 630/900 | 70,0% | 70,0% | 70,0% |
-| 24 | Ceruledge | 620/900 | 68,9% | 68,9% | 68,9% |
-| 25 | Overlord Crystal Onix | 606/900 | 67,3% | 66,9% | 67,8% |
-| 26 | Giratina | 595/900 | 66,1% | 65,3% | 66,9% |
-| 27 | Dialga | 592/900 | 65,8% | 65,8% | 65,8% |
-| 28 | Armarouge | 590/900 | 65,6% | 65,6% | 65,6% |
-| 29 | Hoopa | 588/900 | 65,3% | 65,3% | 65,3% |
-| 29 | Overlord Tornadus | 588/900 | 65,3% | 65,3% | 65,3% |
-| 31 | Diancie | 584/900 | 64,9% | 64,9% | 64,9% |
-| 32 | Overlord Ocean Devil | 571/900 | 63,4% | 62,4% | 64,4% |
-| 33 | Thundurus | 568/900 | 63,1% | 63,1% | 63,1% |
-| 34 | Nihilego | 554/900 | 61,6% | 61,3% | 61,8% |
-| 35 | Zygarde | 548/900 | 60,9% | 60,2% | 61,6% |
-| 36 | Overlord Kyogre | 542/900 | 60,2% | 58,9% | 61,6% |
-| 37 | Overlord Master of Illusions | 540/900 | 60,0% | 60,0% | 60,0% |
-| 38 | Overlord Primal Dialga | 535/900 | 59,4% | 59,6% | 59,3% |
-| 39 | Mewtwo Y | 518/900 | 57,6% | 57,3% | 57,8% |
-| 40 | Hồn Tâm | 512/900 | 56,9% | 56,7% | 57,1% |
-| 41 | Yveltal | 504/900 | 56,0% | 56,0% | 56,0% |
-| 42 | Overlord Groudon | 492/900 | 54,7% | 55,3% | 54,0% |
-| 42 | Overlord Tapu Fini | 492/900 | 54,7% | 54,7% | 54,7% |
-| 44 | Overlord Aerodactyl | 474/900 | 52,7% | 52,7% | 52,7% |
-| 44 | Tapu Lele | 474/900 | 52,7% | 52,9% | 52,4% |
-| 46 | Overlord Earth Devil | 472/900 | 52,4% | 53,3% | 51,6% |
-| 47 | Pummel urshifu | 466/900 | 51,8% | 51,8% | 51,8% |
-| 48 | Guzzlord | 442/900 | 49,1% | 48,7% | 49,6% |
-| 49 | Pikachu | 434/900 | 48,2% | 48,2% | 48,2% |
-| 50 | Corviknight | 430/900 | 47,8% | 47,6% | 48,0% |
-| 51 | Dark Mewtwo X | 417/900 | 46,3% | 46,2% | 46,4% |
-| 52 | Xurkitree | 410/900 | 45,6% | 45,6% | 45,6% |
-| 53 | Overlord Genesect | 409/900 | 45,4% | 44,9% | 46,0% |
-| 54 | Rayquaza | 392/900 | 43,6% | 43,6% | 43,6% |
-| 55 | Celebi | 391/900 | 43,4% | 29,8% | 57,1% |
-| 56 | Raikou | 388/900 | 43,1% | 43,1% | 43,1% |
-| 57 | Melmetal | 387/900 | 43,0% | 42,7% | 43,3% |
-| 58 | WarGreymon X — | 382/900 | 42,4% | 42,0% | 42,9% |
-| 59 | Overlord Zekrom | 376/900 | 41,8% | 41,8% | 41,8% |
-| 60 | Overlord Reshiram | 328/900 | 36,4% | 37,6% | 35,3% |
-| 61 | Overlord Zoroark | 312/900 | 34,7% | 36,2% | 33,1% |
-| 62 | Overlord Latias | 302/900 | 33,6% | 32,0% | 35,1% |
-| 63 | Zeraora | 282/900 | 31,3% | 31,1% | 31,6% |
-| 64 | Victini | 272/900 | 30,2% | 30,2% | 30,2% |
-| 65 | Overlord Keldeo | 268/900 | 29,8% | 33,1% | 26,4% |
-| 66 | Overlord Volcanion | 267/900 | 29,7% | 29,8% | 29,6% |
-| 67 | Lusamine Nihilego | 247/900 | 27,4% | 27,6% | 27,3% |
-| 68 | Necrozma Nhật thực | 245/900 | 27,2% | 26,9% | 27,6% |
-| 69 | Blacephalon | 237/900 | 26,3% | 25,8% | 26,9% |
-| 70 | Necrozma Nguyệt thực | 233/900 | 25,9% | 26,0% | 25,8% |
-| 71 | Overlord Latios | 229/900 | 25,4% | 25,6% | 25,3% |
-| 72 | Regigigas | 220/900 | 24,4% | 24,2% | 24,7% |
-| 73 | Overlord Shadow Lugia | 216/900 | 24,0% | 24,0% | 24,0% |
-| 74 | Marshadow | 208/900 | 23,1% | 23,1% | 23,1% |
-| 75 | Kartana | 203/900 | 22,6% | 22,0% | 23,1% |
-| 76 | Pheromosa | 194/900 | 21,6% | 21,6% | 21,6% |
-| 77 | Darkrai | 192/900 | 21,3% | 21,3% | 21,3% |
-| 78 | Tapu Bulu | 179/900 | 19,9% | 19,3% | 20,4% |
-| 79 | Overlord Greninja | 178/900 | 19,8% | 19,8% | 19,8% |
-| 80 | Overlord Lunala | 175/900 | 19,4% | 19,1% | 19,8% |
-| 81 | Magearna | 146/900 | 16,2% | 14,9% | 17,6% |
-| 82 | Entei | 122/900 | 13,6% | 13,6% | 13,6% |
-| 83 | Overlord Jirachi | 117/900 | 13,0% | 10,7% | 15,3% |
+| 3 | Black Kyurem | 854/900 | 94,9% | 95,3% | 94,4% |
+| 4 | Zygarde Flare | 850/900 | 94,4% | 94,4% | 94,4% |
+| 5 | White Kyurem | 846/900 | 94,0% | 94,4% | 93,6% |
+| 6 | Koraidon | 844/900 | 93,8% | 93,8% | 93,8% |
+| 7 | Zamazenta Vua Khiên | 814/900 | 90,4% | 90,4% | 90,4% |
+| 8 | Miraidon | 802/900 | 89,1% | 89,6% | 88,7% |
+| 9 | Zacian Vua Kiếm | 784/900 | 87,1% | 87,1% | 87,1% |
+| 10 | MetalGarurumon X — | 780/900 | 86,7% | 86,7% | 86,7% |
+| 11 | Archaludon | 760/900 | 84,4% | 85,8% | 83,1% |
+| 12 | Stakataka | 730/900 | 81,1% | 81,1% | 81,1% |
+| 13 | Spell of the Unown | 720/900 | 80,0% | 80,0% | 80,0% |
+| 14 | Unova Kyurem | 706/900 | 78,4% | 78,4% | 78,4% |
+| 15 | Heatran | 697/900 | 77,4% | 77,3% | 77,6% |
+| 16 | Palkia | 696/900 | 77,3% | 77,1% | 77,6% |
+| 17 | Tapu Koko | 684/900 | 76,0% | 76,0% | 76,0% |
+| 18 | Overlord Dark Ho-Oh | 676/900 | 75,1% | 75,1% | 75,1% |
+| 19 | Mewtwo X | 675/900 | 75,0% | 74,9% | 75,1% |
+| 20 | Ho-Oh | 671/900 | 74,6% | 74,0% | 75,1% |
+| 21 | Ceruledge | 654/900 | 72,7% | 72,7% | 72,7% |
+| 22 | Lugia | 646/900 | 71,8% | 71,8% | 71,8% |
+| 23 | Overlord Armor Mewtwo | 636/900 | 70,7% | 70,7% | 70,7% |
+| 24 | Mega Necrozma | 632/900 | 70,2% | 70,2% | 70,2% |
+| 25 | Giratina | 603/900 | 67,0% | 66,2% | 67,8% |
+| 26 | Dialga | 600/900 | 66,7% | 66,7% | 66,7% |
+| 27 | Overlord Crystal Onix | 598/900 | 66,4% | 66,0% | 66,9% |
+| 28 | Diancie | 596/900 | 66,2% | 66,2% | 66,2% |
+| 29 | Armarouge | 586/900 | 65,1% | 65,1% | 65,1% |
+| 29 | Thundurus | 586/900 | 65,1% | 65,1% | 65,1% |
+| 31 | Zygarde | 566/900 | 62,9% | 62,2% | 63,6% |
+| 32 | Overlord Tornadus | 564/900 | 62,7% | 62,7% | 62,7% |
+| 33 | Hoopa | 562/900 | 62,4% | 62,4% | 62,4% |
+| 33 | Nihilego | 562/900 | 62,4% | 62,2% | 62,7% |
+| 35 | Overlord Master of Illusions | 544/900 | 60,4% | 60,4% | 60,4% |
+| 36 | Mewtwo Y | 539/900 | 59,9% | 59,6% | 60,2% |
+| 37 | Overlord Kyogre | 531/900 | 59,0% | 57,6% | 60,4% |
+| 38 | Yveltal | 530/900 | 58,9% | 58,9% | 58,9% |
+| 39 | Overlord Ocean Devil | 529/900 | 58,8% | 57,8% | 59,8% |
+| 40 | Overlord Primal Dialga | 503/900 | 55,9% | 56,0% | 55,8% |
+| 41 | Hồn Tâm | 487/900 | 54,1% | 53,8% | 54,4% |
+| 42 | Overlord Aerodactyl | 478/900 | 53,1% | 53,1% | 53,1% |
+| 43 | Overlord Groudon | 471/900 | 52,3% | 52,9% | 51,8% |
+| 44 | Overlord Tapu Fini | 470/900 | 52,2% | 52,2% | 52,2% |
+| 45 | Raikou | 458/900 | 50,9% | 50,9% | 50,9% |
+| 46 | Overlord Earth Devil | 456/900 | 50,7% | 51,8% | 49,6% |
+| 46 | Tapu Lele | 456/900 | 50,7% | 50,9% | 50,4% |
+| 48 | Pummel urshifu | 454/900 | 50,4% | 50,4% | 50,4% |
+| 49 | Rayquaza | 442/900 | 49,1% | 49,1% | 49,1% |
+| 50 | Dark Mewtwo X | 439/900 | 48,8% | 48,7% | 48,9% |
+| 51 | Corviknight | 424/900 | 47,1% | 46,9% | 47,3% |
+| 52 | Pikachu | 420/900 | 46,7% | 46,7% | 46,7% |
+| 53 | Guzzlord | 408/900 | 45,3% | 44,9% | 45,8% |
+| 54 | Xurkitree | 398/900 | 44,2% | 44,2% | 44,2% |
+| 55 | Overlord Genesect | 397/900 | 44,1% | 43,6% | 44,7% |
+| 56 | Melmetal | 385/900 | 42,8% | 42,4% | 43,1% |
+| 57 | Celebi | 381/900 | 42,3% | 29,1% | 55,6% |
+| 58 | WarGreymon X — | 368/900 | 40,9% | 40,4% | 41,3% |
+| 59 | Overlord Zekrom | 356/900 | 39,6% | 39,6% | 39,6% |
+| 60 | Zeraora | 322/900 | 35,8% | 35,6% | 36,0% |
+| 61 | Overlord Reshiram | 308/900 | 34,2% | 35,3% | 33,1% |
+| 62 | Overlord Zoroark | 296/900 | 32,9% | 34,4% | 31,3% |
+| 63 | Overlord Latias | 282/900 | 31,3% | 29,8% | 32,9% |
+| 64 | Victini | 266/900 | 29,6% | 29,6% | 29,6% |
+| 65 | Overlord Keldeo | 258/900 | 28,7% | 32,0% | 25,3% |
+| 66 | Tapu Bulu | 254/900 | 28,2% | 27,6% | 28,9% |
+| 67 | Overlord Volcanion | 243/900 | 27,0% | 27,1% | 26,9% |
+| 68 | Necrozma Nhật thực | 239/900 | 26,6% | 26,2% | 26,9% |
+| 69 | Lusamine Nihilego | 229/900 | 25,4% | 25,6% | 25,3% |
+| 70 | Blacephalon | 223/900 | 24,8% | 24,2% | 25,3% |
+| 71 | Necrozma Nguyệt thực | 219/900 | 24,3% | 24,4% | 24,2% |
+| 72 | Darkrai | 218/900 | 24,2% | 24,2% | 24,2% |
+| 73 | Overlord Latios | 215/900 | 23,9% | 24,0% | 23,8% |
+| 74 | Regigigas | 208/900 | 23,1% | 22,9% | 23,3% |
+| 75 | Overlord Shadow Lugia | 206/900 | 22,9% | 22,9% | 22,9% |
+| 76 | Marshadow | 196/900 | 21,8% | 21,8% | 21,8% |
+| 77 | Kartana | 193/900 | 21,4% | 20,9% | 22,0% |
+| 78 | Pheromosa | 192/900 | 21,3% | 21,3% | 21,3% |
+| 79 | Overlord Greninja | 172/900 | 19,1% | 19,1% | 19,1% |
+| 79 | Overlord Lunala | 172/900 | 19,1% | 18,7% | 19,6% |
+| 81 | Entei | 168/900 | 18,7% | 18,7% | 18,7% |
+| 82 | Magearna | 124/900 | 13,8% | 12,4% | 15,1% |
+| 83 | Deoxys | 113/900 | 12,6% | 12,0% | 13,1% |
 | 84 | Overlord Xerneas | 108/900 | 12,0% | 10,0% | 14,0% |
-| 85 | Overlord Solgaleo | 85/900 | 9,4% | 8,9% | 10,0% |
-| 86 | Overlord Cresselia | 75/900 | 8,3% | 4,9% | 11,8% |
-| 87 | Deoxys | 66/900 | 7,3% | 6,9% | 7,8% |
-| 87 | Mesprit | 66/900 | 7,3% | 4,0% | 10,7% |
-| 89 | Buzzwole | 41/900 | 4,6% | 4,7% | 4,4% |
-| 90 | Overlord Charizard X | 40/900 | 4,4% | 4,4% | 4,4% |
-| 91 | Suicune | 32/900 | 3,6% | 3,6% | 3,6% |
+| 85 | Overlord Jirachi | 105/900 | 11,7% | 9,3% | 14,0% |
+| 86 | Suicune | 88/900 | 9,8% | 9,8% | 9,8% |
+| 87 | Mesprit | 80/900 | 8,9% | 5,6% | 12,2% |
+| 88 | Overlord Solgaleo | 69/900 | 7,7% | 7,1% | 8,2% |
+| 89 | Overlord Cresselia | 53/900 | 5,9% | 2,4% | 9,3% |
+| 90 | Overlord Charizard X | 34/900 | 3,8% | 3,8% | 3,8% |
+| 91 | Buzzwole | 23/900 | 2,6% | 2,7% | 2,4% |
 
 ## 3v3 giữa các đội trong catalog
 

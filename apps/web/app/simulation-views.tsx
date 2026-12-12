@@ -110,7 +110,7 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
           <option value="0">Đội A</option><option value="1">Đội B</option>
         </select></label>}
       </div>
-      {game&&<label className="field"><span><input type="checkbox" checked={resonance} disabled={running} onChange={e=>setResonance(e.target.checked)}/> Cộng hưởng (luật repo: pet không Cộng hưởng nhận +50% sát thương mỗi nguồn phe địch; đúng một nguồn thì Kháng bạo và Né × 0,5)</span></label>}
+      {game&&<label className="field"><span><input type="checkbox" checked={resonance} disabled={running} onChange={e=>setResonance(e.target.checked)}/> Cộng hưởng (kỹ năng game Resonant Power: mỗi nguồn phe địch làm pet không Cộng hưởng −500‰ Né và Kháng bạo, sát thương nhận × 1,5, nhân dồn)</span></label>}
       {game&&<div className="table-wrap"><table aria-label="Đột phá k">
         <caption>Đột phá k (số nguyên ≥ 1) · chỉ số vào trận chưa buff = round(chỉ số gốc × k × U) · U: HP {String(UNIT.hp).replace(".",",")} · công (DAM, CRIT) {String(UNIT.attack).replace(".",",")} · thủ (DEF, ARM) {String(UNIT.defense).replace(".",",")} · Speed {String(UNIT.speed).replace(".",",")}</caption>
         <thead><tr><th>Pokémon</th><th>Đột phá k</th>{BASE_STATS.map(stat=><th key={stat}>{stat==="speed"?"Speed":stat.toUpperCase()}</th>)}</tr></thead>

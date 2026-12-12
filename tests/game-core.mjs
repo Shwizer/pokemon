@@ -40,3 +40,23 @@ test("trận kết thúc và có người thắng; kỹ năng chủ động củ
   assert.equal(ended, 300);
   assert.ok(cast.size >= 200, `chỉ ${cast.size} kỹ năng`);
 });
+
+// Cùng oracle, pet có Cộng hưởng mang kỹ năng chung Resonant Power 900001 (máy chủ gắn, không có trong PetSkillList của client).
+test("Resonant Power: lõi TS cho vết giống game (400 trận 3v3 có pet Cộng hưởng)", () => {
+  const res = JSON.parse(readFileSync(new URL("resonance-parity.json", dir)));
+  assert.equal(res.schema, "game-battle-parity/1");
+  assert.equal(res.rows.length, 400);
+  const rspec = key => { const [a, s] = res.pets[key]; return petSpec(a.split(",").map(Number), s.split(",").filter(Boolean).map(Number)); };
+  assert.ok(Object.values(res.pets).filter(([, s]) => s.split(",").includes("900001")).length >= 30);
+  let full = 0, prefix = 0;
+  const bad = [];
+  for (const [keys, time, count, digest, k, prefixDigest] of res.rows) {
+    const { lines } = traceBattle(kit, { time, pets: keys.split("|").map(rspec) });
+    if (k === undefined) {
+      if (lines.length === count && hash(lines) === digest) full++; else bad.push(keys);
+    } else if (hash(lines.slice(0, k)) === prefixDigest) prefix++; else bad.push(keys);
+  }
+  assert.deepEqual(bad, []);
+  assert.ok(full >= 390, `chỉ ${full} trận khớp hoàn toàn`);
+  assert.equal(full + prefix, res.rows.length);
+});

@@ -258,23 +258,29 @@ test("nhánh Đột phá trong batch: ghi chú phần áp/chưa áp; nhánh sai,
 
 const fakeEffect = (source, element, p2 = 5, extra = {}) => ({ config: { EffectType: 1, EffectParameter2: p2, ...extra }, source, skill: { config: { Element: element } } });
 
-test("Cộng hưởng (luật repo): pet không CH nhận ×(1 + 0,5 × nguồn phe địch); đúng một nguồn thì Tness/Dodge × 0,5; pet CH miễn; tắt được", () => {
-  const sui = by("source-25-07"), jira = by("source-25-39"), zac = by("zacian");
-  assert.equal(sui.resonant, true); assert.equal(jira.resonant, false); assert.equal(zac.resonant, false);
+test("Cộng hưởng theo game (Resonant Power 900001/900002): mỗi nguồn −500 Né/Kháng bạo và sát thương nhận ×1,5 trên pet địch không CH; pet CH miễn; tắt được", () => {
+  const sui = by("source-25-07"), rai = by("source-25-61"), jira = by("source-25-39");
+  assert.equal(sui.resonant, true); assert.equal(rai.resonant, true); assert.equal(jira.resonant, false);
+  const mark = (p, id) => p.hasBuffId(id);
   const on = gameBattle([sui], [jira], 1), off = gameBattle([sui], [jira], 1, {}, {}, { resonance: false });
-  const [s1, j1] = on.pets, [, j0] = off.pets;
-  assert.equal(on.battle.hooks.damageFactor(fakeEffect(s1, 16), j1), 1.5);
-  assert.equal(on.battle.hooks.damageFactor(fakeEffect(j1, 10), s1), 1, "Suicune có CH: miễn");
-  assert.equal(off.battle.hooks?.damageFactor?.(fakeEffect(off.pets[0], 16), j0) ?? 1, 1);
-  assert.equal(on.units[1].spec.attrs[10], Math.round(off.units[1].spec.attrs[10] * 0.5), "Tness");
-  assert.equal(on.units[1].spec.attrs[8], Math.round(off.units[1].spec.attrs[8] * 0.5), "Dodge");
-  assert.equal(on.units[0].spec.attrs[10], off.units[0].spec.attrs[10]);
-  // Hai nguồn: ×2, Tness/Dodge giữ nguyên (hồ sơ tham chiếu "single").
-  const two = gameBattle([sui, by("source-25-61")], [jira], 1), twoOff = gameBattle([sui, by("source-25-61")], [jira], 1, {}, {}, { resonance: false });
-  assert.equal(two.battle.hooks.damageFactor(fakeEffect(two.pets[0], 16), two.pets[2]), 2);
-  assert.equal(two.units[2].spec.attrs[10], twoOff.units[2].spec.attrs[10]);
-  // Buff sát thương theo lượt không được khuếch đại.
-  assert.equal(on.battle.hooks.damageFactor({ ...fakeEffect(s1, 16), config: { EffectType: 1, EffectParameter2: 5, BUFFType: 2 } }, j1), 1);
+  const [s1, j1] = on.pets, [s0, j0] = off.pets;
+  assert.ok(on.units[0].spec.skills.every(([id]) => id !== 900001), "không sửa spec gốc của đơn vị");
+  assert.ok(mark(s1, 602373) && !mark(s1, 602374), "Suicune: có dấu Resonant Power");
+  assert.ok(mark(j1, 602374), "Jirachi: dấu chưa có Resonant Power");
+  assert.equal(j1.petAttr[8], j0.petAttr[8] - 500, "Né");
+  assert.equal(j1.petAttr[10], j0.petAttr[10] - 500, "Kháng bạo");
+  assert.equal(j1.damageDerate[62], 1.5);
+  assert.equal(j0.damageDerate[62], 1);
+  assert.equal(s1.damageDerate[62], 1, "pet CH không bị chính phe mình ảnh hưởng");
+  assert.equal(s1.petAttr[10], s0.petAttr[10]);
+  // Hai nguồn: nhân dồn ×1,5² và −1000; pet CH phe địch miễn.
+  const two = gameBattle([sui, rai], [jira, by("source-25-19")], 1), twoOff = gameBattle([sui, rai], [jira, by("source-25-19")], 1, {}, {}, { resonance: false });
+  assert.equal(two.pets[2].damageDerate[62], 2.25);
+  assert.equal(two.pets[2].petAttr[10], twoOff.pets[2].petAttr[10] - 1000);
+  assert.equal(two.pets[0].damageDerate[62], 1, "Suicune có CH: miễn Resonant Power của Lugia");
+  assert.equal(two.pets[3].damageDerate[62], 1, "Lugia có CH: miễn");
+  assert.ok(on.notes[0].startsWith("Cộng hưởng (kỹ năng game 900001)"));
+  assert.equal(off.notes[0], "Cộng hưởng tắt.");
 });
 
 test("đạo cụ (luật repo): chỉ số %, uy lực theo loại công/hệ, gấp đôi tỉ lệ khắc hệ, tăng/giảm sát thương phe ta, hút máu, Đồ Ăn Thừa; khóa sai báo lỗi", () => {

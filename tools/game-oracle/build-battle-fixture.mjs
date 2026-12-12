@@ -1,5 +1,6 @@
 // Tạo data/game/2024-09-14/battle-parity.json từ đặc tả (export-battles.mjs) và vết Lua (battle-trace.lua).
-// Dùng: node tools/game-oracle/build-battle-fixture.mjs <spec.txt> <lua-trace.txt> [--check]
+// Dùng: node tools/game-oracle/build-battle-fixture.mjs <spec.txt> <lua-trace.txt> [--check] [--resonance]
+//       --resonance: ghi data/game/2024-09-14/resonance-parity.json (đặc tả export-battles.mjs 400 4242 --resonance).
 // Mỗi trận lưu sha256 (16 ký tự hex đầu) của toàn bộ vết Lua. Trận mà game duyệt bảng khoá bằng đối tượng
 // (thứ tự theo địa chỉ bộ nhớ, bản TS theo thứ tự chèn) lưu thêm độ dài đoạn đầu trùng khớp và hash của đoạn đó;
 // builder chỉ chấp nhận lệch khi nhóm Result chứa nó là hoán vị cùng tập changeId, lệch khác thì dừng.
@@ -7,8 +8,10 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { KitIndex } from "../../apps/web/app/research/game/kit.ts";
 import { petSpec, traceBattle } from "../../apps/web/app/research/game/trace.ts";
-const [specPath, tracePath, flag] = process.argv.slice(2);
-const out = new URL("../../data/game/2024-09-14/battle-parity.json", import.meta.url);
+const resonance = process.argv.includes("--resonance");
+const [specPath, tracePath, flag] = process.argv.slice(2).filter(a => a !== "--resonance");
+const name = resonance ? "resonance-parity.json" : "battle-parity.json";
+const out = new URL(`../../data/game/2024-09-14/${name}`, import.meta.url);
 const kit = new KitIndex(JSON.parse(readFileSync(new URL("../../data/game/2024-09-14/battle-kit.json", import.meta.url))));
 const hash = lines => createHash("sha256").update(lines.join("\n")).digest("hex").slice(0, 16);
 const pets = {}, battles = [];
@@ -43,12 +46,12 @@ const rows = battles.map((b, i) => {
 });
 const text = JSON.stringify({
   schema: "game-battle-parity/1",
-  source: { client: "lua2024072600_SF", date: "2024-09-14", oracle: "tools/game-oracle/battle-trace.lua", spec: "tools/game-oracle/export-battles.mjs 2000 777" },
-  note: `Nguyên trận PvP 3v3, kỹ năng cấp 50, AI của game. ${full} trận khớp từng dòng; ${order} trận khớp đến nhóm Result đầu tiên game duyệt theo địa chỉ bộ nhớ (cùng tập changeId, khác thứ tự).`,
+  source: { client: "lua2024072600_SF", date: "2024-09-14", oracle: "tools/game-oracle/battle-trace.lua", spec: resonance ? "tools/game-oracle/export-battles.mjs 400 4242 --resonance" : "tools/game-oracle/export-battles.mjs 2000 777" },
+  note: `Nguyên trận PvP 3v3, kỹ năng cấp 50, AI của game${resonance ? "; pet có Cộng hưởng mang Resonant Power 900001" : ""}. ${full} trận khớp từng dòng; ${order} trận khớp đến nhóm Result đầu tiên game duyệt theo địa chỉ bộ nhớ (cùng tập changeId, khác thứ tự).`,
   trace: "R nhóm đích changeId changeValue finalValue hitStatus | S option HP MP EnergyX AP vòng petAttr1..10 buff(id:còn:value:count) | A vòng actor time pre skill | D skill | E kết thúc thắng vòng",
   pets, rows,
 }) + "\n";
 if (flag === "--check") {
-  if (readFileSync(out, "utf8") !== text) { console.error("battle-parity.json lệch"); process.exit(1); }
-  console.log("battle-parity.json khớp");
+  if (readFileSync(out, "utf8") !== text) { console.error(`${name} lệch`); process.exit(1); }
+  console.log(`${name} khớp`);
 } else { writeFileSync(out, text); console.log(`${rows.length} trận: ${full} khớp hoàn toàn, ${order} lệch thứ tự băm; ${text.length} byte`); }

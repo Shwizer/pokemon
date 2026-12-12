@@ -1,5 +1,5 @@
 -- Xuất bộ dữ liệu số cho lõi trận: kỹ năng, hiệu ứng, buff, trap, bullet, AI của các pet người chơi trong arg[1].
--- Hàm theo cấp kỹ năng được tính ở cấp 50. Bỏ trường tên, mô tả, hình, âm thanh, hiệu ứng hình ảnh.
+-- Kèm kỹ năng chung Resonant Power (900001/900002). Hàm theo cấp kỹ năng được tính ở cấp 50. Bỏ trường tên, mô tả, hình, âm thanh, hiệu ứng hình ảnh.
 dofile((arg[0]:match("(.*/)") or "./").."boot.lua")
 local LEVEL = 50
 local PetConfig = require("lua.config.PetConfig")
@@ -63,6 +63,8 @@ local function visitGroup(g)
     follow(EffectConfig[eid], "effect"..eid)
   end
 end
+-- Kỹ năng chung do máy chủ gắn cho pet (không nằm trong PetSkillList của client): Resonant Power 900001 (gọi 900002 qua AdSkill).
+for _, sid in ipairs({900001}) do wantSkill(sid) end
 for line in io.lines(arg[1]) do
   local pid = tonumber(line)
   local c = PetConfig[pid]

@@ -1,14 +1,12 @@
-// Cộng hưởng (Resonant Power) và đạo cụ trong lõi game. Client game 2024-09-14 không có hai cơ chế này
-// (không có dữ liệu Resonant Power `123713`, mã trận không có trang bị), nên áp theo luật của repo:
-// - Cộng hưởng: hồ sơ nền v1.9 §3, PvP v2.0 G8; cách tính theo Unified (config.ts resonantFactor/resonantDefenseFactor, hồ sơ tham chiếu "single").
-// - Đạo cụ: equipment.md qua research/unified/equipment.ts và equipment-effects.ts.
+// Đạo cụ trong lõi game. Client game 2024-09-14 có đạo cụ dưới dạng kỹ năng bị động (Releaseer 6, máy chủ gắn vào pet), nhưng chưa được
+// ghép với danh sách đạo cụ của repo, nên tạm áp theo luật của repo: equipment.md qua research/unified/equipment.ts và equipment-effects.ts.
+// Cộng hưởng không nằm ở đây: lõi dùng kỹ năng chung Resonant Power của game (900001/900002, xem adapter.ts RESONANT_POWER).
 // Quy đổi sang lõi game:
 // - Chỉ số % (DAM, CRIT, DEF, ARM, Speed) cộng vào chỉ số vào trận trước khi vào trận: round(chỉ số × (1 + tổng %)).
 // - Khuếch đại: +15% bạo kích = CritX +150, +15% kháng bạo = Tness +150 (tỉ lệ bạo kích game = CritX − Tness trên 1000).
 // - "power" (uy lực, chỉ thành phần dùng công vật lý/đặc công) và "damage" (tăng sát thương gây) là hệ số cộng dồn của người đánh;
 //   "reduction" là hệ số nhân của người nhận; nhân thêm vào mỗi lần mất máu do hiệu ứng (hook damageFactor của lõi).
-// - Cộng hưởng nhân sát thương nhận của pet không Cộng hưởng với 1 + 0,5 × số nguồn Cộng hưởng phe địch (đếm từ đội hình vào trận);
-//   đúng một nguồn thì Tness và Dodge gốc của pet đó × 0,5. Không áp cho buff sát thương theo lượt và Harvest (game: Sickle không qua changeHP).
+//   Không áp cho sát thương theo lượt của buff và Harvest (game: Sickle không qua changeHP).
 import type { Profile } from "../../data";
 import { equipment, validateGear, type GearBuild, type GearBySlot, type ItemId } from "../unified/equipment.ts";
 import { Result, changeIdHP, type CoreHooks, type Effect, type Pet } from "./core.ts";
@@ -18,7 +16,6 @@ const DAMAGE_EFFECTS = new Set([1, 2, 4, 31, 44, 56, 59]);
 const PHYSICAL = 4, SPECIAL = 5; // EffectParameter2: công vật lý (DAM) / đặc công (CRIT)
 const ATTR = { hp: 1, dam: 2, crit: 3, def: 4, arm: 5, speed: 6, dodge: 8, critX: 9, tness: 10 } as const;
 const ELEMENT = (name: string) => REPO_ELEMENT[name === "Nham" ? "Đá" : name];
-const RESONANT_DEFENSE = 0.5;
 
 type Stats = Partial<Record<"dam" | "crit" | "def" | "arm" | "speed", number>>;
 export type GearUnit = { profile: Profile; side: 0 | 1; attrs: number[]; gear?: GearBuild };
@@ -40,8 +37,7 @@ export function resonanceSources(units: { profile: Profile; side: 0 | 1 }[]) {
  * Áp phần tĩnh lên attrs (chỉ số vào trận) của từng pet và trả về hooks cho phần trong trận.
  * Gọi trước khi tạo Battle; `bind` gắn Pet của lõi theo cùng thứ tự đơn vị.
  */
-export function prepareRepoMechanics(units: GearUnit[], options: { resonance: boolean }) {
-  const sources = options.resonance ? resonanceSources(units) : [0, 0];
+export function prepareRepoMechanics(units: GearUnit[]) {
   const statics: Static[] = units.map(() => ({ stats: {}, power: 0, damage: 0, reduction: [], critX: 0, tness: 0, healing: 0, notes: [] }));
   const add = (s: Static, stats: Stats) => { for (const [k, v] of Object.entries(stats)) s.stats[k as keyof Stats] = (s.stats[k as keyof Stats] ?? 0) + v; };
   const notes: string[] = [];
@@ -89,11 +85,7 @@ export function prepareRepoMechanics(units: GearUnit[], options: { resonance: bo
     const s = statics[i], a = u.attrs;
     for (const [k, v] of Object.entries(s.stats)) a[ATTR[k as keyof Stats]] = Math.round(a[ATTR[k as keyof Stats]] * (1 + v));
     a[ATTR.critX] += s.critX; a[ATTR.tness] += s.tness;
-    const enemy = sources[1 - u.side];
-    if (enemy === 1 && !u.profile.resonant) { a[ATTR.tness] = Math.round(a[ATTR.tness] * RESONANT_DEFENSE); a[ATTR.dodge] = Math.round(a[ATTR.dodge] * RESONANT_DEFENSE); }
   });
-  if (options.resonance) notes.push(`Cộng hưởng (luật repo): nguồn phe trái ${sources[0]}, phe phải ${sources[1]}; pet không Cộng hưởng nhận sát thương × (1 + 0,5 × số nguồn phe địch); đúng một nguồn thì Tness và Dodge × 0,5.`);
-  else notes.push("Cộng hưởng tắt.");
 
   function hooks(pets: Pet[]): CoreHooks {
     const index = new Map(pets.map((p, i) => [p, i]));
@@ -120,8 +112,6 @@ export function prepareRepoMechanics(units: GearUnit[], options: { resonance: bo
         let f = 1;
         const t = index.get(target);
         if (t !== undefined) {
-          const enemy = sources[1 - units[t].side];
-          if (enemy && !units[t].profile.resonant) f *= 1 + 0.5 * enemy;
           for (const r of statics[t].reduction) f *= r;
         }
         const src = effect.source, i = src && index.get(src);
@@ -188,7 +178,7 @@ export function prepareRepoMechanics(units: GearUnit[], options: { resonance: bo
     };
   }
   const gearNotes = units.filter(u => u.gear).map(u => `Đạo cụ ${u.profile.name} (${u.side ? "phải" : "trái"}): ${equipment[u.gear!.item].name}${u.gear!.amplifier ? " + " + u.gear!.amplifier : ""}.`);
-  return { hooks, notes: [...notes, ...gearNotes], sources };
+  return { hooks, notes: [...notes, ...gearNotes] };
 }
 
 /** Phần đạo cụ của repo chưa có trong lõi game. */
