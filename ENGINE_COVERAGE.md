@@ -6,7 +6,7 @@ Engine chẩn đoán Unified `5.0.0-game-diagnostic` đã gỡ khỏi Lab (mã c
 
 Lõi trận theo game (`game-core-2024-09-14.7`) chạy 91/91 hồ sơ. 90 pet dùng kit và AI của game, 1.960/2.000 trận khớp từng dòng với vết của game. Archaludon là pet tổng hợp mang hiệu ứng của repo. Chỉ số vào trận = chỉ số gốc × Đột phá k × U. Nhánh Đột phá (Đặc tính, Skill 1–3, Nộ) áp lên kỹ năng game phần uy lực, hệ, hồi chiêu, loại sát thương khác gốc, và hiệu ứng chữ của 28 nhánh theo bảng đối chiếu với hàng game (neo số gốc repo); phần mô tả còn lại chưa áp. Mã P7 4–33 và 36–45 chạy đủ trong lõi game. Cộng hưởng (mặc định bật) dùng kỹ năng chung Resonant Power của game (900001/900002; 400 trận có Resonant Power khớp vết Lua của game). Đạo cụ có bản trùng trong client (ITEM-02, 12, 13, 16, 17, 25, 26, 38, 39, 40, 41, AMP-08–10) chạy bằng kỹ năng đạo cụ của game (400 trận có kỹ năng đạo cụ khớp vết Lua của game; chỉ số phụ SkillType 6 cộng trước trận theo giả định); đạo cụ còn lại theo luật repo, gồm khiên Lustrous Orb (buff game), PRO Machamp III và độc của ITEM-32, Bảo Vệ–T, Thần Tốc–T; chưa áp hiệu ứng riêng của Quick Claw và phần phụ của ITEM-39. [Nối vào Lab](reports/combat-game-2024-09-14/REPORT.md#nối-vào-lab) · [Nhánh Đột phá](reports/combat-game-2024-09-14/REPORT.md#nhánh-đột-phá) · [Cộng hưởng và đạo cụ](reports/combat-game-2024-09-14/REPORT.md#cộng-hưởng-và-đạo-cụ) · [Đạo cụ theo game](reports/combat-game-2024-09-14/REPORT.md#đạo-cụ-theo-game). Benchmark (vòng tròn 3v3 và 1v1) và Tối ưu đội hình cũng chạy trong lõi game: [Benchmark, vòng tròn và Tối ưu đội hình](reports/combat-game-2024-09-14/REPORT.md#benchmark-vòng-tròn-và-tối-ưu-đội-hình)
 
-Lịch sử: Unified Live Phase 3 (đã gỡ) chuyển 18 bộ Phase 2 sang schema và thử thêm 12 ô chủ động của 8 dạng. Phân cấp hiện có 65 Level 0, 26 Level 1 và chưa có Level 2. [Coverage từng hồ sơ](reports/combat-phase3/COVERAGE.md) · [Backlog cơ chế](reports/combat-phase3/BACKLOG.md) · [Phạm vi đạo cụ](reports/combat-phase2/MECHANICS.md)
+Lịch sử: Unified Live Phase 3 (đã gỡ) chuyển 18 bộ Phase 2 sang schema và thử thêm 12 ô chủ động của 8 dạng. Khi đó phân cấp có 65 Level 0, 26 Level 1 và chưa có Level 2; phân cấp này gỡ cùng Unified. [Coverage từng hồ sơ](reports/combat-phase3/COVERAGE.md) · [Backlog cơ chế](reports/combat-phase3/BACKLOG.md) · [Phạm vi đạo cụ](reports/combat-phase2/MECHANICS.md)
 
 ## Các mốc lịch sử
 
@@ -20,7 +20,7 @@ Engine dùng chỉ số cập nhật N1, cộng CRIT/HP tối đa lúc vào tr�
 
 Battle Simulator tương tác chưa mô phỏng 109 nhánh đột phá, loại hệ/STAB, nhiều buff/debuff, thời tiết, Pro, trang bị, hiệu ứng hiệp đồng riêng và hồi sinh. Strict Mode bị chặn vì thiếu công thức cơ sở được xác minh.
 
-## Benchmark toàn danh sách
+## Benchmark toàn danh sách (lưu trữ, roster-1.0)
 
 Mô hình `roster-1.0` dùng 323 kỹ năng có uy lực từ hồ sơ, gồm các nhánh nguồn được chọn theo thứ tự ô. Mỗi Pokémon dùng một nhánh mỗi ô và các kỹ năng gốc ở ô không có đột phá. Các đoạn gộp kỹ năng của Diancie, Lugia và Mewtwo Y được liên kết lại với đúng dòng nguồn. Hai chiêu chưa có loại công rõ dùng chỉ số công cao hơn. Hồ sơ của 58 Pokémon còn thiếu hệ cơ thể và được tính hệ trung tính khi cần.
 

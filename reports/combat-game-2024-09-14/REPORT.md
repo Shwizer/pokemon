@@ -355,7 +355,25 @@ Bản `.5` (đạo cụ theo luật repo) đo 30 seed với Miraidon ITEM-17 + A
 
 ## Giả định và giới hạn
 
+Các mục dưới đây áp cho lõi trận theo game (`game-core-2024-09-14.7`), engine duy nhất của Lab.
+
+- Lõi chạy kỹ năng, hiệu ứng (gồm buff, hồi máu, trạng thái), AI, SkillHitType, Nộ và bộ lập lịch theo mã trận của game; vết nguyên trận (HP, MP, EnergyX, AP, chỉ số, buff sau từng hành động) được đối chiếu qua 2.000 trận, xem [Nguyên trận](#nguyên-trận-lõi-trận-theo-game).
 - Mã P7: lõi game chạy mọi mã của `countDamageValue` (4–33 mục tiêu có trạng thái, 36–45 mục tiêu có buff theo SkillEffectType, đếm tầng của SuperpositionDamage), đối chiếu qua 9.900 thành phần và 2.000 trận. Kit pet hiện dùng mã 3, 34, 36, 38, 39, 41–43, 45–50; không dùng 4–33. Giới hạn ×1 cho 4–33 và 36–45 từng có ở engine chẩn đoán Unified (đã gỡ).
+- Lõi trận: game duyệt `attackBack`, `attackedXBuff`, `damageRefelect`, `immune` theo địa chỉ bộ nhớ; bản TS duyệt theo thứ tự chèn. Thứ tự Result trong nhóm đó, và có thể cả diễn biến sau nó, có thể khác game (40/2.000 trận).
+- Lõi trận báo lỗi khi gặp: chọn mục tiêu đã chết, Summon, Trap, biến hình sang PetConfig khác. Kỹ năng Nộ đội, trợ chiến và sân đấu chưa chạy. Kiểm tra tĩnh kit của 90 pet: không có Summon, Xtrap, biến hình sang PetConfig hay chọn mục tiêu đã chết; không có kỹ năng Releaser 4/7 (Nộ đội, trợ chiến, sân đấu). 2.000 trận đối chiếu, 3.000 trận ngẫu nhiên có Archaludon và 41.950 trận baseline không gặp lỗi.
+- Chưa theo game: phần đạo cụ liệt kê ở [Đạo cụ theo game](#đạo-cụ-theo-game) (đạo cụ không có bản trùng trong client chạy theo luật repo; hiệu ứng riêng của Quick Claw và phần phụ Double Hit III, Draco Limit III của ITEM-39 chưa áp) và hiệu ứng chữ của Đột phá ngoài bảng đối chiếu ([Nhánh Đột phá](#nhánh-đột-phá)).
+- Thứ tự hoà của bộ lập lịch dùng quicksort của Lua 5.3 (`rng.ts`). Chưa xác nhận máy khách dùng phiên bản Lua nào; với tối đa 6 phần tử, thuật toán của Lua 5.1 và 5.3 giống nhau.
+- Archaludon chỉ có trong repo: chạy như một pet của game với hiệu ứng quy đổi từ repo, xem [Nối vào Lab](#nối-vào-lab).
+- Hiệp đồng đội của hồ sơ không có trong lõi game; Tối ưu đội hình chỉ dùng chúng để xếp thứ tự và phân hạng phương án.
+- Cộng hưởng theo Resonant Power của game, xem [Cộng hưởng và đạo cụ](#cộng-hưởng-và-đạo-cụ).
+- Chỉ số gốc của hồ sơ chưa gồm cấp, sao, trang bị và tính cách. Client không có công thức các phần này; người dùng nhập Đột phá k. `FightModify` chỉ áp khi màn có `RecommendFightPower`, ở đạo quán (`attackerPara[7]`), hoặc khi máy chủ gửi buff chiến trường (`attackerPara[6]`), nên PvP mặc định không áp. Hit − Dodge ≥ 1000 làm hiệu ứng luôn trúng và CritX − Tness = 0 làm mất bạo kích, trừ pet chịu Resonant Power (Kháng bạo −500 mỗi nguồn). Với k = 1, 18,1% trận 1v1 kết thúc sau tối đa 2 hành động khi chưa có Cộng hưởng, 23,5% với Resonant Power của game (PetConfig 2024, không Cộng hưởng: 25,5%).
+- Giả định chưa kiểm chứng: Đột phá k nhân thẳng vào chỉ số ([Chỉ số vào trận](#chỉ-số-vào-trận)); chỉ số phụ của đạo cụ (SkillType 6) được cộng trước trận ([Đạo cụ theo game](#đạo-cụ-theo-game)).
+- Kết quả chưa được đối chiếu với trận thực trên máy chủ; dữ liệu lấy từ client 2024-09-14.
+
+### Giới hạn của engine Unified (đã gỡ, lịch sử)
+
+Các dòng sau mô tả engine chẩn đoán Unified `5.0.0-game-diagnostic` và không áp cho lõi game:
+
 - Cờ khắc hệ của repo (vd. Thousand Arrows trúng hệ Bay) không còn áp dụng cho thành phần game. Nếu game cài cơ chế này qua hiệu ứng khác chưa trích xuất, mô phỏng sẽ thiếu nó.
 - Chưa trích hiệu ứng ngoài sát thương của game (buff, Harvest, hồi máu…), nên các hiệu ứng đặc biệt của repo được giữ.
 - 60 hồ sơ repo chưa có bộ kỹ năng vẫn chưa có kỹ năng.
@@ -363,14 +381,9 @@ Bản `.5` (đạo cụ theo luật repo) đo 30 seed với Miraidon ITEM-17 + A
 - Game cộng +10 MP cho mỗi hiệu ứng nhắm vào địch mà mục tiêu trúng, gồm cả hiệu ứng không gây sát thương (kỹ năng 234321 đặt 7 hiệu ứng, +70). Engine chỉ cộng theo thành phần sát thương, vì cần trích cách game chọn mục tiêu cho từng hiệu ứng.
 - Lập lịch: nếu một con đổi Speed hai lần trong cùng một lượt, game tính khoảng đã qua theo Speed sau lần đổi đầu; engine dùng Speed cuối lượt. Thứ tự hoà dựa trên quicksort của Lua 5.3. Chưa xác nhận máy khách dùng phiên bản Lua nào; với tối đa 6 phần tử, thuật toán của Lua 5.1 và 5.3 giống nhau.
 - Lượt thêm (`queue`) của repo vẫn chen trước bộ lập lịch như cũ.
-- Cộng hưởng theo Resonant Power của game, xem [Cộng hưởng và đạo cụ](#cộng-hưởng-và-đạo-cụ). Cộng hưởng của repo (+50% mỗi nguồn) chỉ có ở engine Unified đã gỡ.
 - `typeDamage`/`typeReduction` của repo được hiểu là WeaknessDamagePromote/Demote. Đây là diễn giải; ví dụ Eternamax −0,9 nay bị kẹp ở 0,5.
 - Không trừ thủ trong cơ chế Mesprit của repo: giữ nguyên tham số `mespritTargetOffense`.
 - Bản tính toán theo EffectConfig chưa được đối chiếu với trận thực trên máy chủ.
-- Lõi trận theo game là engine mặc định của Lab: mục Mô phỏng, Benchmark và Tối ưu đội hình (xem [Nối vào Lab](#nối-vào-lab) và [Benchmark, vòng tròn và Tối ưu đội hình](#benchmark-vòng-tròn-và-tối-ưu-đội-hình)). Đạo cụ có bản trùng trong client theo kỹ năng đạo cụ của game, còn lại theo luật repo; lõi chưa áp dụng phần đạo cụ liệt kê ở [Đạo cụ theo game](#đạo-cụ-theo-game), phần hiệu ứng chữ của Đột phá ngoài bảng đối chiếu, biến thể build và lựa chọn bên đi trước của repo; nhánh Đột phá áp theo [Nhánh Đột phá](#nhánh-đột-phá). Các cơ chế này vẫn chạy được khi chọn Unified ở mục Mô phỏng. Hiệp đồng đội của hồ sơ không có trong lõi game; Tối ưu đội hình chỉ dùng chúng để xếp thứ tự và phân hạng phương án.
-- Lõi trận: game duyệt `attackBack`, `attackedXBuff`, `damageRefelect`, `immune` theo địa chỉ bộ nhớ; bản TS duyệt theo thứ tự chèn. Thứ tự Result trong nhóm đó, và có thể cả diễn biến sau nó, có thể khác game (40/2.000 trận).
-- Lõi trận báo lỗi khi gặp: chọn mục tiêu đã chết, Summon, Trap, biến hình sang PetConfig khác. Kỹ năng Nộ đội, trợ chiến và sân đấu chưa chạy. Kiểm tra tĩnh kit của 90 pet: không có Summon, Xtrap, biến hình sang PetConfig hay chọn mục tiêu đã chết; không có kỹ năng Releaser 4/7 (Nộ đội, trợ chiến, sân đấu). 2.000 trận đối chiếu, 3.000 trận ngẫu nhiên có Archaludon và 41.950 trận baseline không gặp lỗi.
-- Chỉ số gốc của hồ sơ chưa gồm cấp, sao, trang bị và tính cách. Client không có công thức các phần này; người dùng nhập Đột phá k. `FightModify` chỉ áp khi màn có `RecommendFightPower`, ở đạo quán (`attackerPara[7]`), hoặc khi máy chủ gửi buff chiến trường (`attackerPara[6]`), nên PvP mặc định không áp. Hit − Dodge ≥ 1000 làm hiệu ứng luôn trúng và CritX − Tness = 0 làm mất bạo kích, trừ pet chịu Resonant Power (Kháng bạo −500 mỗi nguồn). Với k = 1, 18,1% trận 1v1 kết thúc sau tối đa 2 hành động khi chưa có Cộng hưởng, 23,5% với Resonant Power của game (PetConfig 2024, không Cộng hưởng: 25,5%).
 
 ## Kiểm thử và baseline
 

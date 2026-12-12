@@ -11,10 +11,10 @@ Mục Mô phỏng dùng lõi trận theo game `game-core-2024-09-14.7` cho cả 
 | PvP v2.0 | Tra cứu 68 mã theo nguồn. Cập nhật ba dạng Necrozma và sáu đội tham chiếu |
 | Web | Tĩnh, nguồn JSON và Markdown, bộ tính chạy trên trình duyệt |
 | Lưu trữ | Nhánh, duyệt và replay theo thiết bị. Có nhập replay tương thích v1.8 |
-| Mô phỏng | 3v3 đối chứng tương thích 18 dạng Phase 2. 26 dạng Level 1 và 65 dạng Level 0 |
-| Xếp hạng | Live Benchmark theo các đội đã chốt, mặc định 1.000 trận/cặp. Pool và IndexedDB hỗ trợ khôi phục. Benchmark chính chờ hồ sơ Level 2 |
+| Mô phỏng | Lõi trận theo game cho 91/91 hồ sơ: 90 theo kit game, Archaludon theo hồ sơ repo. Phân cấp Level 0/1/2 thuộc engine Unified đã gỡ |
+| Xếp hạng | Benchmark & Ranking trong lõi game: vòng tròn 3v3 theo các đội đã chốt và 1v1 toàn roster, mặc định 1.000 trận/cặp. Pool và IndexedDB hỗ trợ khôi phục |
 | Tối ưu | Sàng lọc 4 seed và đối chứng 32 seed có đảo phe, khóa thành viên và khóa đội, toàn roster đủ điều kiện hoặc giải tùy chỉnh |
-| Build | Đạo cụ và khuếch đại tùy chọn. ACT-01/03 mở đúng chủ sở hữu. Cơ chế còn thiếu định lượng được ghi theo mã |
-| Lịch sử | Benchmark cũ nằm ngoài static export. Công cụ kiểm thử và tệp đối chứng vẫn có trong repo |
+| Build | Đạo cụ và khuếch đại tùy chọn. 11 đạo cụ và 3 khuếch đại có bản trùng trong client chạy theo kỹ năng game, còn lại theo luật repo. Cơ chế còn thiếu định lượng được ghi theo mã |
+| Lịch sử | Benchmark cũ nằm ngoài static export. Báo cáo cũ giữ trong `reports/`; engine Unified cùng test và công cụ của nó còn tại commit `b3c8026` |
 
-Xem [báo cáo v3.6](reports/combat-v3.6/REPORT.md), [coverage](reports/combat-v3.6/COVERAGE.md) và [hướng dẫn triển khai](DEPLOYMENT.md).
+Xem [báo cáo lõi game](reports/combat-game-2024-09-14/REPORT.md), [baseline](reports/combat-game-2024-09-14/BASELINE.md) và [hướng dẫn triển khai](DEPLOYMENT.md). Báo cáo Unified cũ: [v3.6](reports/combat-v3.6/REPORT.md), [coverage v3.6](reports/combat-v3.6/COVERAGE.md).
