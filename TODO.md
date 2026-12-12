@@ -1,10 +1,33 @@
 # Backlog
 
-1. Gắn đầy đủ species/form và quan hệ tiến hóa sau khi đối chiếu danh tính; giữ ID hồ sơ ổn định.
-2. Cấu trúc hóa các hiệu ứng của 109 nhánh đột phá và kiểm thử thực thi. Duyệt thủ công phần chưa parse của §25 và đưa damage component, trigger/condition, buff, effect, Pro, variant và trang bị vào schema có validation.
-3. Ghi log thực nghiệm cho công thức cơ sở, hiệu ứng Nộ, hệ, timing và Giáp Nặng. Thêm fixture phục vụ Strict Mode.
-4. Mở rộng nghiên cứu trạng thái và nội tại của Paldea, Unova, Galar và Necrozma. Thêm kiểm thử hồi quy theo từng hiệu ứng.
-5. Thiết kế rubric đa chiều và snapshot có phiên bản. Chỉ mở tier đủ dữ liệu.
-6. Mở rộng nội tại, Harvest và hỗ trợ của Galar, Song Thần Zygarde, đội Arceus và các đội toàn danh sách. Kiểm định độ nhạy của xếp hạng khi bổ sung cơ chế.
-7. Mở rộng quản trị biên tập có bản nháp, diff, publish/rollback và auth nhiều vai trò.
-8. Kiểm tra tải, hoàn thiện bảo mật và tự động hóa triển khai công khai.
+Lõi trận theo game (`game-core-2024-09-14.7`) là engine duy nhất của Lab. Pet có trong game chạy theo kit, AI và luật của game. Pet chỉ có trong repo (Archaludon) và cơ chế game không có thì chạy theo repo. Giới hạn chi tiết: [Giả định và giới hạn](reports/combat-game-2024-09-14/REPORT.md#giả-định-và-giới-hạn).
+
+## Lõi trận
+
+1. Hiệu ứng chữ của nhánh Đột phá ngoài bảng đối chiếu. Bảng hiện có 28 nhánh (`breakthrough-text.ts`). Duyệt các nhánh còn lại theo cùng quy tắc neo số gốc repo, và xem lại các mục đang ghi "không áp": Tro Hộ Thể và cháy cộng dồn của Ho-Oh, sát thương khắc chế của Dark Mewtwo X. Mỗi nhánh thêm vào cần một test trong trận.
+2. Độ nhạy của xếp hạng theo các giả định chưa kiểm chứng. Chạy lại baseline với từng phương án: dạng nhân của Đột phá k, chỉ số phụ đạo cụ (SkillType 6) cộng hay không cộng trước trận, đạo cụ theo luật repo bật hay tắt. Hồ sơ nào đổi thứ hạng theo phương án thì đánh dấu là không ổn định.
+3. Đạo cụ không có bản trùng trong client 2024 (ITEM-01, 04–11, 18–20, 28, 32) vẫn theo luật repo. Ghép lại theo game nếu có client mới. Hai phần đang bị chặn: hiệu ứng riêng của Quick Claw (nguồn chưa ghi điều kiện, thời điểm, tỉ lệ) và phần phụ Double Hit III, Draco Limit III của ITEM-39 (client không có).
+4. Cơ chế lõi chưa chạy: Summon, Trap, biến hình sang PetConfig khác, chọn mục tiêu đã chết, Nộ đội, trợ chiến, sân đấu. Kit của 90 pet hiện tại không dùng các cơ chế này; chỉ làm khi dữ liệu mới cần.
+5. Thứ tự Result của các bảng game duyệt theo địa chỉ bộ nhớ (`attackBack`, `attackedXBuff`, `damageRefelect`, `immune`) khác game ở 40/2.000 trận đối chiếu. Thứ tự này phụ thuộc bộ nhớ nên không tái lập được trong game; chỉ xem lại khi tìm được quy luật.
+
+## Dữ liệu
+
+6. Chỉ số vào trận: client không có công thức cấp, sao, trang bị và tính cách. Đột phá k nhân thẳng vào chỉ số và chỉ số phụ đạo cụ cộng trước trận là giả định. Chỉ kiểm chứng được bằng số liệu trận thật do người dùng cung cấp; không liên lạc máy chủ game.
+7. Archaludon chỉ có trong repo, chạy bằng hiệu ứng quy đổi. Khi có client chứa Archaludon thì chuyển sang kit của game.
+8. Gắn đầy đủ species/form và quan hệ tiến hóa sau khi đối chiếu danh tính; giữ ID hồ sơ ổn định.
+9. Strict Mode chưa mở. Theo `AGENTS.md`, Strict chỉ mở khi có đủ dữ liệu cốt lõi; cần định nghĩa "đủ dữ liệu" cho lõi game, vì phân cấp Level 0/1/2 cũ đã gỡ cùng Unified.
+
+## Sản phẩm và vận hành
+
+10. Thiết kế rubric xếp hạng đa chiều. Snapshot có phiên bản đã có ở baseline lõi game (`tools/game-core-baseline.mjs --check`).
+11. Mở rộng quản trị biên tập có bản nháp, diff, publish/rollback và auth nhiều vai trò.
+12. Kiểm tra tải, hoàn thiện bảo mật và tự động hóa triển khai công khai.
+
+## Đã xong hoặc không còn áp dụng
+
+Đối chiếu với backlog trước khi chuyển sang lõi game:
+
+- Cấu trúc hóa 109 nhánh Đột phá: uy lực, hệ, hồi chiêu, loại sát thương, vùng đánh và ô Đặc tính đã áp lên kỹ năng game cho 18 hồ sơ; phần hiệu ứng chữ còn lại chuyển sang mục 1.
+- Log thực nghiệm cho công thức cơ sở, Nộ, hệ, timing và Giáp Nặng: lấy từ mã trận của client và đối chiếu với hàm game (9.900 ca sát thương) và nguyên trận (2.000 trận). Heavy của Archaludon dùng trạng thái LifeProtection của game. Đối chiếu với máy chủ thuộc mục 6.
+- Trạng thái, nội tại, Harvest và hỗ trợ của Paldea, Unova, Galar, Necrozma, Song Thần Zygarde và đội Arceus: các pet này có trong game nên chạy theo kỹ năng, nội tại và AI trong kit game, không theo mô tả của repo, trừ Archaludon (mục 7). Phần kiểm định độ nhạy chuyển sang mục 2.
+- Tier theo mức đủ dữ liệu: phân cấp Level 0/1/2 thuộc engine Unified, đã gỡ.
