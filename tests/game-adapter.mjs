@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { BASE_STATS, DISPLAY_UNIT, battleStats, branchKit, gameBattle, gameCoverage, gameEligibility, gameKit, gameUnit, runGameBatch, runGameBattle } from "../apps/web/app/research/game/adapter.ts";
 import { branchSlots } from "../apps/web/app/research/game/breakthrough.ts";
 import { Result, Skill, changeIdHP } from "../apps/web/app/research/game/core.ts";
+import { PRO_MISSING, PRO_SKILLS, PROFILE_PROS, profilePros } from "../apps/web/app/research/game/pros.ts";
 
 const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url)));
 const catalog = read("../apps/web/public/catalog/2.0.json");
@@ -540,4 +541,66 @@ test("phe công chọn được: Đội B làm phe công = trận đảo phe c�
   assert.ok(b.example.events.every(e => /^[01]:0:/.test(e.actor)));
   assert.ok(b.example.events.some(e => e.actor.startsWith("1:0:")));
   assert.throws(() => runGameBatch(catalog.profiles, "2.0", { ...base, openingSide: 2 }, () => {}));
+});
+
+test("bảng Pro khớp catalog: mọi Pro của 90 hồ sơ có trong bảng, đã ghép PRO của client hoặc ghi là thiếu", () => {
+  const names = new Set([...Object.keys(PRO_SKILLS), ...PRO_MISSING]);
+  assert.equal(names.size, Object.keys(PRO_SKILLS).length + PRO_MISSING.length, "không vừa ghép vừa thiếu");
+  for (const [name, id] of Object.entries(PRO_SKILLS)) assert.equal(gameKit().skill(id)?.Releaseer, 4, `${name} ${id} là kỹ năng PRO`);
+  const strip = text => { let depth = 0, out = ""; for (const c of text) { if (c === "(") depth++; if (!depth) out += c; if (c === ")") depth--; } return out; };
+  let mapped = 0, missing = 0;
+  for (const p of catalog.profiles.filter(p => p.id !== "archaludon")) {
+    const own = p.skills.flatMap(s => s.category === "pro" ? strip(s.description).split(",").map(x => x.trim().replace(/\s*(Lv10)?\s*\.?$/, ""))
+      : s.category === "passive" && !/^(Unknown Totem|Ecological Watcher) — /.test(s.name) ? [s.name.replace(/ — bị động\/Pro$/, "")] : []);
+    const expected = own.map(n => n === "Dragon Royale" ? `${n} (${p.id === "koraidon" ? "Koraidon" : "Miraidon"})` : p.id === "source-25-73" && n === "Machamp III" ? "Double Hit III" : n);
+    assert.deepEqual([...(PROFILE_PROS[p.id] ?? [])], expected, p.id);
+    for (const n of expected) { assert.ok(names.has(n), `${p.id}: ${n}`); if (PRO_SKILLS[n]) mapped++; else missing++; }
+  }
+  assert.deepEqual([mapped, missing], [233, 16]);
+  assert.equal(PROFILE_PROS.archaludon, undefined, "Pro của Archaludon đã nằm trong repo-pets.ts");
+});
+
+test("Pro theo game: mặc định tắt; bật thì gắn PRO cấp 1, PRO trùng đạo cụ không cộng thêm, Pro thiếu được ghi chú", () => {
+  const lv1 = g => g.pets[0].skillAll.filter(s => s.level === 1).map(s => s.id).sort((a, b) => a - b);
+  const run = (id, extra) => gameBattle([by(id)], [by("source-25-39")], 1, {}, {}, { resonance: false, ...extra });
+  const off = run("source-25-03", {}), on = run("source-25-03", { pro: true }); // Buzzwole: Holy Body, Giãn Nở
+  assert.deepEqual(lv1(off), []);
+  assert.deepEqual(lv1(on), [20230, 22160]);
+  assert.ok(off.notes.some(n => n.startsWith("Pro tắt")));
+  assert.ok(on.units[0].spec.skills.every(([, lv]) => lv === 50), "không sửa spec gốc của đơn vị");
+  // Giãn Nở: sát thương Bay (hệ 4 → mã 40 + 4) nhận × 0,5.
+  assert.equal(on.pets[0].damageDerate[44], off.pets[0].damageDerate[44] * 0.5);
+  // Battle Armor III của Heatran: HP tối đa +16%.
+  const h0 = run("source-25-14", {}), h1 = run("source-25-14", { pro: true });
+  assert.ok(Math.abs(h1.pets[0].petAttr[1] / h0.pets[0].petAttr[1] - 1.16) < 1e-6);
+  // PRO19: PRO đã có từ đạo cụ thì ô thường không gắn lần hai.
+  // Đá C.H Sáng 49911 mang 20230 (Holy Body) và 20182 qua AdSkill. Hiện chưa build hợp lệ nào trùng Pro của người đeo.
+  const dup = profilePros(gameKit(), by("source-25-14"), [[49911, 50]]);
+  assert.deepEqual([dup.duplicate, dup.skills], [["Holy Body"], [[20663, 1], [21222, 1]]]);
+  const y = run("source-25-73", { pro: true, gear: { "0:source-25-73": { item: "ITEM-32" } } }); // Yveltal: Double Hit III, Berserk III (YV-PRO-01)
+  assert.deepEqual(lv1(y).filter(id => id === 20192 || id === 20542 || id === 20952), [20192, 20542, 20952]);
+  // Pro không có trong client: không chạy, có ghi chú.
+  const m = run("source-25-24", { pro: true });
+  assert.deepEqual(lv1(m), [20230, 20832]);
+  assert.ok(m.notes.some(n => /không có trong client.*Sức Mạnh Thần Bí, Hộ Thần Bí Ẩn X/.test(n)));
+});
+
+test("Pro liên kết: Eternatus (Dynamax Origin) nhận Pro của Zacian; Zamazenta trong đội nâng Speed của Zacian qua Smashing Blade X", () => {
+  const start = (ids, pro) => { const g = gameBattle(ids.map(by), [by("source-25-39")], 1, {}, {}, { resonance: false, pro }); return g.pets.map((p, i) => ({ petAttr: p.petAttr, base: g.units[i].spec.attrs })); };
+  const [e0] = start(["eternatus", "zacian"], false), [e1] = start(["eternatus", "zacian"], true), [solo] = start(["eternatus"], true), [solo0] = start(["eternatus"], false);
+  const gain = (a, b) => (b.petAttr[2] - a.petAttr[2]) / a.base[2];
+  // DAM so với chỉ số vào trận: Dynamax Mystery +20% khi đứng một mình; có Zacian thì thêm Sword of Fairy King +30%.
+  assert.ok(Math.abs(gain(solo0, solo) - 0.2) < 1e-3, String(gain(solo0, solo)));
+  assert.ok(Math.abs(gain(e0, e1) - 0.5) < 1e-3, String(gain(e0, e1)));
+  const [z1] = start(["zacian", "source-25-07"], true), [z2] = start(["zacian", "zamazenta"], true);
+  assert.ok(Math.abs((z2.petAttr[6] - z1.petAttr[6]) / z1.base[6] - 0.4) < 1e-3, String((z2.petAttr[6] - z1.petAttr[6]) / z1.base[6])); // 10% → 50%
+});
+
+test("batch: request.pro bật Pro của hồ sơ và ghi vào giả định", () => {
+  const base = { left: ["necrozma-sun", "necrozma-moon"], right: ["source-25-39", "arceus"], count: 4, seed: 3, scale: 1, strategy: "balanced", mode: "diagnostic", engine: "game-core" };
+  const off = runGameBatch(catalog.profiles, "2.0", base, () => {}), on = runGameBatch(catalog.profiles, "2.0", { ...base, pro: true }, () => {});
+  assert.match(off.assumptions.join(" "), /Pro tắt/);
+  assert.match(on.assumptions.join(" "), /Pro bật.*Hàm Quang.*Thừa Ảnh/);
+  assert.match(on.assumptions.join(" "), /The Creator, To Ashes, Primordial Light X/);
+  assert.notDeepEqual(on.meanTotals, off.meanTotals);
 });

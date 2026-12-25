@@ -4,13 +4,13 @@ Sinh bằng `node tools/game-core-baseline.mjs`; kiểm tra lại bằng `node t
 
 | Mục | Giá trị |
 |---|---|
-| Lõi | `game-core-2024-09-14.8` |
+| Lõi | `game-core-2024-09-14.9` |
 | Hồ sơ | 91 (90 có dữ liệu game, Archaludon theo repo) |
 | Trận | 40.950 = 91×90 cặp có thứ tự × 5 seed (0–4) |
-| Phe công thắng | 20.347 (49,7%) |
-| Hết giới hạn 1000 hành động (phe thủ thắng) | 376 |
-| Trận kết thúc sau ≤ 2 hành động | 9.609 (23,5%) |
-| Số hành động trung bình | 8,3539 |
+| Phe công thắng | 20.344 (49,7%) |
+| Hết giới hạn 1000 hành động (phe thủ thắng) | 380 |
+| Trận kết thúc sau ≤ 2 hành động | 9.603 (23,5%) |
+| Số hành động trung bình | 8,3417 |
 
 Chỉ số vào trận = round(chỉ số gốc của hồ sơ × U), Đột phá k = 1 (xem REPORT.md, mục Chỉ số vào trận). Hit, Dodge, CritX, Tness, hệ, AI và kỹ năng cấp 50 lấy từ game. Cộng hưởng bật (mặc định của lõi: kỹ năng game Resonant Power); không đạo cụ, không nhánh Đột phá. Chỉ số gốc chưa gồm cấp, sao, trang bị; Hit − Dodge ≥ 1000 nên hiệu ứng luôn trúng; CritX − Tness = 0 nên không bạo kích, trừ khi Resonant Power phe địch giảm Kháng bạo (−500‰ mỗi nguồn) của pet không Cộng hưởng. Bảng này đo kit và AI của game trên chỉ số gốc, không phải xếp hạng PvP thực tế.
 
@@ -67,22 +67,22 @@ Chỉ số vào trận = round(chỉ số gốc của hồ sơ × U), Đột ph�
 | 49 | Rayquaza | 442/900 | 49,1% | 49,1% | 49,1% |
 | 50 | Dark Mewtwo X | 439/900 | 48,8% | 48,7% | 48,9% |
 | 51 | Corviknight | 424/900 | 47,1% | 46,9% | 47,3% |
-| 52 | Pikachu | 420/900 | 46,7% | 46,7% | 46,7% |
+| 52 | Pikachu | 418/900 | 46,4% | 46,4% | 46,4% |
 | 53 | Guzzlord | 408/900 | 45,3% | 44,9% | 45,8% |
 | 54 | Xurkitree | 398/900 | 44,2% | 44,2% | 44,2% |
 | 55 | Overlord Genesect | 397/900 | 44,1% | 43,6% | 44,7% |
 | 56 | Melmetal | 385/900 | 42,8% | 42,4% | 43,1% |
 | 57 | Celebi | 381/900 | 42,3% | 29,1% | 55,6% |
 | 58 | WarGreymon X — | 368/900 | 40,9% | 40,4% | 41,3% |
-| 59 | Overlord Zekrom | 356/900 | 39,6% | 39,6% | 39,6% |
+| 59 | Overlord Zekrom | 357/900 | 39,7% | 39,6% | 39,8% |
 | 60 | Zeraora | 322/900 | 35,8% | 35,6% | 36,0% |
-| 61 | Overlord Reshiram | 308/900 | 34,2% | 35,3% | 33,1% |
+| 61 | Overlord Reshiram | 309/900 | 34,3% | 35,3% | 33,3% |
 | 62 | Overlord Zoroark | 296/900 | 32,9% | 34,4% | 31,3% |
-| 63 | Overlord Latias | 282/900 | 31,3% | 29,8% | 32,9% |
-| 64 | Victini | 266/900 | 29,6% | 29,6% | 29,6% |
-| 65 | Overlord Keldeo | 258/900 | 28,7% | 32,0% | 25,3% |
-| 66 | Tapu Bulu | 254/900 | 28,2% | 27,6% | 28,9% |
-| 67 | Overlord Volcanion | 243/900 | 27,0% | 27,1% | 26,9% |
+| 63 | Overlord Latias | 280/900 | 31,1% | 29,6% | 32,7% |
+| 64 | Victini | 264/900 | 29,3% | 29,3% | 29,3% |
+| 65 | Tapu Bulu | 254/900 | 28,2% | 27,6% | 28,9% |
+| 66 | Overlord Keldeo | 248/900 | 27,6% | 30,9% | 24,2% |
+| 67 | Overlord Volcanion | 247/900 | 27,4% | 27,6% | 27,3% |
 | 68 | Necrozma Nhật thực | 239/900 | 26,6% | 26,2% | 26,9% |
 | 69 | Lusamine Nihilego | 229/900 | 25,4% | 25,6% | 25,3% |
 | 70 | Blacephalon | 223/900 | 24,8% | 24,2% | 25,3% |
@@ -92,19 +92,19 @@ Chỉ số vào trận = round(chỉ số gốc của hồ sơ × U), Đột ph�
 | 74 | Regigigas | 208/900 | 23,1% | 22,9% | 23,3% |
 | 75 | Overlord Shadow Lugia | 206/900 | 22,9% | 22,9% | 22,9% |
 | 76 | Marshadow | 196/900 | 21,8% | 21,8% | 21,8% |
-| 77 | Kartana | 193/900 | 21,4% | 20,9% | 22,0% |
-| 78 | Pheromosa | 192/900 | 21,3% | 21,3% | 21,3% |
-| 79 | Overlord Greninja | 172/900 | 19,1% | 19,1% | 19,1% |
-| 79 | Overlord Lunala | 172/900 | 19,1% | 18,7% | 19,6% |
-| 81 | Entei | 168/900 | 18,7% | 18,7% | 18,7% |
-| 82 | Magearna | 124/900 | 13,8% | 12,4% | 15,1% |
+| 77 | Kartana | 191/900 | 21,2% | 20,7% | 21,8% |
+| 78 | Pheromosa | 190/900 | 21,1% | 21,1% | 21,1% |
+| 79 | Overlord Greninja | 174/900 | 19,3% | 19,3% | 19,3% |
+| 79 | Overlord Lunala | 174/900 | 19,3% | 18,9% | 19,8% |
+| 81 | Entei | 166/900 | 18,4% | 18,4% | 18,4% |
+| 82 | Magearna | 126/900 | 14,0% | 12,7% | 15,3% |
 | 83 | Deoxys | 113/900 | 12,6% | 12,0% | 13,1% |
 | 84 | Overlord Xerneas | 108/900 | 12,0% | 10,0% | 14,0% |
 | 85 | Overlord Jirachi | 105/900 | 11,7% | 9,3% | 14,0% |
-| 86 | Suicune | 88/900 | 9,8% | 9,8% | 9,8% |
-| 87 | Mesprit | 80/900 | 8,9% | 5,6% | 12,2% |
-| 88 | Overlord Solgaleo | 69/900 | 7,7% | 7,1% | 8,2% |
-| 89 | Overlord Cresselia | 53/900 | 5,9% | 2,4% | 9,3% |
+| 86 | Suicune | 90/900 | 10,0% | 10,0% | 10,0% |
+| 87 | Overlord Solgaleo | 85/900 | 9,4% | 8,7% | 10,2% |
+| 88 | Mesprit | 80/900 | 8,9% | 5,6% | 12,2% |
+| 89 | Overlord Cresselia | 45/900 | 5,0% | 1,3% | 8,7% |
 | 90 | Overlord Charizard X | 34/900 | 3,8% | 3,8% | 3,8% |
 | 91 | Buzzwole | 23/900 | 2,6% | 2,7% | 2,4% |
 
@@ -118,5 +118,5 @@ Mỗi cặp đội có thứ tự chạy 50 seed (0–49). Ô = số trận đ�
 | Tam Long Unova (Black Kyurem · White Kyurem · Unova Kyurem) | 50 | — | 50 | 50 | 50 | 50 | 500/500 |
 | Tam Vương Galar (Zacian Vua Kiếm · Zamazenta Vua Khiên · Eternatus) | 50 | 0 | — | 50 | 50 | 50 | 400/500 |
 | Tam Thần Necrozma (Mega Necrozma · Necrozma Nhật thực · Necrozma Nguyệt thực) | 0 | 0 | 0 | — | 0 | 0 | 0/500 |
-| Song Thần Zygarde (Zygarde Flare · Zygarde · Archaludon) | 0 | 0 | 0 | 50 | — | 33 | 166/500 |
-| Arceus Sáng Thế (Arceus Sáng Thế · Mesprit · Ho-Oh) | 16 | 0 | 0 | 50 | 17 | — | 166/500 |
+| Song Thần Zygarde (Zygarde Flare · Zygarde · Archaludon) | 0 | 0 | 0 | 50 | — | 48 | 196/500 |
+| Arceus Sáng Thế (Arceus Sáng Thế · Mesprit · Ho-Oh) | 16 | 0 | 0 | 50 | 2 | — | 136/500 |

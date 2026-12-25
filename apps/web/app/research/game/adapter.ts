@@ -12,15 +12,17 @@ import { KitIndex, type CompactKit } from "./kit.ts";
 import { REPO_ELEMENT, combineHooks, repoPets } from "./repo-pets.ts";
 import { GEAR_KIT, GEAR_NOT_APPLIED, applyGameStatSkills, gameGearSkills, gearFor, prepareRepoMechanics, resonanceSources } from "./gear.ts";
 import type { GearBySlot } from "../equipment.ts";
+import { profilePros, proNotes, type ProPlan } from "./pros.ts";
 import { SLOT_SUFFIX, baseSkill, branchPatch, branchSlots, type BranchPatch, type BranchPlan } from "./breakthrough.ts";
 
-export const GAME_CORE_VERSION = "game-core-2024-09-14.8";
+export const GAME_CORE_VERSION = "game-core-2024-09-14.9";
 export const gameCoreNotes = [
   "Lõi trận theo mã client game 2024-09-14: lập lịch, kỹ năng, hiệu ứng, buff, Nộ, trúng, bạo kích, khắc hệ và AI của game.",
   "Chỉ số vào trận = round(chỉ số gốc hồ sơ × Đột phá k × U), U = HP 1416,05; công (DAM, CRIT) 209,714; thủ (DEF, ARM) 146,161; Speed 55,908. Hit, Dodge, CritX, Tness, hệ, AI và kỹ năng cấp 50 lấy từ game.",
   "Cộng hưởng dùng kỹ năng chung Resonant Power của game (900001/900002, đối chiếu 400 trận với mã Lua của game); máy chủ gắn kỹ năng này nên client không ghi pet nào có, lõi gắn cho mọi hồ sơ có Cộng hưởng.",
   "Đạo cụ có đúng bản trong client (kỹ năng Releaseer 6 do máy chủ gắn, gear.ts GAME_GEAR) chạy bằng kỹ năng đạo cụ của game; kỹ năng chỉ số phụ SkillType 6 (game không nhận trong trận) cộng vào chỉ số vào trận. Đạo cụ không có bản trùng theo luật repo (gear.ts): chỉ số % cộng vào chỉ số vào trận, uy lực/tăng/giảm sát thương nhân vào mỗi lần mất máu do hiệu ứng, hệ số hồi máu vào HealImprove của game; phần trùng kỹ năng/buff của game dùng bản của game (PRO 20112, 20182, 20192, 20862; khiên 602919), phần còn lại viết thành buff cấu hình game.",
   "Nhánh Đột phá (Đặc tính, Skill 1–3, Nộ) áp lên kỹ năng game của ô (chữ số cuối id: Đặc tính = 4, Skill 1 = 3, Skill 2 = 2, Skill 3 = 1, Nộ = 0), chỉ phần khác kỹ năng gốc trong hồ sơ repo: uy lực nhân P3/P4 các thành phần sát thương theo tỉ lệ uy lực nhánh/gốc, hệ, hồi chiêu, loại sát thương (không áp cho ô Đặc tính); gốc không gây sát thương thì thêm thành phần P3 = uy lực/50, P4 = 15 × uy lực. Hiệu ứng mô tả bằng chữ theo bảng đối chiếu tay (breakthrough-text.ts, 28 nhánh): đổi số game chỉ khi bằng đúng số gốc repo, thêm hiệu ứng chỉ khi có hàng game khớp (bản sao id 790001+), bỏ hiệu ứng chỉ khi chữ nhánh nói rõ; phần mô tả còn lại chưa áp và ghi trong ghi chú từng trận.",
+  "Pro của hồ sơ (tùy chọn, mặc định tắt) dùng kỹ năng PRO của client ở cấp 1 (pros.ts, đối chiếu 400 trận với mã Lua của game); Pro không có trong client không chạy.",
   "Hết giới hạn lượt của game thì phe phải (phe thủ) thắng, như PvP của game.",
   "Archaludon (chỉ có trong repo) dùng cùng công thức chỉ số, Hit/Dodge/CritX/Tness mặc định và kỹ năng repo viết thành cấu hình game; AI tổng hợp theo định dạng game.",
 ];
@@ -85,7 +87,7 @@ export function gameUnit(profile: Profile, k = 1): GameUnit {
     const attrs = [0, st.hp, st.dam, st.crit, st.def, st.arm, st.speed, s.hit, s.dodge, s.critX, s.tness, element, Number(pet.AI_ID), 0];
     for (let i = attrs.length; i <= 18; i++) attrs[i] = 0;
     attrs[19] = 0; attrs[20] = 1;
-    return { profile, spec: { attrs, skills: (pet.skills ?? []).map(id => [id, 50] as [number, number]) }, source: "game" };
+    return { profile, spec: { id: game.id, attrs, skills: (pet.skills ?? []).map(id => [id, 50] as [number, number]) }, source: "game" };
   }
   const def = repoPets[profile.id];
   const c = REPO_COMBAT_DEFAULTS;
@@ -95,10 +97,10 @@ export function gameUnit(profile: Profile, k = 1): GameUnit {
 /** Trận 3v3 (hoặc 1v1) trong lõi game. `time` là thời điểm trận, cũng là seed RNG của game. */
 /** `breakthrough`: hệ số Đột phá theo id hồ sơ (áp cho mọi bản sao của hồ sơ đó trong trận). */
 /** `branches`: id nhánh Đột phá đã chọn theo id hồ sơ (tối đa một nhánh mỗi ô Đặc tính/Skill 1–3/Nộ; chỉ pet có trong game). */
-/** `options.gear`: đạo cụ theo khóa `${side}:${id}` (0 = trái, 1 = phải); `options.resonance` (mặc định bật): pet Cộng hưởng nhận kỹ năng chung Resonant Power của game. */
-export type GameOptions = { breakthrough?: Record<string, number>; branches?: Record<string, string[]>; gear?: GearBySlot; resonance?: boolean };
+/** `options.gear`: đạo cụ theo khóa `${side}:${id}` (0 = trái, 1 = phải); `options.resonance` (mặc định bật): pet Cộng hưởng nhận kỹ năng chung Resonant Power của game; `options.pro` (mặc định tắt): pet mang Pro của hồ sơ bằng kỹ năng PRO của client (pros.ts). */
+export type GameOptions = { breakthrough?: Record<string, number>; branches?: Record<string, string[]>; gear?: GearBySlot; resonance?: boolean; pro?: boolean };
 export function gameBattle(left: Profile[], right: Profile[], time: number, breakthrough: Record<string, number> = {}, branches: Record<string, string[]> = {},
-  extra: Pick<GameOptions, "gear" | "resonance"> = {}) {
+  extra: Pick<GameOptions, "gear" | "resonance" | "pro"> = {}) {
   const l = left.map(p => gameUnit(p, breakthrough[p.id])), r = right.map(p => gameUnit(p, breakthrough[p.id]));
   const units = [...l, ...r];
   const sided = units.map((u, i) => ({ profile: u.profile, side: (i < l.length ? 0 : 1) as 0 | 1, attrs: u.spec.attrs }));
@@ -107,16 +109,17 @@ export function gameBattle(left: Profile[], right: Profile[], time: number, brea
   sided.forEach((u, i) => applyGameStatSkills(kit, gear[i], u.attrs));
   const repo = prepareRepoMechanics(sided.map((u, i) => ({ ...u, gear: gear[i] })), time);
   const resonance = extra.resonance ?? true;
-  // Kỹ năng Resonant Power và kỹ năng đạo cụ thêm sau branchKit: nhánh Đột phá chọn ô theo chữ số cuối id kỹ năng của pet.
+  const pros: ProPlan[] | undefined = extra.pro ? units.map((u, i) => profilePros(kit, u.profile, gameGearSkills(gear[i]))) : undefined;
+  // Kỹ năng Resonant Power, kỹ năng đạo cụ và Pro thêm sau branchKit: nhánh Đột phá chọn ô theo chữ số cuối id kỹ năng của pet.
   const spec = (u: GameUnit, i: number): PetSpec => {
-    const more: [number, number][] = [...(resonance && u.profile.resonant ? [[RESONANT_POWER, 50] as [number, number]] : []), ...gameGearSkills(gear[i])];
+    const more: [number, number][] = [...(resonance && u.profile.resonant ? [[RESONANT_POWER, 50] as [number, number]] : []), ...gameGearSkills(gear[i]), ...(pros?.[i].skills ?? [])];
     return more.length ? { ...u.spec, skills: [...u.spec.skills, ...more] } : u.spec;
   };
   const battle = new Battle(kit, l.map((u, i) => spec(u, i)), r.map((u, i) => spec(u, l.length + i)), time);
   const src = resonanceSources(sided);
   const notes = [resonance
     ? `Cộng hưởng (kỹ năng game ${RESONANT_POWER}): nguồn phe trái ${src[0]}, phe phải ${src[1]}. Mỗi nguồn: pet địch không có Resonant Power −500 Kháng bạo và −500 Né (‰), sát thương nhận × 1,5 (nhân dồn).`
-    : "Cộng hưởng tắt.", ...repo.notes];
+    : "Cộng hưởng tắt.", ...(pros ? proNotes(units.map((u, i) => ({ profile: u.profile, plan: pros[i] }))) : ["Pro tắt: chưa tính Pro của hồ sơ (riêng Archaludon luôn có Pro viết sẵn trong bộ kỹ năng repo)."]), ...repo.notes];
   const pets = [...battle.attacker, ...battle.defender];
   const hooks = Object.values(repoPets).flatMap(def => {
     const own = pets.filter((_, i) => units[i].profile.id === def.id);
@@ -155,7 +158,7 @@ export function branchKit(units: GameUnit[], branches: Record<string, string[]>)
 export type GameOutcome = { winner: "left" | "right"; actions: number; timeout: boolean };
 export function runGameBattle(left: Profile[], right: Profile[], time: number, limit = 1000,
   observe?: (battle: Battle, actor: Pet, skillId: number, keys: Map<number, string>) => void, breakthrough: Record<string, number> = {},
-  branches: Record<string, string[]> = {}, extra: Pick<GameOptions, "gear" | "resonance"> = {}): GameOutcome & { battle: Battle; keys: Map<number, string>; notes: string[] } {
+  branches: Record<string, string[]> = {}, extra: Pick<GameOptions, "gear" | "resonance" | "pro"> = {}): GameOutcome & { battle: Battle; keys: Map<number, string>; notes: string[] } {
   const { battle, keys, notes } = gameBattle(left, right, time, breakthrough, branches, extra);
   let actions = 0;
   while (actions < limit && battle.getNextAction()) {
@@ -237,7 +240,7 @@ export function runGameBatch(profiles: Profile[], version: string, request: RunR
   const swap = request.openingSide === 1;
   const flip = (key: string) => swap ? (key[0] === "0" ? "1" : "0") + key.slice(1) : key;
   const gearIn = Object.fromEntries(Object.entries(request.gear ?? {}).map(([k, v]) => [flip(k), v]));
-  const extra = { gear: gearIn, resonance: request.resonance ?? true };
+  const extra = { gear: gearIn, resonance: request.resonance ?? true, pro: request.pro ?? false };
   let repoNotes: string[] = [];
   const counts = { left: 0, right: 0, draw: 0 };
   const totals: RunResult["meanTotals"] = {};

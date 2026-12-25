@@ -32,7 +32,9 @@ export type RunRequest = {left: string[]; right: string[]; count: number; seed: 
   engine?:"unified"|"game-core";
   /** Lõi game: hệ số Đột phá k (số nguyên dương, mặc định 1) theo id hồ sơ, áp cho cả 6 chỉ số;
    * chỉ số vào trận = round(chỉ số gốc × k × U). */
-  breakthrough?:Record<string,number>; branches?:Record<string,string[]>; resonance?:boolean};
+  breakthrough?:Record<string,number>; branches?:Record<string,string[]>; resonance?:boolean;
+  /** Pro của hồ sơ bằng kỹ năng PRO của client (mặc định tắt). */
+  pro?:boolean};
 export type SimulationSummary = {counts: Record<"left" | "right" | "draw", number>; actionsMean: number; leftWinInterval: number[];
   assumptions: string[]; example: {winner: string; events: Event[]}; dataVersion: string; engineVersion: string;
   meanTotals: Record<string, Record<string, number>>};

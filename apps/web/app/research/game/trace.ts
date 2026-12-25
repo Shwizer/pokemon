@@ -11,12 +11,15 @@ const num = (value: unknown) => {
   return v.toFixed(6);
 };
 
+/** Danh sách kỹ năng trong đặc tả đối chiếu: "id" (cấp 50) hoặc "id:cấp", cách nhau bằng dấu phẩy. */
+export const parseSkills = (csv: string) => csv.split(",").filter(Boolean).map(s => { const [id, level] = s.split(":").map(Number); return level === undefined ? id : [id, level] as [number, number]; });
+
 // Chỉ số pet theo thứ tự PetAttr của game (1 HP … 13 BackupSkill); CurMP = 0, CurHP = 1 (đầy máu).
-export function petSpec(attrs: number[], skillIds: number[], level = 50): PetSpec {
+export function petSpec(attrs: number[], skillIds: (number | [number, number])[], level = 50, id = 0): PetSpec {
   const t: number[] = [0, ...attrs];
   for (let i = t.length; i <= 18; i++) t[i] = 0;
   t[19] = 0; t[20] = 1;
-  return { attrs: t, skills: skillIds.map(id => [id, level] as [number, number]) };
+  return { id, attrs: t, skills: skillIds.map(s => typeof s === "number" ? [s, level] as [number, number] : s) };
 }
 
 export function traceBattle(kit: KitIndex | GameKit | CompactKit, spec: TraceSpec, limit = 400) {

@@ -65,11 +65,17 @@ local function visitGroup(g)
 end
 -- Kỹ năng do máy chủ gắn cho pet (không nằm trong PetSkillList của client): Resonant Power 900001 (gọi 900002 qua AdSkill)
 -- và kỹ năng đạo cụ (Releaseer 6) của các đạo cụ repo có đúng bản trong client (apps/web/app/research/game/gear.ts GAME_GEAR),
--- PRO mà đạo cụ theo luật repo mang vào trận (REPO_GEAR_SKILLS).
+-- PRO mà đạo cụ theo luật repo mang vào trận (REPO_GEAR_SKILLS) và PRO của hồ sơ (pros.ts PRO_SKILLS).
 for _, sid in ipairs({900001,
   40909, 49002, 49809, 49811, 49909, 49911, 61912, 48503, 62012, 49003, 49059, 49011, 48909, 48911, 61512, 61514, 61612, 61614, 46529, 46629,
   40012, 40034, 40045,
-  20112, 20182, 20862, 20192}) do wantSkill(sid) end
+  20112, 20182, 20862, 20192,
+  -- PRO của hồ sơ
+  20062, 20112, 20192, 20212, 20230, 20302, 20340, 20520, 20542, 20610, 20663, 20672, 20682, 20742, 20752, 20792, 20831, 20832,
+  20872, 20932, 20952, 20982, 20992, 21022, 21043, 21045, 21101, 21111, 21121, 21131, 21141, 21152, 21162, 21172, 21222, 21272,
+  21292, 22160, 22170, 22180, 22191, 22192, 22200, 22211, 22212, 22213, 22221, 22231, 22241, 23501, 23503, 23601, 23603, 23701,
+  23801, 23949, 23950, 23979, 23980, 23981, 23982, 23985, 23999, 24009, 24019, 24029, 24059, 24079, 24099, 24109, 24129, 24139,
+  24149, 24159, 24169, 24179, 24189, 24199, 24209, 24219, 24229, 24239, 26349, 26350, 26369, 26370, 26389, 26390, 26409, 26410}) do wantSkill(sid) end
 for line in io.lines(arg[1]) do
   local pid = tonumber(line)
   local c = PetConfig[pid]

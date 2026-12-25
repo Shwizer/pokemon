@@ -1,6 +1,6 @@
 # Backlog
 
-Lõi trận theo game (`game-core-2024-09-14.8`) là engine duy nhất của Lab. Pet có trong game chạy theo kit, AI và luật của game. Pet chỉ có trong repo (Archaludon) và cơ chế game không có thì chạy theo repo. Giới hạn chi tiết: [Giả định và giới hạn](reports/combat-game-2024-09-14/REPORT.md#giả-định-và-giới-hạn).
+Lõi trận theo game (`game-core-2024-09-14.9`) là engine duy nhất của Lab. Pet có trong game chạy theo kit, AI và luật của game. Pet chỉ có trong repo (Archaludon) và cơ chế game không có thì chạy theo repo. Giới hạn chi tiết: [Giả định và giới hạn](reports/combat-game-2024-09-14/REPORT.md#giả-định-và-giới-hạn).
 
 ## Lõi trận
 
@@ -8,7 +8,7 @@ Lõi trận theo game (`game-core-2024-09-14.8`) là engine duy nhất của Lab
 2. Độ nhạy của xếp hạng theo các giả định chưa kiểm chứng. Chạy lại baseline với từng phương án: dạng nhân của Đột phá k, chỉ số phụ đạo cụ (SkillType 6) cộng hay không cộng trước trận, đạo cụ theo luật repo bật hay tắt. Hồ sơ nào đổi thứ hạng theo phương án thì đánh dấu là không ổn định.
 3. Đạo cụ không có bản trùng trong client 2024 (ITEM-01, 04–11, 18–20, 28, 32) vẫn theo luật repo. Ghép lại theo game nếu có client mới. Phần đang bị chặn: hiệu ứng riêng của Quick Claw (nguồn chưa ghi điều kiện, thời điểm, tỉ lệ).
 4. Cơ chế lõi chưa chạy: Summon, Trap, biến hình sang PetConfig khác, chọn mục tiêu đã chết, Nộ đội, trợ chiến, sân đấu. Kit của 90 pet hiện tại không dùng các cơ chế này; chỉ làm khi dữ liệu mới cần.
-5. Thứ tự Result của các bảng game duyệt theo địa chỉ bộ nhớ (`attackBack`, `attackedXBuff`, `damageRefelect`, `immune`) khác game ở 40/2.000 trận đối chiếu. Thứ tự này phụ thuộc bộ nhớ nên không tái lập được trong game; chỉ xem lại khi tìm được quy luật.
+5. Thứ tự Result của các bảng game duyệt theo địa chỉ bộ nhớ (`attackBack`, `attackedXBuff`, `damageRefelect`, `immune`) khác game ở 37/2.000 trận đối chiếu. Thứ tự này phụ thuộc bộ nhớ nên không tái lập được trong game; chỉ xem lại khi tìm được quy luật.
 
 ## Đề xuất cho các phần chưa rõ
 
@@ -16,7 +16,7 @@ Các mục này chưa làm và chưa được duyệt. Mỗi chế độ mới t
 
 - **Chế độ nâng cấp Z (Bá Chủ) / R (Cộng hưởng).** Theo người dùng: phải nhấn mới chuyển, đa số dùng một lần, một số pet có bí thuật hồi lại. Client 2024 có bộ kỹ năng nâng cấp (mã gốc + 700000) cho 79/90 pet nhưng không có thao tác chuyển trong trận. Đề xuất: nội dung kỹ năng theo client; bật thì lần tung Nộ đầu tiên dùng bản nâng cấp rồi hết lượt nhấn. Giả định "một lần nhấn = một chiêu" suy từ việc có bí thuật hồi lại, chưa kiểm chứng. Bí thuật để trống tới khi có danh sách pet.
 - **Dynamax.** Coi là cơ chế riêng, tách khỏi Z/R: 19 pet trong client có kỹ năng Dynamax tốn 3 EnergyX và dùng lại được. Đề xuất: chạy đúng luật tự kích hoạt của client (từ lượt 2, khi đủ EnergyX).
-- **Pro.** 164/202 tên Pro của hồ sơ khớp kỹ năng PRO trong client. Đề xuất: gắn các Pro khớp ở cấp 1 như cách game gắn PRO của đạo cụ, đối chiếu với mã Lua, và ghi danh sách 38 Pro chưa khớp thay vì đoán.
+- **Pro: phần còn lại.** Pro theo game đã có, mặc định tắt ([Pro theo game](reports/combat-game-2024-09-14/REPORT.md#pro-theo-game)). Còn: quyết định có bật mặc định và đưa vào Benchmark, Tối ưu đội hình hay không; 16 mục Pro không có trong client (Arceus, Zygarde Flare, Suicune, Entei, Mesprit, Nihilego, Tapu Bulu, Thundurus), đề xuất viết theo luật repo như Archaludon nếu bật mặc định.
 - **Chỉ số phụ SkillType 6.** Đặc tính của Darkrai, Entei, Suicune, Deoxys đang bị bỏ qua, đạo cụ cùng kiểu thì được cộng trước trận. Đề xuất: cộng cả hai trước trận, chung một công tắc với mục 2.
 - **Đạo cụ có trong client, chưa có trong danh mục.** Mewtwo X, Mewtwo Y, Heatran, WarGreymon X, MetalGarurumon X, Armarouge, Ceruledge. Đề xuất: thêm 7 đạo cụ riêng theo kỹ năng của client; tên hiển thị cần người dùng xác nhận vì client không có bảng tên.
 
