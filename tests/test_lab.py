@@ -101,6 +101,40 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(self.data["teams"][-1]["ids"], ["arceus", "source-25-24", "source-25-15"])
         self.assertEqual(self.profiles["source-25-35"]["types"], [])
 
+    def test_skills_listed_in_one_bullet(self):
+        """Skills sharing a bullet or closed by a full stop are records of their own and keep numbered ids in place."""
+        def actives(key):
+            return [(s["id"].removeprefix(key + "-"), s["type"], s["target"], s["power"], s["damageKind"])
+                    for s in self.profiles[key]["skills"] if s["category"] == "active"]
+        self.assertEqual(actives("source-25-64"), [("2", "Điện", "Đơn thể", 80, "DAM"),
+            ("shadow-ball", "Hồn", "Đơn thể", 80, "DAM"), ("3", "Siêu", "Đơn thể", 70, "DAM")])
+        self.assertEqual(actives("source-25-10"), [("moonblast", "Yêu", "Đơn thể", 100, "CRIT"),
+            ("earth-power", "Đất", "Đơn thể", 100, "CRIT"), ("power-gem", "Đá", "Đơn thể", 100, "CRIT")])
+        self.assertEqual([a[0] for a in actives("source-25-13")], ["2", "gastro-acid", "crunch"])
+        self.assertEqual([a[0] for a in actives("source-25-19")], ["2", "future-sight", "aeroblast"])
+        self.assertEqual([a[0] for a in actives("source-25-27")], ["2", "spirit-flash", "psycho-cut"])
+        self.assertEqual([a[0] for a in actives("source-25-31")], ["dragon-claw", "2", "3"])
+        skills = {s["id"]: s for p in self.data["profiles"] for s in p["skills"]}
+        self.assertEqual(skills["source-25-64-2"]["description"], "trúng bay và thêm đòn 100% uy lực lên đơn vị đang bay")
+        self.assertEqual(skills["source-25-64-shadow-ball"]["description"], "")
+        self.assertEqual(skills["source-25-10-moonblast"]["description"], skills["source-25-10-power-gem"]["description"])
+        self.assertEqual(skills["source-25-08-giga-impact"]["category"], "rage")
+        self.assertEqual(skills["source-25-08-giga-impact"]["source"]["status"], "INFERRED")
+
+    def test_every_profile_has_three_actives_and_an_ultimate(self):
+        for p in self.data["profiles"]:
+            kinds = [s["category"] for s in p["skills"]]
+            self.assertEqual(kinds.count("rage"), 1, p["id"])
+            self.assertGreaterEqual(kinds.count("active"), 3, p["id"])
+
+    def test_pro_entries_keep_their_parentheses(self):
+        for p in self.data["profiles"]:
+            for s in p["skills"]:
+                if s["category"] == "pro":
+                    self.assertEqual(s["description"].count("("), s["description"].count(")"), s["id"])
+        self.assertEqual([s["id"] for s in self.profiles["source-25-38"]["skills"] if s["category"] == "pro"],
+                         ["source-25-38-6", "source-25-38-8"])
+
     def test_source_coordinates(self):
         raw = {key: (ROOT/"data/source"/doc["filename"]).read_text().splitlines()
                for key,doc in self.data["documents"].items()}

@@ -1,5 +1,13 @@
 # Changelog
 
+## game-core-2024-09-14.8
+
+- Catalog: sửa bộ đọc hồ sơ nền, lấy lại 12 chiêu bị gộp, 5 dòng Pro bị cắt, hệ Đá ghi là "Nham" và nhãn Nộ của 13 hồ sơ. [Kiểm toán](DATA_AUDIT.md#sửa-bộ-đọc-hồ-sơ-nền)
+- Đột phá: Dark Mewtwo X Skill 2 ×1,125 (trước ×1,2857), Skill 3 ×1,1429 (trước ×1).
+- Đạo cụ: ITEM-39 thêm Powered Core II (`61614`); PRO của ITEM-20 và ITEM-32 dùng kỹ năng PRO của game. 400 trận có đạo cụ đối chiếu lại với mã Lua của game: 392 khớp từng dòng, 8 khác thứ tự băm.
+- Tên kỹ năng: 4 ô chủ động và Nộ của mọi pet hiện tên theo hồ sơ thay cho mã game.
+- Kết quả baseline 1v1 và 3v3 không đổi.
+
 ## game-core-2024-09-14.7 · gỡ Unified
 
 - Gỡ engine Unified (`4.1.0-live.3`, chẩn đoán `5.0.0-game-diagnostic`), hai hệ số chỉ có trong repo (`adaptability`, `ice-field-origin`), các test và công cụ chỉ phục vụ Unified. Lõi trận theo game là engine duy nhất của Mô phỏng, Benchmark và Tối ưu đội hình. Mã cũ còn tại commit `b3c8026`. [Gỡ Unified](reports/combat-game-2024-09-14/REPORT.md#gỡ-unified)

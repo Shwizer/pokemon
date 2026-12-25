@@ -1,14 +1,13 @@
 import {createHash} from "node:crypto";
 import {readFileSync, writeFileSync} from "node:fs";
 import {parseArgs} from "node:util";
+import {archivedCatalog, archivedCatalogBytes} from "./archive/roster-v1/catalog.mjs";
 import {ENGINE_VERSION, simulate, teamProblem} from "./archive/roster-v1/engine.ts";
 import {buildRosterModel, ROSTER_MODEL_VERSION, rosterAssumptions} from "./archive/roster-v1/roster-model.ts";
 import {createLineups} from "./roster.mjs";
 
-const catalog = new URL("../apps/web/public/catalog/2.0.json", import.meta.url);
 const output = new URL("../reports/archive/catalog/team-benchmark.json", import.meta.url);
-const snapshot = readFileSync(catalog);
-const data = JSON.parse(snapshot);
+const snapshot = archivedCatalogBytes, data = archivedCatalog;
 const {values} = parseArgs({options:{
   count:{type:"string", default:"40"},
   seed:{type:"string", default:"1000"},

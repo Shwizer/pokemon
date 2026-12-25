@@ -18,6 +18,17 @@
 - Dialga, Ho-Oh, Zygarde và Dark Mewtwo X nhận bộ đột phá đúng dạng. Các biến thể Primal Dialga, Dark Ho-Oh, Zygarde Flare và Mewtwo X thường có hồ sơ riêng.
 - Các mô tả xác suất, điều kiện, thứ tự hiệu ứng và cơ chế chưa thực thi vẫn có thể tra cứu theo dòng nguồn. Benchmark mục 19 là dữ liệu lịch sử.
 
+## Sửa bộ đọc hồ sơ nền
+
+Tệp nguồn giữ nguyên byte; lỗi nằm ở `tools/catalog.py`. ID đánh số cũ không đổi, bản ghi tách thêm mang ID theo tên.
+
+- Nhiều chiêu chung một gạch đầu dòng ("A (…), B (…): mô tả", "A (…). B (…): …") chỉ được đọc chiêu đứng ngay trước dấu hai chấm. Lấy lại 12 chiêu của 7 hồ sơ: Diancie (Moonblast, Earth Power, Power Gem), Guzzlord (Gastro Acid, Crunch), Lugia (Future Sight, Aeroblast), Mewtwo Y (Spirit Flash, Psycho Cut), Overlord Charizard X (Dragon Claw), Dark Mewtwo X (Shadow Ball), Deoxys (Giga Impact, suy luận theo nguồn). Mô tả của Thunder và Cosmic Power không còn lẫn chữ của chiêu khác.
+- Dòng Pro bị cắt ở dấu chấm phẩy trong ngoặc, tạo Pro giả ở 5 hồ sơ (Ceruledge, Melmetal, Nihilego, Overlord Groudon, Zeraora). Đã ghép lại.
+- "Nham" đọc là hệ Đá (9 chiêu trước đó để trống hệ); "Lửa DAM" đọc thành hệ Lửa, công vật lý (2 chiêu phụ).
+- 13 hồ sơ có bảng kỹ năng không ghi chiêu nào là Nộ, nên Nộ mang nhãn kỹ năng thường. Nhãn Nộ gán theo kỹ năng SkillType 4 (1.000 sĩ khí) của pet đó trong client 2024-09-14; Archaludon theo hồ sơ (Flash Cannon). Hiện mọi hồ sơ có đúng một Nộ và ít nhất ba kỹ năng chủ động.
+
+Báo cáo lưu trữ của roster v1 đọc bản catalog cũ đóng băng tại `tools/archive/roster-v1/catalog-2.0.json.gz`, nên kết quả lịch sử không đổi.
+
 ## Xác nhận bổ sung 29/11/2026 — v1.1
 
 - Ocean Devil → Quái vật biển cả (Nước/Băng); Shadow Lugia (Ác/Bay); Primal Dialga (Rồng/Ác); Armor Mewtwo (Siêu/Thép); Groudon Bá Chủ (Đất/Lửa).

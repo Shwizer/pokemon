@@ -1,10 +1,11 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { applyProfileConfirmation } from "../apps/web/app/profile-confirmations.ts";
+import { archivedCatalog } from "./archive/roster-v1/catalog.mjs";
 import { catalogTeamPlan } from "./archive/roster-v1/catalog-teams.ts";
 
 const {values}=parseArgs({options:{check:{type:"boolean"}}});
-const catalog=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/2.0.json",import.meta.url)));
+const catalog=archivedCatalog;
 const plan=catalogTeamPlan(catalog);
 const output=new URL("../reports/archive/catalog/catalog-teams-v41.json",import.meta.url);
 const content=JSON.stringify(plan)+"\n";

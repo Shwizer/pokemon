@@ -44,7 +44,7 @@ export const GAME_GEAR: Partial<Record<ItemId | AmplifierId, { battle: number[];
   "ITEM-25": { battle: [49059, 49011] },
   "ITEM-26": { battle: [48909, 48911] },
   "ITEM-38": { battle: [61512, 61514] },
-  "ITEM-39": { battle: [61612] },
+  "ITEM-39": { battle: [61612, 61614] },
   "ITEM-40": { battle: [46529], stat: 49003 },
   "ITEM-41": { battle: [46629], stat: 48503 },
   "AMP-08": { battle: [40012] },
@@ -53,10 +53,12 @@ export const GAME_GEAR: Partial<Record<ItemId | AmplifierId, { battle: number[];
 };
 /**
  * Đạo cụ theo luật repo có phần trùng kỹ năng của game: gắn kỹ năng đó cấp 1 như PRO qua AdSkill của game.
- * ITEM-32 Kiên Định II gồm PRO Machamp III; kỹ năng game 20192 = miễn giảm DAM (Immune PetAttr DAM) + DAM +16%,
- * cũng là PRO mà ITEM-12 gọi qua AdSkill. Speed Boost III không có bản khớp (+12% mỗi lượt, 3 tầng) nên theo hook.
+ * - ITEM-20 Hạt Nhân Tụ Hợp II: Long Ngữ III 20182 (đầu lượt CRIT +8%, 5 lượt, tối đa 5 tầng), Quá Tự Tin III 20862
+ *   (hạ 1 pet: DAM và CRIT +15%, tới hết trận).
+ * - ITEM-32 Kiên Định II (game 46431): Speed Boost III 20112 (đầu lượt Speed +12%, 3 lượt, tối đa 3 tầng), Machamp III 20192
+ *   (miễn giảm DAM: Immune PetAttr DAM; DAM +16%).
  */
-export const REPO_GEAR_SKILLS: Partial<Record<ItemId, number[]>> = { "ITEM-32": [20192] };
+export const REPO_GEAR_SKILLS: Partial<Record<ItemId, number[]>> = { "ITEM-20": [20182, 20862], "ITEM-32": [20112, 20192] };
 /** Buff game: khiên 30% HP tối đa (Absorb LifeUpLimit × 0,3, 300 lượt), dùng cho khiên đầu trận của Lustrous Orb (ITEM-28). */
 export const SHIELD_30 = 602919;
 const G = { carrier: 970199, guardDef: 979001, guardArm: 979002, poison: 979003 } as const;
@@ -152,7 +154,7 @@ export function prepareRepoMechanics(units: GearUnit[], time = 0) {
       }
       case "ITEM-28": s.power += 0.52; add(s, { def: 0.2, arm: 0.2 }); break;
       case "ITEM-32":
-        s.power += 0.48; // DAM +16% và miễn giảm DAM: kỹ năng game 20192 (REPO_GEAR_SKILLS)
+        s.power += 0.48; // Speed Boost III, Machamp III: kỹ năng game 20112, 20192 (REPO_GEAR_SKILLS)
         for (const [j] of units.map((v, j) => [j, v] as const).filter(([, v]) => v.side !== u.side)) statics[j].healing -= 0.48;
         break;
     }
@@ -175,19 +177,10 @@ export function prepareRepoMechanics(units: GearUnit[], time = 0) {
     const poisonAt = new Map<string, number>(); // `${chủ ITEM-32}:${kẻ tấn công}` → lượt của kẻ tấn công lúc bị độc
     const setSpeed = (p: Pet, delta: number) => { p.petAttr[ATTR.speed] += delta; p.setTime(); };
     const round = (p: Pet) => p.getPetRound();
-    const timed = new Map<Pet, { until: number; attr: number; value: number }[]>();
-    const powerUntil = new Map<Pet, { until: number; value: number }[]>();
-    const dead = new Set<Pet>();
     let actor: Pet | undefined;
     const heal = (p: Pet, amount: number, list: Result[]) => {
       const value = Math.floor(amount * Math.max(0, 1 + (p.fightAttr[HEAL_IMPROVE] ?? 0)));
       if (value > 0 && p.isAlive()) p.changeHPResult(new Result(p.toNumber(), changeIdHP, value), list);
-    };
-    const addTimed = (p: Pet, attr: number, rate: number, until: number) => {
-      const value = Math.round(p.petAttrBase[attr] * rate);
-      p.petAttr[attr] += value;
-      if (attr === ATTR.speed) p.setTime();
-      const list = timed.get(p) ?? []; list.push({ until, attr, value }); timed.set(p, list);
     };
     const normal = (e: Effect) => DAMAGE_EFFECTS.has(e.config.EffectType) && (e.config.EffectParameter2 === PHYSICAL || e.config.EffectParameter2 === SPECIAL);
     return {
@@ -213,7 +206,7 @@ export function prepareRepoMechanics(units: GearUnit[], time = 0) {
         const src = effect.source, i = src && index.get(src);
         if (src && i !== undefined && units[i].side !== units[t ?? i].side) {
           const s = statics[i], item = units[i].gear && equipment[units[i].gear!.item as ItemId];
-          let power = s.power + (powerUntil.get(src) ?? []).filter(x => x.until >= round(src)).reduce((v, x) => v + x.value, 0);
+          let power = s.power;
           let weakness = 1;
           if (normal(effect) && item && "power" in item && !GAME_GEAR[units[i].gear!.item]) {
             const el = effect.skill.config.Element;
@@ -252,12 +245,6 @@ export function prepareRepoMechanics(units: GearUnit[], time = 0) {
             if (last === undefined || round(src) >= last + 5) { poisonAt.set(key, round(src)); list.push(...b.applyBuff(target, src, G.poison, carrier(target), true)); }
           }
         }
-        if (!target.isAlive() && !dead.has(target)) {
-          dead.add(target);
-          if (item === "ITEM-20") {
-            addTimed(src, ATTR.dam, 0.15, Infinity); addTimed(src, ATTR.crit, 0.15, Infinity);
-          }
-        }
       },
       afterCast(a, _skill, list) {
         actor = undefined;
@@ -265,17 +252,6 @@ export function prepareRepoMechanics(units: GearUnit[], time = 0) {
         if (q !== undefined) { quick.delete(a); setSpeed(a, -q); }
         const i = index.get(a);
         if (i !== undefined && units[i].gear?.item === "ITEM-01") heal(a, 0.2 * a.petAttr[ATTR.hp], list);
-      },
-      onTurnStart(pet, list) {
-        const i = index.get(pet);
-        if (i === undefined) return;
-        const r = round(pet);
-        const keep = (timed.get(pet) ?? []).filter(x => { if (x.until < r) { pet.petAttr[x.attr] -= x.value; return false; } return true; });
-        timed.set(pet, keep);
-        const item = units[i].gear?.item;
-        if (!item) return;
-        if (item === "ITEM-20") addTimed(pet, ATTR.crit, 0.08, r + 3);
-        if (item === "ITEM-32") addTimed(pet, ATTR.speed, 0.12, r + 1);
       },
     };
   }
@@ -286,4 +262,4 @@ export function prepareRepoMechanics(units: GearUnit[], time = 0) {
 }
 
 /** Phần đạo cụ chưa có trong lõi game. */
-export const GEAR_NOT_APPLIED = "Đạo cụ theo kỹ năng game: ITEM-02, 12, 13, 16, 17, 25, 26, 38, 39, 40, 41, AMP-08, 09, 10 (pet mang kỹ năng đạo cụ cấp 50; kỹ năng gọi qua AdSkill ở cấp 1 như game; chỉ số phụ SkillType 6 cộng trước trận). Kỹ năng phụ Double Hit III, Draco Limit III của Energy Storage Core (ITEM-39) không tìm thấy trong client nên chưa áp. Đạo cụ còn lại theo luật repo: Kén Hủy Diệt (ITEM-32) mang PRO Machamp III của game (20192: DAM +16%, miễn giảm DAM) và gây Trúng độc cho kẻ tấn công; Lustrous Orb (ITEM-28) có khiên 30% HP tối đa (buff game 602919) đầu trận; Bảo Vệ–T của Đồ Ăn Thừa và Thần Tốc–T của Quick Claw dùng bộ sinh số riêng của luật repo; hệ số hồi máu cộng vào HealImprove của game. Chưa áp: hiệu ứng riêng của Quick Claw (có lúc +30% Speed, miễn khống chế 6 lượt) vì nguồn chưa ghi điều kiện, thời điểm và tỉ lệ.";
+export const GEAR_NOT_APPLIED = "Đạo cụ theo kỹ năng game: ITEM-02, 12, 13, 16, 17, 25, 26, 38, 39, 40, 41, AMP-08, 09, 10 (pet mang kỹ năng đạo cụ cấp 50; kỹ năng gọi qua AdSkill ở cấp 1 như game; chỉ số phụ SkillType 6 cộng trước trận). Đạo cụ còn lại theo luật repo: Lõi Lửa (ITEM-20) mang PRO Long Ngữ III, Quá Tự Tin III của game (20182, 20862); Kén Hủy Diệt (ITEM-32) mang PRO Speed Boost III, Machamp III của game (20112, 20192) và gây Trúng độc cho kẻ tấn công; Lustrous Orb (ITEM-28) có khiên 30% HP tối đa (buff game 602919) đầu trận; Bảo Vệ–T của Đồ Ăn Thừa và Thần Tốc–T của Quick Claw dùng bộ sinh số riêng của luật repo; hệ số hồi máu cộng vào HealImprove của game. Chưa áp: hiệu ứng riêng của Quick Claw (có lúc +30% Speed, miễn khống chế 6 lượt) vì nguồn chưa ghi điều kiện, thời điểm và tỉ lệ.";

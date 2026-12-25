@@ -2,7 +2,7 @@
 
 Engine `5.0.0-game-diagnostic` (`researchModel.rules = "game-2024-09-14"`) thay logic chung của Unified bằng luật đọc từ client game. Cơ chế riêng của từng Pokémon (nội tại, hiệu ứng đặc biệt, PvP v2.0) vẫn giữ theo repo.
 
-Engine Unified (cả `5.0.0-game-diagnostic` lẫn `4.1.0-live.3`) đã gỡ khỏi Lab; lõi trận theo game (`game-core-2024-09-14.7`, [Nối vào Lab](#nối-vào-lab)) là engine duy nhất. Các mục mô tả Unified dưới đây giữ làm lịch sử; mã còn đủ tại commit `b3c8026`. Xem [Gỡ Unified](#gỡ-unified).
+Engine Unified (cả `5.0.0-game-diagnostic` lẫn `4.1.0-live.3`) đã gỡ khỏi Lab; lõi trận theo game (`game-core-2024-09-14.8`, [Nối vào Lab](#nối-vào-lab)) là engine duy nhất. Các mục mô tả Unified dưới đây giữ làm lịch sử; mã còn đủ tại commit `b3c8026`. Xem [Gỡ Unified](#gỡ-unified).
 
 ## Nguồn
 
@@ -94,7 +94,7 @@ Lỗi tìm ra khi đối chiếu: bảng khắc hệ là mảng (hệ e ở ch�
 
 ## Nối vào Lab
 
-`apps/web/app/research/game/adapter.ts` (`game-core-2024-09-14.7`) đưa hồ sơ của catalog vào lõi trận và là engine của mục Mô phỏng. Mặc định Đội A là phe công, đội B là phe thủ; ô **Phe công (đi trước khi hòa lượt)** cho Đội B làm phe công (`RunRequest.openingSide = 1`): lõi chạy trận đảo phe, kết quả, thống kê, replay và đạo cụ vẫn theo Đội A/Đội B. Phe công đứng trước trong danh sách lập lịch nên đi trước khi hòa thời điểm hành động, và thua khi hết giới hạn lượt. Đây là bản lõi game của "ưu tiên khi hòa Speed mở màn" của Unified; Unified vẫn giữ ô cũ. Trận thứ i dùng seed + i. Hết 1.000 hành động thì phe thủ thắng, giống `isAttackerWin` của game, nên không có hòa.
+`apps/web/app/research/game/adapter.ts` (`game-core-2024-09-14.8`) đưa hồ sơ của catalog vào lõi trận và là engine của mục Mô phỏng. Mặc định Đội A là phe công, đội B là phe thủ; ô **Phe công (đi trước khi hòa lượt)** cho Đội B làm phe công (`RunRequest.openingSide = 1`): lõi chạy trận đảo phe, kết quả, thống kê, replay và đạo cụ vẫn theo Đội A/Đội B. Phe công đứng trước trong danh sách lập lịch nên đi trước khi hòa thời điểm hành động, và thua khi hết giới hạn lượt. Đây là bản lõi game của "ưu tiên khi hòa Speed mở màn" của Unified; Unified vẫn giữ ô cũ. Trận thứ i dùng seed + i. Hết 1.000 hành động thì phe thủ thắng, giống `isAttackerWin` của game, nên không có hòa.
 
 - Mọi hồ sơ dùng chỉ số vào trận theo [công thức dưới đây](#chỉ-số-vào-trận). Pet có trong game (90 hồ sơ) lấy Hit, Dodge, CritX, Tness, hệ, bộ kỹ năng cấp 50 và AI của game; các trường này giống fixture đối chiếu.
 - Archaludon (chỉ có trong repo) thành pet của lõi: Hit/Dodge/CritX/Tness mặc định của `combatBaseline`, hệ Thép/Rồng, 5 kỹ năng và 12 buff tổng hợp (id 970001–970099, 690001–690012, 980001+, AI 99001). Hiệu ứng của repo dùng cơ chế sẵn có của game hoặc móc vào lõi (`CoreHooks`: trước/sau khi ra chiêu, khi mất HP, đầu lượt).
@@ -193,7 +193,7 @@ Nguyên tắc: pet có trong game giữ kỹ năng game; nhánh chỉ đổi ph�
 | Bước | Quy tắc | Căn cứ |
 | --- | --- | --- |
 | Ô → kỹ năng game | Chữ số cuối id kỹ năng trong bộ kỹ năng của pet: Skill 1 = 3, Skill 2 = 2, Skill 3 = 1, Nộ = 0; Đặc tính = 4 (từ `.7`, chỉ áp hiệu ứng chữ, xem dưới) | Với kỹ năng gốc repo có hệ của 18 hồ sơ: hệ khớp 67/70 ô, AoE khớp 67/70, cả hai 64/70 |
-| Kỹ năng gốc repo | Skill 1–3 = kỹ năng chủ động thứ 1–3; Nộ = kỹ năng loại rage, không có thì kỹ năng chủ động thứ 4 | Darkrai, Zygarde không có rage; Dark Mewtwo X không có Skill 3 |
+| Kỹ năng gốc repo | Skill 1–3 = kỹ năng chủ động thứ 1–3; Nộ = kỹ năng loại rage, không có thì kỹ năng chủ động thứ 4 | Từ `.8` cả 90 pet có đủ 3 kỹ năng chủ động và Nộ trong catalog: 360/360 ô có kỹ năng gốc, hệ khớp 344/353 ô có ghi hệ |
 | Uy lực | Nhân EffectParameter3 và EffectParameter4 (cả giá trị cấp 1) của mọi thành phần sát thương trực tiếp trong nhóm hiệu ứng của kỹ năng, kể cả bullet sát thương, với uy lực nhánh / uy lực gốc | Repo uy lực ↔ P3 = uy lực/50 ở 33/56 cặp |
 | Gốc không gây sát thương | Kỹ năng game không có thành phần sát thương: thêm thành phần P3 = uy lực/50, P4 = 15 × uy lực, đơn thể hoặc toàn địch theo nhánh. Nhánh khác tên kỹ năng gốc thì thay hẳn nhóm hiệu ứng; cùng tên thì giữ hiệu ứng cũ và thêm sát thương | Cùng quy đổi với Archaludon |
 | Hệ | `Element` của kỹ năng; "Không thuộc tính" = hệ 1 (hàng khắc hệ toàn 1) | |
@@ -204,9 +204,14 @@ Kết quả trên 92 nhánh Skill 1–3/Nộ của 18 hồ sơ (bản `.3`): 67 
 
 Bổ sung ở `game-core-2024-09-14.7`:
 
-- Gốc repo không có uy lực nhưng kỹ năng game đã gây sát thương: uy lực tham chiếu của kỹ năng game = 50 × Σ P3 × số đòn (MultiDamage: P6 đòn), cùng quy đổi P3 = uy lực/50; nhân P3/P4 theo uy lực nhánh / tham chiếu. Zygarde Revelation Dance: tham chiếu 90, nhánh 110, ×1,2222. 3 nhánh Skill 3 của Dark Mewtwo X: tham chiếu 80 bằng uy lực nhánh, không đổi.
+- Gốc repo không có uy lực nhưng kỹ năng game đã gây sát thương: uy lực tham chiếu của kỹ năng game = 50 × Σ P3 × số đòn (MultiDamage: P6 đòn), cùng quy đổi P3 = uy lực/50; nhân P3/P4 theo uy lực nhánh / tham chiếu. Zygarde Revelation Dance: tham chiếu 90, nhánh 110, ×1,2222.
 - Vùng đánh: chỉ đổi khi nhánh khác vùng đánh của kỹ năng gốc repo, có uy lực và kỹ năng game có thành phần sát thương; khi đó đổi trường mục tiêu của các thành phần sát thương sang đơn thể/toàn địch theo nhánh. Gốc và nhánh cùng vùng đánh thì giữ của game (ví dụ Tapu Bulu: gốc repo AoE, game đơn thể, giữ game). Hiện không nhánh nào bị đổi vùng đánh: các nhánh khác vùng đánh của gốc đều đã trùng kỹ năng game hoặc không có uy lực.
 - Ô Đặc tính chọn được (17 nhánh). Uy lực, hệ, hồi chiêu, loại sát thương của ô Đặc tính không áp lên kỹ năng bị động của game; chỉ áp hiệu ứng chữ theo bảng dưới. Tổng: 109 nhánh, 80 nhánh có phần được áp.
+
+Sửa ở `game-core-2024-09-14.8`:
+
+- Dark Mewtwo X: dòng nguồn §25.64 ghi ba chiêu chung một gạch đầu dòng và Shadow Ball kết thúc bằng dấu chấm, nên bộ đọc nguồn gộp nó vào mô tả của Thunder. Skill 2 vì vậy neo nhầm Psystrike 70 (×1,2857) và Skill 3 không có gốc (×1). Nay Skill 2 neo Shadow Ball 80 → 90 (×1,125), Skill 3 neo Psystrike 70 → 80 (×1,1429). 17 hồ sơ Đột phá còn lại không đổi. Xem [DATA_AUDIT](../../DATA_AUDIT.md#sửa-bộ-đọc-hồ-sơ-nền).
+- Tên kỹ năng ở Pokédex, replay: kỹ năng game chưa có trong bảng ghép lấy tên kỹ năng gốc của ô (trước đây 75/91 hồ sơ hiện mã dạng "Kỹ năng game 230662").
 
 ### Hiệu ứng mô tả bằng chữ của nhánh
 
@@ -287,7 +292,7 @@ Từ `game-core-2024-09-14.6`, đạo cụ và khuếch đại của repo có đ
 | ITEM-25 Zygarde Cube | `49059`, `49011` | — | uy lực mọi hệ +44%; sau đòn bạo kích +8% (`49029`); PRO `20542`, `20862` |
 | ITEM-26 Silver Wing | `48909`, `48911` | — | uy lực mọi hệ +44%, buff `602453`; PRO `20182`, `20212` |
 | ITEM-38 Armor Steel Blade | `61512`, `61514` | — | phe ta sát thương nhận × 0,72, sát thương gây +28%; hút máu sau bạo kích (`61515`); PRO `20542`, `20862` |
-| ITEM-39 Energy Storage Core | `61612` | — | uy lực mọi hệ +44%; `61615` |
+| ITEM-39 Energy Storage Core | `61612`, `61614` | — | uy lực mọi hệ +44%; `61615`; PRO `20542`, `20182` |
 | ITEM-40 Kiếm mục | `46529` | `49003` | DAM +36%, Speed +24%; Behemoth Blade `235025` |
 | ITEM-41 Khiên mục | `46629` | `48503` | DEF, ARM +36% (mô tả chữ ghi DEF và CRIT, lõi theo mã); phe ta sát thương nhận × 0,8; Behemoth Bash `236025` |
 | AMP-08 / AMP-09 / AMP-10 | `40012` / `40034` / `40045` | — | CritX +150 / Tness +150 / Dodge +100 |
@@ -296,7 +301,8 @@ Cách chạy:
 
 - Pet mang kỹ năng trận của đạo cụ ở cấp 50, như kỹ năng pet. Không tham số nào của các kỹ năng này phụ thuộc cấp. Kỹ năng gọi qua AdSkill (PRO, Dragon Explosion…) được game gắn ở cấp 1 (`Pet:changeAttr_AdSkill`); lõi làm như game.
 - `Pet:addSkill` của game chỉ nhận kỹ năng bị động, hào quang, kích hoạt, chủ động và Nộ. Kỹ năng SkillType 6 (ShowProperty) như `48503`, `49002`, `49003` vì vậy không chạy trong trận. Lõi cộng chúng vào chỉ số vào trận trước khi vào trận: chỉ số += round(chỉ số × P3 + P4). Đây là giả định rằng máy chủ cộng sẵn vào chỉ số; client không có mã cho bước này.
-- `export-kit.lua` xuất thêm 33 kỹ năng, 86 hiệu ứng, 11 buff vào `battle-kit.json`.
+- `export-kit.lua` xuất thêm 33 kỹ năng, 86 hiệu ứng, 11 buff vào `battle-kit.json`; bản `.8` thêm 2 kỹ năng (`61614`, `20112`), 3 hiệu ứng, 1 buff.
+- Sửa ở `.8`: bản trước ghi nhầm là client không có phần phụ của ITEM-39 và Speed Boost III. Client có cả hai: `61614` (Powered Core II) và `20112`. Client có 27 kỹ năng đạo cụ cấp PRO. Pet nào có đạo cụ riêng trong danh mục thì đã mang bản cao nhất của nó. Còn 7 pet có đạo cụ cấp PRO trong client nhưng danh mục repo chưa có đạo cụ: Mewtwo X (`46131`), Mewtwo Y (`40431`), Heatran (`40731`), WarGreymon X (`61314`), MetalGarurumon X (`61414`), Armarouge (`61714`), Ceruledge (`61814`).
 
 Kiểm chứng: 400 trận 3v3 (`export-battles.mjs 400 5151 --gear`), hồ sơ thứ i mang kỹ năng trận của đạo cụ thứ i mod 12 và khuếch đại thứ i mod 4, không xét pet nào đeo được. Chạy bằng mã Lua của game và bằng lõi TS: 392 trận khớp từng dòng, 8 trận khác thứ tự băm, không lệch thật (`gear-parity.json`, test trong `tests/game-core.mjs`). Trong vết Lua, AI của game dùng Dragon Flame, Dragon Explosion, Behemoth Blade và Behemoth Bash; buff của Đá C.H, Silver Wing và hút máu của Armor Steel Blade đều xuất hiện. Phần chỉ số phụ SkillType 6 không có trong đối chiếu vì không chạy trong trận.
 
@@ -304,7 +310,6 @@ Chạy lại mã Lua trên cùng đặc tả cũ cho vết khác ở một số 
 
 Chưa theo game:
 
-- Phần phụ Double Hit III và Draco Limit III của ITEM-39 không tìm thấy trong client, nên chưa áp.
 - Đạo cụ không có bản trùng trong client 2024 vẫn theo luật repo: ITEM-01, 04–11, 18–20, 28, 32. Client có bản khác cấp hoặc khác số: Đồ Ăn Thừa tối đa 10%; ITEM-04/06/07/10/11 31% không có tăng khắc hệ; ITEM-05/09 20%; ITEM-08 19%; Palkia 44% không khiên; Yveltal 48% kèm giảm hồi máu, không độc. Không có ITEM-18, 19, 20.
 
 Luật repo cho các đạo cụ đó (equipment.md qua `research/equipment.ts`): lõi có hook `damageFactor`, hệ số nhân vào mỗi lần mất máu do hiệu ứng, sau khắc hệ và trước dao động; không có hook thì lõi chạy như trước. Chọn ở mục Mô phỏng (`RunRequest.gear`, khóa `${phe}:${id}`).
@@ -316,7 +321,7 @@ Luật repo cho các đạo cụ đó (equipment.md qua `research/equipment.ts`)
 | Đạo cụ hệ có `weakness: 2` | Khi khắc hệ: tỉ lệ khắc +1000‰ (kẹp 2000‰), như WeaknessDamagePromote của game |
 | Tăng sát thương gây (`damage`), giảm sát thương nhận (`reduction`) | × (1 + tổng tăng) cho người đánh; × từng hệ số giảm cho người nhận |
 | Hồi máu: Đồ Ăn Thừa 20% HP sau khi tung chiêu; hút 30% của Muscle Band/Kính Vạn Hoa | Kết quả HP dương của game, × hệ số hồi (Đồ Ăn Thừa +20%, ITEM-19/32 của địch −48%) |
-| Theo lượt: ITEM-20 +8% CRIT mỗi lượt trong 4 lượt, +15% DAM/CRIT mỗi lần hạ địch; ITEM-32 +12% Speed 2 lượt | Cộng/trừ trực tiếp chỉ số trong trận theo lượt của pet |
+| PRO của đạo cụ theo luật repo: ITEM-20 (Long Ngữ III, Quá Tự Tin III); ITEM-32 (Speed Boost III, Machamp III) | Mang kỹ năng PRO của game ở cấp 1: `20182` (đầu lượt CRIT +8%, 5 lượt, 5 tầng), `20862` (hạ pet: DAM, CRIT +15%); `20112` (đầu lượt Speed +12%, 3 lượt, 3 tầng), `20192`. Trước `.8` ITEM-20 và Speed Boost III dùng hook riêng, với thời hạn ngắn hơn |
 
 Từ `.7`, phần luật repo còn lại của các đạo cụ đó:
 
@@ -329,7 +334,7 @@ Từ `.7`, phần luật repo còn lại của các đạo cụ đó:
 | Quick Claw (ITEM-08): Thần Tốc–T | Vào trận 40% nhận +100% Speed gốc, mất sau lần tung chiêu đầu tiên của pet |
 | Hệ số hồi máu | Cộng vào HealImprove của game (fightAttr 7), nên nhân mọi hồi máu và hút máu, không chỉ hồi máu của đạo cụ |
 
-Xác suất của luật repo dùng bộ sinh số riêng gieo từ thời điểm trận, không lấy số của game, nên dãy số của game không đổi. Hook `onBattleStart` chạy sau khi gắn hook (game gọi `petEnter` trong hàm dựng trận, trước khi lõi gắn hook). Sửa kèm: Speed +12% theo lượt của ITEM-32 nay cập nhật lịch lượt như mọi đổi Speed.
+Xác suất của luật repo dùng bộ sinh số riêng gieo từ thời điểm trận, không lấy số của game, nên dãy số của game không đổi. Hook `onBattleStart` chạy sau khi gắn hook (game gọi `petEnter` trong hàm dựng trận, trước khi lõi gắn hook).
 
 Luật repo chưa áp: hiệu ứng riêng của Quick Claw (có lúc +30% Speed, miễn khống chế 6 lượt) vì nguồn chưa ghi điều kiện, thời điểm và tỉ lệ. Thời điểm theo lượt dùng lượt của pet trong game (`getPetRound`); ranh giới lượt có thể lệch một lượt so với đồng hồ lượt cá nhân của engine Unified cũ.
 
@@ -355,19 +360,20 @@ Bản `.5` (đạo cụ theo luật repo) đo 30 seed với Miraidon ITEM-17 + A
 
 ## Giả định và giới hạn
 
-Các mục dưới đây áp cho lõi trận theo game (`game-core-2024-09-14.7`), engine duy nhất của Lab.
+Các mục dưới đây áp cho lõi trận theo game (`game-core-2024-09-14.8`), engine duy nhất của Lab.
 
 - Lõi chạy kỹ năng, hiệu ứng (gồm buff, hồi máu, trạng thái), AI, SkillHitType, Nộ và bộ lập lịch theo mã trận của game; vết nguyên trận (HP, MP, EnergyX, AP, chỉ số, buff sau từng hành động) được đối chiếu qua 2.000 trận, xem [Nguyên trận](#nguyên-trận-lõi-trận-theo-game).
 - Mã P7: lõi game chạy mọi mã của `countDamageValue` (4–33 mục tiêu có trạng thái, 36–45 mục tiêu có buff theo SkillEffectType, đếm tầng của SuperpositionDamage), đối chiếu qua 9.900 thành phần và 2.000 trận. Kit pet hiện dùng mã 3, 34, 36, 38, 39, 41–43, 45–50; không dùng 4–33. Giới hạn ×1 cho 4–33 và 36–45 từng có ở engine chẩn đoán Unified (đã gỡ).
 - Lõi trận: game duyệt `attackBack`, `attackedXBuff`, `damageRefelect`, `immune` theo địa chỉ bộ nhớ; bản TS duyệt theo thứ tự chèn. Thứ tự Result trong nhóm đó, và có thể cả diễn biến sau nó, có thể khác game (40/2.000 trận).
 - Lõi trận báo lỗi khi gặp: chọn mục tiêu đã chết, Summon, Trap, biến hình sang PetConfig khác. Kỹ năng Nộ đội, trợ chiến và sân đấu chưa chạy. Kiểm tra tĩnh kit của 90 pet: không có Summon, Xtrap, biến hình sang PetConfig hay chọn mục tiêu đã chết; không có kỹ năng Releaser 4/7 (Nộ đội, trợ chiến, sân đấu). 2.000 trận đối chiếu, 3.000 trận ngẫu nhiên có Archaludon và 41.950 trận baseline không gặp lỗi.
-- Chưa theo game: phần đạo cụ liệt kê ở [Đạo cụ theo game](#đạo-cụ-theo-game) (đạo cụ không có bản trùng trong client chạy theo luật repo; hiệu ứng riêng của Quick Claw và phần phụ Double Hit III, Draco Limit III của ITEM-39 chưa áp) và hiệu ứng chữ của Đột phá ngoài bảng đối chiếu ([Nhánh Đột phá](#nhánh-đột-phá)).
+- Chưa theo game: phần đạo cụ liệt kê ở [Đạo cụ theo game](#đạo-cụ-theo-game) (đạo cụ không có bản trùng trong client chạy theo luật repo; hiệu ứng riêng của Quick Claw chưa áp) và hiệu ứng chữ của Đột phá ngoài bảng đối chiếu ([Nhánh Đột phá](#nhánh-đột-phá)).
 - Thứ tự hoà của bộ lập lịch dùng quicksort của Lua 5.3 (`rng.ts`). Chưa xác nhận máy khách dùng phiên bản Lua nào; với tối đa 6 phần tử, thuật toán của Lua 5.1 và 5.3 giống nhau.
 - Archaludon chỉ có trong repo: chạy như một pet của game với hiệu ứng quy đổi từ repo, xem [Nối vào Lab](#nối-vào-lab).
 - Hiệp đồng đội của hồ sơ không có trong lõi game; Tối ưu đội hình chỉ dùng chúng để xếp thứ tự và phân hạng phương án.
 - Cộng hưởng theo Resonant Power của game, xem [Cộng hưởng và đạo cụ](#cộng-hưởng-và-đạo-cụ).
 - Chỉ số gốc của hồ sơ chưa gồm cấp, sao, trang bị và tính cách. Client không có công thức các phần này; người dùng nhập Đột phá k. `FightModify` chỉ áp khi màn có `RecommendFightPower`, ở đạo quán (`attackerPara[7]`), hoặc khi máy chủ gửi buff chiến trường (`attackerPara[6]`), nên PvP mặc định không áp. Hit − Dodge ≥ 1000 làm hiệu ứng luôn trúng và CritX − Tness = 0 làm mất bạo kích, trừ pet chịu Resonant Power (Kháng bạo −500 mỗi nguồn). Với k = 1, 18,1% trận 1v1 kết thúc sau tối đa 2 hành động khi chưa có Cộng hưởng, 23,5% với Resonant Power của game (PetConfig 2024, không Cộng hưởng: 25,5%).
 - Giả định chưa kiểm chứng: Đột phá k nhân thẳng vào chỉ số ([Chỉ số vào trận](#chỉ-số-vào-trận)); chỉ số phụ của đạo cụ (SkillType 6) được cộng trước trận ([Đạo cụ theo game](#đạo-cụ-theo-game)).
+- Chưa nhất quán: Đặc tính kiểu SkillType 6 của 4 pet (Darkrai `206034` CRIT, Speed +8%; Entei `209714` DAM +5%; Suicune `209814` CRIT +5% và Speed; Deoxys `210014` CRIT, DEF, ARM, Speed +3%) không được cộng, trong khi kỹ năng cùng kiểu của đạo cụ được cộng trước trận. Mã trận của client bỏ qua cả hai; chưa biết chỉ số trong hồ sơ đã gồm phần này hay chưa.
 - Kết quả chưa được đối chiếu với trận thực trên máy chủ; dữ liệu lấy từ client 2024-09-14.
 
 ### Giới hạn của engine Unified (đã gỡ, lịch sử)

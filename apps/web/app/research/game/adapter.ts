@@ -12,14 +12,14 @@ import { KitIndex, type CompactKit } from "./kit.ts";
 import { REPO_ELEMENT, combineHooks, repoPets } from "./repo-pets.ts";
 import { GEAR_KIT, GEAR_NOT_APPLIED, applyGameStatSkills, gameGearSkills, gearFor, prepareRepoMechanics, resonanceSources } from "./gear.ts";
 import type { GearBySlot } from "../equipment.ts";
-import { branchPatch, branchSlots, type BranchPatch, type BranchPlan } from "./breakthrough.ts";
+import { SLOT_SUFFIX, baseSkill, branchPatch, branchSlots, type BranchPatch, type BranchPlan } from "./breakthrough.ts";
 
-export const GAME_CORE_VERSION = "game-core-2024-09-14.7";
+export const GAME_CORE_VERSION = "game-core-2024-09-14.8";
 export const gameCoreNotes = [
   "Lõi trận theo mã client game 2024-09-14: lập lịch, kỹ năng, hiệu ứng, buff, Nộ, trúng, bạo kích, khắc hệ và AI của game.",
   "Chỉ số vào trận = round(chỉ số gốc hồ sơ × Đột phá k × U), U = HP 1416,05; công (DAM, CRIT) 209,714; thủ (DEF, ARM) 146,161; Speed 55,908. Hit, Dodge, CritX, Tness, hệ, AI và kỹ năng cấp 50 lấy từ game.",
   "Cộng hưởng dùng kỹ năng chung Resonant Power của game (900001/900002, đối chiếu 400 trận với mã Lua của game); máy chủ gắn kỹ năng này nên client không ghi pet nào có, lõi gắn cho mọi hồ sơ có Cộng hưởng.",
-  "Đạo cụ có đúng bản trong client (kỹ năng Releaseer 6 do máy chủ gắn, gear.ts GAME_GEAR) chạy bằng kỹ năng đạo cụ của game; kỹ năng chỉ số phụ SkillType 6 (game không nhận trong trận) cộng vào chỉ số vào trận. Đạo cụ không có bản trùng theo luật repo (gear.ts): chỉ số % cộng vào chỉ số vào trận, uy lực/tăng/giảm sát thương nhân vào mỗi lần mất máu do hiệu ứng, hệ số hồi máu vào HealImprove của game; phần trùng kỹ năng/buff của game dùng bản của game (PRO Machamp III 20192, khiên 602919), phần còn lại viết thành buff cấu hình game.",
+  "Đạo cụ có đúng bản trong client (kỹ năng Releaseer 6 do máy chủ gắn, gear.ts GAME_GEAR) chạy bằng kỹ năng đạo cụ của game; kỹ năng chỉ số phụ SkillType 6 (game không nhận trong trận) cộng vào chỉ số vào trận. Đạo cụ không có bản trùng theo luật repo (gear.ts): chỉ số % cộng vào chỉ số vào trận, uy lực/tăng/giảm sát thương nhân vào mỗi lần mất máu do hiệu ứng, hệ số hồi máu vào HealImprove của game; phần trùng kỹ năng/buff của game dùng bản của game (PRO 20112, 20182, 20192, 20862; khiên 602919), phần còn lại viết thành buff cấu hình game.",
   "Nhánh Đột phá (Đặc tính, Skill 1–3, Nộ) áp lên kỹ năng game của ô (chữ số cuối id: Đặc tính = 4, Skill 1 = 3, Skill 2 = 2, Skill 3 = 1, Nộ = 0), chỉ phần khác kỹ năng gốc trong hồ sơ repo: uy lực nhân P3/P4 các thành phần sát thương theo tỉ lệ uy lực nhánh/gốc, hệ, hồi chiêu, loại sát thương (không áp cho ô Đặc tính); gốc không gây sát thương thì thêm thành phần P3 = uy lực/50, P4 = 15 × uy lực. Hiệu ứng mô tả bằng chữ theo bảng đối chiếu tay (breakthrough-text.ts, 28 nhánh): đổi số game chỉ khi bằng đúng số gốc repo, thêm hiệu ứng chỉ khi có hàng game khớp (bản sao id 790001+), bỏ hiệu ứng chỉ khi chữ nhánh nói rõ; phần mô tả còn lại chưa áp và ghi trong ghi chú từng trận.",
   "Hết giới hạn lượt của game thì phe phải (phe thủ) thắng, như PvP của game.",
   "Archaludon (chỉ có trong repo) dùng cùng công thức chỉ số, Hit/Dodge/CritX/Tness mặc định và kỹ năng repo viết thành cấu hình game; AI tổng hợp theo định dạng game.",
@@ -178,8 +178,14 @@ function wilson(success: number, total: number, z = 1.959963984540054) {
   return [Math.max(0, center - radius), Math.min(1, center + radius)];
 }
 
+/** Tên kỹ năng repo theo id kỹ năng game: bảng ghép có sẵn trước, còn lại theo ô (chữ số cuối id, như nhánh Đột phá). */
 function skillNames(profile: Profile) {
   const names = new Map<number, string>();
+  if (gameProfile(profile.id)) for (const [id] of gameUnit(profile).spec.skills) {
+    const slot = Object.keys(SLOT_SUFFIX).find(s => SLOT_SUFFIX[s] === id % 10);
+    const base = slot && baseSkill(profile, slot);
+    if (base) names.set(id, base.name.replace(/\s*\([^()]*\)$/, ""));
+  }
   const byId = new Map(profile.skills.map(s => [s.id, s.name]));
   for (const row of gameSkillMap(profile.id)) if (row.game !== null && byId.has(row.project)) names.set(row.game, byId.get(row.project)!);
   return names;

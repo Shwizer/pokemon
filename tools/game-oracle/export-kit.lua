@@ -64,10 +64,12 @@ local function visitGroup(g)
   end
 end
 -- Kỹ năng do máy chủ gắn cho pet (không nằm trong PetSkillList của client): Resonant Power 900001 (gọi 900002 qua AdSkill)
--- và kỹ năng đạo cụ (Releaseer 6) của các đạo cụ repo có đúng bản trong client (apps/web/app/research/game/gear.ts GAME_GEAR).
+-- và kỹ năng đạo cụ (Releaseer 6) của các đạo cụ repo có đúng bản trong client (apps/web/app/research/game/gear.ts GAME_GEAR),
+-- PRO mà đạo cụ theo luật repo mang vào trận (REPO_GEAR_SKILLS).
 for _, sid in ipairs({900001,
-  40909, 49002, 49809, 49811, 49909, 49911, 61912, 48503, 62012, 49003, 49059, 49011, 48909, 48911, 61512, 61514, 61612, 46529, 46629,
-  40012, 40034, 40045}) do wantSkill(sid) end
+  40909, 49002, 49809, 49811, 49909, 49911, 61912, 48503, 62012, 49003, 49059, 49011, 48909, 48911, 61512, 61514, 61612, 61614, 46529, 46629,
+  40012, 40034, 40045,
+  20112, 20182, 20862, 20192}) do wantSkill(sid) end
 for line in io.lines(arg[1]) do
   local pid = tonumber(line)
   local c = PetConfig[pid]

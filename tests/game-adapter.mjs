@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { BASE_STATS, DISPLAY_UNIT, battleStats, branchKit, gameBattle, gameEligibility, gameKit, gameUnit, runGameBatch, runGameBattle } from "../apps/web/app/research/game/adapter.ts";
+import { BASE_STATS, DISPLAY_UNIT, battleStats, branchKit, gameBattle, gameCoverage, gameEligibility, gameKit, gameUnit, runGameBatch, runGameBattle } from "../apps/web/app/research/game/adapter.ts";
 import { branchSlots } from "../apps/web/app/research/game/breakthrough.ts";
 import { Result, Skill, changeIdHP } from "../apps/web/app/research/game/core.ts";
 
@@ -483,6 +483,41 @@ test("nhánh Đột phá: hiệu ứng chữ và Đặc tính theo bảng đối
   assert.ok(cast(jir, { [jir]: ["source-25-39-bt-4-1"] }, 214020, full).charm);
   assert.ok(!cast(jir, {}, 214020, full).charm);
   assert.ok(cast("source-25-64", { "source-25-64": ["source-25-64-bt-1-2"] }, 230663, full).confusion);
+});
+
+test("nhánh Đột phá Dark Mewtwo X: Skill 2 neo Shadow Ball 80, Skill 3 neo Psystrike 70", () => {
+  const p = by("source-25-64");
+  for (const [slot, from, to] of [[1, 80, 90], [2, 80, 90], [3, 70, 80]]) for (const n of [1, 2, 3]) {
+    const { plans: [plan], kit } = branchKit([gameUnit(p)], { [p.id]: [`${p.id}-bt-${slot}-${n}`] });
+    assert.equal(plan.base.power, from);
+    assert.match(plan.applied.join("; "), new RegExp(`uy lực ${from} → ${to} `));
+    const id = kit.effectGroup(kit.skill(plan.gameSkill).SkillEffectGroupID).find(e => gameKit().effect(e)?.EffectType === 1);
+    assert.ok(Math.abs(kit.effect(id).EffectParameter3 / gameKit().effect(id).EffectParameter3 - to / from) < 1e-12);
+  }
+});
+
+test("tên kỹ năng: 4 ô chủ động và Nộ của mọi pet có tên theo hồ sơ, không hiện mã game", () => {
+  for (const p of catalog.profiles) {
+    const moves = gameCoverage(p).moves;
+    assert.ok(!moves.some(m => /^Kỹ năng game \d+[0-3]$/.test(m)), `${p.id}: ${moves.join(", ")}`);
+  }
+  assert.deepEqual(gameCoverage(by("source-25-64")).moves.slice().sort(), ["Dark Nova", "Psystrike", "Shadow", "Shadow Ball", "Thunder"]);
+});
+
+test("PRO của đạo cụ theo kỹ năng game: ITEM-39 Double Hit III + Draco Limit III, ITEM-20 Long Ngữ III + Quá Tự Tin III, ITEM-32 Speed Boost III + Machamp III", () => {
+  const opt = gear => ({ resonance: false, gear });
+  const pros = (id, item) => {
+    const g = gameBattle([by(id)], [by("source-25-58")], 1, {}, {}, opt({ [`0:${id}`]: { item } }));
+    return { g, me: g.pets[0], ids: [...new Map([...g.pets[0].skillAll, ...g.pets[0].skillTrigger].filter(s => s.config.Releaseer === 4).map(s => [s.id, s.level]))].sort((a, b) => a[0] - b[0]) };
+  };
+  assert.deepEqual(pros("eternatus", "ITEM-39").ids, [[20182, 1], [20542, 1]]);
+  assert.deepEqual(pros("zygarde-flare", "ITEM-20").ids, [[20182, 1], [20862, 1]]);
+  const y = pros("source-25-73", "ITEM-32");
+  assert.deepEqual(y.ids, [[20112, 1], [20192, 1]]);
+  // Speed Boost III: mỗi đầu lượt +12% Speed gốc, 3 lượt, tối đa 3 tầng.
+  let most = 0;
+  for (let n = 0; n < 60 && y.g.battle.getNextAction(); n++) { y.g.battle.doAction(0); most = Math.max(most, y.me.bufferList.filter(rv => rv.effect.id === 600235).length); }
+  assert.ok(most >= 1 && most <= 3, `${most} tầng`);
 });
 
 test("phe công chọn được: Đội B làm phe công = trận đảo phe của lõi, kết quả và khóa vẫn theo Đội A/Đội B", () => {
