@@ -14,6 +14,10 @@ TYPES = ("Không thuộc tính", "không hệ", "Thường", "Lửa", "Nước",
          "Đánh", "Độc", "Đất", "Bay", "Siêu", "Sâu", "Đá", "Hồn", "Rồng", "Ác", "Thép", "Yêu", "∞")
 TARGETS = {"đơn": "Đơn thể", "đơn thể": "Đơn thể", "toàn thể": "AOE",
            "quần thể": "AOE", "nhóm": "AOE", "bản thân": "Bản thân"}
+ELEMENT_KIND = re.compile(rf"^({'|'.join(TYPES)}|Nham) (DAM|CRIT)$")
+# A skill header without its own colon: "Name (Element, target, power, …)" listed with other skills in one bullet.
+LISTED = re.compile(rf"(?:^|(?<=\. )|(?<=, )|(?<= và ))(?P<name>[^():;,.]{{1,60}}?) "
+                    rf"\((?P<meta>(?:{'|'.join(TYPES)}|Nham),\s*(?:đơn|Quần thể|bản thân)\s*,\s*\d+[^()]*)\)")
 MECHANICS = {
     "harvest": r"Harvest|Gặt Hái|Thu hoạch|Hành Quyết|Lưỡi Hái|Thu Hồi",
     "shield": r"hộ thuẫn|khiên",
@@ -53,7 +57,9 @@ def reference(section, line, status="DOCUMENTED"):
 
 def skill(name, meta, body, original, source, label=None):
     clean = name.replace("**", "").strip()
-    pieces = [part.strip() for part in re.split(r"[,/]", meta)]
+    # "Nham" is the source's other name for Đá; "Lửa DAM" gives element and damage kind in one field.
+    pieces = [piece for part in re.split(r"[,/]", meta) for piece in ELEMENT_KIND.sub(r"\1,\2", part.strip()).split(",")]
+    pieces = ["Đá" if piece == "Nham" else piece for piece in pieces]
     element = next((t for t in TYPES if any(p.casefold() == t.casefold() for p in pieces)), None)
     target = next((TARGETS[p.lower()] for p in pieces if p.lower() in TARGETS), None)
     power = next((int(p) for p in pieces if p.isdecimal()), None) if target else None
@@ -74,7 +80,44 @@ def skill(name, meta, body, original, source, label=None):
 
 
 def split_pro(value):
-    return re.split(r";\s+(?=[\w“])|,\s+(?=[A-ZÀ-Ỹ][\w .-]+\s*\()", value)
+    """Pro entries of one bullet, each with the number of separators found inside its own parentheses."""
+    first, *rest = re.split(r"(;\s+(?=[\w“])|,\s+(?=[A-ZÀ-Ỹ][\w .-]+\s*\())", value)
+    items = [[first, 0]]
+    for separator, part in zip(rest[::2], rest[1::2]):
+        if items[-1][0].count("(") > items[-1][0].count(")"):
+            items[-1] = [items[-1][0] + separator + part, items[-1][1] + 1]
+        else:
+            items.append([part, 0])
+    return items
+
+
+def slug(name):
+    return re.sub(r"[^a-z0-9]+", "-", fold(name)).strip("-")
+
+
+def skill_headers(value, inline):
+    """Skill headers in one bullet with their bodies, in source order.
+
+    Headers joined by "," or "và" share the description that follows the last one; a header closed by "."
+    has none. `listed` marks the headers that have no colon of their own.
+    """
+    found = {match.start(): (match, False) for match in inline.finditer(value)}
+    for match in LISTED.finditer(value):
+        # A listed name may be the tail of an inline header that starts earlier; that header already covers it.
+        if not any(other.start() <= match.start() < other.end() for other, _ in found.values()):
+            found[match.start()] = (match, not value[match.end():].startswith(":"))
+    ordered = [found[start] for start in sorted(found)]
+    headers, body = [], ""
+    for position in range(len(ordered) - 1, -1, -1):
+        match, listed = ordered[position]
+        stop = ordered[position + 1][0].start() if position + 1 < len(ordered) else len(value)
+        rest = value[match.end():stop]
+        if not listed:
+            body = rest.removeprefix(":").rstrip(". ")
+        elif rest not in (", ", " và "):
+            body = ""
+        headers.append((match, listed or match.re is LISTED, body))
+    return headers[::-1]
 
 
 def extract_skills(lines, start, end, section):
@@ -106,29 +149,29 @@ def extract_skills(lines, start, end, section):
         ref = reference(section, index + 1)
         if section.startswith("25."):
             # Several source bullets contain multiple skills; retain the full line on each record.
-            starts = list(inline.finditer(value))
+            starts = skill_headers(value, inline)
             if value.startswith("Đặc tính "):
                 name, _, desc = value.removeprefix("Đặc tính ").partition(":")
                 data.append(skill(name, "", desc, original, ref, "ability"))
             elif value.startswith("Pro ") or value.startswith("Pro:"):
                 pro = re.split(r"\. (?:Skill phụ|CH:|Cấp |Hướng:|Tên |Resonant Power)", value, maxsplit=1)[0]
-                for item in split_pro(re.sub(r"^Pro[: ]+", "", pro)):
+                for item, joined in split_pro(re.sub(r"^Pro[: ]+", "", pro)):
                     title = item.split(" (", 1)[0].strip(" .")
                     if title and len(title) < 100:
-                        data.append(skill(title, "", item, original, ref, "pro"))
-                starts = [match for match in starts if "Skill phụ" in match.group("name")]
+                        data.append(skill(title, "", item, original, ref, "pro") | {"joined": joined})
+                starts = [header for header in starts if "Skill phụ" in header[0]["name"]]
             if not value.startswith("Đặc tính "):
-                for position, match in enumerate(starts):
+                for match, recovered, body in starts:
                     name = match["name"].strip()
                     prefix = next((p for p in ("Nộ dự kiến ", "Nộ ", "Skill phụ dự kiến ", "Skill phụ ")
                                    if name.startswith(p)), "")
                     label = "rage" if prefix.startswith("Nộ") else "dynamax" if prefix else "active"
                     if name.startswith(("Hướng:", "Pro", "+")):
                         continue
-                    stop = starts[position + 1].start() if position + 1 < len(starts) else len(value)
                     source = reference(section, index + 1, "INFERRED" if "dự kiến" in prefix else "DOCUMENTED")
-                    data.append(skill(name.removeprefix(prefix), match["meta"],
-                                      value[match.end():stop].rstrip(". "), original, source, label))
+                    data.append(skill(name.removeprefix(prefix), match["meta"], body, original, source, label))
+                    if recovered:
+                        data[-1]["recovered"] = True
         elif "đặc tính" in heading and value.startswith("**") and ":**" in value:
             title, desc = value.split(":**", 1)
             data.append(skill(title, "", desc, original, ref, "ability-component"))
@@ -184,8 +227,16 @@ def load(path=SOURCE):
             types = {"27": ["Siêu", "Rồng"], "28": ["Siêu", "Thép"], "29": ["Siêu", "Hồn"]}[section]
             type_source = reference(section, start + 3, "USER_CONFIRMED" if section != "29" else "DOCUMENTED")
         skills = extract_skills(lines, start, end, section)
-        for order, item in enumerate(skills, 1):
-            item["id"] = f"{key}-{order}"
+        # Skills listed without a colon take a name-based id, and an entry once split in two keeps both numbers,
+        # so the numbered ids of the others never shift.
+        order = 0
+        for item in skills:
+            if item.pop("recovered", False):
+                item["id"] = f"{key}-{slug(item['name'])}"
+            else:
+                order += 1
+                item["id"] = f"{key}-{order}"
+                order += item.pop("joined", 0)
         source = reference(section, start + 1)
         description = "\n".join(lines[start:end]).strip()
         profiles.append({"id": key, "name": name, "stage": stage, "dynamax": "Dynamax" in stage,

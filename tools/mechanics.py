@@ -25,6 +25,12 @@ TEAMS = {
     "Arceus Sáng Thế": ("arceus", ["arceus", "source-25-24", "source-25-15"], ["AR5", "AR8", "AR10"]),
 }
 
+# Section tables 5–13 and 20–23 do not mark the ultimate. It is the skill mapped to the pet's SkillType 4 skill (1000 rage)
+# in the 2024-09-14 client, and Flash Cannon for Archaludon, which exists only in the source documents.
+RAGE_SKILLS = (
+    "arceus-5", "white-kyurem-5", "black-kyurem-5", "unova-kyurem-7", "zacian-6", "zamazenta-6", "eternatus-4",
+    "miraidon-6", "koraidon-7", "archaludon-8", "darkrai-8", "unown-12", "zygarde-flare-13", "zygarde-8",
+)
 # Keys are stable skill IDs; a ruling appears on each affected skill without replacing its original text.
 SKILL_RULES = {
     "miraidon-2": "P3", "miraidon-7": "P8", "miraidon-8": "P4", "miraidon-11": "P5",
@@ -168,7 +174,8 @@ def integrate_pvp(data):
     for key, codes in SKILL_RULES.items():
         item = skills[key]
         item["resolutions"] = [rules[code] for code in codes.split()] + item.get("resolutions", [])
-    skills["arceus-5"]["category"] = "rage"
+    for key in RAGE_SKILLS:
+        skills[key]["category"] = "rage"
     for key, damage in (("necrozma-sun-2", "DAM"), ("necrozma-moon-2", "CRIT")):
         skills[key].update(type="Không thuộc tính", target="AOE", power=50, damageKind=damage)
 

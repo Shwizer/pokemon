@@ -5,7 +5,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Play, X } from "lucide-react";
 import { Catalog, Job, number, RunRequest } from "./data";
 import { getJob, listJobs, saveJob } from "./storage";
-import { BASE_STATS, BREAKTHROUGH_MAX, UNIT, GAME_CORE_VERSION, battleStats, gameBranchSlots, gameCoreNotes, gameEligibility, prepareRun, simulateInBrowser } from "./research/client";
+import { BASE_STATS, BREAKTHROUGH_MAX, UNIT, GAME_CORE_VERSION, UNOVA_X, battleStats, gameBranchSlots, gameCoreNotes, gameEligibility, prepareRun, simulateInBrowser } from "./research/client";
 import { Heading, Picker } from "./catalog-views";
 import { teamIds } from "./research/teams";
 import { GearFields } from "./gear-fields";
@@ -19,7 +19,8 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
   const [count,setCount]=useState(100);
   const [breakthrough,setBreakthrough]=useState<Record<string,number>>({});
   const [branches,setBranches]=useState<Record<string,Record<string,string>>>({});
-  const [resonance,setResonance]=useState(true);
+  const [resonance,setResonance]=useState(true),[pro,setPro]=useState(false),[proX,setProX]=useState<string>(UNOVA_X[0]);
+  const unovaPro=pro&&[...left,...right].includes("unova-kyurem");
   const [job,setJob]=useState<Job>(),[error,setError]=useState(""),[sending,setSending]=useState(false);
   const execution=useRef<{cancel:()=>void}|null>(null);
   const running=job?.status==="RUNNING";
@@ -35,7 +36,7 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
       const request:RunRequest={left,right,count,seed,scale:1,strategy:"balanced",mode:"diagnostic",engine:"game-core",
           breakthrough:Object.fromEntries([...new Set([...left,...right])].filter(id=>(breakthrough[id]??1)!==1).map(id=>[id,breakthrough[id]])),
           branches:Object.fromEntries([...new Set([...left,...right])].map(id=>[id,Object.values(branches[id]??{}).filter(Boolean)]).filter(([,list])=>list.length)),
-          gear:selectedGear,resonance,...(openingSide?{openingSide}:{})};
+          gear:selectedGear,resonance,pro,...(unovaPro?{proX}:{}),...(openingSide?{openingSide}:{})};
       const task=prepareRun(data,request);
       const bytes=crypto.getRandomValues(new Uint32Array(4));
       current={id:Array.from(bytes,n=>n.toString(16).padStart(8,"0")).join(""),status:"RUNNING",completed:0,created_at:new Date().toISOString(),request:{...request,engineVersion:GAME_CORE_VERSION}};
@@ -93,6 +94,8 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
         </select></label>
       </div>
       <label className="field"><span><input type="checkbox" checked={resonance} disabled={running} onChange={e=>setResonance(e.target.checked)}/> Cộng hưởng (kỹ năng game Resonant Power: mỗi nguồn phe địch làm pet không Cộng hưởng −500‰ Né và Kháng bạo, sát thương nhận × 1,5, nhân dồn)</span></label>
+      <label className="field"><span><input type="checkbox" checked={pro} disabled={running} onChange={e=>setPro(e.target.checked)}/> Pro của hồ sơ (kỹ năng PRO của game; Pro không có trong client không chạy và được ghi ở phần giả định)</span></label>
+      {unovaPro&&<label className="field">Pro 4 của Unova Kyurem (chọn một)<select value={proX} disabled={running} onChange={e=>setProX(e.target.value)}>{UNOVA_X.map(name=><option key={name}>{name}</option>)}</select></label>}
       <div className="table-wrap"><table aria-label="Đột phá k">
         <caption>Đột phá k (số nguyên ≥ 1) · chỉ số vào trận chưa buff = round(chỉ số gốc × k × U) · U: HP {String(UNIT.hp).replace(".",",")} · công (DAM, CRIT) {String(UNIT.attack).replace(".",",")} · thủ (DEF, ARM) {String(UNIT.defense).replace(".",",")} · Speed {String(UNIT.speed).replace(".",",")}</caption>
         <thead><tr><th>Pokémon</th><th>Đột phá k</th>{BASE_STATS.map(stat=><th key={stat}>{stat==="speed"?"Speed":stat.toUpperCase()}</th>)}</tr></thead>
@@ -158,7 +161,7 @@ export function ReplayView({data,id,navigate}:{data:Catalog;id?:string;navigate:
     {error&&<p className="notice" role="alert">{error}</p>}
     {!id&&<div className="panel pad"><h2>Lần chạy gần đây</h2>
       {!jobs&&<p role="status">Đang tải…</p>}{jobs?.length===0&&<p>Chưa có lần chạy. <a href="#simulation">Mở mô phỏng trận đấu</a></p>}
-      {jobs?.map(j=><div className="record job-line" key={j.id}><div><strong>Seed {j.request.seed}{j.request.engine!=="game-core"?" · Unified (engine đã gỡ, chỉ xem lại)":""}{j.request.engine==="game-core"&&Object.keys(j.request.breakthrough??{}).length?" · có Đột phá k":""}{j.request.engine==="game-core"&&Object.keys(j.request.branches??{}).length?" · có nhánh Đột phá":""}{j.request.engine==="game-core"&&Object.keys(j.request.gear??{}).length?" · có đạo cụ":""}{j.request.engine==="game-core"&&j.request.resonance===false?" · tắt Cộng hưởng":""}</strong><p>{j.completed}/{j.request.count} trận · {j.status}</p></div>
+      {jobs?.map(j=><div className="record job-line" key={j.id}><div><strong>Seed {j.request.seed}{j.request.engine!=="game-core"?" · Unified (engine đã gỡ, chỉ xem lại)":""}{j.request.engine==="game-core"&&Object.keys(j.request.breakthrough??{}).length?" · có Đột phá k":""}{j.request.engine==="game-core"&&Object.keys(j.request.branches??{}).length?" · có nhánh Đột phá":""}{j.request.engine==="game-core"&&Object.keys(j.request.gear??{}).length?" · có đạo cụ":""}{j.request.engine==="game-core"&&j.request.resonance===false?" · tắt Cộng hưởng":""}{j.request.engine==="game-core"&&j.request.pro?" · có Pro":""}</strong><p>{j.completed}/{j.request.count} trận · {j.status}</p></div>
         {j.status==="COMPLETED"&&<button className="secondary" onClick={()=>navigate(`replay/${j.id}`)}>Xem replay <ArrowRight size={16}/></button>}</div>)}</div>}
     {id&&<a href="#replay" className="text-button back"><ArrowLeft size={16}/> Các lần chạy</a>}
     {selected&&!event&&<p className="notice">Lần chạy đang ở trạng thái {selected.status}. Replay chỉ có sau khi hoàn thành.</p>}

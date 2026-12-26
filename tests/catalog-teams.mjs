@@ -3,11 +3,12 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { applyProfileConfirmation, profileConfirmationSource } from "../apps/web/app/profile-confirmations.ts";
 import { catalogTeamPlan, readTypeBuffTargets } from "../tools/archive/roster-v1/catalog-teams.ts";
+import { archivedCatalog } from "../tools/archive/roster-v1/catalog.mjs";
 import { runCatalogLeague } from "../tools/archive/roster-v1/catalog-league.ts";
 import { catalogLeagueSettings, catalogRosterKey } from "../tools/archive/roster-v1/catalog-league-config.ts";
 import { teamProblem } from "../tools/archive/roster-v1/engine.ts";
 
-const catalog=JSON.parse(readFileSync(new URL("../apps/web/public/catalog/2.0.json",import.meta.url)));
+const catalog=archivedCatalog;
 const snapshot=JSON.parse(readFileSync(new URL("../reports/archive/catalog/catalog-teams-v41.json",import.meta.url)));
 const league=JSON.parse(readFileSync(new URL("../reports/archive/catalog/catalog-league-v1.json",import.meta.url)));
 const byId=new Map(catalog.profiles.map(p=>[p.id,p]));

@@ -6,6 +6,7 @@
 
 - Phụ lục PvP v2.0 có 12 mục và 68 mã tra cứu. G4/G6 là xác nhận một phần, G10/P2/GA7 là mô hình, Z7 là suy luận.
 - N1 cập nhật BST của Mega/Nhật thực/Nguyệt thực lần lượt thành 1109/958/958. Tra được chỉ số v1.9 từ hồ sơ. N5 xác nhận khóa Tuyệt Kỹ 3 hiệp và N6 sửa Photon Geyser Nguyệt thực sang CRIT.
+- Bốn hồ sơ Necrozma Nhật thực, Nguyệt thực, Ultra (trước là Mega) và Unova Kyurem hiện dùng số liệu ảnh ngày 26/12/2026 (`data/game/2026-12-26/new-forms.json`), thay số N1 và v1.9. Số cũ còn trong catalog và nguồn. BST hai đội: Necrozma 3329, Unova 3545, mỗi đội 3 Cộng hưởng.
 - Sáu đội tham chiếu đã đối chiếu BST và số dạng Cộng hưởng từ từng hồ sơ. Earth Devil và Ocean Devil được tra bằng tên loài mà chúng mô phỏng; hệ cơ thể cụ thể giữ theo mức chứng cứ.
 - Dữ liệu hiện hành áp dụng 10 xác nhận hệ ngày 29/11/2026, gồm Quái vật lòng đất (Earth Devil) hệ Đất/Lửa và Bậc thầy ảo ảnh (Master of Illusions) hệ Ác/Độc. [Bản ghi v1.1](apps/web/app/profile-confirmations.ts)
 
@@ -17,6 +18,17 @@
 - Ví dụ xác nhận ưu tiên gồm Dark Mewtwo X hệ Hồn/Ác, Foul Play tính hệ Thường, Throat Chop hệ Ác, Crushing Claw không thuộc tính, Dark Plot gây Harvest lên toàn địch. Thu Hồi được nhận diện là Harvest.
 - Dialga, Ho-Oh, Zygarde và Dark Mewtwo X nhận bộ đột phá đúng dạng. Các biến thể Primal Dialga, Dark Ho-Oh, Zygarde Flare và Mewtwo X thường có hồ sơ riêng.
 - Các mô tả xác suất, điều kiện, thứ tự hiệu ứng và cơ chế chưa thực thi vẫn có thể tra cứu theo dòng nguồn. Benchmark mục 19 là dữ liệu lịch sử.
+
+## Sửa bộ đọc hồ sơ nền
+
+Tệp nguồn giữ nguyên byte; lỗi nằm ở `tools/catalog.py`. ID đánh số cũ không đổi, bản ghi tách thêm mang ID theo tên.
+
+- Nhiều chiêu chung một gạch đầu dòng ("A (…), B (…): mô tả", "A (…). B (…): …") chỉ được đọc chiêu đứng ngay trước dấu hai chấm. Lấy lại 12 chiêu của 7 hồ sơ: Diancie (Moonblast, Earth Power, Power Gem), Guzzlord (Gastro Acid, Crunch), Lugia (Future Sight, Aeroblast), Mewtwo Y (Spirit Flash, Psycho Cut), Overlord Charizard X (Dragon Claw), Dark Mewtwo X (Shadow Ball), Deoxys (Giga Impact, suy luận theo nguồn). Mô tả của Thunder và Cosmic Power không còn lẫn chữ của chiêu khác.
+- Dòng Pro bị cắt ở dấu chấm phẩy trong ngoặc, tạo Pro giả ở 5 hồ sơ (Ceruledge, Melmetal, Nihilego, Overlord Groudon, Zeraora). Đã ghép lại.
+- "Nham" đọc là hệ Đá (9 chiêu trước đó để trống hệ); "Lửa DAM" đọc thành hệ Lửa, công vật lý (2 chiêu phụ).
+- 13 hồ sơ có bảng kỹ năng không ghi chiêu nào là Nộ, nên Nộ mang nhãn kỹ năng thường. Nhãn Nộ gán theo kỹ năng SkillType 4 (1.000 sĩ khí) của pet đó trong client 2024-09-14; Archaludon theo hồ sơ (Flash Cannon). Hiện mọi hồ sơ có đúng một Nộ và ít nhất ba kỹ năng chủ động.
+
+Báo cáo lưu trữ của roster v1 đọc bản catalog cũ đóng băng tại `tools/archive/roster-v1/catalog-2.0.json.gz`, nên kết quả lịch sử không đổi.
 
 ## Xác nhận bổ sung 29/11/2026 — v1.1
 

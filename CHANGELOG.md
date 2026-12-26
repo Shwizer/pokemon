@@ -1,5 +1,25 @@
 # Changelog
 
+## game-core-2024-09-14.10
+
+- Bốn hồ sơ chuyển sang dạng Cộng hưởng mới theo ảnh trong game 26/12/2026: Necrozma Nhật thực (1054), Nguyệt thực (1054), Ultra Necrozma (1221, trước là Mega Necrozma), Unova Kyurem (1167). Bản cũ không hiện nữa, dữ liệu gốc giữ nguyên. [Dạng Cộng hưởng mới](reports/combat-game-2024-09-14/REPORT.md#dạng-cộng-hưởng-mới-26122026)
+- Đặc tính, phần thưởng của chiêu và Nộ, cùng 4 Pro của Unova chạy trong lõi. Mô phỏng có ô chọn Pro 4 khi đội có Unova Kyurem và Pro đang bật.
+- Baseline sinh lại với hồ sơ hiện hành. Đội và benchmark đã lưu trong trình duyệt hết hiệu lực, cần chạy lại.
+
+## game-core-2024-09-14.9
+
+- Pro của hồ sơ chạy bằng kỹ năng PRO của game, cấp 1. Mặc định tắt, bật ở mục Mô phỏng. 233/249 mục Pro ghép được; 16 mục không có trong client thì không chạy và được ghi chú. [Pro theo game](reports/combat-game-2024-09-14/REPORT.md#pro-theo-game)
+- Sửa lỗi: lõi truyền id 0 cho mọi pet nên hiệu ứng nhắm đích danh một con không chạy (9 hồ sơ, gồm Zacian, Zamazenta, Koraidon, Miraidon, Zygarde). Baseline đổi nhẹ. [Id pet trong trận](reports/combat-game-2024-09-14/REPORT.md#id-pet-trong-trận-sửa-ở-9)
+- Dựng lại bốn bộ đối chiếu với id thật: 1.963/2.000, Resonant Power 396/400, đạo cụ 392/400, Pro 396/400 trận khớp từng dòng; còn lại chỉ khác thứ tự băm.
+
+## game-core-2024-09-14.8
+
+- Catalog: sửa bộ đọc hồ sơ nền, lấy lại 12 chiêu bị gộp, 5 dòng Pro bị cắt, hệ Đá ghi là "Nham" và nhãn Nộ của 13 hồ sơ. [Kiểm toán](DATA_AUDIT.md#sửa-bộ-đọc-hồ-sơ-nền)
+- Đột phá: Dark Mewtwo X Skill 2 ×1,125 (trước ×1,2857), Skill 3 ×1,1429 (trước ×1).
+- Đạo cụ: ITEM-39 thêm Powered Core II (`61614`); PRO của ITEM-20 và ITEM-32 dùng kỹ năng PRO của game. 400 trận có đạo cụ đối chiếu lại với mã Lua của game: 392 khớp từng dòng, 8 khác thứ tự băm.
+- Tên kỹ năng: 4 ô chủ động và Nộ của mọi pet hiện tên theo hồ sơ thay cho mã game.
+- Kết quả baseline 1v1 và 3v3 không đổi.
+
 ## game-core-2024-09-14.7 · gỡ Unified
 
 - Gỡ engine Unified (`4.1.0-live.3`, chẩn đoán `5.0.0-game-diagnostic`), hai hệ số chỉ có trong repo (`adaptability`, `ice-field-origin`), các test và công cụ chỉ phục vụ Unified. Lõi trận theo game là engine duy nhất của Mô phỏng, Benchmark và Tối ưu đội hình. Mã cũ còn tại commit `b3c8026`. [Gỡ Unified](reports/combat-game-2024-09-14/REPORT.md#gỡ-unified)

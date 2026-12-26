@@ -115,8 +115,24 @@ GAME_LUA_ROOT=/đường/dẫn/giải/nén tools/game-oracle/run.sh tools/game-o
 node tools/game-oracle/build-battle-fixture.mjs /tmp/battle/spec-gear.txt /tmp/battle/lua-gear.txt --gear
 ```
 
+Đối chiếu Pro của hồ sơ (`pros.ts`, kỹ năng PRO cấp 1; một phần tư số trận có đội Pro liên kết):
+
+```bash
+node tools/game-oracle/export-battles.mjs /tmp/battle/spec-pro.txt 400 6161 --pro
+```
+
+```bash
+GAME_LUA_ROOT=/đường/dẫn/giải/nén tools/game-oracle/run.sh tools/game-oracle/battle-trace.lua /tmp/battle/spec-pro.txt 400 > /tmp/battle/lua-pro.txt
+```
+
+```bash
+node tools/game-oracle/build-battle-fixture.mjs /tmp/battle/spec-pro.txt /tmp/battle/lua-pro.txt --pro
+```
+
+Mỗi dòng `pet` của đặc tả có id PetConfig ở cột cuối. Bỏ trống thì id là 0 và hiệu ứng nhắm đích danh một con không chạy ở cả hai phía.
+
 Chạy lại mã Lua có thể cho vết khác ở các trận đã ghi là khác thứ tự băm (game duyệt bảng theo địa chỉ bộ nhớ), nên `--check` trên vết mới có thể báo lệch ở các dòng đó dù lõi TS vẫn khớp phần đầu đã lưu.
 
-`export-kit.lua` xuất số liệu kỹ năng, hiệu ứng, buff, bullet, AI của các pet người chơi, kèm các kỹ năng và buff mà chúng gọi tới (hỗn loạn, BeAttackingXBUFF), kỹ năng chung Resonant Power 900001/900002 mà máy chủ gắn cho pet Cộng hưởng và kỹ năng đạo cụ của `GAME_GEAR` (không có trong PetSkillList của client). `build-battle-kit.mjs` đóng gói thành `data/game/2024-09-14/battle-kit.json` dạng cột. `battle-trace.lua` chạy trận PvP thật và in vết; `build-battle-fixture.mjs` chạy lõi TS (`apps/web/app/research/game/`) trên cùng đặc tả, dừng nếu có lệch không phải thứ tự băm, rồi ghi `data/game/2024-09-14/battle-parity.json` (với `--resonance`: `resonance-parity.json`; với `--gear`: `gear-parity.json`). Thêm `--check` vào hai builder để chỉ kiểm tra tệp hiện có. Test: `tests/game-core.mjs`.
+`export-kit.lua` xuất số liệu kỹ năng, hiệu ứng, buff, bullet, AI của các pet người chơi, kèm các kỹ năng và buff mà chúng gọi tới (hỗn loạn, BeAttackingXBUFF), kỹ năng chung Resonant Power 900001/900002 mà máy chủ gắn cho pet Cộng hưởng kỹ năng đạo cụ của `GAME_GEAR` và PRO của `pros.ts` (không có trong PetSkillList của client). `build-battle-kit.mjs` đóng gói thành `data/game/2024-09-14/battle-kit.json` dạng cột. `battle-trace.lua` chạy trận PvP thật và in vết; `build-battle-fixture.mjs` chạy lõi TS (`apps/web/app/research/game/`) trên cùng đặc tả, dừng nếu có lệch không phải thứ tự băm, rồi ghi `data/game/2024-09-14/battle-parity.json` (với `--resonance`: `resonance-parity.json`; với `--gear`: `gear-parity.json`; với `--pro`: `pro-parity.json`). Thêm `--check` vào hai builder để chỉ kiểm tra tệp hiện có. Test: `tests/game-core.mjs`.
 
 Thứ tự duyệt các bảng khoá bằng đối tượng trong game phụ thuộc bố cục bộ nhớ, tức cả đường dẫn script và `GAME_LUA_ROOT`. Chạy ở máy khác, khoảng 40 trận có đoạn sau nhóm đó khác đi; khi đó dựng lại fixture thay vì dùng `--check`. Các trận khớp hoàn toàn không đổi.

@@ -1,10 +1,11 @@
 -- Ghi vết nguyên trận PvP của game: mọi Result theo từng hành động, và trạng thái 6 con sau mỗi hành động.
--- Đầu vào: tệp đặc tả (export-battles.mjs): "battle <time> <nhãn>", rồi 6 dòng "pet <chỉ số PetAttr 1..13> <id kỹ năng>". Kỹ năng ở cấp 50.
+-- Đầu vào: tệp đặc tả (export-battles.mjs): "battle <time> <nhãn>", rồi 6 dòng "pet <chỉ số PetAttr 1..13> <id kỹ năng> <id PetConfig>". Kỹ năng ở cấp 50, trừ khi ghi "id:cấp" (Pro cấp 1).
+-- Cột cuối của dòng pet là id PetConfig: hiệu ứng AssignPetID ("mọi Zacian, Zamazenta phe ta") cần id thật.
 dofile((arg[0]:match("(.*/)") or "./").."boot.lua")
 local FA = ConstDefine.FightAttr_Index
 local function num(v) v = tonumber(v) or 0; if v == math.floor(v) and math.abs(v) < 1e15 then return string.format("%d", v) end return string.format("%.6f", v) end
 local function attrs(csv) local t={} for v in csv:gmatch("[^,]+") do t[#t+1]=tonumber(v) end for i=#t+1,18 do t[i]=0 end t[19]=0 t[20]=1 return t end
-local function skills(csv) local t={} for v in csv:gmatch("[^,]+") do t[tonumber(v)]=50 end return t end
+local function skills(csv) local t={} for v in csv:gmatch("[^,]+") do local id, lv = v:match("^(%d+):?(%d*)$") t[tonumber(id)]=tonumber(lv) or 50 end return t end
 local function dumpGroup(action)
   local keys = {} for k in pairs(action.resultGroup) do keys[#keys+1] = k end table.sort(keys)
   for _, k in ipairs(keys) do
@@ -27,7 +28,7 @@ local specs, cur = {}, nil
 for line in io.lines(arg[1]) do
   local w = {} for x in line:gmatch("%S+") do w[#w+1] = x end
   if w[1] == "battle" then cur = {time = tonumber(w[2]), pets = {}, id = w[3]} specs[#specs+1] = cur
-  elseif w[1] == "pet" then cur.pets[#cur.pets+1] = {0, attrs(w[2]), skills(w[3] or "")} end
+  elseif w[1] == "pet" then cur.pets[#cur.pets+1] = {tonumber(w[4]) or 0, attrs(w[2]), skills(w[3] or "")} end
 end
 local limit = tonumber(arg[2] or "400")
 for _, s in ipairs(specs) do

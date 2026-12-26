@@ -2,13 +2,14 @@
 // Mỗi cặp có thứ tự (A công, B thủ) chạy SEEDS trận với seed 0..SEEDS-1; mỗi cặp không thứ tự vì vậy có 2×SEEDS trận.
 // Ghi reports/combat-game-2024-09-14/baseline-1v1.json và BASELINE.md. `--check` so lại với tệp đã ghi, không ghi đè.
 import { readFileSync, writeFileSync } from "node:fs";
+import { applyLiveProfile } from "../apps/web/app/profile-confirmations.ts";
 import { GAME_CORE_VERSION, runGameBattle } from "../apps/web/app/research/game/adapter.ts";
 
 const SEEDS = 5, LIMIT = 1000;
 const root = new URL("../", import.meta.url);
 const catalog = JSON.parse(readFileSync(new URL("apps/web/public/catalog/2.0.json", root)));
 const out = new URL("reports/combat-game-2024-09-14/", root);
-const profiles = catalog.profiles;
+const profiles = catalog.profiles.map(applyLiveProfile); // hồ sơ đang hiển thị, gồm các dạng mới 26/12/2026
 const n = profiles.length;
 const win = Array.from({ length: n }, () => new Array(n).fill(0)); // win[a][d]: số trận A (công) thắng D (thủ)
 let battles = 0, actionsSum = 0, timeouts = 0, short = 0;

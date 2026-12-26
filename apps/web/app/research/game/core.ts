@@ -1648,7 +1648,8 @@ function isMeet(pet: Pet, type: number | undefined, range: number, compareType: 
 
 // ---- Battle (battle.lua) ----
 export type Action = { round: number; sourceId: number; skillId: number; resultGroup: Map<number, Result[]> };
-export type PetSpec = { attrs: number[]; skills: [number, number][] };
+/** `id`: id PetConfig của game. Hiệu ứng nhắm "đúng con X" (AssignPetID) so với id này; 0 hoặc bỏ trống = pet không có trong game. */
+export type PetSpec = { id?: number; attrs: number[]; skills: [number, number][] };
 // Điểm gắn cho cơ chế của pet chỉ có trong repo (không có trong game). Không đặt hook thì lõi chạy đúng như mã của game.
 export type CoreHooks = {
   beforeCast?(actor: Pet, skill: Skill): void;
@@ -1696,8 +1697,8 @@ export class Battle {
     this.rng = new GameRng(1);
     this.time = time;
     this.battleEffect = new Effect(this);
-    this.attacker = attackers.map((p, i) => { const pet = new Pet(this, 0, p.attrs, p.skills); pet.option = i + 1; return pet; });
-    this.defender = defenders.map((p, i) => { const pet = new Pet(this, 0, p.attrs, p.skills); pet.option = i + 11; return pet; });
+    this.attacker = attackers.map((p, i) => { const pet = new Pet(this, p.id ?? 0, p.attrs, p.skills); pet.option = i + 1; return pet; });
+    this.defender = defenders.map((p, i) => { const pet = new Pet(this, p.id ?? 0, p.attrs, p.skills); pet.option = i + 11; return pet; });
     this.setId();
     if (hooks) this.startHooks();
   }

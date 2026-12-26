@@ -211,6 +211,13 @@ async function run() {
     await page.getByText("COMPLETED · 5/5 trận").waitFor();
     await page.getByText(/Phe công: Đội B/).first().waitFor();
     await page.getByLabel("Phe công (đi trước khi hòa lượt)").selectOption("0");
+    const pro=page.getByRole("checkbox",{name:/^Pro của hồ sơ/});
+    assert.equal(await pro.isChecked(),false);
+    await page.getByText(/^Pro tắt/).first().waitFor();
+    await pro.check();
+    await page.getByRole("button",{name:"Chạy mô phỏng",exact:true}).click();
+    await page.getByText(/^Pro bật .*Sword of Fairy King/).first().waitFor();
+    await pro.uncheck();
     await page.getByLabel("Đạo cụ",{exact:true}).first().selectOption("ITEM-17");
     await page.getByRole("button",{name:"Chạy mô phỏng",exact:true}).click();
     await page.getByText(/Đạo cụ .*Power-Storage Dragon Claw/).first().waitFor();

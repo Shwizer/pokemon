@@ -30,4 +30,5 @@ export function simulateInBrowser(task:ResearchTask, progress:(completed:number)
   });
   return {result,cancel};
 }
+export { UNOVA_X } from "./game/new-forms";
 export { BASE_STATS, BREAKTHROUGH_MAX, DISPLAY_UNIT, UNIT, GAME_CORE_VERSION, battleStats, gameBranchSlots, gameCoreNotes, gameCoverage, gameEligibility } from "./game/adapter";

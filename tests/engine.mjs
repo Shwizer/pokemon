@@ -4,7 +4,7 @@ import benchmark from "../reports/archive/catalog/team-benchmark.json" with { ty
 import {aggregateMatches, rankTeams} from "../apps/web/app/team-ranking.ts";
 import {effectiveness,sameType} from "../apps/web/app/research/type-chart.ts";
 import {buildRosterModel} from "../tools/archive/roster-v1/roster-model.ts";
-import data from "../apps/web/public/catalog/2.0.json" with { type: "json" };
+import {archivedCatalog as data} from "../tools/archive/roster-v1/catalog.mjs";
 import {damageComponent, openingStats, optimize, runBatch, simulate, teamProblem, validateTeams} from "../tools/archive/roster-v1/engine.ts";
 
 const profiles = data.profiles;

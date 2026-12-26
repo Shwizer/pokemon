@@ -1,0 +1,69 @@
+{
+  "schema": "new-forms/1",
+  "version": "1.0",
+  "date": "2026-12-26",
+  "status": "USER_CONFIRMED",
+  "source": "30 ảnh chụp màn hình trong game do người dùng gửi ngày 26/12/2026 (bảng thuộc tính, đặc tính, chiêu, Nộ; riêng Unova Kyurem có thêm 5 Pro). Bộ Necrozma giữ Pro cũ theo lời người dùng.",
+  "note": "Thay hồ sơ cùng id đang hiển thị. Số liệu cũ giữ nguyên trong catalog 2.0 và nguồn Markdown. Mô tả viết lại theo ảnh; số ảnh không ghi thì để trống trong unknown.",
+  "forms": {
+    "necrozma-sun": {
+      "name": "Necrozma Nhật thực",
+      "stage": "CH",
+      "stats": { "hp": 187, "dam": 258, "crit": 128, "def": 153, "arm": 136, "speed": 192 },
+      "skills": {
+        "necrozma-sun-1": { "name": "Nhật Thực (Bị) — đặc tính", "description": "Giữ phần cũ: mọi Necrozma Nhật thực/Nguyệt thực phe ta +20% DAM/CRIT, +10% Speed, giảm 15% ST, hiệu quả khắc chế phải chịu −25%; bản thân +5% DAM. Cộng hưởng: đầu trận mọi đồng minh +50% DAM/CRIT, nhận ít hơn 40% ST, và nhận ít hơn 40% ST từ chiêu Băng, Lửa, Điện. Bản thân +15% DAM, +60% ST gây ra, −65% ST nhận vào, miễn ST Lưỡi Hái 3 lượt đầu. Lần đầu HP dưới 50%: khiên hấp thụ ST bằng 20% HP tối đa và +20% DAM trong 2 hiệp, mỗi trận một lần." },
+        "necrozma-sun-3": { "damageKind": "DAM" },
+        "necrozma-sun-4": { "damageKind": "DAM", "description": "Bỏ qua và xóa Hồn Hộ Vệ/hộ thuẫn; DAM không thuộc tính. HP mục tiêu dưới 50%: ST tăng đến 250%. Đánh trúng bay, đào đất, Shadow Force; luôn trúng. Mới: cả đội kể cả bản thân +8% DEF/ARM và +3% Speed trong 3 lượt, làm mới, không cộng dồn." },
+        "necrozma-sun-5": { "name": "Searing Sunraze Smash", "damageKind": "DAM", "description": "Bỏ qua và xóa Hồn Hộ Vệ/hộ thuẫn và mọi buff có lợi; DAM Thép, +50% ST và tỉ lệ bạo kích cao lên địch đang bị khống chế và có hiệu ứng bất lợi. Luôn trúng. Mới: xóa Hồn Hộ Vệ của toàn địch; cướp 1 buff có lợi của mục tiêu; −25% DEF/ARM toàn địch." }
+      },
+      "unknown": ["Ảnh không ghi thời hạn của −25% DEF/ARM (Nộ); mô phỏng tạm tính 3 lượt."]
+    },
+    "necrozma-moon": {
+      "name": "Necrozma Nguyệt thực",
+      "stage": "CH",
+      "stats": { "hp": 187, "dam": 128, "crit": 258, "def": 136, "arm": 153, "speed": 192 },
+      "skills": {
+        "necrozma-moon-1": { "name": "Nguyệt Thực (Bị) — đặc tính", "description": "Giữ phần cũ: mọi Necrozma Nhật thực/Nguyệt thực phe ta +20% DAM/CRIT, +10% Speed, giảm 15% ST, hiệu quả khắc chế phải chịu −25%; bản thân +5% CRIT. Cộng hưởng: mọi đồng minh nhận ít hơn 30% ST, +28% Né, +35% DAM/CRIT. Bản thân +15% CRIT, +60% ST gây ra, −60% ST nhận vào, miễn ST Lưỡi Hái 3 lượt đầu; đầu trận +20% uy lực kỹ năng trong 2 hiệp." },
+        "necrozma-moon-2": { "description": "Bỏ qua và xóa Hồn Hộ Vệ và hộ thuẫn; CRIT không thuộc tính lên toàn địch. Mục tiêu chịu Photon Geyser lần nữa thì nhận thêm ST; đã trúng Photon Geyser của Nhật thực thì bị khóa tuyệt chiêu, không thể xóa (số hiệp theo N5). Đánh trúng bay, đào đất, Shadow Force; luôn trúng." },
+        "necrozma-moon-3": { "damageKind": "CRIT" },
+        "necrozma-moon-4": { "damageKind": "CRIT", "description": "Bỏ qua và xóa Hồn Hộ Vệ và hộ thuẫn; CRIT không thuộc tính. HP mục tiêu dưới 50%: ST tăng đến 250%. Đánh trúng bay, đào đất, Shadow Force; luôn trúng. Mới: mục tiêu −40% Speed trong 3 lượt; cả đội kể cả bản thân +8% DAM/CRIT và +3% Né trong 3 lượt, làm mới, không cộng dồn." },
+        "necrozma-moon-5": { "name": "Menacing Moonraze Maelstrom", "damageKind": "CRIT", "description": "Bỏ qua và xóa Hồn Hộ Vệ và hộ thuẫn; CRIT hệ Hồn; +50% ST và tỉ lệ bạo kích cao lên địch đang bị khống chế và có hiệu ứng bất lợi. Luôn trúng. Mới: mỗi địch có 38% khả năng mất lượt kế tiếp; −19% DEF/ARM toàn địch." }
+      },
+      "unknown": ["Ảnh không ghi thời hạn của −19% DEF/ARM (Nộ); mô phỏng tạm tính 3 lượt."]
+    },
+    "mega-necrozma": {
+      "name": "Ultra Necrozma",
+      "stage": "CH",
+      "stats": { "hp": 187, "dam": 258, "crit": 258, "def": 153, "arm": 153, "speed": 212 },
+      "skills": {
+        "mega-necrozma-1": { "name": "Ánh Sáng Lăng Kính (Bị) — đặc tính", "description": "Đầu mỗi hiệp: đồng minh hệ Rồng +100% uy lực skill, +50% DEF/ARM (không cộng dồn với skill khác) và nhận ít hơn 90% ST từ skill Băng, Rồng, Yêu trong 3 hiệp; là hiệu ứng sân nên địch có thể xóa, đầu hiệp sau có lại. Đầu mỗi hiệp đổi hệ một địch ngẫu nhiên thành Rồng trong 1 hiệp. Bản thân +5% DAM/CRIT. Cộng hưởng: mọi đồng minh nhận ít hơn 15% ST. Mỗi khi một địch gục: hồi 10% HP tối đa và +20% uy lực kỹ năng trong 2 hiệp. Bản mới không còn ghi +30% khắc chế và làm mới hồi chiêu khi có pet gục." },
+        "mega-necrozma-4": { "description": "Bỏ qua và xóa Hồn Hộ Vệ và hộ thuẫn; DAM hệ Thép, thêm một đòn CRIT. Đánh trúng bay, đào đất, Shadow Force; luôn trúng. Mới: xóa Hồn Hộ Vệ của toàn địch." },
+        "mega-necrozma-5": { "name": "Light That Burns the Sky", "description": "Bỏ qua và xóa Hồn Hộ Vệ và hộ thuẫn; đổi hệ mục tiêu thành Rồng 1 hiệp, không thể xóa; DAM hệ Siêu và thêm một đòn CRIT cùng uy lực. Khi khắc chế, hiệu quả +30%; đánh hệ Rồng thì hệ số tương khắc ×2. Luôn trúng. Mới: −11% DEF/ARM toàn địch." }
+      },
+      "unknown": ["Ảnh không ghi thời hạn của −11% DEF/ARM (Nộ); mô phỏng tạm tính 3 lượt."]
+    },
+    "unova-kyurem": {
+      "name": "Unova Kyurem",
+      "stage": "CH",
+      "stats": { "hp": 181, "dam": 220, "crit": 220, "def": 178, "arm": 178, "speed": 190 },
+      "skills": {
+        "unova-kyurem-3": { "description": "+50% ST skill Rồng, −50% ST Rồng phải nhận, vào trận có thêm 25% Nộ. Sau khi mỗi Pokémon hệ Rồng hành động, bản thân +10% DAM/CRIT, cộng dồn 5 lần. Đầu mỗi hiệp nhận 1 tầng Diamond Dust, kéo dài 3 hiệp, tối đa 3: tầng 1 +30% ST skill; tầng 2 −50% ST khắc chế phải nhận; tầng 3 +50% ST khắc chế gây ra. Mọi skill đánh trúng pet bay, lặn, đào đất và Shadow Force. Bản thân +10% HP tối đa." },
+        "unova-kyurem-4": { "description": "Cướp mọi buff mục tiêu; DAM không thuộc tính gấp đôi lên hệ bị Điện khắc chế, kèm CRIT không thuộc tính cùng uy lực gấp đôi lên hệ bị Lửa khắc chế. Có Black Kyurem: +200% Trúng; có White Kyurem: +200% Bạo kích. Mới: đồng minh hệ Băng +25% ST trong 3 hiệp." },
+        "unova-kyurem-5": { "description": "Bỏ qua Hồn Hộ Vệ; DAM + CRIT Rồng cùng uy lực. Mỗi 10% Nộ tăng 10% ST skill, tối đa +100%. Gây ST ×1 lên hệ Yêu, +50% tỉ lệ bạo kích. Mới: tăng tỉ lệ bạo kích của đồng minh hệ Rồng trong 3 hiệp (ảnh không ghi mức tăng)." },
+        "unova-kyurem-6": { "description": "Bỏ qua và xóa mọi Hồn Hộ Vệ, đóng băng toàn địch; DAM + CRIT Băng cùng uy lực. Pet không thể bị Đóng băng chịu +100% ST. Kèm ST Harvest bằng 20% HP tối đa. Mọi đồng minh +30% ST khắc chế 2 hiệp, không cộng dồn. Mới: toàn địch −20% DAM/CRIT trong 3 hiệp." },
+        "unova-kyurem-7": { "description": "Bỏ qua và xóa Hồn Hộ Vệ; Đóng băng toàn địch; DAM + CRIT cùng uy lực, mỗi đòn cộng ST theo 30% HP tối đa bản thân (bản cũ 20%), phần theo HP bỏ qua phòng thủ. −30% Speed toàn địch 2 hiệp, không thể xóa. Đủ 3 tầng Diamond Dust: +150% ST skill trong 1 hiệp, dùng xong xóa mọi tầng rồi nhận 1 tầng. Mới: hồi đầy Nộ cho Black và White Kyurem đồng minh và tăng mạnh điểm hành động của chúng (ảnh không ghi mức tăng)." }
+      },
+      "added": [
+        { "id": "unova-kyurem-n1", "category": "ability-component", "name": "Trái Tim Unova", "description": "Khi vào trận, mỗi Black/White Kyurem đồng minh (mọi dạng) nhận 40% HP tối đa, DAM, CRIT cơ bản và 20% Speed của Unova; gây thêm 30% ST, nhận ít hơn 20% ST; đầu mỗi hiệp của chúng nhận 1 tầng Diamond Dust như Unova (tối đa 3). Không thể xóa." },
+        { "id": "unova-kyurem-n2", "category": "ability-component", "name": "Tam Vị Sống", "description": "Khi vào trận, bản thân +15% HP tối đa, +20% DAM/CRIT. Liên Kết Đen: +25% ST gây ra; Liên Kết Trắng: −18% ST nhận vào. Cả hai có sẵn trong 2 hiệp; sau đó Black còn sống làm mới Liên Kết Đen, White còn sống làm mới Liên Kết Trắng vào đầu mỗi hiệp của nó. Không thể xóa." },
+        { "id": "unova-kyurem-n3", "category": "ability-component", "name": "Cuồng Nộ Băng Giá", "description": "Khi tấn công nhận thêm 20% Nộ; đầu mỗi lượt của nó, một đồng minh ngẫu nhiên khác nhận 10% Nộ." },
+        { "id": "unova-kyurem-p1", "category": "passive", "name": "Rồng Hoàn Hảo", "description": "Pro 1. Khi Black và White Kyurem Cộng hưởng đồng minh đều còn sống, Unova không thể xuống dưới 1 HP; khi HP còn 50 trở xuống thì miễn bạo kích và có thêm 1 lượt sau mỗi lượt thường (lượt thêm không tạo thêm lượt khác)." },
+        { "id": "unova-kyurem-p2", "category": "passive", "name": "Cướp Đoạt Băng Giá", "description": "Pro 2. Cứ 4 lượt hành động, cướp 8% DAM, CRIT, DEF, ARM, Speed gốc của địch còn sống có Lực Chiến cao nhất và cộng cho bản thân đến hết trận. Tối đa 2 lần mỗi trận." },
+        { "id": "unova-kyurem-p3", "category": "passive", "name": "Âm Dương", "description": "Pro 3. Khi vào trận, sao chép các Thuộc Tính của Black/White Kyurem đồng minh mà nó chưa có (không chép Kỹ Năng Giấc Mơ); mọi đồng minh kể cả bản thân +10% Né." },
+        { "id": "unova-kyurem-p4a", "category": "passive", "name": "Băng Nguyên Thủy X", "description": "Pro 4, cấp 10, chỉ chọn một trong hai. Khi vào trận, tối đa 3 đồng minh hệ Rồng +15% HP tối đa và +20% DEF/ARM." },
+        { "id": "unova-kyurem-p4b", "category": "passive", "name": "Con Rồng Cuối Cùng X", "description": "Pro 4, cấp 10, chỉ chọn một trong hai. Đầu mỗi lượt của Unova, DAM, CRIT, DEF, ARM, Speed tăng thêm 10 giá trị gốc, cộng dồn tối đa 5 lần." }
+      ],
+      "unknown": ["Ảnh không ghi mức tăng tỉ lệ bạo kích của Outrage Blade nên chưa mô phỏng.", "Ảnh không ghi mức tăng điểm hành động của 0 Degree·Glaciate nên chưa mô phỏng."]
+    }
+  }
+}
