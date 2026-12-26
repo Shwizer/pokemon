@@ -6,6 +6,7 @@
 
 - Phụ lục PvP v2.0 có 12 mục và 68 mã tra cứu. G4/G6 là xác nhận một phần, G10/P2/GA7 là mô hình, Z7 là suy luận.
 - N1 cập nhật BST của Mega/Nhật thực/Nguyệt thực lần lượt thành 1109/958/958. Tra được chỉ số v1.9 từ hồ sơ. N5 xác nhận khóa Tuyệt Kỹ 3 hiệp và N6 sửa Photon Geyser Nguyệt thực sang CRIT.
+- Bốn hồ sơ Necrozma Nhật thực, Nguyệt thực, Ultra (trước là Mega) và Unova Kyurem hiện dùng số liệu ảnh ngày 26/12/2026 (`data/game/2026-12-26/new-forms.json`), thay số N1 và v1.9. Số cũ còn trong catalog và nguồn. BST hai đội: Necrozma 3329, Unova 3545, mỗi đội 3 Cộng hưởng.
 - Sáu đội tham chiếu đã đối chiếu BST và số dạng Cộng hưởng từ từng hồ sơ. Earth Devil và Ocean Devil được tra bằng tên loài mà chúng mô phỏng; hệ cơ thể cụ thể giữ theo mức chứng cứ.
 - Dữ liệu hiện hành áp dụng 10 xác nhận hệ ngày 29/11/2026, gồm Quái vật lòng đất (Earth Devil) hệ Đất/Lửa và Bậc thầy ảo ảnh (Master of Illusions) hệ Ác/Độc. [Bản ghi v1.1](apps/web/app/profile-confirmations.ts)
 

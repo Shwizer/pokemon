@@ -34,7 +34,8 @@ export function Stage({stage}:{stage:string}) {
   const cls = stage.includes("CH") ? "mint" : stage.includes("BC") ? "amber" : "violet";
   return <span className={`chip ${cls}`}>{stage}</span>;
 }
-export function RefLink({section,line,document="base"}:{section:string;line?:number;document?:DocumentKind}) {
+export function RefLink({section,line,document="base"}:{section:string;line?:number;document?:DocumentKind|"update"}) {
+  if (document==="update") return <span className="chip neutral">{section}</span>;
   const route = {base:"", breakthrough:"bt-", mechanics:"pvp-"}[document];
   const label = {base:"§", breakthrough:"Đột phá", mechanics:"PvP"}[document];
   return <a className="ref" href={`#mechanics/${route}${section.split(".")[0]}${line?`/${line}`:""}`}>{label} {section}{line ? ` · dòng ${line}` : ""}</a>;

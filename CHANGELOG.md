@@ -1,5 +1,11 @@
 # Changelog
 
+## game-core-2024-09-14.10
+
+- Bốn hồ sơ chuyển sang dạng Cộng hưởng mới theo ảnh trong game 26/12/2026: Necrozma Nhật thực (1054), Nguyệt thực (1054), Ultra Necrozma (1221, trước là Mega Necrozma), Unova Kyurem (1167). Bản cũ không hiện nữa, dữ liệu gốc giữ nguyên. [Dạng Cộng hưởng mới](reports/combat-game-2024-09-14/REPORT.md#dạng-cộng-hưởng-mới-26122026)
+- Đặc tính, phần thưởng của chiêu và Nộ, cùng 4 Pro của Unova chạy trong lõi. Mô phỏng có ô chọn Pro 4 khi đội có Unova Kyurem và Pro đang bật.
+- Baseline sinh lại với hồ sơ hiện hành. Đội và benchmark đã lưu trong trình duyệt hết hiệu lực, cần chạy lại.
+
 ## game-core-2024-09-14.9
 
 - Pro của hồ sơ chạy bằng kỹ năng PRO của game, cấp 1. Mặc định tắt, bật ở mục Mô phỏng. 233/249 mục Pro ghép được; 16 mục không có trong client thì không chạy và được ghi chú. [Pro theo game](reports/combat-game-2024-09-14/REPORT.md#pro-theo-game)

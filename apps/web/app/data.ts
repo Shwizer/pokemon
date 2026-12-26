@@ -1,7 +1,8 @@
 import type { GearBySlot } from "./research/equipment";
 
 export type DocumentKind = "base" | "breakthrough" | "mechanics";
-export type Ref = {document: DocumentKind; section: string; line: number; version: string; status: string};
+/** "update": bản ghi cập nhật từ ảnh trong game, không có tài liệu nguồn để mở. */
+export type Ref = {document: DocumentKind | "update"; section: string; line: number; version: string; status: string};
 export type Stat = "hp" | "dam" | "crit" | "def" | "arm" | "speed";
 export type Skill = {id: string; name: string; category: string; metadata: string; description: string; source: Ref;
   type: string | null; target: string | null; power: number | null; damageKind: string | null; cooldown: number | null; mentions: string[]; resolutions?:Rule[]};
@@ -10,6 +11,8 @@ export type Profile = {id: string; name: string; stage: string; types: string[];
   archiveOnly: boolean; dynamax: boolean; resonant: boolean; description: string; typeSource: Ref | null;
   confirmation?: {version:string; date:string; status:"USER_CONFIRMED"; previousName:string; previousTypes:string[]};
   previousStats?: {values:Profile["stats"]; bst:number; source:Ref}; stageSource?:Ref; mechanicsRules?:Rule[];
+  /** Phiên bản dạng mới (data/game/2026-12-26/new-forms.json) đang thay hồ sơ gốc. */
+  form?:string;
   breakthrough?: {title: string; source: Ref; slots: BreakthroughSlot[]}};
 export type Branch = Skill & {branch: number; resolutions: Rule[]};
 export type BreakthroughSlot = {label:string; choices:Branch[]; baseSkillId:string|null; source:Ref};
@@ -34,7 +37,9 @@ export type RunRequest = {left: string[]; right: string[]; count: number; seed: 
    * chỉ số vào trận = round(chỉ số gốc × k × U). */
   breakthrough?:Record<string,number>; branches?:Record<string,string[]>; resonance?:boolean;
   /** Pro của hồ sơ bằng kỹ năng PRO của client (mặc định tắt). */
-  pro?:boolean};
+  pro?:boolean;
+  /** Pro 4 của Unova Kyurem Cộng hưởng, chọn một trong hai (new-forms.ts UNOVA_X); bỏ trống = Con Rồng Cuối Cùng X. */
+  proX?:string};
 export type SimulationSummary = {counts: Record<"left" | "right" | "draw", number>; actionsMean: number; leftWinInterval: number[];
   assumptions: string[]; example: {winner: string; events: Event[]}; dataVersion: string; engineVersion: string;
   meanTotals: Record<string, Record<string, number>>};

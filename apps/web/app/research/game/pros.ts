@@ -142,10 +142,10 @@ function grantedBy(kit: KitIndex, skills: [number, number][]) {
 }
 export type ProPlan = { skills: [number, number][]; applied: string[]; duplicate: string[]; missing: string[] };
 /** Pro của hồ sơ khi vào trận. PRO19: PRO cùng loại đã có từ đạo cụ thì ô thường không cộng thêm. */
-export function profilePros(kit: KitIndex, profile: Profile, gearSkills: [number, number][] = []): ProPlan {
+export function profilePros(kit: KitIndex, profile: Profile, gearSkills: [number, number][] = [], copied: readonly string[] = []): ProPlan {
   const plan: ProPlan = { skills: [], applied: [], duplicate: [], missing: [] };
   const granted = grantedBy(kit, gearSkills);
-  for (const name of PROFILE_PROS[profile.id] ?? []) {
+  for (const name of [...(PROFILE_PROS[profile.id] ?? []), ...copied]) {
     const id = PRO_SKILLS[name];
     if (id === undefined) plan.missing.push(name);
     else if (granted.has(id)) plan.duplicate.push(name);

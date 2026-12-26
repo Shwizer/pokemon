@@ -5,7 +5,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Play, X } from "lucide-react";
 import { Catalog, Job, number, RunRequest } from "./data";
 import { getJob, listJobs, saveJob } from "./storage";
-import { BASE_STATS, BREAKTHROUGH_MAX, UNIT, GAME_CORE_VERSION, battleStats, gameBranchSlots, gameCoreNotes, gameEligibility, prepareRun, simulateInBrowser } from "./research/client";
+import { BASE_STATS, BREAKTHROUGH_MAX, UNIT, GAME_CORE_VERSION, UNOVA_X, battleStats, gameBranchSlots, gameCoreNotes, gameEligibility, prepareRun, simulateInBrowser } from "./research/client";
 import { Heading, Picker } from "./catalog-views";
 import { teamIds } from "./research/teams";
 import { GearFields } from "./gear-fields";
@@ -19,7 +19,8 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
   const [count,setCount]=useState(100);
   const [breakthrough,setBreakthrough]=useState<Record<string,number>>({});
   const [branches,setBranches]=useState<Record<string,Record<string,string>>>({});
-  const [resonance,setResonance]=useState(true),[pro,setPro]=useState(false);
+  const [resonance,setResonance]=useState(true),[pro,setPro]=useState(false),[proX,setProX]=useState<string>(UNOVA_X[0]);
+  const unovaPro=pro&&[...left,...right].includes("unova-kyurem");
   const [job,setJob]=useState<Job>(),[error,setError]=useState(""),[sending,setSending]=useState(false);
   const execution=useRef<{cancel:()=>void}|null>(null);
   const running=job?.status==="RUNNING";
@@ -35,7 +36,7 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
       const request:RunRequest={left,right,count,seed,scale:1,strategy:"balanced",mode:"diagnostic",engine:"game-core",
           breakthrough:Object.fromEntries([...new Set([...left,...right])].filter(id=>(breakthrough[id]??1)!==1).map(id=>[id,breakthrough[id]])),
           branches:Object.fromEntries([...new Set([...left,...right])].map(id=>[id,Object.values(branches[id]??{}).filter(Boolean)]).filter(([,list])=>list.length)),
-          gear:selectedGear,resonance,pro,...(openingSide?{openingSide}:{})};
+          gear:selectedGear,resonance,pro,...(unovaPro?{proX}:{}),...(openingSide?{openingSide}:{})};
       const task=prepareRun(data,request);
       const bytes=crypto.getRandomValues(new Uint32Array(4));
       current={id:Array.from(bytes,n=>n.toString(16).padStart(8,"0")).join(""),status:"RUNNING",completed:0,created_at:new Date().toISOString(),request:{...request,engineVersion:GAME_CORE_VERSION}};
@@ -94,6 +95,7 @@ export function Simulator({data,navigate,onComplete}:{data:Catalog;navigate:(pat
       </div>
       <label className="field"><span><input type="checkbox" checked={resonance} disabled={running} onChange={e=>setResonance(e.target.checked)}/> Cộng hưởng (kỹ năng game Resonant Power: mỗi nguồn phe địch làm pet không Cộng hưởng −500‰ Né và Kháng bạo, sát thương nhận × 1,5, nhân dồn)</span></label>
       <label className="field"><span><input type="checkbox" checked={pro} disabled={running} onChange={e=>setPro(e.target.checked)}/> Pro của hồ sơ (kỹ năng PRO của game; Pro không có trong client không chạy và được ghi ở phần giả định)</span></label>
+      {unovaPro&&<label className="field">Pro 4 của Unova Kyurem (chọn một)<select value={proX} disabled={running} onChange={e=>setProX(e.target.value)}>{UNOVA_X.map(name=><option key={name}>{name}</option>)}</select></label>}
       <div className="table-wrap"><table aria-label="Đột phá k">
         <caption>Đột phá k (số nguyên ≥ 1) · chỉ số vào trận chưa buff = round(chỉ số gốc × k × U) · U: HP {String(UNIT.hp).replace(".",",")} · công (DAM, CRIT) {String(UNIT.attack).replace(".",",")} · thủ (DEF, ARM) {String(UNIT.defense).replace(".",",")} · Speed {String(UNIT.speed).replace(".",",")}</caption>
         <thead><tr><th>Pokémon</th><th>Đột phá k</th>{BASE_STATS.map(stat=><th key={stat}>{stat==="speed"?"Speed":stat.toUpperCase()}</th>)}</tr></thead>

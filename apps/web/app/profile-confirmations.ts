@@ -1,4 +1,5 @@
-import type { Profile } from "./data";
+import newForms from "../../../data/game/2026-12-26/new-forms.json" with { type: "json" };
+import type { Profile, Ref, Skill, TeamPreset } from "./data";
 
 export const profileConfirmationSource = {
   version:"1.1", date:"2026-11-29", status:"USER_CONFIRMED",
@@ -32,7 +33,7 @@ const confirmations:Record<string,{types:readonly string[];name?:string}> = {
 
 // The experimental overlay is separate from the archived catalog and replay inputs.
 export function applyLiveProfile(raw:Profile):Profile {
-  const profile=applyProfileConfirmation(raw);
+  const profile=applyNewForm(applyProfileConfirmation(raw));
   if (profile.id==="source-25-73") {
     return {...profile,skills:profile.skills.map(skill=>skill.id!=="source-25-73-6"?skill:{...skill,
       name:"Double Hit III, Berserk III",description:"YV-PRO-01 thay Machamp III trong ô thường; giữ Berserk III."})};
@@ -57,4 +58,40 @@ export function applyProfileConfirmation(profile:Profile):Profile {
   const aliases=profile.id==="unown" ? [...new Set([profile.name,...profile.aliases])].filter(alias=>alias!=="Entei"&&alias!==name) : name===profile.name ? profile.aliases : [...new Set([profile.name,...profile.aliases])];
   return {...profile,name,aliases,types:[...confirmation.types],
     confirmation:{...profileConfirmationSource,previousName:profile.confirmation?.previousName??profile.name,previousTypes:profile.confirmation?.previousTypes??profile.types}};
+}
+
+type FormSkill={id?:string;name?:string;category?:string;description?:string;damageKind?:string};
+type NewForm={name:string;stage:string;stats:Profile["stats"];skills:Record<string,FormSkill>;added?:FormSkill[];unknown:string[]};
+const forms=newForms.forms as Record<string,NewForm>;
+export const newFormVersion=newForms.version;
+export const newFormIds=Object.keys(forms);
+const formRef={document:"update",section:"Ảnh trong game 26/12/2026",line:0,version:newForms.version,status:newForms.status} as const satisfies Ref;
+
+/** Dạng Cộng hưởng mới thay hồ sơ cùng id (data/game/2026-12-26/new-forms.json). Hồ sơ cũ không hiện nữa nhưng còn nguyên trong catalog;
+ * chỉ số cũ giữ ở `previousStats`. `form` là dấu để lõi game chạy cơ chế mới (research/game/new-forms.ts). */
+export function applyNewForm(profile:Profile):Profile {
+  const form=forms[profile.id];
+  if (!form||profile.form) return profile;
+  const bst=Object.values(form.stats).reduce<number>((sum,value)=>sum+(value??0),0);
+  const skills=profile.skills.map(skill=>{
+    const next=form.skills[skill.id];
+    // Đặc tính đã đổi hẳn nội dung nên bỏ phần chú giải PvP của bản cũ; chiêu giữ chú giải vì phần gốc không đổi.
+    return next?{...skill,...next,source:formRef,...(skill.category==="ability"?{resolutions:undefined}:{})}:skill;
+  });
+  const added=(form.added??[]).map(skill=>({metadata:"",type:null,target:null,power:null,damageKind:null,cooldown:null,mentions:[],...skill,source:formRef}) as Skill);
+  return {...profile,name:form.name,stage:form.stage,resonant:true,stats:form.stats,bst,skills:[...skills,...added],
+    aliases:form.name===profile.name?profile.aliases:[...new Set([profile.name,...profile.aliases])],
+    statsSource:formRef,stageSource:formRef,identity:newForms.status,form:newForms.version,
+    previousStats:{values:profile.stats,bst:profile.bst??0,source:profile.statsSource},
+    mechanicsRules:[{id:`new-form-${profile.id}`,source:formRef,
+      description:`Dạng Cộng hưởng cập nhật ngày 26/12/2026 theo ảnh trong game, thay bản ${profile.stage} cũ.${form.unknown.length?" Thiếu trong ảnh: "+form.unknown.join(" "):""}`}]};
+}
+/** Tổng chỉ số và số dạng Cộng hưởng của đội mẫu theo hồ sơ đang dùng. */
+export function applyLiveTeams(teams:TeamPreset[],profiles:readonly Profile[]):TeamPreset[] {
+  const byId=new Map(profiles.map(p=>[p.id,p]));
+  return teams.map(team=>{
+    const members=team.ids.map(id=>byId.get(id));
+    if (!members.some(p=>p?.form)) return team;
+    return {...team,bst:members.reduce((sum,p)=>sum+(p?.bst??0),0),resonant:members.filter(p=>p?.resonant).length};
+  });
 }

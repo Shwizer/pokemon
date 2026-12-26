@@ -1,5 +1,5 @@
 import { catalogUrl, equipmentHashUrl, Catalog, Job } from "./data";
-import { applyLiveProfile } from "./profile-confirmations";
+import { applyLiveProfile, applyLiveTeams } from "./profile-confirmations";
 import { accumulateBatch, type LeagueBatch, type LiveCheckpoint } from "./research/league/live-bench";
 import type { LiveTeam, TournamentMode } from "./research/league/live-model";
 
@@ -54,7 +54,8 @@ export async function loadCatalog(fresh=false): Promise<Catalog> {
       const snapshot:Omit<Catalog,"battles"|"engine">=await response.json();
       const equipmentSha256=equipment.ok?(await equipment.text()).trim():"";
       if (!/^[0-9a-f]{64}$/.test(equipmentSha256)) throw new Error("Không tải được phiên bản tài liệu trang bị.");
-      return {...snapshot,equipmentSha256,profiles:snapshot.profiles.map(applyLiveProfile)};
+      const profiles=snapshot.profiles.map(applyLiveProfile);
+      return {...snapshot,equipmentSha256,profiles,teams:applyLiveTeams(snapshot.teams,profiles)};
     });
     basePromise=pending;
     void pending.catch(()=>{if (basePromise===pending) basePromise=undefined;});

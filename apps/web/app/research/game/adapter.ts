@@ -8,14 +8,15 @@ import kitData from "../../../../../data/game/2024-09-14/battle-kit.json" with {
 import type { Event, Profile, RunRequest, RunResult, SimulationSummary } from "../../data";
 import { gameProfile, gameSkillMap, REPO_COMBAT_DEFAULTS } from "./game-profiles.ts";
 import { Battle, changeIdHP, type Pet, type PetSpec, type Result } from "./core.ts";
-import { KitIndex, type CompactKit } from "./kit.ts";
+import { KitIndex, type CompactKit, type Row } from "./kit.ts";
 import { REPO_ELEMENT, combineHooks, repoPets } from "./repo-pets.ts";
 import { GEAR_KIT, GEAR_NOT_APPLIED, applyGameStatSkills, gameGearSkills, gearFor, prepareRepoMechanics, resonanceSources } from "./gear.ts";
 import type { GearBySlot } from "../equipment.ts";
 import { profilePros, proNotes, type ProPlan } from "./pros.ts";
+import { NEW_FORM_KIT, NEW_FORM_NOTES, UNOVA_X, newFormHooks, newFormOverrides, newFormPros, newFormSkills, type FormUnit } from "./new-forms.ts";
 import { SLOT_SUFFIX, baseSkill, branchPatch, branchSlots, type BranchPatch, type BranchPlan } from "./breakthrough.ts";
 
-export const GAME_CORE_VERSION = "game-core-2024-09-14.9";
+export const GAME_CORE_VERSION = "game-core-2024-09-14.10";
 export const gameCoreNotes = [
   "Lõi trận theo mã client game 2024-09-14: lập lịch, kỹ năng, hiệu ứng, buff, Nộ, trúng, bạo kích, khắc hệ và AI của game.",
   "Chỉ số vào trận = round(chỉ số gốc hồ sơ × Đột phá k × U), U = HP 1416,05; công (DAM, CRIT) 209,714; thủ (DEF, ARM) 146,161; Speed 55,908. Hit, Dodge, CritX, Tness, hệ, AI và kỹ năng cấp 50 lấy từ game.",
@@ -23,6 +24,7 @@ export const gameCoreNotes = [
   "Đạo cụ có đúng bản trong client (kỹ năng Releaseer 6 do máy chủ gắn, gear.ts GAME_GEAR) chạy bằng kỹ năng đạo cụ của game; kỹ năng chỉ số phụ SkillType 6 (game không nhận trong trận) cộng vào chỉ số vào trận. Đạo cụ không có bản trùng theo luật repo (gear.ts): chỉ số % cộng vào chỉ số vào trận, uy lực/tăng/giảm sát thương nhân vào mỗi lần mất máu do hiệu ứng, hệ số hồi máu vào HealImprove của game; phần trùng kỹ năng/buff của game dùng bản của game (PRO 20112, 20182, 20192, 20862; khiên 602919), phần còn lại viết thành buff cấu hình game.",
   "Nhánh Đột phá (Đặc tính, Skill 1–3, Nộ) áp lên kỹ năng game của ô (chữ số cuối id: Đặc tính = 4, Skill 1 = 3, Skill 2 = 2, Skill 3 = 1, Nộ = 0), chỉ phần khác kỹ năng gốc trong hồ sơ repo: uy lực nhân P3/P4 các thành phần sát thương theo tỉ lệ uy lực nhánh/gốc, hệ, hồi chiêu, loại sát thương (không áp cho ô Đặc tính); gốc không gây sát thương thì thêm thành phần P3 = uy lực/50, P4 = 15 × uy lực. Hiệu ứng mô tả bằng chữ theo bảng đối chiếu tay (breakthrough-text.ts, 28 nhánh): đổi số game chỉ khi bằng đúng số gốc repo, thêm hiệu ứng chỉ khi có hàng game khớp (bản sao id 790001+), bỏ hiệu ứng chỉ khi chữ nhánh nói rõ; phần mô tả còn lại chưa áp và ghi trong ghi chú từng trận.",
   "Pro của hồ sơ (tùy chọn, mặc định tắt) dùng kỹ năng PRO của client ở cấp 1 (pros.ts, đối chiếu 400 trận với mã Lua của game); Pro không có trong client không chạy.",
+  "Necrozma Nhật thực, Nguyệt thực, Ultra và Unova Kyurem dùng dạng Cộng hưởng mới theo ảnh trong game 26/12/2026 (new-forms.ts): kỹ năng gốc của client cộng phần mới viết thành buff; chưa đối chiếu với client có các dạng này.",
   "Hết giới hạn lượt của game thì phe phải (phe thủ) thắng, như PvP của game.",
   "Archaludon (chỉ có trong repo) dùng cùng công thức chỉ số, Hit/Dodge/CritX/Tness mặc định và kỹ năng repo viết thành cấu hình game; AI tổng hợp theo định dạng game.",
 ];
@@ -34,6 +36,7 @@ export function gameKit() {
     shared = new KitIndex(kitData as unknown as CompactKit);
     for (const def of Object.values(repoPets)) shared.extend(def.kit);
     shared.extend(GEAR_KIT);
+    shared.extend(NEW_FORM_KIT);
   }
   return shared;
 }
@@ -98,21 +101,21 @@ export function gameUnit(profile: Profile, k = 1): GameUnit {
 /** `breakthrough`: hệ số Đột phá theo id hồ sơ (áp cho mọi bản sao của hồ sơ đó trong trận). */
 /** `branches`: id nhánh Đột phá đã chọn theo id hồ sơ (tối đa một nhánh mỗi ô Đặc tính/Skill 1–3/Nộ; chỉ pet có trong game). */
 /** `options.gear`: đạo cụ theo khóa `${side}:${id}` (0 = trái, 1 = phải); `options.resonance` (mặc định bật): pet Cộng hưởng nhận kỹ năng chung Resonant Power của game; `options.pro` (mặc định tắt): pet mang Pro của hồ sơ bằng kỹ năng PRO của client (pros.ts). */
-export type GameOptions = { breakthrough?: Record<string, number>; branches?: Record<string, string[]>; gear?: GearBySlot; resonance?: boolean; pro?: boolean };
+export type GameOptions = { breakthrough?: Record<string, number>; branches?: Record<string, string[]>; gear?: GearBySlot; resonance?: boolean; pro?: boolean; proX?: string };
 export function gameBattle(left: Profile[], right: Profile[], time: number, breakthrough: Record<string, number> = {}, branches: Record<string, string[]> = {},
-  extra: Pick<GameOptions, "gear" | "resonance" | "pro"> = {}) {
+  extra: Pick<GameOptions, "gear" | "resonance" | "pro" | "proX"> = {}) {
   const l = left.map(p => gameUnit(p, breakthrough[p.id])), r = right.map(p => gameUnit(p, breakthrough[p.id]));
   const units = [...l, ...r];
   const sided = units.map((u, i) => ({ profile: u.profile, side: (i < l.length ? 0 : 1) as 0 | 1, attrs: u.spec.attrs }));
   const gear = gearFor(sided, extra.gear);
-  const kit = branchKit(units, branches).kit;
+  const kit = formKit(branchKit(units, branches).kit, sided);
   sided.forEach((u, i) => applyGameStatSkills(kit, gear[i], u.attrs));
   const repo = prepareRepoMechanics(sided.map((u, i) => ({ ...u, gear: gear[i] })), time);
   const resonance = extra.resonance ?? true;
-  const pros: ProPlan[] | undefined = extra.pro ? units.map((u, i) => profilePros(kit, u.profile, gameGearSkills(gear[i]))) : undefined;
+  const pros: ProPlan[] | undefined = extra.pro ? units.map((u, i) => profilePros(kit, u.profile, gameGearSkills(gear[i]), newFormPros(sided, sided[i]).copied)) : undefined;
   // Kỹ năng Resonant Power, kỹ năng đạo cụ và Pro thêm sau branchKit: nhánh Đột phá chọn ô theo chữ số cuối id kỹ năng của pet.
   const spec = (u: GameUnit, i: number): PetSpec => {
-    const more: [number, number][] = [...(resonance && u.profile.resonant ? [[RESONANT_POWER, 50] as [number, number]] : []), ...gameGearSkills(gear[i]), ...(pros?.[i].skills ?? [])];
+    const more: [number, number][] = [...(resonance && u.profile.resonant ? [[RESONANT_POWER, 50] as [number, number]] : []), ...gameGearSkills(gear[i]), ...newFormSkills(sided, sided[i]), ...(pros?.[i].skills ?? [])];
     return more.length ? { ...u.spec, skills: [...u.spec.skills, ...more] } : u.spec;
   };
   const battle = new Battle(kit, l.map((u, i) => spec(u, i)), r.map((u, i) => spec(u, l.length + i)), time);
@@ -125,10 +128,25 @@ export function gameBattle(left: Profile[], right: Profile[], time: number, brea
     const own = pets.filter((_, i) => units[i].profile.id === def.id);
     return own.length ? [def.hooks(battle, own)] : [];
   });
-  battle.hooks = combineHooks([...hooks, repo.hooks(pets)]);
+  const xPro = extra.proX ?? UNOVA_X[0];
+  if (!(UNOVA_X as readonly string[]).includes(xPro)) throw new Error("Pro 4 không hợp lệ: " + xPro);
+  const forms = newFormHooks(battle, sided, pets, !!extra.pro, xPro);
+  battle.hooks = combineHooks([...hooks, ...(forms ? [forms] : []), repo.hooks(pets)]);
+  for (const id of new Set(sided.filter(u => u.profile.form).map(u => u.profile.id))) if (NEW_FORM_NOTES[id]) notes.push(NEW_FORM_NOTES[id]);
+  if (extra.pro) sided.forEach(u => { const own = newFormPros(sided, u, xPro).own; if (own.length) notes.push(`Pro theo ảnh của ${u.profile.name}: ${own.join(", ")}.`); });
   battle.startHooks();
   const keys = new Map<number, string>(pets.map((p, i) => [p.toNumber(), `${i < l.length ? 0 : 1}:0:${units[i].profile.id}`]));
   return { battle, keys, pets, units, notes };
+}
+
+const formKits = new WeakMap<KitIndex, KitIndex>();
+/** Kit có hàng buff đổi số theo dạng mới (lưu đệm theo kit gốc); trận không có dạng mới dùng nguyên kit gốc. */
+function formKit(base: KitIndex, units: readonly FormUnit[]) {
+  const rows = newFormOverrides(units, id => base.buff(id) as unknown as Row);
+  if (!rows) return base;
+  let hit = formKits.get(base);
+  if (!hit) formKits.set(base, hit = base.withOverrides(rows));
+  return hit;
 }
 
 /** Ô Đột phá chọn nhánh được trong lõi game (Đặc tính, Skill 1–3, Nộ); rỗng với pet không có trong game hoặc không có dữ liệu Đột phá. */
@@ -158,7 +176,7 @@ export function branchKit(units: GameUnit[], branches: Record<string, string[]>)
 export type GameOutcome = { winner: "left" | "right"; actions: number; timeout: boolean };
 export function runGameBattle(left: Profile[], right: Profile[], time: number, limit = 1000,
   observe?: (battle: Battle, actor: Pet, skillId: number, keys: Map<number, string>) => void, breakthrough: Record<string, number> = {},
-  branches: Record<string, string[]> = {}, extra: Pick<GameOptions, "gear" | "resonance" | "pro"> = {}): GameOutcome & { battle: Battle; keys: Map<number, string>; notes: string[] } {
+  branches: Record<string, string[]> = {}, extra: Pick<GameOptions, "gear" | "resonance" | "pro" | "proX"> = {}): GameOutcome & { battle: Battle; keys: Map<number, string>; notes: string[] } {
   const { battle, keys, notes } = gameBattle(left, right, time, breakthrough, branches, extra);
   let actions = 0;
   while (actions < limit && battle.getNextAction()) {
@@ -240,7 +258,7 @@ export function runGameBatch(profiles: Profile[], version: string, request: RunR
   const swap = request.openingSide === 1;
   const flip = (key: string) => swap ? (key[0] === "0" ? "1" : "0") + key.slice(1) : key;
   const gearIn = Object.fromEntries(Object.entries(request.gear ?? {}).map(([k, v]) => [flip(k), v]));
-  const extra = { gear: gearIn, resonance: request.resonance ?? true, pro: request.pro ?? false };
+  const extra = { gear: gearIn, resonance: request.resonance ?? true, pro: request.pro ?? false, ...(request.proX ? { proX: request.proX } : {}) };
   let repoNotes: string[] = [];
   const counts = { left: 0, right: 0, draw: 0 };
   const totals: RunResult["meanTotals"] = {};

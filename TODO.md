@@ -1,6 +1,6 @@
 # Backlog
 
-Lõi trận theo game (`game-core-2024-09-14.9`) là engine duy nhất của Lab. Pet có trong game chạy theo kit, AI và luật của game. Pet chỉ có trong repo (Archaludon) và cơ chế game không có thì chạy theo repo. Giới hạn chi tiết: [Giả định và giới hạn](reports/combat-game-2024-09-14/REPORT.md#giả-định-và-giới-hạn).
+Lõi trận theo game (`game-core-2024-09-14.10`) là engine duy nhất của Lab. Pet có trong game chạy theo kit, AI và luật của game. Pet chỉ có trong repo (Archaludon) và cơ chế game không có thì chạy theo repo. Giới hạn chi tiết: [Giả định và giới hạn](reports/combat-game-2024-09-14/REPORT.md#giả-định-và-giới-hạn).
 
 ## Lõi trận
 
@@ -24,6 +24,7 @@ Các mục này chưa làm và chưa được duyệt. Mỗi chế độ mới t
 
 6. Chỉ số vào trận: client không có công thức cấp, sao, trang bị và tính cách. Đột phá k nhân thẳng vào chỉ số và chỉ số phụ đạo cụ cộng trước trận là giả định. Chỉ kiểm chứng được bằng số liệu trận thật do người dùng cung cấp; không liên lạc máy chủ game.
 7. Archaludon chỉ có trong repo, chạy bằng hiệu ứng quy đổi. Khi có client chứa Archaludon thì chuyển sang kit của game.
+   Bốn dạng Cộng hưởng mới cũng vậy: khi có client mới thì thay phần viết theo ảnh bằng kit của game và đối chiếu lại; các số ảnh không ghi nằm ở [Dạng Cộng hưởng mới](reports/combat-game-2024-09-14/REPORT.md#dạng-cộng-hưởng-mới-26122026).
 8. Gắn đầy đủ species/form và quan hệ tiến hóa sau khi đối chiếu danh tính; giữ ID hồ sơ ổn định.
 9. Strict Mode chưa mở. Theo `AGENTS.md`, Strict chỉ mở khi có đủ dữ liệu cốt lõi; cần định nghĩa "đủ dữ liệu" cho lõi game, vì phân cấp Level 0/1/2 cũ đã gỡ cùng Unified.
 
